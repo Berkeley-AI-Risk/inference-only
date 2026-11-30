@@ -13,12 +13,6 @@ matching a model commitment fixed in hardware. **Signed-Update AWICs (S-AWICs)**
 permit new model commitments authorized by signatures from designated
 signing authorities.
 
-**[Qwen3-8B multi-die card guide](research/qwen3-8b-cards/README.md) (preview).** The two cards use the
-same die design. One has eight dies with eight memory banks per die. The other has sixteen dies with
-four banks per die. Both encrypt weight pages in external memory, inference data sent between dies,
-and off-die attention-cache records. The guide reports simulation results and an FPGA timing fit.
-Full-card hardware tests are pending.
-
 The FPGA demonstrations implement AWICs and run four pretrained models.
 SimpleStories-V2-5M and the TLM26 mixture-of-experts model run on a Sipeed
 Tang Mega 138K board. SimpleStories-V2-5M also runs on Amazon EC2 F2 FPGA
@@ -26,6 +20,13 @@ instances, as do Qwen3-1.7B and Qwen3-8B. The host supplies tokens and requests 
 chooses tensor addresses, schedules the arithmetic and checks weights fetched
 from external memory. The [preliminary HWIC research](#experimental-hwic-research)
 implements SimpleStories with fixed weights in RTL.
+
+Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
+identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
+The dies encrypt weight pages in external memory, data sent between dies, and attention-cache
+records stored off-die. The results so far come from cycle-accurate RTL simulation and an FPGA
+timing fit. Full-card hardware tests are pending.
+[Card guide (preview)](research/qwen3-8b-cards/README.md) · [Details below](#qwen3-8b-on-multi-die-encrypted-cards-preview)
 
 The [FPGA measurements](#the-demonstrated-designs-and-measurements) give
 host-observed generation rates. The [architecture and evidence map](docs/ARCHITECTURE.md)
