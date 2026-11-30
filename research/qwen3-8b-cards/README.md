@@ -1,0 +1,348 @@
+# Encrypted inference card for Qwen3-8B: release die k3-lka1-z2s (preview)
+
+**Status: PREVIEW, 2026-11-30.** This is not a release, and the overall independent release check is on
+**HOLD**. The table below marks each result **Final**, **Pending** (with the open check named) or
+**Extrapolated**. New evidence is added as new rows and new files; see the [Changelog](#changelog).
+
+This folder describes a proposed inference-only card that serves one model, Qwen3-8B. The card is built from
+identical dies. The design encrypts weight pages in external memory, inference payloads on the ring and
+attention-cache records stored off-die. The host supplies input token IDs and receives output token IDs.
+Control traffic is visible. The card has not been manufactured. No chip clock frequency exists, so performance
+figures are clock counts from simulation. The FPGA work is a functional test only: on the FPGA the host holds
+or computes every key (see [What this does not show](#what-this-does-not-show)).
+
+## Results at a glance
+
+| ID | Result | Status | Evidence |
+|---|---|---|---|
+| P1 | Native references: the release die, unsplit and split into its two FPGA halves, replays the control, trained-clean and trained-damaged fixtures with the demonstration key. 12 of 12 split-pin traces are byte-identical to native. | **Final** | [Native references](#native-references), `evidence/native-refs/` |
+| P2 | The 8x8 card matches the reference after layer 0 on both z2 and the release tree z2s. After CLEAR mid-token, a weight fault or a K/V fault, the replay also matches at the layer-0 stop. The weight-fault and K/V-fault arms are the r3 harness runs, and each replays to the layer-0 stop. | **Final** | [Card arms](#card-arms-8x8-card), `evidence/card-arms/` |
+| P3 | Per-position cost of the release K/V unit: 2,448 die clocks per earlier position per token (one die, all layers). | **Final** (measured, unit simulation) | [Context length](#context-length), `evidence/long-context/` |
+| P4 | K/V history clocks per token at 2,048 and 8,192 positions: 4,937,652 and 19,978,164. | **Extrapolated** from P3 | [Context length](#context-length) |
+| P5 | LKA1 link-key agreement, ProVerif model: 7 of 7 experiments as expected (4 security experiments, 3 weakened-design controls that find the attack). | **Final** | [Link-key agreement](#link-key-agreement-lka1), `evidence/link-keys/model/` |
+| P6 | Independent reviews of the release die's RTL changes. | **Final** for the items listed; overall check on **HOLD** | [Reviews](#reviews), `evidence/reviews/REVIEWS.md` |
+| P7 | Side A of the eight-bank die (FPGA 1 of 2) meets its post-route timing constraints. | **Final** (timing reports independently checked) | [FPGA](#fpga-side-a-of-the-eight-bank-die) |
+| P8 | The 8x8 full-card test expects 9707 → 11 → 358. At each position it compares 35 intermediate layer outputs on every die, then compares the final token. A second run of the same binary must agree. | **Pending** (full-token run and rerun) | — |
+| P9 | Erasure on the whole die: residue bench at every cause (CLEAR, reset, permit loss, internal fault). | **Pending** (residue r5) | — |
+| P10 | Side B of the eight-bank die: route, timing and image; then the two-FPGA board run of the three replays. | **Pending** (side-B route, image, F2 pair run) | — |
+| P11 | Full-token simulation, rerun and board checks for the 16x4 card. | **Pending** | [First-layer timing](#first-layer-timing) |
+| P12 | Card simulation reproducible from this folder (`card-sim/run.sh` build and layer-0 stop). | **Pending** (decision on the signed start-up fixtures) | [Reproduce](#reproduce) |
+
+**Pending and open, stated plainly.**
+- The overall independent release check is on **HOLD**. It has not issued an overall pass.
+- Four review findings were raised before this preview. Two are known limitations and two are closed
+  (details in `evidence/reviews/REVIEWS.md`, section 6):
+  1. **Key binding: known limitation.** The card's management interface can accept the host's bind
+     command while the dies are still erasing; it holds the command, and no die binds or starts until its
+     own erasure has finished and its weight key has been admitted.
+  2. **Scratch memory between exchanges: known limitation.** Within one session, the RTL has no minimum
+     idle interval between ring exchanges. Two consecutive exchanges can leave time for only two writes of
+     the sweep that clears a lane's 384-word scratch memory, so old activation words can remain until a
+     later exchange overwrites them or the sweep reaches them. A real per-exchange scrub needs an RTL
+     change. The 8x8 and 16x4 tests read 0 stale words out of scratch; a control with a deliberately broken
+     copy returned stale words. Every CLEAR, reset, permit loss and internal fault erases the whole scratch
+     inside the 4,096-clock hold.
+  3. **Lane readback test gap: closed** by a new test with controls (see [Reviews](#reviews)).
+  4. **RAM-rewrite proofs: completed.** The design author's Yosys equivalence proofs of the four one-port
+     RAM rewrites all pass. In the independent checker's words, they were "completed at reduced depth (8)
+     with the module's default 8x8 parameters; negative controls only for ffn_residual and
+     projection_bank". Full depth is covered by the independent RTL reviewer's own SMT check (07:07 UTC).
+     A later replay by another reviewer (16:14 UTC) added data mutants, which fail as they should, for
+     `ffn_residual`, `ffn_sequence` and `qwen_softmax`.
+- P8–P12 identify the evidence still missing from this preview.
+
+## The model
+
+| Item | Value |
+|---|---|
+| Upstream checkpoint | `Qwen/Qwen3-8B`, revision `b968826d9c46dd6066d109eabc6255188de91218` (Apache-2.0) |
+| Numerics | The fixed W8 numerics of our [Qwen3-8B F2 release](../../demos/qwen3-8b/README.md): signed 8-bit projection weights with per-row FP32 scales, BF16 embeddings and norms, greedy token selection. Not bit-for-bit identical to the upstream floating-point model |
+| Fixed image | `model.bin`, sha256 `a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833` |
+| Card layout | The same values regrouped into whole 32-row tiles per projection engine: sha256 `611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df`, 8,828,026,880 bytes; layout sha256 `47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a` |
+| Workload | Prompt token 9707. Greedy decoding gives 11, then from 11 the dependent token 358 |
+
+## What the card is
+
+Both configurations are **fixed-commitment AWICs (F-AWICs) with periodic reauthorization**. The card’s
+authorization logic binds committee votes to the model commitment built into the hardware. Each die
+needs a current signed grant, and the card requires every die’s grant to remain valid to continue inference.
+The model commitment is fixed in `rtl/card/integrated/treaty/qwen_field_authority.sv`.
+The check in `treaty_gate.sv` requires every vote to name that commitment. The multi-die S-AWIC (in development)
+would also accept a new model commitment authorized by the signers.
+
+The card runs one approved model and nothing else. A user has three commands: `APPEND(token)`, `STEP` and
+`CLEAR`. Through the die's command interface the host supplies token IDs and receives token IDs. That
+interface offers no way to submit a matrix product, choose a memory address or read an intermediate tensor.
+This is a property of the die design, checked by reading the source; no formal proof covers it.
+
+- **Each die owns a share of every layer:** a slice of the rows of each weight matrix, one of Qwen3-8B's
+  eight key/value (K/V) heads, and its part of the attention cache.
+- **Each die has its own memory banks.** Each bank has its own memory port and reads only that die's weight
+  pages. Weights stream from memory for every token.
+- **The dies form a ring.** Each die exchanges partial results with its two neighbours: four exchanges per
+  layer, and one more to pick the final token.
+- **One stream at a time.** Two users would share one card's time; they would not add throughput.
+
+The release die is configured as: shared root verification, greedy head, four AES lanes per die, no early
+root fetch (`EARLY_ROOT=0`), and the debug register `PROBE` removed (`PROBE_ENABLE=0`).
+
+### Two card shapes
+
+| | 8x8 card | 16x4 card |
+|---|---|---|
+| Dies on the ring | 8 | 16 |
+| Memory banks per die | 8 | 4 |
+| Build | the die source as is | the same source with `-DQWEN_CARD_RANKS=16 -DQWEN_CARD_BANKS=4` |
+| FPGA test of one die | split over the two FPGAs of an AWS `f2.12xlarge` | whole on one FPGA |
+| Status in this preview | results P1–P7 | first-layer simulation below, full-token and board checks pending |
+
+The [original scaling proposal](../../docs/PROPOSED-REUSABLE-AWIC.md) explains how identical dies
+could share larger models, using a 32-die Llama 3.1 405B deployment as an example.
+
+### First-layer timing
+
+Starting at the first `STEP` after binding, the 8x8 card reached the end of layer 0 in **785,443**
+management clocks and the 16x4 card in **789,347**. Both runs used prompt token 9707 and include
+initial link setup. The simulator recorded these layer-stop lines:
+
+```text
+LAYER0_STOP 0 9707 785443 11312 8 8 222298112 3833856
+LAYER0_STOP 0 9707 789347 24960 16 16 238288896 6055936
+```
+
+The dependent-token comparison uses the next step in the reference sequence, 11 → 358.
+The normalized rate is 1,000,000 divided by the full step's management-clock count.
+
+### The release die source
+
+`rtl/die-source/` is the release die tree `k3-lka1-z2s`. The results were produced on the private tree
+`k3-lka1-z2s`, manifest `14b547bc…a68c` (90 files). The shipped `MANIFEST-k3-lka1-z2s.sha256` (`91b580ce…`)
+lists the exported files. 66 are byte-identical to the private tree. In the other 24, only comments were
+rewritten (internal names); no code changed. To check the exported die source, run
+`shasum -a 256 -c SHA256SUMS` from `rtl/die-source/`.
+
+`rtl/card/` contains the 8x8 ring, links, memory models and simulation harness around that die.
+
+**Renames in the card harness.** In `rtl/card/`, `rtl/card-base/` and the reproduction tools, the export
+also changed names and paths in harness code (Python, JSON and C++ test benches). The RTL under them
+changed only in comments, as above.
+- Private folder paths became folders inside this package, and a private revision identifier became
+  `PRIVATE-REVISION`.
+- Worker names became role names and private issue numbers became neutral labels, in comments and in one
+  help string.
+- The key file the harness opens was renamed to `card-key.bin`, for example in `run_arm.py`. In the
+  tested runs the file had an older name that said "lab key", but the card runs, like this package, used
+  the demonstration key, `demo-key.bin`.
+
+The tested runs used the original names. Running the card from this folder (P12) is pending.
+
+## Threat model
+
+**Adversary.** Whoever controls everything outside the dies: the host, the board, the memories and the wires
+between dies. The adversary can read, record, alter, delay, drop and replay any value outside a die, at any
+time, across any number of resets, power cycles, CLEARs and sessions.
+
+**Trusted.** Each die's logic, registers and on-die memories; the fixed model commitment (the root hashes
+built into the die); and, in the ASIC design only, the die's entropy source and one-time-programmable
+identity. Both are placeholders in this tree.
+
+**Out of scope.** Physical attacks on a die (probing, decapsulation, fault injection, power,
+electromagnetic or timing side channels); the parties who build, enrol or provision the card; FPGA
+reprogramming; the cloud host, the AWS shell and the FPGA platform.
+
+**This preview keeps no secret.** The weights are sealed under a published demonstration key (`demo-key/`).
+
+## Native references
+
+We built the release die in Verilator 5.050, unsplit ("native") and as the two halves of the two-FPGA cut
+joined pin to pin ("split"). We replayed three fixtures with the demonstration key and the emulation seeds
+derived from published labels (`evidence/native-refs/fixtures/`):
+
+| Replay | What it exercises | Die clock edges | Trace sha256 (published label seeds) |
+|---|---|---:|---|
+| Control | key withdrawal, two binds, a stalled memory burst, a bad memory reply, an invalid STEP, the erase holds and link agreement at each bind | 499,636 | `748f9fb8…7322` |
+| Trained, clean | read, decrypt and check one trained embedding row from sealed pages | 299,105 | `ceaeb3f0…3b36` |
+| Trained, damaged | the same with one ciphertext bit flipped: the die must refuse the page, fault, and hold `errors` high until CLEAR | 269,174 | `435d9ee7…0918` |
+
+- On the tree z2 and on the release tree z2s, for two seed sets, every native run passed (12 runs), and
+  every split-pin trace is byte-identical to its native trace (12 of 12). The z2s traces equal the z2 traces.
+- The `errors` criterion passed on every run: high 8 clocks after the bad memory reply in the control
+  replay, and high on the 16 clocks after the damaged page.
+- The traces record the sampled output pins only; `evidence/native-refs/refs/PINS.md` lists them.
+- This preview ships the references and run results for the published-label seeds. The second seed set
+  (fixed test constants of the die bench) gave the same pass results; its files are not included.
+- These are simulation results. The same replays on the F2 FPGAs are pending (P10).
+
+## Card arms (8x8 card)
+
+We simulated the complete encrypted 8x8 card cycle by cycle with Verilator 5.050: eight dies, 64 encrypted
+memory ports, the ring with GCM links and link agreement between real neighbouring dies, the signed start-up
+and the token interface. Memory and the ring wires are C++ models. Each die opens real AES-256-GCM pages of
+the real model, sealed under the demonstration key. Each arm checks, at the layer-0 stop, every die's
+residual against the reference. These are **simulated** clock counts of the card's management clock.
+
+| Arm (simulation) | z2 and z2s (identical lines) |
+|---|---|
+| **First layer.** One STEP, stopped after layer 0 | 785,443 clocks from STEP. `LAYER0_STOP 0 9707 785443 11312 8 8 222298112 3833856`: 11,312 ring flits after the 64 link-agreement flits of the first STEP after a bind |
+| **CLEAR mid-token.** CLEAR during layer 2, with 28 memory bursts in flight | CLEAR at clock 6,904,284, no fault during CLEAR. Weight keys accepted again 4,233 to 5,522 clocks later, after each die's 4,096-die-clock erase hold. Settled with no fault; the replay's layer 0 took 765,357 clocks and matched the reference |
+| **Weight fault.** One bit flipped in a weight beat of die 4, bank 7, layer 2 | Fault 2,039 clocks after the damage. From 256 clocks after the fault until CLEAR, all 88 weight-key and packed-data registers of die 4's eight weight ports read zero and the weight permit was down (1,237 checks over 19,772 clocks). The permit returned 2 clocks after the rebind; the replay matched |
+| **K/V fault.** One bit flipped in a K/V record read by die 4 | Fault 35 clocks after the damage. The same checks held (1,235 checks over 19,744 clocks); the permit returned after 1 clock; the replay matched |
+
+- **Scope of the fault arms:** on the card, a die fault also ends the card session, and the session end alone
+  holds the permit down. So these arms show the wipe and the release after CLEAR; they cannot show the
+  die's revocation latch. The die-level residue bench shows the latch (P9, pending as a whole).
+- **Harness:** the weight-fault and K/V-fault arms ran on the third revision (r3) of the card test harness. Their
+  replay after CLEAR runs to the layer-0 stop, so they show recovery up to that point, not a whole token.
+- The first STEP after every bind, including after CLEAR, pays for link agreement.
+- Run lines and binary hashes are in `evidence/card-arms/RESULT-LINES.txt`, unedited, including the
+  `WEIGHT_KEYS` lines. For the CLEAR run they record CLEAR at clock 6,904,284 and the first and last
+  weight-key acceptances at 6,908,517 and 6,909,806. Those timestamps give the range in the table.
+
+## Context length
+
+Attention cost grows with context, because each token reads and checks every earlier K and V record.
+
+**The per-position cost of the release K/V unit, measured in simulation of that unit.** It is the number of
+die clocks that the K/V history adds to one token for each earlier position (all layers, one die), at the
+release parameters (`RESCAN_VALUES=1`, `BUFFERED_ROWS=64`, `FOLD=2`, `TWO_TAPES=0`). We simulated
+`rank_kv_history.sv` alone, with Verilator 5.050, at nine context lengths, and swept every position from 0
+to 1,023 in one run from an empty history (`evidence/long-context/`).
+
+| Figure (release parameters) | Value | Kind |
+|---|---:|---|
+| Die clocks per earlier position per token, one die, all layers | **2,448** (36 layers × 68 per layer job) | measured, unit simulation |
+| Context lengths simulated | 64, 65, 128, 256, 512, 1,024, 2,048, 4,096 and 8,192, and every position 0 to 1,023 | measured, unit simulation |
+| K/V history clocks per token at 2,048 positions | **4,937,652** | **extrapolated** from the per-position cost |
+| K/V history clocks per token at 8,192 positions | **19,978,164** | **extrapolated** from the per-position cost |
+
+- **The fit.** One layer job, with the new row at position *P* ≥ 64, costs 68·*P* − 2,039 die clocks. Every
+  simulated length fits exactly, with zero residual, and so do all 960 jobs of the sweep. Per die and per
+  token (36 layer jobs in sequence) this is **2,448·*P* − 73,404** die clocks.
+- **What 68 is.** Each record costs 34 clocks: the AES unit (`FOLD=2`) issues 17 block pairs per record, at
+  2 clocks per pair. A job reads (*P*+1) key records plus (*P*−63) value records, because the value pass
+  skips the 64 buffered rows.
+- **Convention for "at N positions".** The new token is at *P* = *N* − 1. The unit itself was simulated at
+  *P* = 2,047 and *P* = 8,191, where it took 137,157 and 554,949 clocks. Only the factor of 36, from one
+  layer job to the whole die, is extrapolated.
+- **Condition: memory latency.** The slope of 68 holds only while the record memory answers a read within
+  **118 die clocks**. Above that the slope becomes (*L* + 18)/2 for a latency of *L* clocks.
+- **Scope.** Synthetic data; the K/V unit only, not the rest of the token; the bench supplies the record key
+  directly (the on-die key derivation is not simulated here).
+
+**What we do not give:** a measured clock count for a whole-card token at long context, or any
+tokens-per-second figure.
+
+## Link-key agreement (LKA1)
+
+Every frame of encrypted data between neighbouring dies is sealed with AES-256-GCM under a per-direction,
+per-exchange key, after a key agreement that the two dies run at every bind: each die sends a 256-bit nonce
+and an X25519 ephemeral; keys are derived from three Diffie–Hellman terms mixed with a pairwise pre-shared
+key over the full transcript; and each die checks a key-confirmation flit before it accepts any data frame.
+
+- **Symbolic model (ProVerif 2.05), `evidence/link-keys/model/`:** 7 of 7 experiments as expected. The four
+  security experiments (honest, initially public pre-shared key, idealised broken Diffie–Hellman, forward
+  secrecy) prove all 43 security properties, with all 12 reachability witnesses reachable. The three controls
+  model a weakened design (a host-supplied master key, a host-seeded entropy source, no erasure) and each
+  finds the attack, with a trace.
+- **Limits of the model:** it shows session separation under fresh entropy. It does not model CLEAR,
+  persistent counters, cancellation of an in-flight RTL operation, entropy quality, or leakage of live
+  ephemerals. It covers the protocol, not the RTL that implements it.
+- **On the FPGA image** the link keys come from host-written emulation seeds, so they protect nothing against
+  the host and repeat across a host-driven reset.
+
+## Reviews
+
+`evidence/reviews/REVIEWS.md` summarises the independent reviews of the release die's RTL changes (reviewers
+named by role, verdicts quoted). In short: link-key agreement integration, the entropy abort, weight-key
+admission after erasure, the K/V key-derivation scratch, the per-record K/V history (ASIC structure), the
+on-die K/V record key, weight-port revocation, the wipe patches, the four one-port RAM rewrites and the z2s
+`projection_bank` rewrite each have a **PASS**, with the limits listed there. Its section 6 records the
+follow-up checks on the four findings raised before this preview:
+
+- **Lane readback.** With the lane output enabled on every clock, the test observed zero residual
+  readbacks under CLEAR, reset and fault on both card shapes. Disabling the readback mask or shortening
+  the erase hold produced residual readbacks.
+- **RAM equivalence.** The design author's Yosys equivalence checks passed for all four one-port RAM
+  rewrites at reduced depth. The independent reviewer's full-depth SMT check covered the memory writes.
+
+The [two known limitations](#results-at-a-glance) remain. The overall release check is on **HOLD**, and the
+whole-die erasure test (P9) is pending.
+
+## FPGA: side A of the eight-bank die
+
+One eight-bank die is too large for one FPGA, so the FPGA test splits it into two halves, one per FPGA of an
+`f2.12xlarge`; the host carries the wires between them. Side A of the release tree z2s is placed and routed
+with timing met. The independent checker read the routed reports (timing summary, asynchronous paths and
+`check_timing`) and confirmed these figures:
+
+| Side A, z2s (AWS Small Shell) | Value |
+|---|---|
+| Setup WNS / TNS | +0.711 ns / 0 |
+| Hold WHS / THS | +0.009 ns / 0 |
+| Asynchronous recovery / removal | +57.378 ns / +0.784 ns |
+| `check_timing` | 0 unconstrained internal endpoints, 0 loops |
+| Debug probes | none (empty probe set) |
+
+The timing report covers side A alone. Side B and the two-FPGA board run are pending (P10).
+This preview gives no image identifier and no load instruction.
+
+## What this does not show
+
+- **Speed.** No figure here is a measured speed. Card clock counts come from simulation; there is no ASIC
+  clock frequency, area or power, and no tokens-per-second figure, measured or modelled.
+- **Any secret.** The weights are sealed under a published demonstration key.
+- **Freshness or confidentiality on the FPGA.** On the FPGA image, link and K/V keys are a deterministic
+  function of host-written emulation seeds and repeat across a host-driven reset. In the two-FPGA test the
+  host also sees the wires between the halves in the clear.
+- **Physical attacks**, side channels, and the provisioning chain (how a real die gets its keys).
+- **A token on hardware.** No token has been produced on FPGAs.
+- **An end-to-end proof.** The RAM equivalence checks cover specific RTL rewrites. The ProVerif model
+  covers the link protocol. The complete card has no end-to-end formal proof.
+- **The 16x4 card.** The first-layer timing above covers a single simulated layer. Full-token and board
+  results are pending.
+
+## Reproduce
+
+Everything below uses only this folder and public inputs (the pinned checkpoint, Python 3.10+ with
+`requirements.txt`, and Verilator 5.050 for the card). `REPRODUCE-STEPS.json` lists every command with its
+expected output hashes.
+
+1. **Prepare the model.** We do not host the 8.8 GB image. Rebuild `model.bin` (`a1e8a919…f833`) with the
+   [Qwen3-8B guide](../../demos/qwen3-8b/README.md#prepare-the-fixed-model) (`tools/prepare_model.py
+   --download` fetches `Qwen/Qwen3-8B` at revision `b968826d9c46dd6066d109eabc6255188de91218`). Place it at
+   `tools/layout/inputs/model-export/model.bin`, run `python3 parallel_model_layout.py --output OUT` from
+   `tools/layout/`, and check `611c8b86…19df` and the layout `47127659…0c0a`.
+2. **Make the demonstration key and seal the image** with `demo-key/tools/` (steps `demo-key` to
+   `check-seal`): compute the key from its published label, derive the root tables, seal, and check every
+   page with an independent AES-GCM implementation.
+3. **Check the card's inputs** (step `card-preflight`): `card-sim/run.sh --preflight` checks the model,
+   metadata, demonstration key and the reference inputs.
+4. **Check the shipped evidence** (steps `die-source`, `native-refs-traces`, `long-context-fit`): the die
+   source against `SHA256SUMS`, the three published reference traces against their hashes, and the K/V cost
+   fit recomputed from the logs.
+5. **Simulate the card** (`card-sim/run.sh --layer0-stop` or `--full`): **pending.** The card's signed
+   start-up fixtures are not in this preview while the choice of demonstration signer is open, so the card
+   does not build from this folder yet.
+
+## Evidence files
+
+| Path | What |
+|---|---|
+| `rtl/die-source/` | Release die source k3-lka1-z2s, its 90-entry manifest and `SHA256SUMS` of the exported files |
+| `rtl/card/`, `rtl/card-base/`, `rtl/card/tools/` | 8x8 card RTL, harness and build tools (without the signed start-up fixtures) |
+| `demo-key/` | Demonstration key, sealing and independent check |
+| `tools/layout/` | Card layout tool and inputs |
+| `inputs/` | Card layout record and reference inputs |
+| `evidence/native-refs/` | Native and split-pin reference results, published reference traces, emulation-seed labels |
+| `evidence/card-arms/` | Card arm result lines |
+| `evidence/long-context/` | K/V unit bench, logs and fit |
+| `evidence/link-keys/model/` | LKA1 ProVerif model, inputs and run logs |
+| `evidence/reviews/REVIEWS.md` | Summary of independent review verdicts |
+
+## Changelog
+
+New entries go at the end. Earlier entries and rows are not edited, except to mark a row superseded.
+
+- **2026-11-30, preview 1.** Results P1–P7 (Final or Extrapolated as marked); P8–P12 pending.
+- **2026-11-30, first-layer timing.** Added the 16x4 layer-stop result alongside the 8x8 result and
+  clarified what the card’s signed authorization permits.

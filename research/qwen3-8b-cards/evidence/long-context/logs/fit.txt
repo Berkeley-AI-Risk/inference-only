@@ -1,0 +1,65 @@
+Main series (preset, lat=12, mq=8, full-rate bus, row_ready every clock)
+     P  records    clocks  clk/rec  sweep-equal
+    63       64      2245   35.078  True
+    64       66      2313   35.045  True
+   127      192      6597   34.359  True
+   255      448     15301   34.154  True
+   511      960     32709   34.072  True
+  1023     1984     67525   34.035  True
+  2047     4032    137157   34.017  None
+  4095     8128    276421   34.008  None
+  8191    16320    554949   34.004  None
+
+Fit over P in [64, 127, 255, 511, 1023, 2047, 4095, 8191] (8 lengths): clocks(P) = -2039.000 + 68.000000 * P
+Residuals (clocks): P=64: +0.000, P=127: +0.000, P=255: +0.000, P=511: +0.000, P=1023: +0.000, P=2047: +0.000, P=4095: +0.000, P=8191: +0.000
+Max |residual| 0.000 clocks over a span of 8127 positions
+
+Sweep increments clocks(P)-clocks(P-1): P in 1..63: {25: 1, 34: 62}; P = 64: 68; P in 65..1023: {68: 959}
+Sweep fit over P = 64..1023 (960 jobs): clocks(P) = -2039.000 + 68.000000 * P, max |res| 0.000
+Preset vs sweep at the shared positions [63, 64, 127, 255, 511, 1023]: mismatches []
+
+Sensitivity (one job; baseline lat=12 mq=8 full rate row=1):
+  lat100@P=1023          clocks     67675  vs baseline     67525  (+150)  pass=True
+  lat110@P=1023          clocks     67695  vs baseline     67525  (+170)  pass=True
+  lat118@P=1023          clocks     67711  vs baseline     67525  (+186)  pass=True
+  lat120@P=1023          clocks     68705  vs baseline     67525  (+1180)  pass=True
+  lat130@P=1023          clocks     73675  vs baseline     67525  (+6150)  pass=True
+  lat150@P=1023          clocks     83615  vs baseline     67525  (+16090)  pass=True
+  lat200@P=1023          clocks    108465  vs baseline     67525  (+40940)  pass=True
+  lat40@P=1023           clocks     67555  vs baseline     67525  (+30)  pass=True
+  lat400@P=1023          clocks    207865  vs baseline     67525  (+140340)  pass=True
+  mq2@P=1023             clocks     67525  vs baseline     67525  (+0)  pass=True
+  rateharness@P=1023     clocks     67525  vs baseline     67525  (+0)  pass=True
+  row2@P=1023            clocks     67526  vs baseline     67525  (+1)  pass=True
+  row4@P=1023            clocks     67526  vs baseline     67525  (+1)  pass=True
+  lat100@P=4095          clocks    276571  vs baseline    276421  (+150)  pass=True
+  lat110@P=4095          clocks    276591  vs baseline    276421  (+170)  pass=True
+  lat118@P=4095          clocks    276607  vs baseline    276421  (+186)  pass=True
+  lat120@P=4095          clocks    280673  vs baseline    276421  (+4252)  pass=True
+  lat130@P=4095          clocks    301003  vs baseline    276421  (+24582)  pass=True
+  lat150@P=4095          clocks    341663  vs baseline    276421  (+65242)  pass=True
+  lat200@P=4095          clocks    443313  vs baseline    276421  (+166892)  pass=True
+  lat40@P=4095           clocks    276451  vs baseline    276421  (+30)  pass=True
+  lat400@P=4095          clocks    849913  vs baseline    276421  (+573492)  pass=True
+  mq2@P=4095             clocks    276421  vs baseline    276421  (+0)  pass=True
+  rateharness@P=4095     clocks    276421  vs baseline    276421  (+0)  pass=True
+  row2@P=4095            clocks    276422  vs baseline    276421  (+1)  pass=True
+  row4@P=4095            clocks    276422  vs baseline    276421  (+1)  pass=True
+  slope between P=1023 and P=4095 with lat100      : 68.0000 clocks/position
+  slope between P=1023 and P=4095 with lat110      : 68.0000 clocks/position
+  slope between P=1023 and P=4095 with lat118      : 68.0000 clocks/position
+  slope between P=1023 and P=4095 with lat120      : 69.0000 clocks/position
+  slope between P=1023 and P=4095 with lat130      : 74.0000 clocks/position
+  slope between P=1023 and P=4095 with lat150      : 84.0000 clocks/position
+  slope between P=1023 and P=4095 with lat200      : 109.0000 clocks/position
+  slope between P=1023 and P=4095 with lat40       : 68.0000 clocks/position
+  slope between P=1023 and P=4095 with lat400      : 209.0000 clocks/position
+  slope between P=1023 and P=4095 with mq2         : 68.0000 clocks/position
+  slope between P=1023 and P=4095 with rateharness : 68.0000 clocks/position
+  slope between P=1023 and P=4095 with row2        : 68.0000 clocks/position
+  slope between P=1023 and P=4095 with row4        : 68.0000 clocks/position
+
+One die, all 36 layers (one job per layer per token, K and V in one record and one unit):
+  per earlier position per token: 2448.000 die clocks; intercept -73404.0 die clocks per token
+  context 2048 (new token at P=2047): 4,937,652 die clocks per token (extrapolated); one-layer unit fit 137,157.0, one-layer unit measured 137157
+  context 8192 (new token at P=8191): 19,978,164 die clocks per token (extrapolated); one-layer unit fit 554,949.0, one-layer unit measured 554949

@@ -1,0 +1,373 @@
+{
+ "schema": "rc2-replay-steps-v1",
+ "about": "How to reproduce this package's results from this folder alone, with the published demonstration key. Each step runs from the package root unless cwd says otherwise; {work} is any empty folder. Steps 'model-layout', 'seal' and 'card-*' need about 19 GB of memory.",
+ "inputs": {
+  "qwen-w8-model": {
+   "sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
+   "about": "model.bin of the fixed Qwen3-8B W8 image (8,828,026,880 bytes). Not hosted: regenerate it from public inputs. In the public inference-only repository at commit 0399bea26eb78c4fcdf4be9242161a9d6501e948, from demos/qwen3-8b/, run `pip install -r model/requirements.txt` and then `python tools/prepare_model.py --source UPSTREAM --download --output MODEL --threads 8`. This downloads Qwen/Qwen3-8B from Hugging Face at revision b968826d9c46dd6066d109eabc6255188de91218 (about 16.4 GB; every file is checked against model/source-lock.json) and refuses any result whose sha256 is not this one. Place MODEL/model.bin at tools/layout/inputs/model-export/model.bin."
+  }
+ },
+ "steps": [
+  {
+   "name": "outdir",
+   "cmd": [
+    "mkdir",
+    "-p",
+    "{work}/out"
+   ]
+  },
+  {
+   "name": "demo-key",
+   "cwd": "demo-key",
+   "needs": [
+    "demo-key/tools/make_demo_key.py"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "tools/make_demo_key.py",
+    "--key",
+    "{work}/out/demo-key.bin",
+    "--json",
+    "{work}/out/PUBLIC-DEMO-KEY.json"
+   ],
+   "expect": {
+    "{work}/out/demo-key.bin": "eabeae51f07fe5f1adfa0ffaf2e68c76df71ec7368b5dce04efa4a535883482b",
+    "{work}/out/PUBLIC-DEMO-KEY.json": "a2f90aa2f1ba2800927dc745422032dfbd76678c6418fa2e4bc02587bce90661"
+   },
+   "timeout": 120
+  },
+  {
+   "name": "model-layout",
+   "cwd": "tools/layout",
+   "inputs": [
+    "qwen-w8-model"
+   ],
+   "place": {
+    "tools/layout/inputs/model-export/model.bin": "{input:qwen-w8-model}"
+   },
+   "needs": [
+    "tools/layout/parallel_model_layout.py",
+    "tools/layout/prepare_parallel_projection.py",
+    "tools/layout/layout_sha.py",
+    "tools/layout/tools/generate_model_address.py",
+    "tools/layout/tools/model_geometry.py",
+    "tools/layout/sources/pinned/config.json",
+    "tools/layout/inputs/address-parent/GENERATED.json",
+    "tools/layout/inputs/address-parent/design/qwen_model_address.sv",
+    "tools/layout/inputs/model-export/FINISHED.json",
+    "tools/layout/inputs/model-export/CONTENT-VERIFIED.json",
+    "tools/layout/inputs/model-export/layout.json"
+   ],
+   "cmd": [
+    "python3",
+    "-E",
+    "-s",
+    "-B",
+    "parallel_model_layout.py",
+    "--output",
+    "{work}/out/layout",
+    "--workers",
+    "8"
+   ],
+   "expect": {
+    "{work}/out/layout/model.bin": "611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df",
+    "{work}/out/layout/layout.json": "47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a"
+   },
+   "timeout": 7200
+  },
+  {
+   "name": "metadata",
+   "needs": [
+    "demo-key/tools/make_metadata.py"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "demo-key/tools/make_metadata.py",
+    "{work}/out/layout/model.bin",
+    "{work}/out/meta",
+    "--jobs",
+    "8"
+   ],
+   "expect": {
+    "{work}/out/meta/metadata-padded.bin": "7d415237a4201bf518faa59860d8780c3cb07b0f71ce94c822f9cbff886a0bae",
+    "{work}/out/meta/root-block-digests.hex": "cd60b9ed6a56c9f61beddcb14c13c362382a7eb6c706724f262280983197635f"
+   },
+   "timeout": 3600
+  },
+  {
+   "name": "seal-root",
+   "cmd": [
+    "bash",
+    "-c",
+    "mkdir -p {work}/out/sealroot/inputs/card-layout && cd {work}/out/sealroot/inputs/card-layout && ln -s {work}/out/layout/model.bin model.bin && ln -s {work}/out/layout/layout.json layout.json && ln -s {work}/out/meta/metadata-padded.bin metadata-padded.bin"
+   ]
+  },
+  {
+   "name": "seal",
+   "needs": [
+    "demo-key/tools/seal_demo_image.py",
+    "demo-key/tools/integrated/die/confidential/seal_sim_image.py"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "demo-key/tools/seal_demo_image.py",
+    "{work}/out/sealroot",
+    "{work}/out/meta/root-block-digests.hex",
+    "{work}/out/sealed"
+   ],
+   "expect": {
+    "{work}/out/sealed/weights.bin": "b824b5b1ce2346052c3cb0b67607ecc944c5684a8879fd54a0c0a183d7c0f5ce",
+    "{work}/out/sealed/roots-tags.bin": "3ec6754f16460d8847344d513e88defa2c07e77a74f6e042964b8a695958a8ba",
+    "{work}/out/sealed/sealed.json": "c5216b6d2f2bb3faa219f7c3e74cba483afe5adff17e49944f77a87581b98d01",
+    "{work}/out/sealed/demo-key.bin": "eabeae51f07fe5f1adfa0ffaf2e68c76df71ec7368b5dce04efa4a535883482b"
+   },
+   "timeout": 7200
+  },
+  {
+   "name": "check-seal",
+   "needs": [
+    "demo-key/tools/check_demo_image.py"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "demo-key/tools/check_demo_image.py",
+    "{work}/out/sealed",
+    "{work}/out/layout/model.bin",
+    "--jobs",
+    "8"
+   ],
+   "timeout": 7200
+  },
+  {
+   "name": "card-preflight",
+   "needs": [
+    "card-sim/run.sh",
+    "requirements.txt"
+   ],
+   "cmd": [
+    "bash",
+    "card-sim/run.sh",
+    "--preflight",
+    "--model",
+    "{work}/out/layout/model.bin",
+    "--metadata",
+    "{work}/out/meta/metadata-padded.bin",
+    "--sealed",
+    "{work}/out/sealed",
+    "--out",
+    "{work}/out/card-preflight"
+   ],
+   "timeout": 1800
+  },
+  {
+   "name": "die-source",
+   "needs": [
+    "rtl/die-source/SHA256SUMS"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,sys\nfrom pathlib import Path\nd=Path(sys.argv[1]); bad=[f for h,f in (l.split('  ',1) for l in (d/'SHA256SUMS').read_text().splitlines()) if hashlib.sha256((d/f).read_bytes()).hexdigest()!=h]\nprint('DIE_SOURCE', 'OK' if not bad else 'BAD '+' '.join(bad)); sys.exit(1 if bad else 0)",
+    "rtl/die-source"
+   ],
+   "timeout": 600
+  },
+  {
+   "name": "native-refs-traces",
+   "needs": [
+    "evidence/native-refs/addon-k3/refs-labelled/native-pins.hex.gz"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "-c",
+    "import gzip,sys\nfrom pathlib import Path\no=Path(sys.argv[2]); o.mkdir(parents=True,exist_ok=True)\nfor n in ('native-pins','native-trained-pins','native-trained-damaged-pins'): (o/(n+'.hex')).write_bytes(gzip.open(Path(sys.argv[1])/(n+'.hex.gz')).read())",
+    "evidence/native-refs/addon-k3/refs-labelled",
+    "{work}/out/native-refs"
+   ],
+   "expect": {
+    "{work}/out/native-refs/native-pins.hex": "748f9fb87a4b479596f99ad5b4f29b7367c7c9ebdb0f4422c169203e019a7322",
+    "{work}/out/native-refs/native-trained-pins.hex": "ceaeb3f0434deb94e12acae2f03c915e6a767d5b526459fb6f911a3f54f93b36",
+    "{work}/out/native-refs/native-trained-damaged-pins.hex": "435d9ee7574981c791608a79d7bfcbd9ee2f34d8b9c031048886ebe03b600918"
+   },
+   "timeout": 600
+  },
+  {
+   "name": "long-context-fit",
+   "needs": [
+    "evidence/long-context/fit.py"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/long-context/fit.py",
+    "evidence/long-context/logs",
+    "--json",
+    "{work}/out/long-context-fit.json"
+   ],
+   "expect": {
+    "{work}/out/long-context-fit.json": "a096f930b3b4debc31a1cfefedb1de0be6b60ef1770972186083947c328a92c8"
+   },
+   "timeout": 600
+  }
+ ],
+ "static_waivers": [
+  {
+   "file": "demo-key/tools/integrated/treaty/check_model_binding.py",
+   "detail": "inputs/card-layout/metadata-padded.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root"
+  },
+  {
+   "file": "rtl/card/integrated/kv/check_residual.py",
+   "detail": "inputs/card-layout/metadata-padded.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root"
+  },
+  {
+   "file": "rtl/card-base/integrated/kv/check_residual.py",
+   "detail": "inputs/card-layout/metadata-padded.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root"
+  },
+  {
+   "file": "rtl/card/memory-fabric/validation/replay.py",
+   "detail": "inputs/card-layout/model.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root"
+  },
+  {
+   "file": "rtl/card-base/memory-fabric/validation/replay.py",
+   "detail": "inputs/card-layout/model.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root"
+  },
+  {
+   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
+   "detail": "research/reusable-die/integrated/treaty/",
+   "reason": "signed (non-clocked) group build reads a Git revision of the owner's tree; card-sim/run.sh uses tools/build_clocked.py instead"
+  },
+  {
+   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
+   "detail": "research/reusable-die/integrated/treaty/",
+   "reason": "signed (non-clocked) group build reads a Git revision of the owner's tree; card-sim/run.sh uses tools/build_clocked.py instead"
+  },
+  {
+   "file": "rtl/card/integrated/die/memory/run_group.py",
+   "detail": "sampling/results/clocked-oracle.json",
+   "reason": "only the seeded (--sampled) trajectory reads it; card-sim/run.sh runs the greedy serving replay"
+  },
+  {
+   "file": "rtl/card-base/integrated/die/memory/run_group.py",
+   "detail": "sampling/results/clocked-oracle.json",
+   "reason": "only the seeded (--sampled) trajectory reads it; card-sim/run.sh runs the greedy serving replay"
+  },
+  {
+   "file": "tools/layout/prepare_parallel_projection.py",
+   "detail": "rtl/qwen_parallel_projection.sv",
+   "reason": "in prepare_parallel_projection's own main() (not run; the layout generator imports its constants and helpers only), or a diff label"
+  },
+  {
+   "file": "tools/layout/prepare_parallel_projection.py",
+   "detail": "hardware-qualified/qwen_projection_engine.sv",
+   "reason": "in prepare_parallel_projection's own main() (not run; the layout generator imports its constants and helpers only), or a diff label"
+  },
+  {
+   "file": "tools/layout/prepare_parallel_projection.py",
+   "detail": "candidate/qwen_projection_shard.sv",
+   "reason": "in prepare_parallel_projection's own main() (not run; the layout generator imports its constants and helpers only), or a diff label"
+  },
+  {
+   "file": "demo-key/tools/integrated/treaty/check_model_binding.py",
+   "detail": "ba16880c7270f2e98e093701931864d0eeda588ce2be0d7f698d4a2d77d82f3f",
+   "reason": "a domain tag constant, not the hash of a file"
+  },
+  {
+   "file": "rtl/card/integrated/kv/check_residual.py",
+   "detail": "45cde02da86b4483e8046d7945c63ada084765abd590b4d25298cb4b79a9e582",
+   "reason": "65-position dense oracle, read only with the prefix option; the layer-0 stop and the two-token run use the shipped 8-step oracle"
+  },
+  {
+   "file": "rtl/card-base/integrated/kv/check_residual.py",
+   "detail": "45cde02da86b4483e8046d7945c63ada084765abd590b4d25298cb4b79a9e582",
+   "reason": "65-position dense oracle, read only with the prefix option; the layer-0 stop and the two-token run use the shipped 8-step oracle"
+  },
+  {
+   "file": "demo-key/tools/integrated/treaty/make_fixtures.py",
+   "detail": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
+   "reason": "independent LMS reference, used only to rebuild the treaty test envelopes; not a step here"
+  },
+  {
+   "file": "rtl/card/integrated/treaty/make_fixtures.py",
+   "detail": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
+   "reason": "independent LMS reference, used only to rebuild the treaty test envelopes; not a step here"
+  },
+  {
+   "file": "rtl/card-base/integrated/treaty/make_fixtures.py",
+   "detail": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
+   "reason": "independent LMS reference, used only to rebuild the treaty test envelopes; not a step here"
+  },
+  {
+   "file": "rtl/card/integrated/kv/check_token_stack.py",
+   "detail": "attention/final-head-",
+   "reason": "16-rank (16x4) full-token path only; the 8x8 card reads attention/final-head.json, which is shipped"
+  },
+  {
+   "file": "evidence/long-context/fit.py",
+   "detail": "clk/rec",
+   "reason": "column heading in a printed table (clocks per record), not a path"
+  },
+  {
+   "file": "evidence/native-refs/fixtures/make_emulation_seeds.py",
+   "detail": "rc2-emulation-seeds/1",
+   "reason": "schema name written into the seeds JSON, not a path"
+  },
+  {
+   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
+   "detail": "fixtures/envelopes.hex",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
+   "detail": "home-fixtures/leases.hex",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
+   "detail": "fixtures/fixture_params.svh",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
+   "detail": "home-fixtures/home_params.svh",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
+   "detail": "fixtures/envelopes.hex",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
+   "detail": "home-fixtures/leases.hex",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
+   "detail": "fixtures/fixture_params.svh",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
+   "detail": "home-fixtures/home_params.svh",
+   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  }
+ ]
+}

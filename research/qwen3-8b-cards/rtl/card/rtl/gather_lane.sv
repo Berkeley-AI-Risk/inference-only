@@ -1,0 +1,230 @@
+// One direction of one rank's two-way authenticated and encrypted all-gather (internal review, GCM arm).
+// Private scratch stores one half-shard from each origin in global rank order.
+// All data beats are complete 32-byte words. Header byte order matches ring.py.
+// Each frame is AES-256-GCM sealed by qwen_peer_gcm_frame: the header flit carries the 128-bit
+// descriptor (associated data) and the 128-bit GCM tag; the body flits carry ciphertext only, read
+// from the seal's buffer. The receiver releases a word into scratch only after the tag verifies.
+// Keys: one traffic key per directed link and session, derived on enable from that direction's
+// link master by a one-word seal under a KDF nonce (sender, receiver, tape, 32-bit generation).
+// internal review: the masters come from the die's link_key_agreement (fresh at every handshake); tx_master
+// is K(this die -> dest), rx_master is K(prev -> this die). A master never seals traffic.
+// Both derived keys are zeroized with the lane (CLEAR, reset, fault, end of exchange). Frame nonce (implicit, never on the wire):
+//   {job sequence[31:0], tape+position[15:0], layer, stage, phase, origin, byte offset[15:0]}.
+// The receiver builds the nonce and the expected descriptor from its own schedule, so a replayed,
+// reordered or stale frame fails before any payload word is released. See ../../DESIGN.md.
+module gather_lane import qwen_card_shape::*; #(
+    parameter int RANK = 0,
+    parameter int REVERSE = 0,
+    parameter int MAX_WORDS = 48,
+    parameter bit SESSION_KEYS=0, BOUND_RANK=0,
+    parameter logic [255:0] KEY = 256'd0
+) (
+    input logic [RANK_BITS-1:0] bound_rank,
+    input logic [255:0] tx_master,rx_master,input logic [15:0] generation_high,
+    input logic clk, rst_n, clear, phase_start, loading, output_enable,
+    input logic [RANK_BITS-1:0] phase,
+    input logic [15:0] generation, position,
+    input logic [31:0] link_sequence,
+    input logic [7:0] layer_id, stage_id,
+    input logic [6:0] half_words,
+    input logic local_valid,
+    output logic local_ready,
+    input logic [255:0] local_data,
+    output logic [6:0] loaded,
+    output logic tx_valid,
+    input logic tx_ready,
+    output logic [255:0] tx_data,
+    input logic rx_valid,
+    output logic rx_ready,
+    input logic [255:0] rx_data,
+    output logic phase_done, fault,
+    input logic [RANK_BITS-1:0] read_origin,
+    input logic [5:0] read_index,
+    output logic [255:0] result_data
+);
+    // Neighbor and origin arithmetic wraps at the ring size: RANK_BITS-wide and CARD_RANKS a power of two.
+    wire [RANK_BITS-1:0] my_rank = BOUND_RANK ? bound_rank : RANK_BITS'(RANK);
+    wire [RANK_BITS-1:0] dest = REVERSE != 0 ? my_rank-RANK_BITS'(1) : my_rank+RANK_BITS'(1);
+    wire [RANK_BITS-1:0] prev = REVERSE != 0 ? my_rank+RANK_BITS'(1) : my_rank-RANK_BITS'(1);
+    if (MAX_WORDS < 1 || MAX_WORDS > 64 || RANK < 0 || RANK > CARD_RANKS-1 || REVERSE < 0 || REVERSE > 1)
+        initial $fatal(1, "invalid ring lane parameters");
+
+    typedef enum logic [2:0] {T_IDLE,T_START,T_FILL,T_WAIT,T_HEADER,T_BODY,T_DONE} tx_state_t;
+    typedef enum logic [2:0] {R_IDLE,R_HEADER,R_BODY,R_WAIT,R_COPY,R_DONE} rx_state_t;
+    tx_state_t tx;
+    rx_state_t rx;
+    logic [255:0] scratch [0:CARD_RANKS*MAX_WORDS-1];
+    logic tx_failed, rx_failed;
+    logic [6:0] tx_base, rx_base, tx_word, rx_word;
+    logic [RANK_BITS-1:0] send_origin, receive_origin;
+    logic [6:0] tx_count, rx_count;
+    wire enabled = rst_n && !clear;
+    // Zeroize (analysis/zeroize/DESIGN.md, Z3): scratch holds every origin's plaintext activations.
+    // One zero-write pass through the scratch write port while the lane is cleared. Functional
+    // writes need the lane live, so the two never coincide. The lane is cleared after every
+    // exchange, so the sweep also removes each exchange's activations once it is retired.
+    // internal review (from release patch 0785eae6, cheap part): the sweep also runs while the lane is
+    // faulted (live is low), so a sticky lane fault erases scratch without waiting for the CLEAR.
+    // The reopen needs no tracker here: the die holds its flush (and so this lane's clear) for
+    // ZEROIZE_CLOCKS (4096) clocks, more than the 384-word sweep, and result_data, local loading
+    // and the key-derivation start all need live.
+    logic sweep_write;
+    logic [$clog2(CARD_RANKS*MAX_WORDS)-1:0] sweep_address;
+    qwen_zeroize_sweep #(.DEPTH(CARD_RANKS*MAX_WORDS)) scratch_sweep(.clk,.wipe(!enabled || fault),.sweep_write,.sweep_address);
+    always_comb begin
+        send_origin = (REVERSE != 0) ? my_rank+phase : my_rank-phase;
+        receive_origin = (REVERSE != 0) ? prev+phase : prev-phase;
+        tx_count = half_words-tx_base > 32 ? 7'd32 : half_words-tx_base;
+        rx_count = half_words-rx_base > 32 ? 7'd32 : half_words-rx_base;
+    end
+
+    function automatic [127:0] descriptor(input logic [RANK_BITS-1:0] sender, receiver, origin,
+                                          input logic [6:0] base, count);
+        logic [15:0] byte_offset;
+        logic [31:0] size;
+        byte_offset = 16'(base)*16'd32;
+        size = 32'(count)*32'd32;
+        descriptor={generation[7:0],generation[15:8],position[7:0],position[15:8],
+                layer_id,stage_id,8'(phase),8'(sender),8'(receiver),8'(origin),
+                byte_offset[7:0],byte_offset[15:8],size[7:0],size[15:8],(SESSION_KEYS ? generation_high[7:0] : 8'd0),(SESSION_KEYS ? generation_high[15:8] : 8'd0)};
+    endfunction
+
+    wire [127:0] outgoing = descriptor(my_rank,dest,send_origin,tx_base,tx_count);
+    wire [127:0] expected = descriptor(prev,my_rank,receive_origin,rx_base,rx_count);
+    wire [255:0] send_word = scratch[int'(send_origin)*MAX_WORDS+int'(tx_base)+int'(tx_word)];
+    assign fault = tx_failed || rx_failed;
+    wire live = enabled && !fault;
+
+    // Session key derivation: two one-word seals, at enable, before traffic.
+    // Key(s->d) = AES-256-GCM ciphertext of one zero word under M(s->d) and kdf_nonce(s,d),
+    // that is E_M(N||2) || E_M(N||3). The KDF tag is discarded. M(s->d) is tx_master for the
+    // sending half and rx_master for the receiving half (internal review: one master per direction).
+    wire [31:0] generation_full = {(SESSION_KEYS ? generation_high : 16'd0), generation};
+    typedef enum logic [2:0] {K_TX,K_TX_DATA,K_TX_WAIT,K_RX,K_RX_DATA,K_RX_WAIT,K_READY} kdf_state_t;
+    kdf_state_t kdf;
+    logic [255:0] tx_key, rx_key;
+    wire keyed = kdf == K_READY;
+    wire kdf_tx_half = kdf == K_TX || kdf == K_TX_DATA || kdf == K_TX_WAIT;
+    wire [RANK_BITS-1:0] kdf_sender = kdf_tx_half ? my_rank : prev;
+    wire [RANK_BITS-1:0] kdf_receiver = kdf_tx_half ? dest : my_rank;
+    wire [255:0] master_key = !SESSION_KEYS ? KEY : kdf_tx_half ? tx_master : rx_master;
+    wire [95:0] kdf_nonce = {8'h50,8'h4b,8'(kdf_sender),8'(kdf_receiver),7'd0,position[15],generation_full,24'd0};
+    wire [15:0] tx_offset = 16'(tx_base)*16'd32;
+    wire [15:0] rx_offset = 16'(rx_base)*16'd32;
+    wire [95:0] tx_nonce = {link_sequence,position,layer_id,stage_id,8'(phase),8'(send_origin),tx_offset};
+    wire [95:0] rx_nonce = {link_sequence,position,layer_id,stage_id,8'(phase),8'(receive_origin),rx_offset};
+
+    logic seal_sr, seal_dr, seal_rv, seal_acc, open_sr, open_dr, open_rv, open_acc;
+    logic [127:0] seal_tag;
+    logic [255:0] seal_word, verified_data;
+    wire kdf_start = kdf == K_TX || kdf == K_RX;
+    wire kdf_data = kdf == K_TX_DATA || kdf == K_RX_DATA;
+    wire kdf_wait = kdf == K_TX_WAIT || kdf == K_RX_WAIT;
+    wire tx_last_word = tx_word+1'b1 == tx_count;
+    wire rx_last_word = rx_word+1'b1 == rx_count;
+    qwen_peer_gcm_frame #(.OPEN(0)) sealer(.clk,.rst_n,.clear(clear || fault),   // 0785eae6: frames cleared on a lane fault too
+        .start_valid(live && (keyed ? tx == T_START : kdf_start)),.start_ready(seal_sr),
+        .traffic_key(keyed ? tx_key : master_key),.nonce(keyed ? tx_nonce : kdf_nonce),
+        .descriptor(keyed ? outgoing : 128'd0),.expected_descriptor(128'd0),.expected_tag(128'd0),
+        .word_count(keyed ? 6'(tx_count) : 6'd1),
+        .data_valid(live && (keyed ? tx == T_FILL : kdf_data)),.data_ready(seal_dr),
+        .data_word(keyed ? send_word : 256'd0),.data_last(keyed ? tx_last_word : 1'b1),
+        .result_valid(seal_rv),.result_ready(keyed ? live && tx == T_BODY && tx_ready && tx_last_word : kdf_wait),
+        .accepted(seal_acc),.frame_tag(seal_tag),.read_index(keyed ? tx_word[4:0] : 5'd0),.result_word(seal_word));
+    qwen_peer_gcm_frame #(.OPEN(1)) opener(.clk,.rst_n,.clear(clear || fault),
+        .start_valid(live && keyed && rx == R_HEADER && rx_valid),.start_ready(open_sr),
+        .traffic_key(rx_key),.nonce(rx_nonce),
+        .descriptor(rx_data[255:128]),.expected_descriptor(expected),.expected_tag(rx_data[127:0]),
+        .word_count(6'(rx_count)),
+        .data_valid(live && rx == R_BODY && rx_valid),.data_ready(open_dr),
+        .data_word(rx_data),.data_last(rx_last_word),
+        .result_valid(open_rv),.result_ready(live && rx == R_COPY && rx_last_word),
+        .accepted(open_acc),.frame_tag(),.read_index(rx_word[4:0]),.result_word(verified_data));
+
+    assign local_ready = live && loading && loaded < half_words;
+    assign tx_valid = live && (tx == T_HEADER || tx == T_BODY);
+    assign tx_data = !tx_valid ? '0 : tx == T_HEADER ? {outgoing,seal_tag} : seal_word;
+    assign rx_ready = live && keyed && ((rx == R_HEADER && open_sr) || (rx == R_BODY && open_dr));
+    assign phase_done = live && tx == T_DONE && rx == R_DONE;
+    assign result_data = live && output_enable && {1'b0,read_index} < half_words ?
+                         scratch[int'(read_origin)*MAX_WORDS+int'(read_index)] : '0;
+
+    always_ff @(posedge clk) begin
+        if (!enabled || fault) begin kdf <= K_TX; tx_key <= '0; rx_key <= '0; end   // 0785eae6: keys zeroed on a fault too
+        else case (kdf)
+            K_TX: if (seal_sr) kdf <= K_TX_DATA;
+            K_RX: if (seal_sr) kdf <= K_RX_DATA;
+            K_TX_DATA: if (seal_dr) kdf <= K_TX_WAIT;
+            K_RX_DATA: if (seal_dr) kdf <= K_RX_WAIT;
+            K_TX_WAIT: if (seal_rv) begin tx_key <= seal_word; kdf <= K_RX; end
+            K_RX_WAIT: if (seal_rv) begin rx_key <= seal_word; kdf <= K_READY; end
+            default: ;
+        endcase
+    end
+
+    always_ff @(posedge clk) begin
+        if (local_valid && local_ready)
+            scratch[int'(my_rank)*MAX_WORDS+int'(loaded)] <= local_data;
+        else if (live && rx == R_COPY)
+            scratch[int'(receive_origin)*MAX_WORDS+int'(rx_base)+int'(rx_word)] <= verified_data;
+        else if (sweep_write)
+            scratch[sweep_address] <= '0;
+        if (!enabled) begin
+            tx <= T_IDLE; rx <= R_IDLE; loaded <= 0; tx_failed <= 0; rx_failed <= 0;
+            tx_base <= 0; rx_base <= 0; tx_word <= 0; rx_word <= 0;
+        end else if (live) begin
+            if (local_valid && local_ready) loaded <= loaded+1'b1;
+            if (phase_start) begin
+                if (half_words==0 || int'(half_words)>MAX_WORDS || loaded!=half_words || int'(phase)>CARD_RANKS-2 ||
+                    !((tx==T_IDLE && rx==R_IDLE) || (tx==T_DONE && rx==R_DONE))) tx_failed<=1;
+                else begin
+                    tx<=T_START; rx<=R_HEADER;
+                    tx_base<=0; rx_base<=0; tx_word<=0; rx_word<=0;
+                end
+            end else begin
+                case (tx)
+                    T_START: if (keyed && seal_sr) tx<=T_FILL;
+                    T_FILL: if (seal_rv && !seal_acc) tx_failed<=1;
+                    else if (seal_dr) begin
+                        if (tx_last_word) begin tx_word<=0; tx<=T_WAIT; end
+                        else tx_word<=tx_word+1'b1;
+                    end
+                    T_WAIT: if (seal_rv) begin
+                        if (seal_acc) tx<=T_HEADER; else tx_failed<=1;
+                    end
+                    T_HEADER: if (tx_ready) tx<=T_BODY;
+                    T_BODY: if (tx_ready) begin
+                        if (tx_last_word) begin
+                            tx_word<=0;
+                            if (tx_base+tx_count==half_words) tx<=T_DONE;
+                            else begin tx_base<=tx_base+tx_count; tx<=T_START; end
+                        end else tx_word<=tx_word+1'b1;
+                    end
+                    default: ;
+                endcase
+                case (rx)
+                    R_HEADER: if (rx_valid && rx_ready) begin
+                        if (rx_data[255:128]!=expected) rx_failed<=1;
+                        else begin rx_word<=0; rx<=R_BODY; end
+                    end
+                    R_BODY: if (open_rv && !open_acc) rx_failed<=1;
+                    else if (rx_valid && rx_ready) begin
+                        if (rx_last_word) begin rx_word<=0; rx<=R_WAIT; end
+                        else rx_word<=rx_word+1'b1;
+                    end
+                    R_WAIT: if (open_rv) begin
+                        if (open_acc) rx<=R_COPY; else rx_failed<=1;
+                    end
+                    R_COPY: begin
+                        if (rx_last_word) begin
+                            rx_word<=0;
+                            if (rx_base+rx_count==half_words) rx<=R_DONE;
+                            else begin rx_base<=rx_base+rx_count; rx<=R_HEADER; end
+                        end else rx_word<=rx_word+1'b1;
+                    end
+                    default: ;
+                endcase
+            end
+        end
+    end
+endmodule

@@ -1,0 +1,38 @@
+{
+  "completed_utc": "2026-10-19T16:40:07.355330+00:00",
+  "elapsed_seconds": 22.904858416179195,
+  "geometry": {
+    "ffn": 12288,
+    "head_dim": 128,
+    "kv_heads": 8,
+    "layers": 36,
+    "positions": 32768,
+    "query_heads": 32,
+    "tied_embeddings": false,
+    "vocab": 151936,
+    "width": 4096
+  },
+  "image_bytes": 8828026880,
+  "image_sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
+  "model_id": "Qwen/Qwen3-8B",
+  "numerical_contract": {
+    "embedding": "source BF16 (untied)",
+    "normalization_weights": "source BF16",
+    "projection_weights": "signed int8, per-row FP32 absmax/127 scale, RNE",
+    "rotary_sha256": "a75ae922ed520915d07b4f2b01dd26a7c8083fbe96a1419b867403cccb7cf3c5"
+  },
+  "numpy": "1.26.4",
+  "passed": true,
+  "qualification": "Image export only; not a hardware result or numerical quality qualification",
+  "schema": "fixed-qwen-export-v1",
+  "source_lock_sha256": "5051c931db7d389d5eb1f7e39abb3d0f6daeca4263a6684331c9133bd82140d3",
+  "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "source_sha256": {
+    "fixed_model_export.py": "dbd15f2b5f0b6a3a30ea61ab6e051aef0742285dc0163d22c2a8a5d32d7eb397",
+    "fixed_model_layout.py": "bb378b3e4c95f39df4618c995ea3bb2917f07d2ffd0172b1719075a3242f8fc1",
+    "model_geometry.py": "f1cc1bf46ded7a51ec628f232bc4f09a88b8eba056136bd8925ca79d02784b46"
+  },
+  "tensor_count": 399,
+  "threads": 8,
+  "torch": "2.10.0"
+}

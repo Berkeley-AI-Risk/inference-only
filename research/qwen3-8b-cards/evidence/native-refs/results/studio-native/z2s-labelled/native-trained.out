@@ -1,0 +1,19 @@
+START=2026-11-30T09:09:12Z
+BOUNDARY edges=299105 words=512 raw=256 root=128 tag=2 responses=3088 live_ids=4 stalls=49 errors=0
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=0 clocks=299105 samples=995903 raw=256 metadata=128 tags=2 replies=3088 peak_ids=4 held_cmd=49 offer=272410 first=295016 words=512 fault=0
+- native-trained_replay.sv:363: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 996ns; walltime 102.146 s; speed 9.750 ns/s
+- Verilator: cpu 98.054 s on 1 threads; allocated 32 MB
+
+BOUNDARY edges=269158 words=0 raw=128 root=64 tag=1 responses=1544 live_ids=4 stalls=25 errors=1
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=1 clocks=269174 samples=846233 raw=128 metadata=64 tags=1 replies=1544 peak_ids=4 held_cmd=25 offer=-1 first=-1 words=0 fault=1
+- native-trained_replay.sv:363: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 846ns; walltime 87.159 s; speed 9.709 ns/s
+- Verilator: cpu 83.089 s on 1 threads; allocated 32 MB
+
+rc=0
+END=2026-11-30T09:14:34Z

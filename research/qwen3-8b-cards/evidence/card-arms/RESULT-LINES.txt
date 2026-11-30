@@ -1,0 +1,217 @@
+# Card-arm result lines of the encrypted 8x8 card simulation (Verilator 5.050, demonstration key).
+# Each block: tree, harness revision, run, the binary hashes, then every line of runner.log that starts
+# with ARM_, BIND_READY, LINK_SETUP, LAYER0_STOP or WEIGHT_KEYS, unedited. Trees: k3-lka1-z2 and the release tree
+# k3-lka1-z2s (one projection_bank file differs). Harness r2 = CLEAR-mid; r3 = fault-zero and kv-zero.
+
+
+== tree k3-lka1-z2, harness r2, run 42343074
+-- binary.sha256
+6fdaa79ef369fba4dc4c45d7c9a17b37efad19264638f1ee7130de8c1d258594  gen-8x8-arms/Vqwen_clocked_serving_group
+52b09d8e44f9eadb9be5687940faa0749cba5fe3f63db7033fab843fb41cc175  gen-8x8/Vqwen_clocked_serving_group
+-- gen-8x8-arms-clear-mid/runner.log
+BIND_READY at 5750192 after 10
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+ARM_TRIGGER clear-mid layer 2 at 6854282 step clock 1104090
+ARM_CLEAR_STATE step clock 1154090 ports_with_bursts 9 bursts 28 record_transactions 0 local_words_die0 1024
+ARM_CLEAR at 6904284 fault_during_clear 0
+WEIGHT_KEYS 128 128 6908517
+WEIGHT_KEYS 64 192 6908664
+WEIGHT_KEYS 32 224 6908820
+WEIGHT_KEYS 16 240 6908988
+WEIGHT_KEYS 8 248 6909169
+WEIGHT_KEYS 4 252 6909365
+WEIGHT_KEYS 2 254 6909576
+WEIGHT_KEYS 1 255 6909806
+ARM_SETTLED at 6924316 last_activity 6904316 last_burst_command 0 last_record_command 0 stale_beats 109 aborted_records 0 fault 0 command_ready 1
+ARM_REBOUND at 6924316
+LINK_SETUP counted from bind at flit 22688 expected 64
+LAYER0_STOP 0 9707 765357 11312 8 8 222298112 3833856
+ARM_RESULT_OK clear-mid ranks 8
+-- gen-8x8-layer0/runner.log
+BIND_READY at 5750192 after 10
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+LAYER0_STOP 0 9707 785443 11312 8 8 222298112 3833856
+
+== tree k3-lka1-z2s, harness r2, run 42343081
+-- binary.sha256
+13562935061eba373fc4670a0e86d9d4f026bfd2ad1dc461c2a59321b0be39e0  gen-8x8-arms/Vqwen_clocked_serving_group
+74c78df75780ec0d0c1b0f0846f72046e0e45b409de9dfb0ed1849c901147b6c  gen-8x8/Vqwen_clocked_serving_group
+-- gen-8x8-arms-clear-mid/runner.log
+BIND_READY at 5750192 after 10
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+ARM_TRIGGER clear-mid layer 2 at 6854282 step clock 1104090
+ARM_CLEAR_STATE step clock 1154090 ports_with_bursts 9 bursts 28 record_transactions 0 local_words_die0 1024
+ARM_CLEAR at 6904284 fault_during_clear 0
+WEIGHT_KEYS 128 128 6908517
+WEIGHT_KEYS 64 192 6908664
+WEIGHT_KEYS 32 224 6908820
+WEIGHT_KEYS 16 240 6908988
+WEIGHT_KEYS 8 248 6909169
+WEIGHT_KEYS 4 252 6909365
+WEIGHT_KEYS 2 254 6909576
+WEIGHT_KEYS 1 255 6909806
+ARM_SETTLED at 6924316 last_activity 6904316 last_burst_command 0 last_record_command 0 stale_beats 109 aborted_records 0 fault 0 command_ready 1
+ARM_REBOUND at 6924316
+LINK_SETUP counted from bind at flit 22688 expected 64
+LAYER0_STOP 0 9707 765357 11312 8 8 222298112 3833856
+ARM_RESULT_OK clear-mid ranks 8
+-- gen-8x8-layer0/runner.log
+BIND_READY at 5750192 after 10
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+LAYER0_STOP 0 9707 785443 11312 8 8 222298112 3833856
+
+== tree k3-lka1-z2, harness r3, run 42351995
+-- binary.sha256
+77a8104bbf84ae1f9951f2ff41829393a24c809853cb8c34aa44081adf1d4d70  gen-8x8-probe-mutant/Vqwen_clocked_serving_group
+6765a41b06c9054006f42797b032c5794c284f36f6f6c5cdd004599de04f0f1b  gen-8x8-probe/Vqwen_clocked_serving_group
+-- gen-8x8-probe-fault-zero/runner.log
+BIND_READY at 5750192 after 10
+ARM_ZERO_VIEWS die 4 vars 88 bytes 12672
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+ARM_TRIGGER fault-zero layer 2 at 6854282 step clock 1104090
+ARM_ZERO_PRE at 6854282 nonzero_vars 88 keyed_ports 8 revoked 0 permit 1
+ARM_DAMAGE_BURST 39 rank 4 bank 7 address 7568359424 accepted 6857069
+ARM_DAMAGE_TAKEN 39 at 6857081
+ARM_FAULT at 6859120 step clock 1108928 after damage 2039
+ARM_SETTLED at 6879148 last_activity 6859148 last_burst_command 0 last_record_command 0 stale_beats 187 aborted_records 0 fault 1 command_ready 0
+ARM_ZERO_OK die 4 checks 1237 window 19772 from 6859376 to 6879148 revoked_checks 0 session_ended_checks 1237 first_session_end_seen 6859376
+ARM_CLEAR at 6879149 fault_during_clear 0
+ARM_REBOUND at 6879159
+ARM_ZERO_RELEASE_WAIT from 6879159 clocks 2
+ARM_ZERO_RELEASED at 6879161 revoked 0 permit 1
+LINK_SETUP counted from bind at flit 22688 expected 64
+WEIGHT_KEYS 168 168 6879161
+WEIGHT_KEYS 85 253 6879162
+WEIGHT_KEYS 2 255 6879163
+LAYER0_STOP 0 9707 779933 11312 8 8 222298112 3833856
+ARM_RESULT_OK fault-zero ranks 8
+-- gen-8x8-probe-kv-zero/runner.log
+BIND_READY at 5750192 after 10
+ARM_ZERO_VIEWS die 4 vars 88 bytes 12672
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+ARM_TRIGGER kv-zero layer 2 at 6854282 step clock 1104090
+ARM_ZERO_PRE at 6854282 nonzero_vars 88 keyed_ports 8 revoked 0 permit 1
+ARM_DAMAGE_TAKEN kv die 4 address 8657043456 at 6948372
+ARM_FAULT at 6948407 step clock 1198215 after damage 35
+ARM_SETTLED at 6968407 last_activity 6948407 last_burst_command 0 last_record_command 0 stale_beats 0 aborted_records 0 fault 1 command_ready 0
+ARM_ZERO_OK die 4 checks 1235 window 19744 from 6948663 to 6968407 revoked_checks 0 session_ended_checks 1235 first_session_end_seen 6948672
+ARM_CLEAR at 6968408 fault_during_clear 0
+ARM_REBOUND at 6968418
+ARM_ZERO_RELEASE_WAIT from 6968418 clocks 1
+ARM_ZERO_RELEASED at 6968419 revoked 0 permit 1
+LINK_SETUP counted from bind at flit 22820 expected 64
+WEIGHT_KEYS 112 112 6968420
+WEIGHT_KEYS 142 254 6968421
+WEIGHT_KEYS 1 255 6968422
+LAYER0_STOP 0 9707 779999 11312 8 8 222298112 3833856
+ARM_RESULT_OK kv-zero ranks 8
+
+== tree k3-lka1-z2s, harness r3, run 42351997
+-- binary.sha256
+753ec8bd6897db354aa3d13bd32ec5e47f50911a8da95c9d1b8cb3dc5cfaf5a9  gen-8x8-probe-mutant/Vqwen_clocked_serving_group
+e9a57b807d3aa84d0fa0feea316fa3805bf6210cabf0eb19ec87000892737d62  gen-8x8-probe/Vqwen_clocked_serving_group
+-- gen-8x8-probe-fault-zero/runner.log
+BIND_READY at 5750192 after 10
+ARM_ZERO_VIEWS die 4 vars 88 bytes 12672
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+ARM_TRIGGER fault-zero layer 2 at 6854282 step clock 1104090
+ARM_ZERO_PRE at 6854282 nonzero_vars 88 keyed_ports 8 revoked 0 permit 1
+ARM_DAMAGE_BURST 39 rank 4 bank 7 address 7568359424 accepted 6857069
+ARM_DAMAGE_TAKEN 39 at 6857081
+ARM_FAULT at 6859120 step clock 1108928 after damage 2039
+ARM_SETTLED at 6879148 last_activity 6859148 last_burst_command 0 last_record_command 0 stale_beats 187 aborted_records 0 fault 1 command_ready 0
+ARM_ZERO_OK die 4 checks 1237 window 19772 from 6859376 to 6879148 revoked_checks 0 session_ended_checks 1237 first_session_end_seen 6859376
+ARM_CLEAR at 6879149 fault_during_clear 0
+ARM_REBOUND at 6879159
+ARM_ZERO_RELEASE_WAIT from 6879159 clocks 2
+ARM_ZERO_RELEASED at 6879161 revoked 0 permit 1
+LINK_SETUP counted from bind at flit 22688 expected 64
+WEIGHT_KEYS 168 168 6879161
+WEIGHT_KEYS 85 253 6879162
+WEIGHT_KEYS 2 255 6879163
+LAYER0_STOP 0 9707 779933 11312 8 8 222298112 3833856
+ARM_RESULT_OK fault-zero ranks 8
+-- gen-8x8-probe-kv-zero/runner.log
+BIND_READY at 5750192 after 10
+ARM_ZERO_VIEWS die 4 vars 88 bytes 12672
+LINK_SETUP counted from bind at flit 0 expected 64
+WEIGHT_KEYS 128 128 5754415
+WEIGHT_KEYS 64 192 5754561
+WEIGHT_KEYS 32 224 5754717
+WEIGHT_KEYS 16 240 5754885
+WEIGHT_KEYS 8 248 5755065
+WEIGHT_KEYS 4 252 5755262
+WEIGHT_KEYS 2 254 5755473
+WEIGHT_KEYS 1 255 5755703
+ARM_TRIGGER kv-zero layer 2 at 6854282 step clock 1104090
+ARM_ZERO_PRE at 6854282 nonzero_vars 88 keyed_ports 8 revoked 0 permit 1
+ARM_DAMAGE_TAKEN kv die 4 address 8657043456 at 6948372
+ARM_FAULT at 6948407 step clock 1198215 after damage 35
+ARM_SETTLED at 6968407 last_activity 6948407 last_burst_command 0 last_record_command 0 stale_beats 0 aborted_records 0 fault 1 command_ready 0
+ARM_ZERO_OK die 4 checks 1235 window 19744 from 6948663 to 6968407 revoked_checks 0 session_ended_checks 1235 first_session_end_seen 6948672
+ARM_CLEAR at 6968408 fault_during_clear 0
+ARM_REBOUND at 6968418
+ARM_ZERO_RELEASE_WAIT from 6968418 clocks 1
+ARM_ZERO_RELEASED at 6968419 revoked 0 permit 1
+LINK_SETUP counted from bind at flit 22820 expected 64
+WEIGHT_KEYS 112 112 6968420
+WEIGHT_KEYS 142 254 6968421
+WEIGHT_KEYS 1 255 6968422
+LAYER0_STOP 0 9707 779999 11312 8 8 222298112 3833856
+ARM_RESULT_OK kv-zero ranks 8

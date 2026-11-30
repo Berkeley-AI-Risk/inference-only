@@ -290,20 +290,22 @@ class CommonSpeedTests(unittest.TestCase):
         actual = [part.split(bench.END, 1)[0].strip() for part in text.split(bench.START)[1:]]
         self.assertEqual(actual, tables)
         for table in tables:
+            self.assertIn('| Cached tokens/s | Cached tokens/s/MHz |', table)
             for row in table.splitlines()[4:]:
                 release_cell = row.split('|')[-2].strip()
                 self.assertRegex(release_cell, r'^\[(Runnable (?:release|prototype|token-ID demonstration)|Board measured)\]\(')
                 destination = release_cell.split('](', 1)[1].split(')', 1)[0]
                 self.assertTrue((ROOT / destination.split('#', 1)[0]).is_file(), destination)
         self.assertIn('Release or evidence', tables[1])
-        self.assertIn('| On-chip scratch RAM | 50 | 9.1 | [Runnable release]', tables[1])
-        self.assertIn('| Authenticated in external DDR (all five layers) | 50 | 10.7 | [Runnable release]', tables[1])
+        self.assertIn('| On-chip scratch RAM | 50 | 9.08 | 0.182 | [Runnable release]', tables[1])
+        self.assertIn('| Authenticated in external DDR (all five layers) | 50 | 10.71 | 0.214 | [Runnable release]', tables[1])
         self.assertIn('[Held control]', tables[1])
-        self.assertIn('| F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.0 |', tables[0])
+        self.assertIn('| F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.05 | 0.282 |', tables[0])
         self.assertIn('| F-AWIC, protected K/V and seeded sampling (temperature 1) | '
-                      'Authenticated in external DDR | 25 | 7.0 |', tables[0])
+                      'Authenticated in external DDR | 25 | 7.03 | 0.281 |', tables[0])
         self.assertIn('| AWS F2 | S-AWIC, signed updates and periodic reauthorization | '
-                      'Protected K/V | 75 | 10.8 | [Board measured]', tables[0])
+                      'Protected K/V | 75 | 10.83 | 0.144 | [Board measured]', tables[0])
+        self.assertIn('| 100 | 1.12 | 0.0112 |', tables[3])
 
     def test_f2_utc_rate_and_invalid_reply_evidence(self):
         selection = json.loads((ROOT / bench.SELECTION).read_text())

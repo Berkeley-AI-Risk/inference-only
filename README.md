@@ -13,6 +13,12 @@ matching a model commitment fixed in hardware. **Signed-Update AWICs (S-AWICs)**
 permit new model commitments authorized by signatures from designated
 signing authorities.
 
+**[Qwen3-8B multi-die card guide](research/qwen3-8b-cards/README.md) (preview).** The two cards use the
+same die design. One has eight dies with eight memory banks per die. The other has sixteen dies with
+four banks per die. Both encrypt weight pages in external memory, inference data sent between dies,
+and off-die attention-cache records. The guide reports simulation results and an FPGA timing fit.
+Full-card hardware tests are pending.
+
 The FPGA demonstrations implement AWICs and run four pretrained models.
 SimpleStories-V2-5M and the TLM26 mixture-of-experts model run on a Sipeed
 Tang Mega 138K board. SimpleStories-V2-5M also runs on Amazon EC2 F2 FPGA
@@ -33,9 +39,7 @@ focuses on the original board-tested F-AWIC that authenticates its model weights
 its external cache of attention keys and values (K/V). It asks what useful
 training computation someone could obtain through ordinary tokens, access to
 external memory, or access to internal arithmetic. The physical-owner bound
-remains open. The [scaling proposal](docs/PROPOSED-REUSABLE-AWIC.md)
-shows how identical dies could share a larger model and links to a one-rank and
-two-rank SimpleStories simulation.
+remains open.
 
 <a href="docs/figures/ic-taxonomy.svg?v=179d8d2b038c#gh-light-mode-only"><img src="docs/figures/ic-taxonomy.svg?v=179d8d2b038c#gh-light-mode-only" alt="AI chips branch to inference-only chips on the left and training-capable chips on the right. Inference-only chips include AWICs, HWICs, and other possible designs. AWICs branch to F-AWICs and S-AWICs." width="680"></a>
 <a href="docs/figures/ic-taxonomy-dark.svg?v=0177e969c59c#gh-dark-mode-only"><img src="docs/figures/ic-taxonomy-dark.svg?v=0177e969c59c#gh-dark-mode-only" alt="AI chips branch to inference-only chips on the left and training-capable chips on the right. Inference-only chips include AWICs, HWICs, and other possible designs. AWICs branch to F-AWICs and S-AWICs." width="680"></a>
@@ -86,7 +90,8 @@ Protected K/V means the chip verifies external cached keys and values before att
 
 Cached tokens/s measures single-stream generation between token replies on the
 local control host. “Inference core” is the configured decoder clock of
-the benchmarked FPGA image. [Benchmark protocol](docs/benchmarks/FPGA-SPEED-BENCHMARK.md) · [Full results](benchmarks/fpga-speed/results.json)
+the benchmarked FPGA image. Cached tokens/s/MHz divides the unrounded board rate by that
+core clock in MHz. [Benchmark protocol](docs/benchmarks/FPGA-SPEED-BENCHMARK.md) · [Full results](benchmarks/fpga-speed/results.json)
 
 <a id="simplestories-v2-5m-on-tang-mega-138k"></a>
 <a id="simplestories-v2-5m-on-aws-f2"></a>
@@ -95,16 +100,16 @@ the benchmarked FPGA image. [Benchmark protocol](docs/benchmarks/FPGA-SPEED-BENC
 
 ### SimpleStories-V2-5M
 
-| Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Release or evidence |
-| --- | --- | --- | ---: | ---: | --- |
-| Tang Mega 138K | F-AWIC, baseline | Unverified external DDR | 25 | 10.0 | [Runnable release](demos/simplestories-v2-5m/PROGRAMMING.md) |
-| Tang Mega 138K | F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.0 | [Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) |
-| Tang Mega 138K | F-AWIC, encrypted weights and protected K/V | Authenticated and encrypted in external DDR | 25 | 6.0 | [Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys |
-| Tang Mega 138K | F-AWIC, seeded sampling (temperature 1) | Unverified external DDR | 25 | 9.9 | [Runnable release](demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md#load-and-check-the-seeded-image) |
-| Tang Mega 138K | F-AWIC, protected K/V and seeded sampling (temperature 1) | Authenticated in external DDR | 25 | 7.0 | [Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) |
-| Tang Mega 138K | S-AWIC, signed updates | Unverified external DDR | 25 | 10.1 | [Runnable release](demos/simplestories-v2-5m/variants/signed-update/tang/README.md) · public demonstration keys |
-| Tang Mega 138K | S-AWIC, periodic reauthorization | Unverified external DDR | 25 | 7.6 | [Runnable token-ID demonstration](demos/simplestories-v2-5m/variants/home-authorization/INSTALL.md) · public demonstration keys |
-| AWS F2 | S-AWIC, signed updates and periodic reauthorization | Protected K/V | 75 | 10.8 | [Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image |
+| Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Tang Mega 138K | F-AWIC, baseline | Unverified external DDR | 25 | 10.04 | 0.402 | [Runnable release](demos/simplestories-v2-5m/PROGRAMMING.md) |
+| Tang Mega 138K | F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.05 | 0.282 | [Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) |
+| Tang Mega 138K | F-AWIC, encrypted weights and protected K/V | Authenticated and encrypted in external DDR | 25 | 6.04 | 0.241 | [Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys |
+| Tang Mega 138K | F-AWIC, seeded sampling (temperature 1) | Unverified external DDR | 25 | 9.93 | 0.397 | [Runnable release](demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md#load-and-check-the-seeded-image) |
+| Tang Mega 138K | F-AWIC, protected K/V and seeded sampling (temperature 1) | Authenticated in external DDR | 25 | 7.03 | 0.281 | [Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) |
+| Tang Mega 138K | S-AWIC, signed updates | Unverified external DDR | 25 | 10.10 | 0.404 | [Runnable release](demos/simplestories-v2-5m/variants/signed-update/tang/README.md) · public demonstration keys |
+| Tang Mega 138K | S-AWIC, periodic reauthorization | Unverified external DDR | 25 | 7.64 | 0.306 | [Runnable token-ID demonstration](demos/simplestories-v2-5m/variants/home-authorization/INSTALL.md) · public demonstration keys |
+| AWS F2 | S-AWIC, signed updates and periodic reauthorization | Protected K/V | 75 | 10.83 | 0.144 | [Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -123,10 +128,10 @@ timestamps. [F2 timing and board evidence](evidence/simplestories-combined-sawic
 
 ### TLM26 (top-2-of-8 MoE) on Tang Mega 138K
 
-| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Release or evidence |
-| --- | --- | ---: | ---: | --- |
-| F-AWIC, overlapped schedule | On-chip scratch RAM | 50 | 9.1 | [Runnable release](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) |
-| F-AWIC, protected K/V | Authenticated in external DDR (all five layers) | 50 | 10.7 | [Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Held control](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) |
+| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
+| --- | --- | ---: | ---: | ---: | --- |
+| F-AWIC, overlapped schedule | On-chip scratch RAM | 50 | 9.08 | 0.182 | [Runnable release](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) |
+| F-AWIC, protected K/V | Authenticated in external DDR (all five layers) | 50 | 10.71 | 0.214 | [Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Held control](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -138,10 +143,10 @@ Both TLM26 rows use validated generation-loop replies. The five-layer release om
 
 ### Qwen3-1.7B on AWS F2
 
-| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Release |
-| --- | --- | ---: | ---: | --- |
-| F-AWIC | Unverified external K/V | 100 | 9.0 | [Runnable release](demos/qwen3-1.7b/INSTALL.md) · public AWS FPGA image |
-| F-AWIC, protected K/V | Authenticated external K/V | 100 | 7.2 | [Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image |
+| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release |
+| --- | --- | ---: | ---: | ---: | --- |
+| F-AWIC | Unverified external K/V | 100 | 9.01 | 0.0901 | [Runnable release](demos/qwen3-1.7b/INSTALL.md) · public AWS FPGA image |
+| F-AWIC, protected K/V | Authenticated external K/V | 100 | 7.19 | 0.0719 | [Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -152,9 +157,9 @@ checks authenticated retained K/V and the operands used by the model.
 
 ### Qwen3-8B on AWS F2
 
-| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Release |
-| --- | --- | ---: | ---: | --- |
-| F-AWIC | Unverified external K/V | 100 | 1.1 | [Runnable prototype](demos/qwen3-8b/INSTALL.md) · speed optimization in progress · public AWS FPGA image |
+| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release |
+| --- | --- | ---: | ---: | ---: | --- |
+| F-AWIC | Unverified external K/V | 100 | 1.12 | 0.0112 | [Runnable release](demos/qwen3-8b/INSTALL.md) · public AWS FPGA image |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -162,6 +167,66 @@ The image returns a cached token in 0.89 seconds on average. Its fixed schedule 
 
 A separate [component simulation](demos/qwen3-8b/variants/protected-kv-simulation/README.md)
 exercises protected K/V.
+
+The [multi-die cards below](#qwen3-8b-on-multi-die-encrypted-cards-preview) run the same fixed model on
+many identical dies.
+
+### Qwen3-8B on multi-die encrypted cards (preview)
+
+The [Qwen3-8B card guide](research/qwen3-8b-cards/README.md) describes two complete cards at the
+register-transfer level (RTL). The cycle-accurate designs use the same model, numerics and token
+interface as the single-FPGA design above. One goal is to generate
+each token faster than the single-FPGA design by reading separate memory banks and computing different
+parts of each layer in parallel. Using identical dies also gives the design a path to larger models.
+The host supplies input token IDs and receives output token IDs.
+Edward C. King provided helpful advice about this multi-die approach.
+
+#### Multi-die performance
+
+| Card configuration | First layer (simulated clocks) | Dependent token (simulated clocks) | Simulated tokens/s/MHz | Measured board tokens/s |
+| --- | ---: | ---: | ---: | ---: |
+| 8 dies × 8 banks per die | 785,443 | Pending | Pending | Unmeasured |
+| 16 dies × 4 banks per die | 789,347 | Pending | Pending | Unmeasured |
+
+The first-layer counts start at `STEP` for input token 9707. Both simulations count card management clocks.
+The normalized rate uses one million divided by the clocks for a complete dependent token. The FPGA
+tables above use the configured inference-core clock. [First-layer timing](research/qwen3-8b-cards/README.md#first-layer-timing)
+
+<a href="docs/figures/qwen3-8b-cards.svg#gh-light-mode-only"><img src="docs/figures/qwen3-8b-cards.svg#gh-light-mode-only" alt="Two proposed Qwen3-8B cards from one die source: eight dies with eight memory banks each, and sixteen dies with four banks each, joined in a ring by encrypted links. Memory holds sealed weight pages and encrypted K/V records." width="800"></a>
+<a href="docs/figures/qwen3-8b-cards-dark.svg#gh-dark-mode-only"><img src="docs/figures/qwen3-8b-cards-dark.svg#gh-dark-mode-only" alt="Two proposed Qwen3-8B cards from one die source: eight dies with eight memory banks each, and sixteen dies with four banks each, joined in a ring by encrypted links. Memory holds sealed weight pages and encrypted K/V records." width="800"></a>
+
+Both cards use the same die source with different die and bank counts. For FPGA testing, the eight-bank die
+is split across two FPGAs of an AWS `f2.12xlarge`. The four-bank die targets one FPGA.
+
+**Design.** Both cards are **F-AWICs with periodic reauthorization**. The Qwen3-8B model commitment is
+fixed in hardware. Each die needs a current signed grant to run that model. If any grant expires,
+inference stops until permission is renewed. The multi-die S-AWIC (in development) would also allow signatures to authorize
+a new model commitment.
+Each die holds a share of every layer: a slice of each weight matrix, one of the eight
+key/value heads and its part of the attention cache. The dies pass partial results around a ring.
+Weights are sealed in memory with AES-256-GCM and are checked against roots built into the die. The
+links between dies use AES-256-GCM, with keys from a link-key agreement the dies run at every bind.
+The attention cache leaves the die only as authenticated, encrypted records. CLEAR, reset, loss of
+permission and any detected fault wipe the die's keys and working state.
+A version of the die that reads its model's dimensions from an approved model description, so one
+die design can serve other dense transformer models of similar size, is in progress. In simulation, it
+reproduces the card's first-layer Qwen3-8B result and matches the reference on the first layer of
+Mistral-7B.
+
+**Shown so far (simulation and a fit, not hardware):**
+- In simulation, the eight-bank die split into its two FPGA halves reproduces the unsplit die's
+  output pins byte for byte on three replays.
+- The complete eight-die card, simulated cycle by cycle, recovers correctly from CLEAR during a token,
+  a damaged weight and a damaged attention record.
+- The cost of attention grows by 2,448 die clocks per token for each earlier position, measured on the
+  K/V unit. Figures at long context are extrapolated from that.
+- A ProVerif model of the link-key agreement holds.
+- One half of the eight-bank die meets timing on the FPGA.
+
+**Pending:** the full-card token runs and reruns, the whole-die erasure check, and the two-FPGA run on AWS.
+The card guide tracks the remaining release checks for each configuration. The full release is on hold,
+and this preview includes no loadable FPGA image. Physical attacks and the provisioning of real keys are
+out of scope. On the FPGA, the host holds every key.
 
 ### Model guides
 
@@ -181,9 +246,11 @@ physical-security certification.
 - **[Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md):** the billion-parameter
   hardware result, measured prompt/decode speeds, frozen-model boundary,
   installation, browser app, hardware sources and numerical reference.
-- **[Qwen3-8B / AWS F2 guide](demos/qwen3-8b/README.md):** the eight-billion-parameter
-  prototype, measured prompt/decode speeds, installation with a token-ID client,
+- **[Qwen3-8B / AWS F2 guide](demos/qwen3-8b/README.md):** the single-FPGA release,
+  measured prompt/decode speeds, installation with a token-ID client,
   hardware sources and numerical reference. A browser app is not yet included.
+- **[Qwen3-8B / encrypted multi-die cards](research/qwen3-8b-cards/README.md)** (design preview)
+  covers both card configurations, which data the dies encrypt, and the simulation and FPGA timing results.
 
 <img src="demos/simplestories-v2-5m/fpga.jpeg" alt="The Tang Mega 138K board used for the SimpleStories inference-only demonstration, connected by USB." width="720">
 
@@ -233,9 +300,9 @@ physical possession of each chip could obtain remains open.
 
 ### Optional periodic reauthorization
 
-An S-AWIC can require **periodic reauthorization**: model-specific approval
-from a remote authority at startup and periodically during operation.
-Authorities can withdraw approval for old weights and authorize a signed
+Both F-AWICs and S-AWICs can require **periodic reauthorization**. A remote authority grants
+permission to run a particular model at startup and renews that permission during operation.
+On an S-AWIC, authorities can also withdraw approval for old weights and authorize a signed
 replacement, supporting patches and fine-tunes within the fixed architecture.
 
 The deployment host installs the replacement. The chip verifies its signatures
@@ -312,12 +379,9 @@ HWIC simulation results and the FPGA measurements above have separate scopes.
 ## AI design experiment and attribution
 
 A secondary goal is an experiment in AI capabilities in chip design.
-**GPT 5.6 Sol, GPT 6 Astra, and GPT 6.1 Sol** developed the model datapaths,
-controllers, integration, verification and host tools, and documentation under
-the project owner's direction. The TLM26 fixed decoder, authenticated-page
-integration, UART/boot controller and board port were developed in this work;
-**Fable** supplied its SHA-256 compressor. Incorporated review feedback came
-from **Fable 5.1 and Opus 5.5**.
+**GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol, GPT 6.2 Astra, Claude Opus 5.5, Claude Fable 5.1,
+and Claude Fable 5.2** developed the model datapaths, controllers, integration, verification and
+host tools, and documentation under the project owner's direction.
 
 Hardware is primarily SystemVerilog/Verilog; numerical references and tests
 use Python and C++; host software uses Python and C++; implementation flows

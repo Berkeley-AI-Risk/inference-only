@@ -479,20 +479,24 @@ def model_tables(result):
         board_header = ' Platform |' if multiple_platforms else ''
         board_rule = ' --- |' if multiple_platforms else ''
         lines = [f'### {heading}', '',
-                 f'|{board_header} Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | {links} |',
-                 f'|{board_rule} --- | --- | ---: | ---: | --- |']
+                 f'|{board_header} Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | {links} |',
+                 f'|{board_rule} --- | --- | ---: | ---: | ---: | --- |']
         for row_id, label, older_cache in group:
             row = rows[row_id]
             cache = row.get('attention_cache', older_cache)
             need(cache, 'Missing K/V description for ' + row_id)
-            speed = f"{row['rate']['cached_tokens_per_second']:.1f}" if row['complete'] else '—'
             clock = inference_clock_mhz(row)
+            speed = per_mhz = '—'
+            if row['complete']:
+                rate = row['rate']['cached_tokens_per_second']
+                speed = f'{rate:.2f}'
+                per_mhz = f'{rate / clock:.3g}'
             status = row['package_status'].replace('; ', ' · ')
             board_cell = ''
             if multiple_platforms:
                 platform = 'AWS F2' if row_id == COMBINED_F2 else 'Tang Mega 138K'
                 board_cell = f' {platform} |'
-            lines.append(f'|{board_cell} {label} | {cache} | {clock:g} | {speed} | {status} |')
+            lines.append(f'|{board_cell} {label} | {cache} | {clock:g} | {speed} | {per_mhz} | {status} |')
         tables.append('\n'.join(lines))
     return tables
 

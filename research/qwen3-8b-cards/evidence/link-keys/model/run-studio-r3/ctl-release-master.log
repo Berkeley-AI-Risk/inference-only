@@ -1,0 +1,113 @@
+Process 0 (that is, the initial process):
+{1}new master: key;
+(
+    {2}let b: bitstring = boot1 in
+    {3}let mk: key = master in
+    {4}let act: bitstring = act1 in
+    {5}in(net, (gen: bitstring,job: bitstring));
+    {6}let kx: key = linkkey(kdf_expand(mk,lF2R),gen) in
+    {7}event SealF(b,kx,job);
+    {8}out(net, aead(act,kx,job,lab))
+) | (
+    {9}phase 1;
+    {10}let b_1: bitstring = boot2 in
+    {11}let mk_1: key = master in
+    {12}let act_1: bitstring = act2 in
+    {13}in(net, (gen_1: bitstring,job_1: bitstring));
+    {14}let kx_1: key = linkkey(kdf_expand(mk_1,lF2R),gen_1) in
+    {15}event SealF(b_1,kx_1,job_1);
+    {16}out(net, aead(act_1,kx_1,job_1,lab))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new master: key;
+(
+    {5}in(net, (gen: bitstring,job: bitstring));
+    {3}let mk: key = master in
+    {6}let kx: key = linkkey(kdf_expand(mk,lF2R),gen) in
+    {2}let b: bitstring = boot1 in
+    {7}event SealF(b,kx,job);
+    {4}let act: bitstring = act1 in
+    {8}out(net, aead(act,kx,job,lab))
+) | (
+    {9}phase 1;
+    {13}in(net, (gen_1: bitstring,job_1: bitstring));
+    {11}let mk_1: key = master in
+    {14}let kx_1: key = linkkey(kdf_expand(mk_1,lF2R),gen_1) in
+    {10}let b_1: bitstring = boot2 in
+    {15}event SealF(b_1,kx_1,job_1);
+    {12}let act_1: bitstring = act2 in
+    {16}out(net, aead(act_1,kx_1,job_1,lab))
+)
+
+-- Query event(SealF(b1,k,j)) && event(SealF(b2,k,j)) ==> b1 = b2 in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(SealF(b1,k,j)) && event(SealF(b2,k,j)) ==> b1 = b2
+goal reachable: attacker_bitstring_p1(gen_2) && attacker_bitstring_p1(j) && attacker_bitstring(gen_2) && attacker_bitstring(j) -> event(SealF(boot2[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j)) && event(SealF(boot1[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j))
+
+Derivation:
+
+1. We assume as hypothesis that
+attacker_bitstring(j).
+
+2. We assume as hypothesis that
+attacker_bitstring(gen_2).
+
+3. By 2, the attacker may know gen_2.
+By 1, the attacker may know j.
+Using the function bitstring-bitstring-tuple the attacker may obtain (gen_2,j).
+attacker_bitstring((gen_2,j)).
+
+4. The message (gen_2,j) that the attacker may have by 3 may be received at input {5}.
+So event SealF(boot1[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j) may be executed at {7}.
+event(SealF(boot1[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j)).
+
+5. We assume as hypothesis that
+attacker_bitstring_p1(j).
+
+6. We assume as hypothesis that
+attacker_bitstring_p1(gen_2).
+
+7. By 6, the attacker may know gen_2 in phase 1.
+By 5, the attacker may know j in phase 1.
+Using the function bitstring-bitstring-tuple the attacker may obtain (gen_2,j) in phase 1.
+attacker_bitstring_p1((gen_2,j)).
+
+8. The message (gen_2,j) that the attacker may have in phase 1 by 7 may be received at input {13}.
+So event SealF(boot2[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j) may be executed at {15}.
+event(SealF(boot2[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j)).
+
+9. By 8, event(SealF(boot2[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j)).
+By 4, event(SealF(boot1[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j)).
+The goals are reached, combined in the following fact:
+event(SealF(boot2[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j)) && event(SealF(boot1[],linkkey(kdf_expand(master[],lF2R[]),gen_2),j)).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new master: key creating master_1 at {1}
+
+in(net, (a,a_1)) at {5}
+
+event SealF(boot1,linkkey(kdf_expand(master_1,lF2R),a),a_1) at {7} (goal)
+
+out(net, ~M) with ~M = aead(act1,linkkey(kdf_expand(master_1,lF2R),a),a_1,lab) at {8}
+
+in(net, (a,a_1)) at {13}
+
+event SealF(boot2,linkkey(kdf_expand(master_1,lF2R),a),a_1) at {15} (goal)
+
+The event SealF(boot2,linkkey(kdf_expand(master_1,lF2R),a),a_1) is executed at {15}.
+The event SealF(boot1,linkkey(kdf_expand(master_1,lF2R),a),a_1) is executed at {7}.
+A trace has been found.
+RESULT event(SealF(b1,k,j)) && event(SealF(b2,k,j)) ==> b1 = b2 is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(SealF(b1,k,j)) && event(SealF(b2,k,j)) ==> b1 = b2 is false.
+
+--------------------------------------------------------------
+

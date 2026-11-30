@@ -1,0 +1,560 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new sA: exponent;
+{2}new sB: exponent;
+{3}new pskAB: key;
+{4}out(net, (exp(g,sA),exp(g,sB)));
+(
+    {5}let s: exponent = sA in
+    {6}let Speer: group = exp(g,sB) in
+    {7}let psk: key = pskAB in
+    {8}new n: bitstring;
+    {9}new e: exponent;
+    {10}let E: group = exp(g,e) in
+    {11}out(net, (hello,roleF,idA,n,E));
+    {12}in(net, (=hello,=roleR,=idB,nR: bitstring,ER: group));
+    {13}let t: bitstring = (idA,n,E,idB,nR,ER,exp(g,s),Speer) in
+    {14}let prk: key = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+    {15}let kf: key = kdf_expand(prk,lF2R) in
+    {16}let kc: key = kdf_expand(prk,lconf) in
+    {17}out(net, mac(kc,lconfF));
+    {18}in(net, =mac(kc,lconfR));
+    {19}event KeyedF(kf);
+    {20}out(net, e);
+    {21}out(net, aead(activation,kf,j0,t))
+) | (
+    {22}let s_1: exponent = sB in
+    {23}let Speer_1: group = exp(g,sA) in
+    {24}let psk_1: key = pskAB in
+    {25}new n_1: bitstring;
+    {26}new e_1: exponent;
+    {27}let E_1: group = exp(g,e_1) in
+    {28}out(net, (hello,roleR,idB,n_1,E_1));
+    {29}in(net, (=hello,=roleF,=idA,nF: bitstring,EF: group));
+    {30}let t_1: bitstring = (idA,nF,EF,idB,n_1,E_1,Speer_1,exp(g,s_1)) in
+    {31}let prk_1: key = extract(psk_1,exp(EF,e_1),exp(EF,s_1),exp(Speer_1,e_1),t_1) in
+    {32}let kc_1: key = kdf_expand(prk_1,lconf) in
+    {33}out(net, mac(kc_1,lconfR));
+    {34}in(net, =mac(kc_1,lconfF));
+    {35}out(net, e_1)
+) | (
+    {36}phase 1;
+    {37}out(net, (sA,sB,pskAB))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new sA: exponent;
+{2}new sB: exponent;
+{3}new pskAB: key;
+{4}out(net, (exp(g,sA),exp(g,sB)));
+(
+    {8}new n: bitstring;
+    {9}new e: exponent;
+    {10}let E: group = exp(g,e) in
+    {11}out(net, (hello,roleF,idA,n,E));
+    {12}in(net, (=hello,=roleR,=idB,nR: bitstring,ER: group));
+    {6}let Speer: group = exp(g,sB) in
+    {5}let s: exponent = sA in
+    {13}let t: bitstring = (idA,n,E,idB,nR,ER,exp(g,s),Speer) in
+    {7}let psk: key = pskAB in
+    {14}let prk: key = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+    {16}let kc: key = kdf_expand(prk,lconf) in
+    {17}out(net, mac(kc,lconfF));
+    {18}in(net, =mac(kc,lconfR));
+    {15}let kf: key = kdf_expand(prk,lF2R) in
+    {19}event KeyedF(kf);
+    {20}out(net, e);
+    {21}out(net, aead(activation,kf,j0,t))
+) | (
+    {25}new n_1: bitstring;
+    {26}new e_1: exponent;
+    {27}let E_1: group = exp(g,e_1) in
+    {28}out(net, (hello,roleR,idB,n_1,E_1));
+    {29}in(net, (=hello,=roleF,=idA,nF: bitstring,EF: group));
+    {23}let Speer_1: group = exp(g,sA) in
+    {22}let s_1: exponent = sB in
+    {30}let t_1: bitstring = (idA,nF,EF,idB,n_1,E_1,Speer_1,exp(g,s_1)) in
+    {24}let psk_1: key = pskAB in
+    {31}let prk_1: key = extract(psk_1,exp(EF,e_1),exp(EF,s_1),exp(Speer_1,e_1),t_1) in
+    {32}let kc_1: key = kdf_expand(prk_1,lconf) in
+    {33}out(net, mac(kc_1,lconfR));
+    {34}in(net, =mac(kc_1,lconfF));
+    {35}out(net, e_1)
+) | (
+    {36}phase 1;
+    {37}out(net, (sA,sB,pskAB))
+)
+
+-- Query not attacker_bitstring_p1(activation[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (100 with conclusion selected). Queue: 91 rules.
+400 rules inserted. Base: 279 rules (154 with conclusion selected). Queue: 44 rules.
+600 rules inserted. Base: 339 rules (164 with conclusion selected). Queue: 74 rules.
+800 rules inserted. Base: 467 rules (164 with conclusion selected). Queue: 27 rules.
+1000 rules inserted. Base: 467 rules (164 with conclusion selected). Queue: 20 rules.
+Starting query not attacker_bitstring_p1(activation[])
+goal reachable: attacker_bitstring_p1(activation[])
+
+Derivation:
+
+1. The message (sA[],sB[],pskAB[]) may be sent to the attacker in phase 1 at output {37}.
+attacker_bitstring_p1((sA[],sB[],pskAB[])).
+
+2. By 1, the attacker may know (sA[],sB[],pskAB[]) in phase 1.
+Using the function 2-proj-exponent-exponent-key-tuple the attacker may obtain sB[] in phase 1.
+attacker_exponent_p1(sB[]).
+
+3. Using the function g the attacker may obtain g in phase 1.
+attacker_group_p1(g).
+
+4. By 3, the attacker may know g in phase 1.
+By 2, the attacker may know sB[] in phase 1.
+Using the function exp the attacker may obtain exp(g,sB[]) in phase 1.
+attacker_group_p1(exp(g,sB[])).
+
+5. By 1, the attacker may know (sA[],sB[],pskAB[]) in phase 1.
+Using the function 1-proj-exponent-exponent-key-tuple the attacker may obtain sA[] in phase 1.
+attacker_exponent_p1(sA[]).
+
+6. By 3, the attacker may know g in phase 1.
+By 5, the attacker may know sA[] in phase 1.
+Using the function exp the attacker may obtain exp(g,sA[]) in phase 1.
+attacker_group_p1(exp(g,sA[])).
+
+7. The message (hello[],roleR[],idB[],n_1[],exp(g,e_1[])) may be sent to the attacker at output {28}.
+attacker_bitstring((hello[],roleR[],idB[],n_1[],exp(g,e_1[]))).
+
+8. By 7, the attacker may know (hello[],roleR[],idB[],n_1[],exp(g,e_1[])).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_1[]).
+attacker_group(exp(g,e_1[])).
+
+9. By 8, the attacker may know exp(g,e_1[]).
+So the attacker may know exp(g,e_1[]) in phase 1.
+attacker_group_p1(exp(g,e_1[])).
+
+10. By 7, the attacker may know (hello[],roleR[],idB[],n_1[],exp(g,e_1[])).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_1[].
+attacker_bitstring(n_1[]).
+
+11. By 10, the attacker may know n_1[].
+So the attacker may know n_1[] in phase 1.
+attacker_bitstring_p1(n_1[]).
+
+12. The attacker initially knows idB[] in phase 1.
+attacker_bitstring_p1(idB[]).
+
+13. The message (hello[],roleF[],idA[],n[],exp(g,e[])) may be sent to the attacker at output {11}.
+attacker_bitstring((hello[],roleF[],idA[],n[],exp(g,e[]))).
+
+14. By 13, the attacker may know (hello[],roleF[],idA[],n[],exp(g,e[])).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e[]).
+attacker_group(exp(g,e[])).
+
+15. By 13, the attacker may know (hello[],roleF[],idA[],n[],exp(g,e[])).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n[].
+attacker_bitstring(n[]).
+
+16. The attacker initially knows idA[].
+attacker_bitstring(idA[]).
+
+17. The attacker initially knows roleF[].
+attacker_bitstring(roleF[]).
+
+18. The attacker initially knows hello[].
+attacker_bitstring(hello[]).
+
+19. By 18, the attacker may know hello[].
+By 17, the attacker may know roleF[].
+By 16, the attacker may know idA[].
+By 15, the attacker may know n[].
+By 14, the attacker may know exp(g,e[]).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleF[],idA[],n[],exp(g,e[])).
+attacker_bitstring((hello[],roleF[],idA[],n[],exp(g,e[]))).
+
+20. The message (hello[],roleF[],idA[],n[],exp(g,e[])) that the attacker may have by 19 may be received at input {29}.
+So the message mac(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) may be sent to the attacker at output {33}.
+attacker_bitstring(mac(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[])).
+
+21. The message (hello[],roleR[],idB[],n_1[],exp(g,e_1[])) that the attacker may have by 7 may be received at input {12}.
+The message mac(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) that the attacker may have by 20 may be received at input {18}.
+So the message e[] may be sent to the attacker at output {20}.
+attacker_exponent(e[]).
+
+22. By 21, the attacker may know e[].
+So the attacker may know e[] in phase 1.
+attacker_exponent_p1(e[]).
+
+23. By 3, the attacker may know g in phase 1.
+By 22, the attacker may know e[] in phase 1.
+Using the function exp the attacker may obtain exp(g,e[]) in phase 1.
+attacker_group_p1(exp(g,e[])).
+
+24. By 15, the attacker may know n[].
+So the attacker may know n[] in phase 1.
+attacker_bitstring_p1(n[]).
+
+25. The attacker initially knows idA[] in phase 1.
+attacker_bitstring_p1(idA[]).
+
+26. By 25, the attacker may know idA[] in phase 1.
+By 24, the attacker may know n[] in phase 1.
+By 23, the attacker may know exp(g,e[]) in phase 1.
+By 12, the attacker may know idB[] in phase 1.
+By 11, the attacker may know n_1[] in phase 1.
+By 9, the attacker may know exp(g,e_1[]) in phase 1.
+By 6, the attacker may know exp(g,sA[]) in phase 1.
+By 4, the attacker may know exp(g,sB[]) in phase 1.
+Using the function bitstring-bitstring-group-bitstring-bitstring-group-group-group-tuple the attacker may obtain (idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])) in phase 1.
+attacker_bitstring_p1((idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))).
+
+27. The attacker initially knows j0[] in phase 1.
+attacker_bitstring_p1(j0[]).
+
+28. The attacker initially knows lF2R[] in phase 1.
+attacker_bitstring_p1(lF2R[]).
+
+29. By 9, the attacker may know exp(g,e_1[]) in phase 1.
+By 5, the attacker may know sA[] in phase 1.
+Using the function exp the attacker may obtain exp(exp(g,e_1[]),sA[]) in phase 1.
+attacker_group_p1(exp(exp(g,e_1[]),sA[])).
+
+30. By 4, the attacker may know exp(g,sB[]) in phase 1.
+By 22, the attacker may know e[] in phase 1.
+Using the function exp the attacker may obtain exp(exp(g,sB[]),e[]) in phase 1.
+attacker_group_p1(exp(exp(g,sB[]),e[])).
+
+31. By 9, the attacker may know exp(g,e_1[]) in phase 1.
+By 22, the attacker may know e[] in phase 1.
+Using the function exp the attacker may obtain exp(exp(g,e_1[]),e[]) in phase 1.
+attacker_group_p1(exp(exp(g,e_1[]),e[])).
+
+32. By 1, the attacker may know (sA[],sB[],pskAB[]) in phase 1.
+Using the function 3-proj-exponent-exponent-key-tuple the attacker may obtain pskAB[] in phase 1.
+attacker_key_p1(pskAB[]).
+
+33. By 32, the attacker may know pskAB[] in phase 1.
+By 31, the attacker may know exp(exp(g,e_1[]),e[]) in phase 1.
+By 30, the attacker may know exp(exp(g,sB[]),e[]) in phase 1.
+By 29, the attacker may know exp(exp(g,e_1[]),sA[]) in phase 1.
+By 26, the attacker may know (idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])) in phase 1.
+Using the function extract the attacker may obtain extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))) in phase 1.
+attacker_key_p1(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])))).
+
+34. By 33, the attacker may know extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))) in phase 1.
+By 28, the attacker may know lF2R[] in phase 1.
+Using the function kdf_expand the attacker may obtain kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]) in phase 1.
+attacker_key_p1(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[])).
+
+35. The message (hello[],roleR[],idB[],n_1[],exp(g,e_1[])) that the attacker may have by 7 may be received at input {12}.
+The message mac(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) that the attacker may have by 20 may be received at input {18}.
+So the message aead(activation[],kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]),j0[],(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))) may be sent to the attacker at output {21}.
+attacker_bitstring(aead(activation[],kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]),j0[],(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])))).
+
+36. By 35, the attacker may know aead(activation[],kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]),j0[],(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))).
+So the attacker may know aead(activation[],kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]),j0[],(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))) in phase 1.
+attacker_bitstring_p1(aead(activation[],kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]),j0[],(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])))).
+
+37. By 36, the attacker may know aead(activation[],kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]),j0[],(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))) in phase 1.
+By 34, the attacker may know kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]) in phase 1.
+By 27, the attacker may know j0[] in phase 1.
+By 26, the attacker may know (idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])) in phase 1.
+Using the function aead_open the attacker may obtain activation[] in phase 1.
+attacker_bitstring_p1(activation[]).
+
+38. By 37, attacker_bitstring_p1(activation[]).
+The goal is reached, represented in the following fact:
+attacker_bitstring_p1(activation[]).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new sA: exponent creating sA_1 at {1}
+
+new sB: exponent creating sB_1 at {2}
+
+new pskAB: key creating pskAB_1 at {3}
+
+out(net, (~M,~M_1)) with ~M = exp(g,sA_1), ~M_1 = exp(g,sB_1) at {4}
+
+new n_1: bitstring creating n_2 at {25}
+
+new e_1: exponent creating e_2 at {26}
+
+out(net, (~M_2,~M_3,~M_4,~M_5,~M_6)) with ~M_2 = hello, ~M_3 = roleR, ~M_4 = idB, ~M_5 = n_2, ~M_6 = exp(g,e_2) at {28}
+
+new n: bitstring creating n_3 at {8}
+
+new e: exponent creating e_3 at {9}
+
+out(net, (~M_7,~M_8,~M_9,~M_10,~M_11)) with ~M_7 = hello, ~M_8 = roleF, ~M_9 = idA, ~M_10 = n_3, ~M_11 = exp(g,e_3) at {11}
+
+in(net, (hello,roleR,idB,~M_5,~M_6)) with ~M_5 = n_2, ~M_6 = exp(g,e_2) at {12}
+
+out(net, ~M_12) with ~M_12 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lconf),lconfF) at {17}
+
+in(net, (hello,roleF,idA,~M_10,~M_11)) with ~M_10 = n_3, ~M_11 = exp(g,e_3) at {29}
+
+out(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,e_3),e_2),exp(exp(g,e_3),sB_1),exp(exp(g,sA_1),e_2),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lconf),lconfR) at {33}
+
+in(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lconf),lconfR) at {18}
+
+event KeyedF(kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lF2R)) at {19}
+
+out(net, ~M_14) with ~M_14 = e_3 at {20}
+
+out(net, ~M_15) with ~M_15 = aead(activation,kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lF2R),j0,(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))) at {21}
+
+out(net, (~M_16,~M_17,~M_18)) with ~M_16 = sA_1, ~M_17 = sB_1, ~M_18 = pskAB_1 at {37}
+
+The attacker has the message aead_open(~M_15,kdf_expand(extract(~M_18,exp(~M_6,~M_14),exp(~M_1,~M_14),exp(~M_6,~M_16),(idA,~M_10,~M_11,idB,~M_5,~M_6,~M,~M_1)),lF2R),j0,(idA,~M_10,~M_11,idB,~M_5,~M_6,~M,~M_1)) = activation in phase 1.
+A trace has been found.
+RESULT not attacker_bitstring_p1(activation[]) is false.
+-- Query not (event(KeyedF(k)) && attacker_key_p1(k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (98 with conclusion selected). Queue: 92 rules.
+400 rules inserted. Base: 356 rules (154 with conclusion selected). Queue: 61 rules.
+600 rules inserted. Base: 359 rules (172 with conclusion selected). Queue: 112 rules.
+800 rules inserted. Base: 403 rules (172 with conclusion selected). Queue: 124 rules.
+1000 rules inserted. Base: 460 rules (172 with conclusion selected). Queue: 94 rules.
+1200 rules inserted. Base: 579 rules (172 with conclusion selected). Queue: 22 rules.
+Starting query not (event(KeyedF(k)) && attacker_key_p1(k))
+200 rules inserted. Base: 158 rules (0 with conclusion selected). Queue: 153 rules.
+400 rules inserted. Base: 231 rules (0 with conclusion selected). Queue: 220 rules.
+600 rules inserted. Base: 254 rules (0 with conclusion selected). Queue: 248 rules.
+800 rules inserted. Base: 259 rules (0 with conclusion selected). Queue: 260 rules.
+1000 rules inserted. Base: 264 rules (0 with conclusion selected). Queue: 263 rules.
+1200 rules inserted. Base: 269 rules (0 with conclusion selected). Queue: 269 rules.
+1400 rules inserted. Base: 283 rules (0 with conclusion selected). Queue: 254 rules.
+1600 rules inserted. Base: 283 rules (0 with conclusion selected). Queue: 248 rules.
+1800 rules inserted. Base: 289 rules (0 with conclusion selected). Queue: 240 rules.
+2000 rules inserted. Base: 272 rules (0 with conclusion selected). Queue: 221 rules.
+2200 rules inserted. Base: 264 rules (0 with conclusion selected). Queue: 184 rules.
+2400 rules inserted. Base: 234 rules (0 with conclusion selected). Queue: 146 rules.
+2600 rules inserted. Base: 185 rules (0 with conclusion selected). Queue: 83 rules.
+goal reachable: event(KeyedF(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]))) && attacker_key_p1(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]))
+
+Derivation:
+
+1. The attacker initially knows lF2R[] in phase 1.
+attacker_bitstring_p1(lF2R[]).
+
+2. The message (sA[],sB[],pskAB[]) may be sent to the attacker in phase 1 at output {37}.
+attacker_bitstring_p1((sA[],sB[],pskAB[])).
+
+3. By 2, the attacker may know (sA[],sB[],pskAB[]) in phase 1.
+Using the function 2-proj-exponent-exponent-key-tuple the attacker may obtain sB[] in phase 1.
+attacker_exponent_p1(sB[]).
+
+4. Using the function g the attacker may obtain g in phase 1.
+attacker_group_p1(g).
+
+5. By 4, the attacker may know g in phase 1.
+By 3, the attacker may know sB[] in phase 1.
+Using the function exp the attacker may obtain exp(g,sB[]) in phase 1.
+attacker_group_p1(exp(g,sB[])).
+
+6. By 2, the attacker may know (sA[],sB[],pskAB[]) in phase 1.
+Using the function 1-proj-exponent-exponent-key-tuple the attacker may obtain sA[] in phase 1.
+attacker_exponent_p1(sA[]).
+
+7. By 4, the attacker may know g in phase 1.
+By 6, the attacker may know sA[] in phase 1.
+Using the function exp the attacker may obtain exp(g,sA[]) in phase 1.
+attacker_group_p1(exp(g,sA[])).
+
+8. The message (hello[],roleR[],idB[],n_1[],exp(g,e_1[])) may be sent to the attacker at output {28}.
+attacker_bitstring((hello[],roleR[],idB[],n_1[],exp(g,e_1[]))).
+
+9. By 8, the attacker may know (hello[],roleR[],idB[],n_1[],exp(g,e_1[])).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_1[]).
+attacker_group(exp(g,e_1[])).
+
+10. By 9, the attacker may know exp(g,e_1[]).
+So the attacker may know exp(g,e_1[]) in phase 1.
+attacker_group_p1(exp(g,e_1[])).
+
+11. By 8, the attacker may know (hello[],roleR[],idB[],n_1[],exp(g,e_1[])).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_1[].
+attacker_bitstring(n_1[]).
+
+12. By 11, the attacker may know n_1[].
+So the attacker may know n_1[] in phase 1.
+attacker_bitstring_p1(n_1[]).
+
+13. The attacker initially knows idB[] in phase 1.
+attacker_bitstring_p1(idB[]).
+
+14. The message (hello[],roleF[],idA[],n[],exp(g,e[])) may be sent to the attacker at output {11}.
+attacker_bitstring((hello[],roleF[],idA[],n[],exp(g,e[]))).
+
+15. By 14, the attacker may know (hello[],roleF[],idA[],n[],exp(g,e[])).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e[]).
+attacker_group(exp(g,e[])).
+
+16. By 14, the attacker may know (hello[],roleF[],idA[],n[],exp(g,e[])).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n[].
+attacker_bitstring(n[]).
+
+17. The attacker initially knows idA[].
+attacker_bitstring(idA[]).
+
+18. The attacker initially knows roleF[].
+attacker_bitstring(roleF[]).
+
+19. The attacker initially knows hello[].
+attacker_bitstring(hello[]).
+
+20. By 19, the attacker may know hello[].
+By 18, the attacker may know roleF[].
+By 17, the attacker may know idA[].
+By 16, the attacker may know n[].
+By 15, the attacker may know exp(g,e[]).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleF[],idA[],n[],exp(g,e[])).
+attacker_bitstring((hello[],roleF[],idA[],n[],exp(g,e[]))).
+
+21. The message (hello[],roleF[],idA[],n[],exp(g,e[])) that the attacker may have by 20 may be received at input {29}.
+So the message mac(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) may be sent to the attacker at output {33}.
+attacker_bitstring(mac(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[])).
+
+22. The message (hello[],roleR[],idB[],n_1[],exp(g,e_1[])) that the attacker may have by 8 may be received at input {12}.
+The message mac(kdf_expand(extract(pskAB[],exp(exp(g,e_1[]),e[]),exp(exp(g,sB[]),e[]),exp(exp(g,e_1[]),sA[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) that the attacker may have by 21 may be received at input {18}.
+So the message e[] may be sent to the attacker at output {20}.
+attacker_exponent(e[]).
+
+23. By 22, the attacker may know e[].
+So the attacker may know e[] in phase 1.
+attacker_exponent_p1(e[]).
+
+24. By 4, the attacker may know g in phase 1.
+By 23, the attacker may know e[] in phase 1.
+Using the function exp the attacker may obtain exp(g,e[]) in phase 1.
+attacker_group_p1(exp(g,e[])).
+
+25. By 16, the attacker may know n[].
+So the attacker may know n[] in phase 1.
+attacker_bitstring_p1(n[]).
+
+26. The attacker initially knows idA[] in phase 1.
+attacker_bitstring_p1(idA[]).
+
+27. By 26, the attacker may know idA[] in phase 1.
+By 25, the attacker may know n[] in phase 1.
+By 24, the attacker may know exp(g,e[]) in phase 1.
+By 13, the attacker may know idB[] in phase 1.
+By 12, the attacker may know n_1[] in phase 1.
+By 10, the attacker may know exp(g,e_1[]) in phase 1.
+By 7, the attacker may know exp(g,sA[]) in phase 1.
+By 5, the attacker may know exp(g,sB[]) in phase 1.
+Using the function bitstring-bitstring-group-bitstring-bitstring-group-group-group-tuple the attacker may obtain (idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])) in phase 1.
+attacker_bitstring_p1((idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))).
+
+28. By 10, the attacker may know exp(g,e_1[]) in phase 1.
+By 6, the attacker may know sA[] in phase 1.
+Using the function exp the attacker may obtain exp(exp(g,sA[]),e_1[]) in phase 1.
+attacker_group_p1(exp(exp(g,sA[]),e_1[])).
+
+29. By 24, the attacker may know exp(g,e[]) in phase 1.
+By 3, the attacker may know sB[] in phase 1.
+Using the function exp the attacker may obtain exp(exp(g,e[]),sB[]) in phase 1.
+attacker_group_p1(exp(exp(g,e[]),sB[])).
+
+30. By 10, the attacker may know exp(g,e_1[]) in phase 1.
+By 23, the attacker may know e[] in phase 1.
+Using the function exp the attacker may obtain exp(exp(g,e[]),e_1[]) in phase 1.
+attacker_group_p1(exp(exp(g,e[]),e_1[])).
+
+31. By 2, the attacker may know (sA[],sB[],pskAB[]) in phase 1.
+Using the function 3-proj-exponent-exponent-key-tuple the attacker may obtain pskAB[] in phase 1.
+attacker_key_p1(pskAB[]).
+
+32. By 31, the attacker may know pskAB[] in phase 1.
+By 30, the attacker may know exp(exp(g,e[]),e_1[]) in phase 1.
+By 29, the attacker may know exp(exp(g,e[]),sB[]) in phase 1.
+By 28, the attacker may know exp(exp(g,sA[]),e_1[]) in phase 1.
+By 27, the attacker may know (idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])) in phase 1.
+Using the function extract the attacker may obtain extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))) in phase 1.
+attacker_key_p1(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[])))).
+
+33. By 32, the attacker may know extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))) in phase 1.
+By 1, the attacker may know lF2R[] in phase 1.
+Using the function kdf_expand the attacker may obtain kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]) in phase 1.
+attacker_key_p1(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[])).
+
+34. The message (hello[],roleF[],idA[],n[],exp(g,e[])) that the attacker may have by 20 may be received at input {29}.
+So the message mac(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) may be sent to the attacker at output {33}.
+attacker_bitstring(mac(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[])).
+
+35. The message (hello[],roleR[],idB[],n_1[],exp(g,e_1[])) that the attacker may have by 8 may be received at input {12}.
+The message mac(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) that the attacker may have by 34 may be received at input {18}.
+So event KeyedF(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[])) may be executed at {19}.
+event(KeyedF(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]))).
+
+36. By 35, event(KeyedF(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]))).
+By 33, attacker_key_p1(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[])).
+The goals are reached, combined in the following fact:
+event(KeyedF(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[]))) && attacker_key_p1(kdf_expand(extract(pskAB[],exp(exp(g,e[]),e_1[]),exp(exp(g,e[]),sB[]),exp(exp(g,sA[]),e_1[]),(idA[],n[],exp(g,e[]),idB[],n_1[],exp(g,e_1[]),exp(g,sA[]),exp(g,sB[]))),lF2R[])).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new sA: exponent creating sA_1 at {1}
+
+new sB: exponent creating sB_1 at {2}
+
+new pskAB: key creating pskAB_1 at {3}
+
+out(net, (~M,~M_1)) with ~M = exp(g,sA_1), ~M_1 = exp(g,sB_1) at {4}
+
+new n_1: bitstring creating n_2 at {25}
+
+new e_1: exponent creating e_2 at {26}
+
+out(net, (~M_2,~M_3,~M_4,~M_5,~M_6)) with ~M_2 = hello, ~M_3 = roleR, ~M_4 = idB, ~M_5 = n_2, ~M_6 = exp(g,e_2) at {28}
+
+new n: bitstring creating n_3 at {8}
+
+new e: exponent creating e_3 at {9}
+
+out(net, (~M_7,~M_8,~M_9,~M_10,~M_11)) with ~M_7 = hello, ~M_8 = roleF, ~M_9 = idA, ~M_10 = n_3, ~M_11 = exp(g,e_3) at {11}
+
+in(net, (hello,roleR,idB,~M_5,~M_6)) with ~M_5 = n_2, ~M_6 = exp(g,e_2) at {12}
+
+out(net, ~M_12) with ~M_12 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lconf),lconfF) at {17}
+
+in(net, (hello,roleF,idA,~M_10,~M_11)) with ~M_10 = n_3, ~M_11 = exp(g,e_3) at {29}
+
+out(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,e_3),e_2),exp(exp(g,e_3),sB_1),exp(exp(g,sA_1),e_2),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lconf),lconfR) at {33}
+
+in(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lconf),lconfR) at {18}
+
+event KeyedF(kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lF2R)) at {19} (goal)
+
+out(net, ~M_14) with ~M_14 = e_3 at {20}
+
+out(net, ~M_15) with ~M_15 = aead(activation,kdf_expand(extract(pskAB_1,exp(exp(g,e_2),e_3),exp(exp(g,sB_1),e_3),exp(exp(g,e_2),sA_1),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lF2R),j0,(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))) at {21}
+
+out(net, (~M_16,~M_17,~M_18)) with ~M_16 = sA_1, ~M_17 = sB_1, ~M_18 = pskAB_1 at {37}
+
+The event KeyedF(kdf_expand(extract(pskAB_1,exp(exp(g,e_3),e_2),exp(exp(g,e_3),sB_1),exp(exp(g,sA_1),e_2),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lF2R)) is executed at {19}.
+The attacker has the message kdf_expand(extract(~M_18,exp(~M_6,~M_14),exp(~M_11,~M_17),exp(~M_6,~M_16),(idA,~M_10,~M_11,idB,~M_5,~M_6,~M,~M_1)),lF2R) = kdf_expand(extract(pskAB_1,exp(exp(g,e_3),e_2),exp(exp(g,e_3),sB_1),exp(exp(g,sA_1),e_2),(idA,n_3,exp(g,e_3),idB,n_2,exp(g,e_2),exp(g,sA_1),exp(g,sB_1))),lF2R) in phase 1.
+A trace has been found.
+RESULT not (event(KeyedF(k)) && attacker_key_p1(k)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker_bitstring_p1(activation[]) is false.
+
+Query not (event(KeyedF(k)) && attacker_key_p1(k)) is false.
+
+--------------------------------------------------------------
+

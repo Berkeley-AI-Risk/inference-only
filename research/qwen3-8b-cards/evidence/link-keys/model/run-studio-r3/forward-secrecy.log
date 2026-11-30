@@ -1,0 +1,1179 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new sA: exponent;
+{2}new sB: exponent;
+{3}new sC: exponent;
+{4}new pskAB: key;
+{5}new pskBC: key;
+{6}new master: key;
+{7}out(net, (exp(g,sA),exp(g,sB),exp(g,sC)));
+(
+    {8}!
+    {9}let lk: bitstring = lab in
+    {10}let s: exponent = sA in
+    {11}let Speer: group = exp(g,sB) in
+    {12}let psk: key = pskAB in
+    {13}let me: bitstring = idA in
+    {14}let peer: bitstring = idB in
+    {15}let rev: bool = false in
+    {16}new sess: bitstring;
+    {17}new n: bitstring;
+    {18}new e: exponent;
+    {19}let E: group = exp(g,e) in
+    {20}out(net, (hello,roleF,me,n,E));
+    {21}in(net, (=hello,=roleR,=peer,nR: bitstring,ER: group));
+    {22}let t: bitstring = (me,n,E,peer,nR,ER,exp(g,s),Speer) in
+    {23}let prk: key = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+    {24}let kf: key = kdf_expand(prk,lF2R) in
+    {25}let kr: key = kdf_expand(prk,lR2F) in
+    {26}let kc: key = kdf_expand(prk,lconf) in
+    {27}event RunningF(lk,t,kf,kr);
+    {28}out(net, mac(kc,lconfF));
+    {29}in(net, =mac(kc,lconfR));
+    {30}event KeyedF(lk,sess,t,kf,kr);
+    {31}if rev then
+        {32}event RevealF(lk,t);
+        {33}out(net, (kf,kr))
+    else
+        {34}in(net, (gen: bitstring,job: bitstring));
+        {35}let kx: key = linkkey(kf,gen) in
+        {36}event SealF(lk,sess,t,kx,job);
+        {37}out(net, aead(activation,kx,job,t))
+) | (
+    {38}!
+    {39}let lk_1: bitstring = lab in
+    {40}let s_1: exponent = sB in
+    {41}let Speer_1: group = exp(g,sA) in
+    {42}let psk_1: key = pskAB in
+    {43}let me_1: bitstring = idB in
+    {44}let peer_1: bitstring = idA in
+    {45}new sess_1: bitstring;
+    {46}new n_1: bitstring;
+    {47}new e_1: exponent;
+    {48}let E_1: group = exp(g,e_1) in
+    {49}out(net, (hello,roleR,me_1,n_1,E_1));
+    {50}in(net, (=hello,=roleF,=peer_1,nF: bitstring,EF: group));
+    {51}let t_1: bitstring = (peer_1,nF,EF,me_1,n_1,E_1,Speer_1,exp(g,s_1)) in
+    {52}let prk_1: key = extract(psk_1,exp(EF,e_1),exp(EF,s_1),exp(Speer_1,e_1),t_1) in
+    {53}let kf_1: key = kdf_expand(prk_1,lF2R) in
+    {54}let kr_1: key = kdf_expand(prk_1,lR2F) in
+    {55}let kc_1: key = kdf_expand(prk_1,lconf) in
+    {56}event RunningR(lk_1,t_1,kf_1,kr_1);
+    {57}out(net, mac(kc_1,lconfR));
+    {58}in(net, =mac(kc_1,lconfF));
+    {59}event KeyedR(lk_1,sess_1,t_1,kf_1,kr_1);
+    {60}in(net, (gen_1: bitstring,job_1: bitstring,frame: bitstring));
+    {61}let kx_1: key = linkkey(kf_1,gen_1) in
+    {62}let m: bitstring = aead_open(frame,kx_1,job_1,t_1) in
+    {63}event AcceptR(lk_1,sess_1,t_1,kx_1,job_1,m)
+) | (
+    {64}!
+    {65}let lk_2: bitstring = lbc in
+    {66}let s_2: exponent = sB in
+    {67}let Speer_2: group = exp(g,sC) in
+    {68}let psk_2: key = pskBC in
+    {69}let me_2: bitstring = idB in
+    {70}let peer_2: bitstring = idC in
+    {71}let rev_1: bool = false in
+    {72}new sess_2: bitstring;
+    {73}new n_2: bitstring;
+    {74}new e_2: exponent;
+    {75}let E_2: group = exp(g,e_2) in
+    {76}out(net, (hello,roleF,me_2,n_2,E_2));
+    {77}in(net, (=hello,=roleR,=peer_2,nR_1: bitstring,ER_1: group));
+    {78}let t_2: bitstring = (me_2,n_2,E_2,peer_2,nR_1,ER_1,exp(g,s_2),Speer_2) in
+    {79}let prk_2: key = extract(psk_2,exp(ER_1,e_2),exp(Speer_2,e_2),exp(ER_1,s_2),t_2) in
+    {80}let kf_2: key = kdf_expand(prk_2,lF2R) in
+    {81}let kr_2: key = kdf_expand(prk_2,lR2F) in
+    {82}let kc_2: key = kdf_expand(prk_2,lconf) in
+    {83}event RunningF(lk_2,t_2,kf_2,kr_2);
+    {84}out(net, mac(kc_2,lconfF));
+    {85}in(net, =mac(kc_2,lconfR));
+    {86}event KeyedF(lk_2,sess_2,t_2,kf_2,kr_2);
+    {87}if rev_1 then
+        {88}event RevealF(lk_2,t_2);
+        {89}out(net, (kf_2,kr_2))
+    else
+        {90}in(net, (gen_2: bitstring,job_2: bitstring));
+        {91}let kx_2: key = linkkey(kf_2,gen_2) in
+        {92}event SealF(lk_2,sess_2,t_2,kx_2,job_2);
+        {93}out(net, aead(activation,kx_2,job_2,t_2))
+) | (
+    {94}!
+    {95}let lk_3: bitstring = lbc in
+    {96}let s_3: exponent = sC in
+    {97}let Speer_3: group = exp(g,sB) in
+    {98}let psk_3: key = pskBC in
+    {99}let me_3: bitstring = idC in
+    {100}let peer_3: bitstring = idB in
+    {101}new sess_3: bitstring;
+    {102}new n_3: bitstring;
+    {103}new e_3: exponent;
+    {104}let E_3: group = exp(g,e_3) in
+    {105}out(net, (hello,roleR,me_3,n_3,E_3));
+    {106}in(net, (=hello,=roleF,=peer_3,nF_1: bitstring,EF_1: group));
+    {107}let t_3: bitstring = (peer_3,nF_1,EF_1,me_3,n_3,E_3,Speer_3,exp(g,s_3)) in
+    {108}let prk_3: key = extract(psk_3,exp(EF_1,e_3),exp(EF_1,s_3),exp(Speer_3,e_3),t_3) in
+    {109}let kf_3: key = kdf_expand(prk_3,lF2R) in
+    {110}let kr_3: key = kdf_expand(prk_3,lR2F) in
+    {111}let kc_3: key = kdf_expand(prk_3,lconf) in
+    {112}event RunningR(lk_3,t_3,kf_3,kr_3);
+    {113}out(net, mac(kc_3,lconfR));
+    {114}in(net, =mac(kc_3,lconfF));
+    {115}event KeyedR(lk_3,sess_3,t_3,kf_3,kr_3);
+    {116}in(net, (gen_3: bitstring,job_3: bitstring,frame_1: bitstring));
+    {117}let kx_3: key = linkkey(kf_3,gen_3) in
+    {118}let m_1: bitstring = aead_open(frame_1,kx_3,job_3,t_3) in
+    {119}event AcceptR(lk_3,sess_3,t_3,kx_3,job_3,m_1)
+) | (
+    {120}phase 1;
+    {121}out(net, (sA,sB,sC,pskAB,pskBC))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new sA: exponent;
+{2}new sB: exponent;
+{3}new sC: exponent;
+{4}new pskAB: key;
+{5}new pskBC: key;
+{6}new master: key;
+{7}out(net, (exp(g,sA),exp(g,sB),exp(g,sC)));
+(
+    {8}!
+    {16}new sess: bitstring;
+    {17}new n: bitstring;
+    {18}new e: exponent;
+    {19}let E: group = exp(g,e) in
+    {13}let me: bitstring = idA in
+    {20}out(net, (hello,roleF,me,n,E));
+    {14}let peer: bitstring = idB in
+    {21}in(net, (=hello,=roleR,=peer,nR: bitstring,ER: group));
+    {11}let Speer: group = exp(g,sB) in
+    {10}let s: exponent = sA in
+    {22}let t: bitstring = (me,n,E,peer,nR,ER,exp(g,s),Speer) in
+    {12}let psk: key = pskAB in
+    {23}let prk: key = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+    {25}let kr: key = kdf_expand(prk,lR2F) in
+    {24}let kf: key = kdf_expand(prk,lF2R) in
+    {9}let lk: bitstring = lab in
+    {27}event RunningF(lk,t,kf,kr);
+    {26}let kc: key = kdf_expand(prk,lconf) in
+    {28}out(net, mac(kc,lconfF));
+    {29}in(net, =mac(kc,lconfR));
+    {30}event KeyedF(lk,sess,t,kf,kr);
+    {15}let rev: bool = false in
+    {31}if rev then
+        {32}event RevealF(lk,t);
+        {33}out(net, (kf,kr))
+    else
+        {34}in(net, (gen: bitstring,job: bitstring));
+        {35}let kx: key = linkkey(kf,gen) in
+        {36}event SealF(lk,sess,t,kx,job);
+        {37}out(net, aead(activation,kx,job,t))
+) | (
+    {38}!
+    {45}new sess_1: bitstring;
+    {46}new n_1: bitstring;
+    {47}new e_1: exponent;
+    {48}let E_1: group = exp(g,e_1) in
+    {43}let me_1: bitstring = idB in
+    {49}out(net, (hello,roleR,me_1,n_1,E_1));
+    {44}let peer_1: bitstring = idA in
+    {50}in(net, (=hello,=roleF,=peer_1,nF: bitstring,EF: group));
+    {41}let Speer_1: group = exp(g,sA) in
+    {40}let s_1: exponent = sB in
+    {51}let t_1: bitstring = (peer_1,nF,EF,me_1,n_1,E_1,Speer_1,exp(g,s_1)) in
+    {42}let psk_1: key = pskAB in
+    {52}let prk_1: key = extract(psk_1,exp(EF,e_1),exp(EF,s_1),exp(Speer_1,e_1),t_1) in
+    {54}let kr_1: key = kdf_expand(prk_1,lR2F) in
+    {53}let kf_1: key = kdf_expand(prk_1,lF2R) in
+    {39}let lk_1: bitstring = lab in
+    {56}event RunningR(lk_1,t_1,kf_1,kr_1);
+    {55}let kc_1: key = kdf_expand(prk_1,lconf) in
+    {57}out(net, mac(kc_1,lconfR));
+    {58}in(net, =mac(kc_1,lconfF));
+    {59}event KeyedR(lk_1,sess_1,t_1,kf_1,kr_1);
+    {60}in(net, (gen_1: bitstring,job_1: bitstring,frame: bitstring));
+    {61}let kx_1: key = linkkey(kf_1,gen_1) in
+    {62}let m: bitstring = aead_open(frame,kx_1,job_1,t_1) in
+    {63}event AcceptR(lk_1,sess_1,t_1,kx_1,job_1,m)
+) | (
+    {64}!
+    {72}new sess_2: bitstring;
+    {73}new n_2: bitstring;
+    {74}new e_2: exponent;
+    {75}let E_2: group = exp(g,e_2) in
+    {69}let me_2: bitstring = idB in
+    {76}out(net, (hello,roleF,me_2,n_2,E_2));
+    {70}let peer_2: bitstring = idC in
+    {77}in(net, (=hello,=roleR,=peer_2,nR_1: bitstring,ER_1: group));
+    {67}let Speer_2: group = exp(g,sC) in
+    {66}let s_2: exponent = sB in
+    {78}let t_2: bitstring = (me_2,n_2,E_2,peer_2,nR_1,ER_1,exp(g,s_2),Speer_2) in
+    {68}let psk_2: key = pskBC in
+    {79}let prk_2: key = extract(psk_2,exp(ER_1,e_2),exp(Speer_2,e_2),exp(ER_1,s_2),t_2) in
+    {81}let kr_2: key = kdf_expand(prk_2,lR2F) in
+    {80}let kf_2: key = kdf_expand(prk_2,lF2R) in
+    {65}let lk_2: bitstring = lbc in
+    {83}event RunningF(lk_2,t_2,kf_2,kr_2);
+    {82}let kc_2: key = kdf_expand(prk_2,lconf) in
+    {84}out(net, mac(kc_2,lconfF));
+    {85}in(net, =mac(kc_2,lconfR));
+    {86}event KeyedF(lk_2,sess_2,t_2,kf_2,kr_2);
+    {71}let rev_1: bool = false in
+    {87}if rev_1 then
+        {88}event RevealF(lk_2,t_2);
+        {89}out(net, (kf_2,kr_2))
+    else
+        {90}in(net, (gen_2: bitstring,job_2: bitstring));
+        {91}let kx_2: key = linkkey(kf_2,gen_2) in
+        {92}event SealF(lk_2,sess_2,t_2,kx_2,job_2);
+        {93}out(net, aead(activation,kx_2,job_2,t_2))
+) | (
+    {94}!
+    {101}new sess_3: bitstring;
+    {102}new n_3: bitstring;
+    {103}new e_3: exponent;
+    {104}let E_3: group = exp(g,e_3) in
+    {99}let me_3: bitstring = idC in
+    {105}out(net, (hello,roleR,me_3,n_3,E_3));
+    {100}let peer_3: bitstring = idB in
+    {106}in(net, (=hello,=roleF,=peer_3,nF_1: bitstring,EF_1: group));
+    {97}let Speer_3: group = exp(g,sB) in
+    {96}let s_3: exponent = sC in
+    {107}let t_3: bitstring = (peer_3,nF_1,EF_1,me_3,n_3,E_3,Speer_3,exp(g,s_3)) in
+    {98}let psk_3: key = pskBC in
+    {108}let prk_3: key = extract(psk_3,exp(EF_1,e_3),exp(EF_1,s_3),exp(Speer_3,e_3),t_3) in
+    {110}let kr_3: key = kdf_expand(prk_3,lR2F) in
+    {109}let kf_3: key = kdf_expand(prk_3,lF2R) in
+    {95}let lk_3: bitstring = lbc in
+    {112}event RunningR(lk_3,t_3,kf_3,kr_3);
+    {111}let kc_3: key = kdf_expand(prk_3,lconf) in
+    {113}out(net, mac(kc_3,lconfR));
+    {114}in(net, =mac(kc_3,lconfF));
+    {115}event KeyedR(lk_3,sess_3,t_3,kf_3,kr_3);
+    {116}in(net, (gen_3: bitstring,job_3: bitstring,frame_1: bitstring));
+    {117}let kx_3: key = linkkey(kf_3,gen_3) in
+    {118}let m_1: bitstring = aead_open(frame_1,kx_3,job_3,t_3) in
+    {119}event AcceptR(lk_3,sess_3,t_3,kx_3,job_3,m_1)
+) | (
+    {120}phase 1;
+    {121}out(net, (sA,sB,sC,pskAB,pskBC))
+)
+
+-- Query inj-event(KeyedR(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningF(l,t_4,kf_4,kr_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 94 rules.
+400 rules inserted. Base: 390 rules (229 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 535 rules (317 with conclusion selected). Queue: 75 rules.
+800 rules inserted. Base: 642 rules (326 with conclusion selected). Queue: 228 rules.
+1000 rules inserted. Base: 740 rules (349 with conclusion selected). Queue: 304 rules.
+1200 rules inserted. Base: 764 rules (349 with conclusion selected). Queue: 316 rules.
+1400 rules inserted. Base: 800 rules (349 with conclusion selected). Queue: 325 rules.
+1600 rules inserted. Base: 828 rules (349 with conclusion selected). Queue: 328 rules.
+1800 rules inserted. Base: 861 rules (349 with conclusion selected). Queue: 340 rules.
+2000 rules inserted. Base: 909 rules (349 with conclusion selected). Queue: 323 rules.
+2200 rules inserted. Base: 969 rules (349 with conclusion selected). Queue: 311 rules.
+2400 rules inserted. Base: 1143 rules (349 with conclusion selected). Queue: 217 rules.
+2600 rules inserted. Base: 1316 rules (349 with conclusion selected). Queue: 210 rules.
+2800 rules inserted. Base: 1439 rules (349 with conclusion selected). Queue: 330 rules.
+3000 rules inserted. Base: 1523 rules (349 with conclusion selected). Queue: 421 rules.
+3200 rules inserted. Base: 1571 rules (349 with conclusion selected). Queue: 463 rules.
+3400 rules inserted. Base: 1622 rules (349 with conclusion selected). Queue: 508 rules.
+3600 rules inserted. Base: 1641 rules (349 with conclusion selected). Queue: 529 rules.
+3800 rules inserted. Base: 1658 rules (349 with conclusion selected). Queue: 548 rules.
+4000 rules inserted. Base: 1667 rules (349 with conclusion selected). Queue: 562 rules.
+4200 rules inserted. Base: 1662 rules (349 with conclusion selected). Queue: 566 rules.
+4400 rules inserted. Base: 1659 rules (349 with conclusion selected). Queue: 570 rules.
+4600 rules inserted. Base: 1679 rules (349 with conclusion selected). Queue: 563 rules.
+4800 rules inserted. Base: 1709 rules (349 with conclusion selected). Queue: 550 rules.
+5000 rules inserted. Base: 1736 rules (349 with conclusion selected). Queue: 541 rules.
+5200 rules inserted. Base: 1747 rules (349 with conclusion selected). Queue: 557 rules.
+5400 rules inserted. Base: 1757 rules (349 with conclusion selected). Queue: 576 rules.
+5600 rules inserted. Base: 1766 rules (349 with conclusion selected). Queue: 598 rules.
+5800 rules inserted. Base: 1742 rules (349 with conclusion selected). Queue: 612 rules.
+6000 rules inserted. Base: 1723 rules (349 with conclusion selected). Queue: 625 rules.
+6200 rules inserted. Base: 1719 rules (349 with conclusion selected). Queue: 645 rules.
+6400 rules inserted. Base: 1738 rules (349 with conclusion selected). Queue: 656 rules.
+6600 rules inserted. Base: 1764 rules (349 with conclusion selected). Queue: 678 rules.
+6800 rules inserted. Base: 1784 rules (349 with conclusion selected). Queue: 693 rules.
+7000 rules inserted. Base: 1769 rules (349 with conclusion selected). Queue: 705 rules.
+7200 rules inserted. Base: 1752 rules (349 with conclusion selected). Queue: 722 rules.
+7400 rules inserted. Base: 1748 rules (349 with conclusion selected). Queue: 737 rules.
+7600 rules inserted. Base: 1753 rules (349 with conclusion selected). Queue: 741 rules.
+7800 rules inserted. Base: 1771 rules (349 with conclusion selected). Queue: 755 rules.
+8000 rules inserted. Base: 1782 rules (349 with conclusion selected). Queue: 758 rules.
+8200 rules inserted. Base: 1802 rules (349 with conclusion selected). Queue: 762 rules.
+8400 rules inserted. Base: 1799 rules (349 with conclusion selected). Queue: 728 rules.
+8600 rules inserted. Base: 1799 rules (349 with conclusion selected). Queue: 694 rules.
+8800 rules inserted. Base: 1798 rules (349 with conclusion selected). Queue: 660 rules.
+9000 rules inserted. Base: 1802 rules (349 with conclusion selected). Queue: 608 rules.
+9200 rules inserted. Base: 1834 rules (349 with conclusion selected). Queue: 505 rules.
+9400 rules inserted. Base: 1858 rules (349 with conclusion selected). Queue: 402 rules.
+9600 rules inserted. Base: 1871 rules (349 with conclusion selected). Queue: 293 rules.
+9800 rules inserted. Base: 1812 rules (349 with conclusion selected). Queue: 157 rules.
+Starting query inj-event(KeyedR(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningF(l,t_4,kf_4,kr_4))
+goal reachable: b-inj-event(RunningF(lbc[],(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])),@occ83_1) -> inj-event(KeyedR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])),@occ115_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+sess_4 = sess_3[!1 = @sid]
+n_4 = n_2[!1 = @sid_1]
+e_4 = e_2[!1 = @sid_1]
+n_5 = n_3[!1 = @sid]
+e_5 = e_3[!1 = @sid]
+@occ115_1 = @occ115[EF_1 = exp(g,e_4),nF_1 = n_4,!1 = @sid]
+@occ83_1 = @occ83[ER_1 = exp(g,e_5),nR_1 = n_5,!1 = @sid_1]
+goal reachable: b-inj-event(RunningF(lab[],(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[])),kdf_expand(extract(pskAB[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sB[]),exp(exp(g,e_5),sA[]),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lF2R[]),kdf_expand(extract(pskAB[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sB[]),exp(exp(g,e_5),sA[]),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lR2F[])),@occ27_1) -> inj-event(KeyedR(lab[],sess_4,(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[])),kdf_expand(extract(pskAB[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sB[]),exp(exp(g,e_5),sA[]),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lF2R[]),kdf_expand(extract(pskAB[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sB[]),exp(exp(g,e_5),sA[]),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lR2F[])),@occ59_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+sess_4 = sess_1[!1 = @sid]
+n_4 = n[!1 = @sid_1]
+e_4 = e[!1 = @sid_1]
+n_5 = n_1[!1 = @sid]
+e_5 = e_1[!1 = @sid]
+@occ59_1 = @occ59[EF = exp(g,e_4),nF = n_4,!1 = @sid]
+@occ27_1 = @occ27[ER = exp(g,e_5),nR = n_5,!1 = @sid_1]
+RESULT inj-event(KeyedR(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningF(l,t_4,kf_4,kr_4)) is true.
+-- Query inj-event(KeyedF(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningR(l,t_4,kf_4,kr_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 90 rules.
+400 rules inserted. Base: 390 rules (227 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 540 rules (317 with conclusion selected). Queue: 80 rules.
+800 rules inserted. Base: 644 rules (317 with conclusion selected). Queue: 217 rules.
+1000 rules inserted. Base: 740 rules (349 with conclusion selected). Queue: 304 rules.
+1200 rules inserted. Base: 756 rules (349 with conclusion selected). Queue: 312 rules.
+1400 rules inserted. Base: 799 rules (349 with conclusion selected). Queue: 324 rules.
+1600 rules inserted. Base: 828 rules (349 with conclusion selected). Queue: 328 rules.
+1800 rules inserted. Base: 856 rules (349 with conclusion selected). Queue: 336 rules.
+2000 rules inserted. Base: 900 rules (349 with conclusion selected). Queue: 313 rules.
+2200 rules inserted. Base: 956 rules (349 with conclusion selected). Queue: 288 rules.
+2400 rules inserted. Base: 1143 rules (349 with conclusion selected). Queue: 217 rules.
+2600 rules inserted. Base: 1316 rules (349 with conclusion selected). Queue: 210 rules.
+2800 rules inserted. Base: 1439 rules (349 with conclusion selected). Queue: 330 rules.
+3000 rules inserted. Base: 1523 rules (349 with conclusion selected). Queue: 421 rules.
+3200 rules inserted. Base: 1571 rules (349 with conclusion selected). Queue: 463 rules.
+3400 rules inserted. Base: 1622 rules (349 with conclusion selected). Queue: 508 rules.
+3600 rules inserted. Base: 1641 rules (349 with conclusion selected). Queue: 529 rules.
+3800 rules inserted. Base: 1658 rules (349 with conclusion selected). Queue: 548 rules.
+4000 rules inserted. Base: 1667 rules (349 with conclusion selected). Queue: 562 rules.
+4200 rules inserted. Base: 1662 rules (349 with conclusion selected). Queue: 566 rules.
+4400 rules inserted. Base: 1659 rules (349 with conclusion selected). Queue: 570 rules.
+4600 rules inserted. Base: 1679 rules (349 with conclusion selected). Queue: 563 rules.
+4800 rules inserted. Base: 1709 rules (349 with conclusion selected). Queue: 550 rules.
+5000 rules inserted. Base: 1736 rules (349 with conclusion selected). Queue: 541 rules.
+5200 rules inserted. Base: 1747 rules (349 with conclusion selected). Queue: 557 rules.
+5400 rules inserted. Base: 1757 rules (349 with conclusion selected). Queue: 576 rules.
+5600 rules inserted. Base: 1766 rules (349 with conclusion selected). Queue: 598 rules.
+5800 rules inserted. Base: 1742 rules (349 with conclusion selected). Queue: 612 rules.
+6000 rules inserted. Base: 1723 rules (349 with conclusion selected). Queue: 625 rules.
+6200 rules inserted. Base: 1719 rules (349 with conclusion selected). Queue: 642 rules.
+6400 rules inserted. Base: 1738 rules (349 with conclusion selected). Queue: 650 rules.
+6600 rules inserted. Base: 1764 rules (349 with conclusion selected). Queue: 669 rules.
+6800 rules inserted. Base: 1784 rules (349 with conclusion selected). Queue: 678 rules.
+7000 rules inserted. Base: 1768 rules (349 with conclusion selected). Queue: 655 rules.
+7200 rules inserted. Base: 1755 rules (349 with conclusion selected). Queue: 638 rules.
+7400 rules inserted. Base: 1747 rules (349 with conclusion selected). Queue: 622 rules.
+7600 rules inserted. Base: 1762 rules (349 with conclusion selected). Queue: 593 rules.
+7800 rules inserted. Base: 1778 rules (349 with conclusion selected). Queue: 573 rules.
+8000 rules inserted. Base: 1800 rules (349 with conclusion selected). Queue: 549 rules.
+8200 rules inserted. Base: 1800 rules (349 with conclusion selected). Queue: 527 rules.
+8400 rules inserted. Base: 1796 rules (349 with conclusion selected). Queue: 506 rules.
+8600 rules inserted. Base: 1806 rules (349 with conclusion selected). Queue: 471 rules.
+8800 rules inserted. Base: 1842 rules (349 with conclusion selected). Queue: 376 rules.
+9000 rules inserted. Base: 1879 rules (349 with conclusion selected). Queue: 283 rules.
+9200 rules inserted. Base: 1819 rules (349 with conclusion selected). Queue: 158 rules.
+9400 rules inserted. Base: 1849 rules (349 with conclusion selected). Queue: 7 rules.
+Starting query inj-event(KeyedF(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningR(l,t_4,kf_4,kr_4))
+goal reachable: b-inj-event(RunningR(lbc[],(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])),@occ112_1) -> inj-event(KeyedF(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])),@occ86_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+sess_4 = sess_2[!1 = @sid]
+n_4 = n_2[!1 = @sid]
+e_4 = e_2[!1 = @sid]
+n_5 = n_3[!1 = @sid_1]
+e_5 = e_3[!1 = @sid_1]
+@occ86_1 = @occ86[ER_1 = exp(g,e_5),nR_1 = n_5,!1 = @sid]
+@occ112_1 = @occ112[EF_1 = exp(g,e_4),nF_1 = n_4,!1 = @sid_1]
+goal reachable: b-inj-event(RunningR(lab[],(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[])),kdf_expand(extract(pskAB[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sB[]),exp(exp(g,sA[]),e_5),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lF2R[]),kdf_expand(extract(pskAB[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sB[]),exp(exp(g,sA[]),e_5),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lR2F[])),@occ56_1) -> inj-event(KeyedF(lab[],sess_4,(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[])),kdf_expand(extract(pskAB[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sB[]),exp(exp(g,sA[]),e_5),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lF2R[]),kdf_expand(extract(pskAB[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sB[]),exp(exp(g,sA[]),e_5),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lR2F[])),@occ30_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+sess_4 = sess[!1 = @sid]
+n_4 = n[!1 = @sid]
+e_4 = e[!1 = @sid]
+n_5 = n_1[!1 = @sid_1]
+e_5 = e_1[!1 = @sid_1]
+@occ30_1 = @occ30[ER = exp(g,e_5),nR = n_5,!1 = @sid]
+@occ56_1 = @occ56[EF = exp(g,e_4),nF = n_4,!1 = @sid_1]
+RESULT inj-event(KeyedF(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningR(l,t_4,kf_4,kr_4)) is true.
+-- Query not attacker_bitstring_p1(activation[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 78 rules.
+400 rules inserted. Base: 390 rules (249 with conclusion selected). Queue: 99 rules.
+600 rules inserted. Base: 521 rules (317 with conclusion selected). Queue: 105 rules.
+800 rules inserted. Base: 600 rules (333 with conclusion selected). Queue: 176 rules.
+1000 rules inserted. Base: 642 rules (333 with conclusion selected). Queue: 186 rules.
+1200 rules inserted. Base: 695 rules (333 with conclusion selected). Queue: 194 rules.
+1400 rules inserted. Base: 771 rules (333 with conclusion selected). Queue: 167 rules.
+1600 rules inserted. Base: 958 rules (333 with conclusion selected). Queue: 58 rules.
+1800 rules inserted. Base: 1013 rules (333 with conclusion selected). Queue: 45 rules.
+2000 rules inserted. Base: 1026 rules (333 with conclusion selected). Queue: 68 rules.
+2200 rules inserted. Base: 1031 rules (333 with conclusion selected). Queue: 28 rules.
+Starting query not attacker_bitstring_p1(activation[])
+RESULT not attacker_bitstring_p1(activation[]) is true.
+-- Query not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 90 rules.
+400 rules inserted. Base: 390 rules (227 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 540 rules (317 with conclusion selected). Queue: 80 rules.
+800 rules inserted. Base: 644 rules (317 with conclusion selected). Queue: 217 rules.
+1000 rules inserted. Base: 740 rules (349 with conclusion selected). Queue: 304 rules.
+1200 rules inserted. Base: 756 rules (349 with conclusion selected). Queue: 312 rules.
+1400 rules inserted. Base: 799 rules (349 with conclusion selected). Queue: 324 rules.
+1600 rules inserted. Base: 828 rules (349 with conclusion selected). Queue: 328 rules.
+1800 rules inserted. Base: 856 rules (349 with conclusion selected). Queue: 336 rules.
+2000 rules inserted. Base: 900 rules (349 with conclusion selected). Queue: 313 rules.
+2200 rules inserted. Base: 956 rules (349 with conclusion selected). Queue: 272 rules.
+2400 rules inserted. Base: 1151 rules (349 with conclusion selected). Queue: 129 rules.
+2600 rules inserted. Base: 1302 rules (349 with conclusion selected). Queue: 49 rules.
+2800 rules inserted. Base: 1318 rules (349 with conclusion selected). Queue: 50 rules.
+3000 rules inserted. Base: 1312 rules (349 with conclusion selected). Queue: 56 rules.
+Starting query not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4))
+200 rules inserted. Base: 182 rules (0 with conclusion selected). Queue: 174 rules.
+400 rules inserted. Base: 314 rules (0 with conclusion selected). Queue: 308 rules.
+600 rules inserted. Base: 399 rules (0 with conclusion selected). Queue: 391 rules.
+800 rules inserted. Base: 459 rules (0 with conclusion selected). Queue: 441 rules.
+1000 rules inserted. Base: 485 rules (0 with conclusion selected). Queue: 472 rules.
+1200 rules inserted. Base: 510 rules (0 with conclusion selected). Queue: 495 rules.
+1400 rules inserted. Base: 521 rules (0 with conclusion selected). Queue: 513 rules.
+1600 rules inserted. Base: 517 rules (0 with conclusion selected). Queue: 518 rules.
+1800 rules inserted. Base: 512 rules (0 with conclusion selected). Queue: 521 rules.
+2000 rules inserted. Base: 520 rules (0 with conclusion selected). Queue: 530 rules.
+2200 rules inserted. Base: 537 rules (0 with conclusion selected). Queue: 533 rules.
+2400 rules inserted. Base: 541 rules (0 with conclusion selected). Queue: 534 rules.
+2600 rules inserted. Base: 556 rules (0 with conclusion selected). Queue: 521 rules.
+2800 rules inserted. Base: 566 rules (0 with conclusion selected). Queue: 506 rules.
+3000 rules inserted. Base: 570 rules (0 with conclusion selected). Queue: 495 rules.
+3200 rules inserted. Base: 565 rules (0 with conclusion selected). Queue: 493 rules.
+3400 rules inserted. Base: 561 rules (0 with conclusion selected). Queue: 491 rules.
+3600 rules inserted. Base: 574 rules (0 with conclusion selected). Queue: 474 rules.
+3800 rules inserted. Base: 589 rules (0 with conclusion selected). Queue: 462 rules.
+4000 rules inserted. Base: 594 rules (0 with conclusion selected). Queue: 423 rules.
+4200 rules inserted. Base: 594 rules (0 with conclusion selected). Queue: 377 rules.
+4400 rules inserted. Base: 597 rules (0 with conclusion selected). Queue: 323 rules.
+4600 rules inserted. Base: 602 rules (0 with conclusion selected). Queue: 252 rules.
+4800 rules inserted. Base: 636 rules (0 with conclusion selected). Queue: 185 rules.
+5000 rules inserted. Base: 681 rules (0 with conclusion selected). Queue: 93 rules.
+RESULT not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) is true.
+-- Query not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kr_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 90 rules.
+400 rules inserted. Base: 390 rules (227 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 540 rules (317 with conclusion selected). Queue: 80 rules.
+800 rules inserted. Base: 644 rules (317 with conclusion selected). Queue: 217 rules.
+1000 rules inserted. Base: 740 rules (349 with conclusion selected). Queue: 304 rules.
+1200 rules inserted. Base: 756 rules (349 with conclusion selected). Queue: 312 rules.
+1400 rules inserted. Base: 799 rules (349 with conclusion selected). Queue: 324 rules.
+1600 rules inserted. Base: 828 rules (349 with conclusion selected). Queue: 328 rules.
+1800 rules inserted. Base: 856 rules (349 with conclusion selected). Queue: 336 rules.
+2000 rules inserted. Base: 900 rules (349 with conclusion selected). Queue: 313 rules.
+2200 rules inserted. Base: 956 rules (349 with conclusion selected). Queue: 272 rules.
+2400 rules inserted. Base: 1151 rules (349 with conclusion selected). Queue: 129 rules.
+2600 rules inserted. Base: 1302 rules (349 with conclusion selected). Queue: 49 rules.
+2800 rules inserted. Base: 1318 rules (349 with conclusion selected). Queue: 50 rules.
+3000 rules inserted. Base: 1312 rules (349 with conclusion selected). Queue: 56 rules.
+Starting query not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kr_4))
+200 rules inserted. Base: 182 rules (0 with conclusion selected). Queue: 174 rules.
+400 rules inserted. Base: 314 rules (0 with conclusion selected). Queue: 308 rules.
+600 rules inserted. Base: 399 rules (0 with conclusion selected). Queue: 391 rules.
+800 rules inserted. Base: 459 rules (0 with conclusion selected). Queue: 441 rules.
+1000 rules inserted. Base: 485 rules (0 with conclusion selected). Queue: 472 rules.
+1200 rules inserted. Base: 510 rules (0 with conclusion selected). Queue: 495 rules.
+1400 rules inserted. Base: 521 rules (0 with conclusion selected). Queue: 513 rules.
+1600 rules inserted. Base: 517 rules (0 with conclusion selected). Queue: 518 rules.
+1800 rules inserted. Base: 512 rules (0 with conclusion selected). Queue: 521 rules.
+2000 rules inserted. Base: 520 rules (0 with conclusion selected). Queue: 530 rules.
+2200 rules inserted. Base: 537 rules (0 with conclusion selected). Queue: 533 rules.
+2400 rules inserted. Base: 541 rules (0 with conclusion selected). Queue: 534 rules.
+2600 rules inserted. Base: 556 rules (0 with conclusion selected). Queue: 521 rules.
+2800 rules inserted. Base: 566 rules (0 with conclusion selected). Queue: 506 rules.
+3000 rules inserted. Base: 570 rules (0 with conclusion selected). Queue: 495 rules.
+3200 rules inserted. Base: 565 rules (0 with conclusion selected). Queue: 493 rules.
+3400 rules inserted. Base: 561 rules (0 with conclusion selected). Queue: 491 rules.
+3600 rules inserted. Base: 574 rules (0 with conclusion selected). Queue: 474 rules.
+3800 rules inserted. Base: 589 rules (0 with conclusion selected). Queue: 462 rules.
+4000 rules inserted. Base: 594 rules (0 with conclusion selected). Queue: 423 rules.
+4200 rules inserted. Base: 594 rules (0 with conclusion selected). Queue: 377 rules.
+4400 rules inserted. Base: 597 rules (0 with conclusion selected). Queue: 323 rules.
+4600 rules inserted. Base: 602 rules (0 with conclusion selected). Queue: 252 rules.
+4800 rules inserted. Base: 636 rules (0 with conclusion selected). Queue: 185 rules.
+5000 rules inserted. Base: 681 rules (0 with conclusion selected). Queue: 93 rules.
+RESULT not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kr_4)) is true.
+-- Query not (event(KeyedR(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 94 rules.
+400 rules inserted. Base: 390 rules (229 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 535 rules (317 with conclusion selected). Queue: 75 rules.
+800 rules inserted. Base: 642 rules (326 with conclusion selected). Queue: 228 rules.
+1000 rules inserted. Base: 740 rules (349 with conclusion selected). Queue: 304 rules.
+1200 rules inserted. Base: 764 rules (349 with conclusion selected). Queue: 316 rules.
+1400 rules inserted. Base: 800 rules (349 with conclusion selected). Queue: 325 rules.
+1600 rules inserted. Base: 828 rules (349 with conclusion selected). Queue: 328 rules.
+1800 rules inserted. Base: 861 rules (349 with conclusion selected). Queue: 340 rules.
+2000 rules inserted. Base: 909 rules (349 with conclusion selected). Queue: 323 rules.
+2200 rules inserted. Base: 969 rules (349 with conclusion selected). Queue: 287 rules.
+2400 rules inserted. Base: 1151 rules (349 with conclusion selected). Queue: 129 rules.
+2600 rules inserted. Base: 1302 rules (349 with conclusion selected). Queue: 49 rules.
+2800 rules inserted. Base: 1318 rules (349 with conclusion selected). Queue: 50 rules.
+3000 rules inserted. Base: 1312 rules (349 with conclusion selected). Queue: 56 rules.
+Starting query not (event(KeyedR(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4))
+200 rules inserted. Base: 181 rules (0 with conclusion selected). Queue: 172 rules.
+400 rules inserted. Base: 311 rules (0 with conclusion selected). Queue: 305 rules.
+600 rules inserted. Base: 402 rules (0 with conclusion selected). Queue: 393 rules.
+800 rules inserted. Base: 457 rules (0 with conclusion selected). Queue: 442 rules.
+1000 rules inserted. Base: 490 rules (0 with conclusion selected). Queue: 477 rules.
+1200 rules inserted. Base: 510 rules (0 with conclusion selected). Queue: 499 rules.
+1400 rules inserted. Base: 523 rules (0 with conclusion selected). Queue: 514 rules.
+1600 rules inserted. Base: 517 rules (0 with conclusion selected). Queue: 517 rules.
+1800 rules inserted. Base: 511 rules (0 with conclusion selected). Queue: 520 rules.
+2000 rules inserted. Base: 515 rules (0 with conclusion selected). Queue: 530 rules.
+2200 rules inserted. Base: 529 rules (0 with conclusion selected). Queue: 539 rules.
+2400 rules inserted. Base: 543 rules (0 with conclusion selected). Queue: 536 rules.
+2600 rules inserted. Base: 554 rules (0 with conclusion selected). Queue: 521 rules.
+2800 rules inserted. Base: 566 rules (0 with conclusion selected). Queue: 507 rules.
+3000 rules inserted. Base: 567 rules (0 with conclusion selected). Queue: 500 rules.
+3200 rules inserted. Base: 560 rules (0 with conclusion selected). Queue: 496 rules.
+3400 rules inserted. Base: 565 rules (0 with conclusion selected). Queue: 493 rules.
+3600 rules inserted. Base: 577 rules (0 with conclusion selected). Queue: 474 rules.
+3800 rules inserted. Base: 590 rules (0 with conclusion selected). Queue: 461 rules.
+4000 rules inserted. Base: 587 rules (0 with conclusion selected). Queue: 428 rules.
+4200 rules inserted. Base: 589 rules (0 with conclusion selected). Queue: 382 rules.
+4400 rules inserted. Base: 606 rules (0 with conclusion selected). Queue: 321 rules.
+4600 rules inserted. Base: 607 rules (0 with conclusion selected). Queue: 256 rules.
+4800 rules inserted. Base: 632 rules (0 with conclusion selected). Queue: 187 rules.
+5000 rules inserted. Base: 683 rules (0 with conclusion selected). Queue: 94 rules.
+RESULT not (event(KeyedR(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) is true.
+-- Query inj-event(AcceptR(l,s_4,t_4,k,j,m_2)) ==> inj-event(SealF(l,s2,t_4,k,j)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 94 rules.
+400 rules inserted. Base: 392 rules (231 with conclusion selected). Queue: 143 rules.
+600 rules inserted. Base: 560 rules (317 with conclusion selected). Queue: 72 rules.
+800 rules inserted. Base: 665 rules (325 with conclusion selected). Queue: 186 rules.
+1000 rules inserted. Base: 736 rules (333 with conclusion selected). Queue: 256 rules.
+1200 rules inserted. Base: 812 rules (333 with conclusion selected). Queue: 314 rules.
+1400 rules inserted. Base: 868 rules (333 with conclusion selected). Queue: 352 rules.
+1600 rules inserted. Base: 913 rules (333 with conclusion selected). Queue: 376 rules.
+1800 rules inserted. Base: 971 rules (333 with conclusion selected). Queue: 382 rules.
+2000 rules inserted. Base: 1001 rules (333 with conclusion selected). Queue: 386 rules.
+2200 rules inserted. Base: 1084 rules (334 with conclusion selected). Queue: 360 rules.
+2400 rules inserted. Base: 1180 rules (340 with conclusion selected). Queue: 334 rules.
+2600 rules inserted. Base: 1246 rules (347 with conclusion selected). Queue: 387 rules.
+2800 rules inserted. Base: 1317 rules (349 with conclusion selected). Queue: 456 rules.
+3000 rules inserted. Base: 1387 rules (349 with conclusion selected). Queue: 493 rules.
+3200 rules inserted. Base: 1453 rules (349 with conclusion selected). Queue: 515 rules.
+3400 rules inserted. Base: 1528 rules (349 with conclusion selected). Queue: 523 rules.
+3600 rules inserted. Base: 1603 rules (349 with conclusion selected). Queue: 519 rules.
+3800 rules inserted. Base: 1696 rules (349 with conclusion selected). Queue: 505 rules.
+4000 rules inserted. Base: 1717 rules (349 with conclusion selected). Queue: 522 rules.
+4200 rules inserted. Base: 1739 rules (349 with conclusion selected). Queue: 542 rules.
+4400 rules inserted. Base: 1753 rules (349 with conclusion selected). Queue: 561 rules.
+4600 rules inserted. Base: 1750 rules (349 with conclusion selected). Queue: 563 rules.
+4800 rules inserted. Base: 1746 rules (349 with conclusion selected). Queue: 569 rules.
+5000 rules inserted. Base: 1759 rules (349 with conclusion selected). Queue: 563 rules.
+5200 rules inserted. Base: 1785 rules (349 with conclusion selected). Queue: 555 rules.
+5400 rules inserted. Base: 1809 rules (349 with conclusion selected). Queue: 544 rules.
+5600 rules inserted. Base: 1826 rules (349 with conclusion selected). Queue: 552 rules.
+5800 rules inserted. Base: 1838 rules (349 with conclusion selected). Queue: 571 rules.
+6000 rules inserted. Base: 1851 rules (349 with conclusion selected). Queue: 593 rules.
+6200 rules inserted. Base: 1834 rules (349 with conclusion selected). Queue: 608 rules.
+6400 rules inserted. Base: 1812 rules (349 with conclusion selected). Queue: 622 rules.
+6600 rules inserted. Base: 1791 rules (349 with conclusion selected). Queue: 635 rules.
+6800 rules inserted. Base: 1820 rules (349 with conclusion selected). Queue: 656 rules.
+7000 rules inserted. Base: 1844 rules (349 with conclusion selected). Queue: 674 rules.
+7200 rules inserted. Base: 1866 rules (349 with conclusion selected). Queue: 690 rules.
+7400 rules inserted. Base: 1860 rules (349 with conclusion selected). Queue: 700 rules.
+7600 rules inserted. Base: 1844 rules (349 with conclusion selected). Queue: 721 rules.
+7800 rules inserted. Base: 1834 rules (349 with conclusion selected). Queue: 730 rules.
+8000 rules inserted. Base: 1837 rules (349 with conclusion selected). Queue: 738 rules.
+8200 rules inserted. Base: 1848 rules (349 with conclusion selected). Queue: 750 rules.
+8400 rules inserted. Base: 1866 rules (349 with conclusion selected). Queue: 757 rules.
+8600 rules inserted. Base: 1879 rules (349 with conclusion selected). Queue: 765 rules.
+8800 rules inserted. Base: 1882 rules (349 with conclusion selected). Queue: 736 rules.
+9000 rules inserted. Base: 1883 rules (349 with conclusion selected). Queue: 706 rules.
+9200 rules inserted. Base: 1884 rules (349 with conclusion selected). Queue: 667 rules.
+9400 rules inserted. Base: 1881 rules (349 with conclusion selected). Queue: 632 rules.
+9600 rules inserted. Base: 1911 rules (349 with conclusion selected). Queue: 531 rules.
+9800 rules inserted. Base: 1936 rules (349 with conclusion selected). Queue: 428 rules.
+10000 rules inserted. Base: 1962 rules (349 with conclusion selected). Queue: 324 rules.
+10200 rules inserted. Base: 1915 rules (349 with conclusion selected). Queue: 194 rules.
+10400 rules inserted. Base: 1906 rules (349 with conclusion selected). Queue: 46 rules.
+Starting query inj-event(AcceptR(l,s_4,t_4,k,j,m_2)) ==> inj-event(SealF(l,s2,t_4,k,j))
+goal reachable: b-inj-event(SealF(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j),@occ92_1) && attacker_bitstring(gen_4) && attacker_bitstring(j) -> inj-event(AcceptR(lbc[],sess_5,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,activation[]),@occ119_1)
+The 1st hypothesis occurs strictly before the conclusion.
+The 2nd, 3rd hypotheses occur before the conclusion.
+Abbreviations:
+sess_5 = sess_3[!1 = @sid]
+n_4 = n_2[!1 = @sid_1]
+e_4 = e_2[!1 = @sid_1]
+n_5 = n_3[!1 = @sid]
+e_5 = e_3[!1 = @sid]
+@occ119_1 = @occ119[frame_1 = aead(activation[],linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),job_3 = j,gen_3 = gen_4,EF_1 = exp(g,e_4),nF_1 = n_4,!1 = @sid]
+sess_4 = sess_2[!1 = @sid_1]
+@occ92_1 = @occ92[job_2 = j,gen_2 = gen_4,ER_1 = exp(g,e_5),nR_1 = n_5,!1 = @sid_1]
+goal reachable: b-inj-event(SealF(lab[],sess_4,(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[])),linkkey(kdf_expand(extract(pskAB[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sB[]),exp(exp(g,e_5),sA[]),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lF2R[]),gen_4),j),@occ36_1) && attacker_bitstring(gen_4) && attacker_bitstring(j) -> inj-event(AcceptR(lab[],sess_5,(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[])),linkkey(kdf_expand(extract(pskAB[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sB[]),exp(exp(g,e_5),sA[]),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lF2R[]),gen_4),j,activation[]),@occ63_1)
+The 1st hypothesis occurs strictly before the conclusion.
+The 2nd, 3rd hypotheses occur before the conclusion.
+Abbreviations:
+sess_5 = sess_1[!1 = @sid]
+n_4 = n[!1 = @sid_1]
+e_4 = e[!1 = @sid_1]
+n_5 = n_1[!1 = @sid]
+e_5 = e_1[!1 = @sid]
+@occ63_1 = @occ63[frame = aead(activation[],linkkey(kdf_expand(extract(pskAB[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sB[]),exp(exp(g,e_5),sA[]),(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),lF2R[]),gen_4),j,(idA[],n_4,exp(g,e_4),idB[],n_5,exp(g,e_5),exp(g,sA[]),exp(g,sB[]))),job_1 = j,gen_1 = gen_4,EF = exp(g,e_4),nF = n_4,!1 = @sid]
+sess_4 = sess[!1 = @sid_1]
+@occ36_1 = @occ36[job = j,gen = gen_4,ER = exp(g,e_5),nR = n_5,!1 = @sid_1]
+RESULT inj-event(AcceptR(l,s_4,t_4,k,j,m_2)) ==> inj-event(SealF(l,s2,t_4,k,j)) is true.
+-- Query not event(KeyedF(l,s_4,t_4,kf_4,kr_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 90 rules.
+400 rules inserted. Base: 390 rules (227 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 540 rules (317 with conclusion selected). Queue: 80 rules.
+800 rules inserted. Base: 644 rules (317 with conclusion selected). Queue: 217 rules.
+1000 rules inserted. Base: 740 rules (349 with conclusion selected). Queue: 304 rules.
+1200 rules inserted. Base: 756 rules (349 with conclusion selected). Queue: 312 rules.
+1400 rules inserted. Base: 799 rules (349 with conclusion selected). Queue: 324 rules.
+1600 rules inserted. Base: 828 rules (349 with conclusion selected). Queue: 328 rules.
+1800 rules inserted. Base: 856 rules (349 with conclusion selected). Queue: 336 rules.
+2000 rules inserted. Base: 900 rules (349 with conclusion selected). Queue: 313 rules.
+2200 rules inserted. Base: 956 rules (349 with conclusion selected). Queue: 272 rules.
+2400 rules inserted. Base: 1151 rules (349 with conclusion selected). Queue: 129 rules.
+2600 rules inserted. Base: 1302 rules (349 with conclusion selected). Queue: 49 rules.
+2800 rules inserted. Base: 1318 rules (349 with conclusion selected). Queue: 50 rules.
+3000 rules inserted. Base: 1312 rules (349 with conclusion selected). Queue: 56 rules.
+Starting query not event(KeyedF(l,s_4,t_4,kf_4,kr_4))
+goal reachable: event(KeyedF(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])))
+Abbreviations:
+sess_4 = sess_2[!1 = @sid]
+n_4 = n_2[!1 = @sid]
+e_4 = e_2[!1 = @sid]
+n_5 = n_3[!1 = @sid_1]
+e_5 = e_3[!1 = @sid_1]
+
+Derivation:
+Abbreviations:
+sess_4 = sess_2[!1 = @sid]
+n_4 = n_2[!1 = @sid]
+e_4 = e_2[!1 = @sid]
+n_5 = n_3[!1 = @sid_1]
+e_5 = e_3[!1 = @sid_1]
+
+1. The message (hello[],roleR[],idC[],n_5,exp(g,e_5)) may be sent to the attacker at output {105}.
+attacker_bitstring((hello[],roleR[],idC[],n_5,exp(g,e_5))).
+
+2. By 1, the attacker may know (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_5).
+attacker_group(exp(g,e_5)).
+
+3. By 1, the attacker may know (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_5.
+attacker_bitstring(n_5).
+
+4. The attacker initially knows idC[].
+attacker_bitstring(idC[]).
+
+5. The attacker initially knows roleR[].
+attacker_bitstring(roleR[]).
+
+6. The attacker initially knows hello[].
+attacker_bitstring(hello[]).
+
+7. By 6, the attacker may know hello[].
+By 5, the attacker may know roleR[].
+By 4, the attacker may know idC[].
+By 3, the attacker may know n_5.
+By 2, the attacker may know exp(g,e_5).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+attacker_bitstring((hello[],roleR[],idC[],n_5,exp(g,e_5))).
+
+8. The message (hello[],roleF[],idB[],n_4,exp(g,e_4)) may be sent to the attacker at output {76}.
+attacker_bitstring((hello[],roleF[],idB[],n_4,exp(g,e_4))).
+
+9. By 8, the attacker may know (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_4).
+attacker_group(exp(g,e_4)).
+
+10. By 8, the attacker may know (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_4.
+attacker_bitstring(n_4).
+
+11. The attacker initially knows idB[].
+attacker_bitstring(idB[]).
+
+12. The attacker initially knows roleF[].
+attacker_bitstring(roleF[]).
+
+13. By 6, the attacker may know hello[].
+By 12, the attacker may know roleF[].
+By 11, the attacker may know idB[].
+By 10, the attacker may know n_4.
+By 9, the attacker may know exp(g,e_4).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+attacker_bitstring((hello[],roleF[],idB[],n_4,exp(g,e_4))).
+
+14. The message (hello[],roleF[],idB[],n_4,exp(g,e_4)) that the attacker may have by 13 may be received at input {106}.
+So the message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfR[]) may be sent to the attacker at output {113}.
+attacker_bitstring(mac(kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfR[])).
+
+15. The message (hello[],roleR[],idC[],n_5,exp(g,e_5)) that the attacker may have by 7 may be received at input {77}.
+The message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfR[]) that the attacker may have by 14 may be received at input {85}.
+So event KeyedF(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])) may be executed at {86}.
+event(KeyedF(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[]))).
+
+16. By 15, event(KeyedF(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[]))).
+The goal is reached, represented in the following fact:
+event(KeyedF(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_4),e_5),exp(exp(g,e_4),sC[]),exp(exp(g,sB[]),e_5),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[]))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new sA: exponent creating sA_1 at {1}
+
+new sB: exponent creating sB_1 at {2}
+
+new sC: exponent creating sC_1 at {3}
+
+new pskAB: key creating pskAB_1 at {4}
+
+new pskBC: key creating pskBC_1 at {5}
+
+new master: key creating master_1 at {6}
+
+out(net, (~M,~M_1,~M_2)) with ~M = exp(g,sA_1), ~M_1 = exp(g,sB_1), ~M_2 = exp(g,sC_1) at {7}
+
+new sess_3: bitstring creating sess_5 at {101} in copy a
+
+new n_3: bitstring creating n_6 at {102} in copy a
+
+new e_3: exponent creating e_6 at {103} in copy a
+
+out(net, (~M_3,~M_4,~M_5,~M_6,~M_7)) with ~M_3 = hello, ~M_4 = roleR, ~M_5 = idC, ~M_6 = n_6, ~M_7 = exp(g,e_6) at {105} in copy a
+
+new sess_2: bitstring creating sess_6 at {72} in copy a_1
+
+new n_2: bitstring creating n_7 at {73} in copy a_1
+
+new e_2: exponent creating e_7 at {74} in copy a_1
+
+out(net, (~M_8,~M_9,~M_10,~M_11,~M_12)) with ~M_8 = hello, ~M_9 = roleF, ~M_10 = idB, ~M_11 = n_7, ~M_12 = exp(g,e_7) at {76} in copy a_1
+
+in(net, (hello,roleR,idC,~M_6,~M_7)) with ~M_6 = n_6, ~M_7 = exp(g,e_6) at {77} in copy a_1
+
+event RunningF(lbc,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {83} in copy a_1
+
+out(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfF) at {84} in copy a_1
+
+in(net, (hello,roleF,idB,~M_11,~M_12)) with ~M_11 = n_7, ~M_12 = exp(g,e_7) at {106} in copy a
+
+event RunningR(lbc,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {112} in copy a
+
+out(net, ~M_14) with ~M_14 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfR) at {113} in copy a
+
+in(net, ~M_14) with ~M_14 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfR) at {85} in copy a_1
+
+event KeyedF(lbc,sess_6,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {86} in copy a_1 (goal)
+
+The event KeyedF(lbc,sess_6,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) is executed at {86} in copy a_1.
+A trace has been found.
+RESULT not event(KeyedF(l,s_4,t_4,kf_4,kr_4)) is false.
+-- Query not event(KeyedR(l,s_4,t_4,kf_4,kr_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 94 rules.
+400 rules inserted. Base: 390 rules (229 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 535 rules (317 with conclusion selected). Queue: 75 rules.
+800 rules inserted. Base: 642 rules (326 with conclusion selected). Queue: 228 rules.
+1000 rules inserted. Base: 740 rules (349 with conclusion selected). Queue: 304 rules.
+1200 rules inserted. Base: 764 rules (349 with conclusion selected). Queue: 316 rules.
+1400 rules inserted. Base: 800 rules (349 with conclusion selected). Queue: 325 rules.
+1600 rules inserted. Base: 828 rules (349 with conclusion selected). Queue: 328 rules.
+1800 rules inserted. Base: 861 rules (349 with conclusion selected). Queue: 340 rules.
+2000 rules inserted. Base: 909 rules (349 with conclusion selected). Queue: 323 rules.
+2200 rules inserted. Base: 969 rules (349 with conclusion selected). Queue: 287 rules.
+2400 rules inserted. Base: 1151 rules (349 with conclusion selected). Queue: 129 rules.
+2600 rules inserted. Base: 1302 rules (349 with conclusion selected). Queue: 49 rules.
+2800 rules inserted. Base: 1318 rules (349 with conclusion selected). Queue: 50 rules.
+3000 rules inserted. Base: 1312 rules (349 with conclusion selected). Queue: 56 rules.
+Starting query not event(KeyedR(l,s_4,t_4,kf_4,kr_4))
+goal reachable: event(KeyedR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])))
+Abbreviations:
+sess_4 = sess_3[!1 = @sid]
+n_4 = n_2[!1 = @sid_1]
+e_4 = e_2[!1 = @sid_1]
+n_5 = n_3[!1 = @sid]
+e_5 = e_3[!1 = @sid]
+
+Derivation:
+Abbreviations:
+sess_4 = sess_3[!1 = @sid]
+n_4 = n_2[!1 = @sid_1]
+e_4 = e_2[!1 = @sid_1]
+n_5 = n_3[!1 = @sid]
+e_5 = e_3[!1 = @sid]
+
+1. The message (hello[],roleF[],idB[],n_4,exp(g,e_4)) may be sent to the attacker at output {76}.
+attacker_bitstring((hello[],roleF[],idB[],n_4,exp(g,e_4))).
+
+2. By 1, the attacker may know (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_4).
+attacker_group(exp(g,e_4)).
+
+3. By 1, the attacker may know (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_4.
+attacker_bitstring(n_4).
+
+4. The attacker initially knows idB[].
+attacker_bitstring(idB[]).
+
+5. The attacker initially knows roleF[].
+attacker_bitstring(roleF[]).
+
+6. The attacker initially knows hello[].
+attacker_bitstring(hello[]).
+
+7. By 6, the attacker may know hello[].
+By 5, the attacker may know roleF[].
+By 4, the attacker may know idB[].
+By 3, the attacker may know n_4.
+By 2, the attacker may know exp(g,e_4).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+attacker_bitstring((hello[],roleF[],idB[],n_4,exp(g,e_4))).
+
+8. The message (hello[],roleR[],idC[],n_5,exp(g,e_5)) may be sent to the attacker at output {105}.
+attacker_bitstring((hello[],roleR[],idC[],n_5,exp(g,e_5))).
+
+9. By 8, the attacker may know (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_5).
+attacker_group(exp(g,e_5)).
+
+10. By 8, the attacker may know (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_5.
+attacker_bitstring(n_5).
+
+11. The attacker initially knows idC[].
+attacker_bitstring(idC[]).
+
+12. The attacker initially knows roleR[].
+attacker_bitstring(roleR[]).
+
+13. By 6, the attacker may know hello[].
+By 12, the attacker may know roleR[].
+By 11, the attacker may know idC[].
+By 10, the attacker may know n_5.
+By 9, the attacker may know exp(g,e_5).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+attacker_bitstring((hello[],roleR[],idC[],n_5,exp(g,e_5))).
+
+14. The message (hello[],roleR[],idC[],n_5,exp(g,e_5)) that the attacker may have by 13 may be received at input {77}.
+So the message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfF[]) may be sent to the attacker at output {84}.
+attacker_bitstring(mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfF[])).
+
+15. The message (hello[],roleF[],idB[],n_4,exp(g,e_4)) that the attacker may have by 7 may be received at input {106}.
+The message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfF[]) that the attacker may have by 14 may be received at input {114}.
+So event KeyedR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[])) may be executed at {115}.
+event(KeyedR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[]))).
+
+16. By 15, event(KeyedR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[]))).
+The goal is reached, represented in the following fact:
+event(KeyedR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lR2F[]))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new sA: exponent creating sA_1 at {1}
+
+new sB: exponent creating sB_1 at {2}
+
+new sC: exponent creating sC_1 at {3}
+
+new pskAB: key creating pskAB_1 at {4}
+
+new pskBC: key creating pskBC_1 at {5}
+
+new master: key creating master_1 at {6}
+
+out(net, (~M,~M_1,~M_2)) with ~M = exp(g,sA_1), ~M_1 = exp(g,sB_1), ~M_2 = exp(g,sC_1) at {7}
+
+new sess_3: bitstring creating sess_5 at {101} in copy a
+
+new n_3: bitstring creating n_6 at {102} in copy a
+
+new e_3: exponent creating e_6 at {103} in copy a
+
+out(net, (~M_3,~M_4,~M_5,~M_6,~M_7)) with ~M_3 = hello, ~M_4 = roleR, ~M_5 = idC, ~M_6 = n_6, ~M_7 = exp(g,e_6) at {105} in copy a
+
+new sess_2: bitstring creating sess_6 at {72} in copy a_1
+
+new n_2: bitstring creating n_7 at {73} in copy a_1
+
+new e_2: exponent creating e_7 at {74} in copy a_1
+
+out(net, (~M_8,~M_9,~M_10,~M_11,~M_12)) with ~M_8 = hello, ~M_9 = roleF, ~M_10 = idB, ~M_11 = n_7, ~M_12 = exp(g,e_7) at {76} in copy a_1
+
+in(net, (hello,roleR,idC,~M_6,~M_7)) with ~M_6 = n_6, ~M_7 = exp(g,e_6) at {77} in copy a_1
+
+event RunningF(lbc,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {83} in copy a_1
+
+out(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfF) at {84} in copy a_1
+
+in(net, (hello,roleF,idB,~M_11,~M_12)) with ~M_11 = n_7, ~M_12 = exp(g,e_7) at {106} in copy a
+
+event RunningR(lbc,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {112} in copy a
+
+out(net, ~M_14) with ~M_14 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfR) at {113} in copy a
+
+in(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,e_7),sC_1),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfF) at {114} in copy a
+
+event KeyedR(lbc,sess_5,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {115} in copy a (goal)
+
+The event KeyedR(lbc,sess_5,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,e_7),sC_1),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,e_7),sC_1),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) is executed at {115} in copy a.
+A trace has been found.
+RESULT not event(KeyedR(l,s_4,t_4,kf_4,kr_4)) is false.
+-- Query not event(AcceptR(l,s_4,t_4,k,j,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 200 rules (110 with conclusion selected). Queue: 94 rules.
+400 rules inserted. Base: 392 rules (231 with conclusion selected). Queue: 143 rules.
+600 rules inserted. Base: 560 rules (317 with conclusion selected). Queue: 72 rules.
+800 rules inserted. Base: 665 rules (325 with conclusion selected). Queue: 186 rules.
+1000 rules inserted. Base: 736 rules (333 with conclusion selected). Queue: 256 rules.
+1200 rules inserted. Base: 812 rules (333 with conclusion selected). Queue: 314 rules.
+1400 rules inserted. Base: 868 rules (333 with conclusion selected). Queue: 352 rules.
+1600 rules inserted. Base: 913 rules (333 with conclusion selected). Queue: 376 rules.
+1800 rules inserted. Base: 971 rules (333 with conclusion selected). Queue: 382 rules.
+2000 rules inserted. Base: 1001 rules (333 with conclusion selected). Queue: 370 rules.
+2200 rules inserted. Base: 1083 rules (334 with conclusion selected). Queue: 320 rules.
+2400 rules inserted. Base: 1172 rules (341 with conclusion selected). Queue: 258 rules.
+2600 rules inserted. Base: 1215 rules (348 with conclusion selected). Queue: 254 rules.
+2800 rules inserted. Base: 1253 rules (349 with conclusion selected). Queue: 221 rules.
+3000 rules inserted. Base: 1314 rules (349 with conclusion selected). Queue: 118 rules.
+3200 rules inserted. Base: 1397 rules (349 with conclusion selected). Queue: 45 rules.
+3400 rules inserted. Base: 1410 rules (349 with conclusion selected). Queue: 68 rules.
+3600 rules inserted. Base: 1411 rules (349 with conclusion selected). Queue: 9 rules.
+Starting query not event(AcceptR(l,s_4,t_4,k,j,m_2))
+goal reachable: attacker_bitstring(gen_4) && attacker_bitstring(j) -> event(AcceptR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,activation[]))
+Abbreviations:
+sess_4 = sess_3[!1 = @sid]
+n_4 = n_2[!1 = @sid_1]
+e_4 = e_2[!1 = @sid_1]
+n_5 = n_3[!1 = @sid]
+e_5 = e_3[!1 = @sid]
+
+Derivation:
+Abbreviations:
+sess_4 = sess_3[!1 = @sid]
+n_4 = n_2[!1 = @sid_1]
+e_4 = e_2[!1 = @sid_1]
+n_5 = n_3[!1 = @sid]
+e_5 = e_3[!1 = @sid]
+
+1. The message (hello[],roleF[],idB[],n_4,exp(g,e_4)) may be sent to the attacker at output {76}.
+attacker_bitstring((hello[],roleF[],idB[],n_4,exp(g,e_4))).
+
+2. By 1, the attacker may know (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_4).
+attacker_group(exp(g,e_4)).
+
+3. By 1, the attacker may know (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_4.
+attacker_bitstring(n_4).
+
+4. The attacker initially knows idB[].
+attacker_bitstring(idB[]).
+
+5. The attacker initially knows roleF[].
+attacker_bitstring(roleF[]).
+
+6. The attacker initially knows hello[].
+attacker_bitstring(hello[]).
+
+7. By 6, the attacker may know hello[].
+By 5, the attacker may know roleF[].
+By 4, the attacker may know idB[].
+By 3, the attacker may know n_4.
+By 2, the attacker may know exp(g,e_4).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleF[],idB[],n_4,exp(g,e_4)).
+attacker_bitstring((hello[],roleF[],idB[],n_4,exp(g,e_4))).
+
+8. The message (hello[],roleR[],idC[],n_5,exp(g,e_5)) may be sent to the attacker at output {105}.
+attacker_bitstring((hello[],roleR[],idC[],n_5,exp(g,e_5))).
+
+9. By 8, the attacker may know (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+Using the function 5-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain exp(g,e_5).
+attacker_group(exp(g,e_5)).
+
+10. By 8, the attacker may know (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+Using the function 4-proj-bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain n_5.
+attacker_bitstring(n_5).
+
+11. The attacker initially knows idC[].
+attacker_bitstring(idC[]).
+
+12. The attacker initially knows roleR[].
+attacker_bitstring(roleR[]).
+
+13. By 6, the attacker may know hello[].
+By 12, the attacker may know roleR[].
+By 11, the attacker may know idC[].
+By 10, the attacker may know n_5.
+By 9, the attacker may know exp(g,e_5).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleR[],idC[],n_5,exp(g,e_5)).
+attacker_bitstring((hello[],roleR[],idC[],n_5,exp(g,e_5))).
+
+14. The message (hello[],roleR[],idC[],n_5,exp(g,e_5)) that the attacker may have by 13 may be received at input {77}.
+So the message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfF[]) may be sent to the attacker at output {84}.
+attacker_bitstring(mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfF[])).
+
+15. The message (hello[],roleF[],idB[],n_4,exp(g,e_4)) that the attacker may have by 7 may be received at input {106}.
+So the message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfR[]) may be sent to the attacker at output {113}.
+attacker_bitstring(mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfR[])).
+
+16. We assume as hypothesis that
+attacker_bitstring(j).
+
+17. We assume as hypothesis that
+attacker_bitstring(gen_4).
+
+18. By 17, the attacker may know gen_4.
+By 16, the attacker may know j.
+Using the function bitstring-bitstring-tuple the attacker may obtain (gen_4,j).
+attacker_bitstring((gen_4,j)).
+
+19. The message (hello[],roleR[],idC[],n_5,exp(g,e_5)) that the attacker may have by 13 may be received at input {77}.
+The message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfR[]) that the attacker may have by 15 may be received at input {85}.
+The message (gen_4,j) that the attacker may have by 18 may be received at input {90}.
+So the message aead(activation[],linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))) may be sent to the attacker at output {93}.
+attacker_bitstring(aead(activation[],linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])))).
+
+20. By 17, the attacker may know gen_4.
+By 16, the attacker may know j.
+By 19, the attacker may know aead(activation[],linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))).
+Using the function bitstring-bitstring-bitstring-tuple the attacker may obtain (gen_4,j,aead(activation[],linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])))).
+attacker_bitstring((gen_4,j,aead(activation[],linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))))).
+
+21. The message (hello[],roleF[],idB[],n_4,exp(g,e_4)) that the attacker may have by 7 may be received at input {106}.
+The message mac(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lconf[]),lconfF[]) that the attacker may have by 14 may be received at input {114}.
+The message (gen_4,j,aead(activation[],linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])))) that the attacker may have by 20 may be received at input {116}.
+So event AcceptR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,activation[]) may be executed at {119}.
+event(AcceptR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,activation[])).
+
+22. By 21, event(AcceptR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,activation[])).
+The goal is reached, represented in the following fact:
+event(AcceptR(lbc[],sess_4,(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[])),linkkey(kdf_expand(extract(pskBC[],exp(exp(g,e_5),e_4),exp(exp(g,e_4),sC[]),exp(exp(g,e_5),sB[]),(idB[],n_4,exp(g,e_4),idC[],n_5,exp(g,e_5),exp(g,sB[]),exp(g,sC[]))),lF2R[]),gen_4),j,activation[])).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new sA: exponent creating sA_1 at {1}
+
+new sB: exponent creating sB_1 at {2}
+
+new sC: exponent creating sC_1 at {3}
+
+new pskAB: key creating pskAB_1 at {4}
+
+new pskBC: key creating pskBC_1 at {5}
+
+new master: key creating master_1 at {6}
+
+out(net, (~M,~M_1,~M_2)) with ~M = exp(g,sA_1), ~M_1 = exp(g,sB_1), ~M_2 = exp(g,sC_1) at {7}
+
+new sess_3: bitstring creating sess_5 at {101} in copy a
+
+new n_3: bitstring creating n_6 at {102} in copy a
+
+new e_3: exponent creating e_6 at {103} in copy a
+
+out(net, (~M_3,~M_4,~M_5,~M_6,~M_7)) with ~M_3 = hello, ~M_4 = roleR, ~M_5 = idC, ~M_6 = n_6, ~M_7 = exp(g,e_6) at {105} in copy a
+
+new sess_2: bitstring creating sess_6 at {72} in copy a_1
+
+new n_2: bitstring creating n_7 at {73} in copy a_1
+
+new e_2: exponent creating e_7 at {74} in copy a_1
+
+out(net, (~M_8,~M_9,~M_10,~M_11,~M_12)) with ~M_8 = hello, ~M_9 = roleF, ~M_10 = idB, ~M_11 = n_7, ~M_12 = exp(g,e_7) at {76} in copy a_1
+
+in(net, (hello,roleR,idC,~M_6,~M_7)) with ~M_6 = n_6, ~M_7 = exp(g,e_6) at {77} in copy a_1
+
+event RunningF(lbc,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {83} in copy a_1
+
+out(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfF) at {84} in copy a_1
+
+in(net, (hello,roleF,idB,~M_11,~M_12)) with ~M_11 = n_7, ~M_12 = exp(g,e_7) at {106} in copy a
+
+event RunningR(lbc,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {112} in copy a
+
+out(net, ~M_14) with ~M_14 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfR) at {113} in copy a
+
+in(net, ~M_14) with ~M_14 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,e_7),sC_1),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfR) at {85} in copy a_1
+
+event KeyedF(lbc,sess_6,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {86} in copy a_1
+
+in(net, (a_2,a_3)) at {90} in copy a_1
+
+event SealF(lbc,sess_6,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),linkkey(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),a_2),a_3) at {92} in copy a_1
+
+out(net, ~M_15) with ~M_15 = aead(activation,linkkey(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,sC_1),e_7),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),a_2),a_3,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))) at {93} in copy a_1
+
+in(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,e_7),sC_1),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lconf),lconfF) at {114} in copy a
+
+event KeyedR(lbc,sess_5,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lR2F)) at {115} in copy a
+
+in(net, (a_2,a_3,~M_15)) with ~M_15 = aead(activation,linkkey(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,e_7),sC_1),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),a_2),a_3,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))) at {116} in copy a
+
+event AcceptR(lbc,sess_5,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),linkkey(kdf_expand(extract(pskBC_1,exp(exp(g,e_7),e_6),exp(exp(g,e_7),sC_1),exp(exp(g,sB_1),e_6),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),a_2),a_3,activation) at {119} in copy a (goal)
+
+The event AcceptR(lbc,sess_5,(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1)),linkkey(kdf_expand(extract(pskBC_1,exp(exp(g,e_6),e_7),exp(exp(g,e_7),sC_1),exp(exp(g,e_6),sB_1),(idB,n_7,exp(g,e_7),idC,n_6,exp(g,e_6),exp(g,sB_1),exp(g,sC_1))),lF2R),a_2),a_3,activation) is executed at {119} in copy a.
+A trace has been found.
+RESULT not event(AcceptR(l,s_4,t_4,k,j,m_2)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(KeyedR(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningF(l,t_4,kf_4,kr_4)) is true.
+
+Query inj-event(KeyedF(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningR(l,t_4,kf_4,kr_4)) is true.
+
+Query not attacker_bitstring_p1(activation[]) is true.
+
+Query not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) is true.
+
+Query not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kr_4)) is true.
+
+Query not (event(KeyedR(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) is true.
+
+Query inj-event(AcceptR(l,s_4,t_4,k,j,m_2)) ==> inj-event(SealF(l,s2,t_4,k,j)) is true.
+
+Query not event(KeyedF(l,s_4,t_4,kf_4,kr_4)) is false.
+
+Query not event(KeyedR(l,s_4,t_4,kf_4,kr_4)) is false.
+
+Query not event(AcceptR(l,s_4,t_4,k,j,m_2)) is false.
+
+--------------------------------------------------------------
+

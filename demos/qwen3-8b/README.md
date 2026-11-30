@@ -6,11 +6,9 @@
 
 A fixed numerical version of **Qwen3-8B runs on one physical AWS F2 FPGA at
 about 1.1 sustained cached tokens/s** under the common one-token benchmark.
-The FPGA performs inference; the host loads the fixed model and exchanges
-token commands. Work on a faster implementation is ongoing. No projected
-speedup is included in the measurements below.
+The FPGA performs inference. The host loads the fixed model and exchanges token commands.
 
-**Package status: runnable prototype; speed optimization in progress.** The
+**Runnable release.** The
 tested AWS FPGA image is publicly loadable. The package includes its exact
 hardware sources, host client, fixed-model preparation tools, numerical
 reference and implementation reports. Follow [INSTALL.md](INSTALL.md) to run

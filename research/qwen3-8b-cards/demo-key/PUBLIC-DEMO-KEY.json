@@ -1,0 +1,12 @@
+{
+  "schema": "ndie-public-demo-key-v1",
+  "secret": false,
+  "purpose": "Public demonstration value. Anyone with this file can decrypt the demonstration image. It is not a production secret and gives no confidentiality.",
+  "derivation": "weight_aes256_key = SHA-256(label as ASCII bytes, no trailing newline)",
+  "label": "inference-only eight-die Qwen3-8B card, release candidate 1: PUBLIC DEMONSTRATION weight key. Not secret. Protects nothing.",
+  "weight_aes256_key_hex": "f7af99a77fcfffc610b7f4995fe9c546182f9da8eb472c31d95fc709c70e2538",
+  "key_file_sha256": "eabeae51f07fe5f1adfa0ffaf2e68c76df71ec7368b5dce04efa4a535883482b",
+  "aead": "AES-256-GCM, 96-bit nonce = page number (big-endian), 16-byte tag",
+  "associated_data": "b'NDIE-IMMUTABLE-PAGE-v1\\0' + model sha256 + layout sha256 + nonce",
+  "not_the_lab_key": "The private lab key was drawn by AESGCM.generate_key (os.urandom). This key is computed from the label above only."
+}

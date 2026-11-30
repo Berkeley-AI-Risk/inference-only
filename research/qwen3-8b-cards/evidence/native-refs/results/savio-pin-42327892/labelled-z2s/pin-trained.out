@@ -1,0 +1,42 @@
+START=2026-11-30T11:05:43Z
+BOUNDARY edges=299105 words=512 raw=256 root=128 tag=2 responses=3088 live_ids=4 stalls=49 errors=0
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=0 clocks=299105 samples=995903 raw=256 metadata=128 tags=2 replies=3088 peak_ids=4 held_cmd=49 offer=272410 first=295016 words=512 fault=0
+- pin-trained_replay.sv:455: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 996ns; walltime 583.746 s; speed 1.706 ns/s
+- Verilator: cpu 564.740 s on 1 threads; allocated 74 MB
+
+BOUNDARY edges=269158 words=0 raw=128 root=64 tag=1 responses=1544 live_ids=4 stalls=25 errors=1
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=1 clocks=269174 samples=846233 raw=128 metadata=64 tags=1 replies=1544 peak_ids=4 held_cmd=25 offer=-1 first=-1 words=0 fault=1
+- pin-trained_replay.sv:455: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 846ns; walltime 530.006 s; speed 1.597 ns/s
+- Verilator: cpu 515.340 s on 1 threads; allocated 74 MB
+
+	Command being timed: "python3 run_pin_replay.py run-42327892/rep-labelled-z2s --trained --jobs 8"
+	User time (seconds): 4126.96
+	System time (seconds): 94.46
+	Percent of CPU this job got: 156%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 44:57.90
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4731732
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 19920
+	Minor (reclaiming a frame) page faults: 11543907
+	Voluntary context switches: 39195
+	Involuntary context switches: 19546
+	Swaps: 0
+	File system inputs: 1604840
+	File system outputs: 4664584
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+rc=0
+END=2026-11-30T11:50:41Z

@@ -1,0 +1,341 @@
+{
+  "inputs_external": {
+    "inputs/card-layout/metadata-padded.bin": {
+      "bytes": 8650752,
+      "role": "metadata_reference_only",
+      "sha256": "7d415237a4201bf518faa59860d8780c3cb07b0f71ce94c822f9cbff886a0bae"
+    },
+    "inputs/card-layout/model.bin": {
+      "bytes": 8828026880,
+      "role": "model_reference_only",
+      "sha256": "611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df"
+    },
+    "inputs/c65-fixtures/fixture-profile.txt": {
+      "bytes": 383,
+      "role": "canonical_fixtures",
+      "sha256": "25c93809e392c8a1bc9275640922da4c1e366da5b3341c4f7b9797ded683c010"
+    },
+    "inputs/c65-fixtures/history-all-t0.bin": {
+      "bytes": 266240,
+      "role": "canonical_fixtures",
+      "sha256": "e6e80b707a475203d8c0e5ce7a1efa0bb1685bcd4f993fa8cf2b1e1a34ddca6a"
+    },
+    "inputs/c65-fixtures/history-all-t1.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "11abe448571a3eed93a063fd040205601f339479badbab9b304e743eed3a7728"
+    },
+    "inputs/c65-fixtures/job2-attention.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "579acebbf2d9430caa13e70b450e013fb0b0e86fd7627215f301c40575d0aa15"
+    },
+    "inputs/c65-fixtures/job2-attention_residual.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "461805523d3eb118f3f7cd06f1e8917e5b42146b26f3c682102a22d02b9c10ab"
+    },
+    "inputs/c65-fixtures/job2-digest.bin": {
+      "bytes": 512,
+      "role": "canonical_fixtures",
+      "sha256": "aaa34435cb7cbf1a4c8b77019568ad50a4d8e70e265edd722d1f54192e0cb0f3"
+    },
+    "inputs/c65-fixtures/job2-down_proj.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "9361b64ab5cbbd2b4ca5d516937f86eaa853fdb008bb3912fa3d0362a044160d"
+    },
+    "inputs/c65-fixtures/job2-embedding.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "7e82c83f3dc3e848e69f9f51ca090caf6de8ccd0fd610385f751a716df37bfb0"
+    },
+    "inputs/c65-fixtures/job2-gate_product.bin": {
+      "bytes": 24576,
+      "role": "canonical_fixtures",
+      "sha256": "0fa509e72cee9c51f1e790dd306b6b306a92db43a386463aeeda90c3d02329b1"
+    },
+    "inputs/c65-fixtures/job2-gate_proj.bin": {
+      "bytes": 24576,
+      "role": "canonical_fixtures",
+      "sha256": "47bff628a71722ce36397c7f4571587f457ab53d190bb97081a5006331c097fd"
+    },
+    "inputs/c65-fixtures/job2-input_norm.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "0be6b19907eb6717be3c28cafc42d859dfb2a8eae5a91f94c46624df59c5c5e3"
+    },
+    "inputs/c65-fixtures/job2-k_norm.bin": {
+      "bytes": 2048,
+      "role": "canonical_fixtures",
+      "sha256": "1591b334838b07c1fb784a5f22c07261400b1c4a103e4d12fceb45b77438a00f"
+    },
+    "inputs/c65-fixtures/job2-k_proj.bin": {
+      "bytes": 2048,
+      "role": "canonical_fixtures",
+      "sha256": "c10d8d2365b3e1c52c33d69f5bd05e9a6484a3a3fb1e06c7c83dbd9308c8569b"
+    },
+    "inputs/c65-fixtures/job2-k_rotary.bin": {
+      "bytes": 2048,
+      "role": "canonical_fixtures",
+      "sha256": "940e649e337bc583a618179b60d1c6ea2b2874d5fc26107b988398e034888980"
+    },
+    "inputs/c65-fixtures/job2-kind0-codes.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "8243380e4a48c361f45944eebbb9813966f01b47879e1845f1a6d3bea86a45b5"
+    },
+    "inputs/c65-fixtures/job2-kind0-scale.bin": {
+      "bytes": 4,
+      "role": "canonical_fixtures",
+      "sha256": "c4cc817fb0b343912411393612dfcf792cfbfecf2f888afb215e0c66a1f60121"
+    },
+    "inputs/c65-fixtures/job2-kind0-sums.bin": {
+      "bytes": 32768,
+      "role": "canonical_fixtures",
+      "sha256": "1b4ec76e40969dc43b560c1cf446560512cb3b9a1b9ff58e2057e35b33a6a72c"
+    },
+    "inputs/c65-fixtures/job2-kind1-codes.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "8243380e4a48c361f45944eebbb9813966f01b47879e1845f1a6d3bea86a45b5"
+    },
+    "inputs/c65-fixtures/job2-kind1-scale.bin": {
+      "bytes": 4,
+      "role": "canonical_fixtures",
+      "sha256": "c4cc817fb0b343912411393612dfcf792cfbfecf2f888afb215e0c66a1f60121"
+    },
+    "inputs/c65-fixtures/job2-kind1-sums.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "2394dc53a22a000f6d817c55ea49c17a2beeaecc1df0bb3b6a132ed7750dcdaa"
+    },
+    "inputs/c65-fixtures/job2-kind2-codes.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "8243380e4a48c361f45944eebbb9813966f01b47879e1845f1a6d3bea86a45b5"
+    },
+    "inputs/c65-fixtures/job2-kind2-scale.bin": {
+      "bytes": 4,
+      "role": "canonical_fixtures",
+      "sha256": "c4cc817fb0b343912411393612dfcf792cfbfecf2f888afb215e0c66a1f60121"
+    },
+    "inputs/c65-fixtures/job2-kind2-sums.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "052d557e8ecb3a6af81d626e99640feb2762d990626d1aaf298bb86767224983"
+    },
+    "inputs/c65-fixtures/job2-kind3-codes.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "f97c2f72b5567701e27c13cd93ffeb31c7e9b5c0217b4a172b0c1c691b7cdf38"
+    },
+    "inputs/c65-fixtures/job2-kind3-scale.bin": {
+      "bytes": 4,
+      "role": "canonical_fixtures",
+      "sha256": "2436836475e1b0bb34d146a2a8380355692f1e5a00316224650702a07583638e"
+    },
+    "inputs/c65-fixtures/job2-kind3-sums.bin": {
+      "bytes": 32768,
+      "role": "canonical_fixtures",
+      "sha256": "3ed29c8b1162f6b00884f704517197ea127be86c947120ba67d8c36b8baca551"
+    },
+    "inputs/c65-fixtures/job2-kind4-codes.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "340f9626a2f83fab607203f25767181b15c10a39dd2433df3c5e9f41c2919428"
+    },
+    "inputs/c65-fixtures/job2-kind4-scale.bin": {
+      "bytes": 4,
+      "role": "canonical_fixtures",
+      "sha256": "5c6744631b5e405a8e29228520a993d2760a9390587f605151c94fd05b4fc1a8"
+    },
+    "inputs/c65-fixtures/job2-kind4-sums.bin": {
+      "bytes": 98304,
+      "role": "canonical_fixtures",
+      "sha256": "b19d7fe772cc34067777175e3976a383c10d32c03c6e42495d65f47c9bc7f3ff"
+    },
+    "inputs/c65-fixtures/job2-kind5-codes.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "340f9626a2f83fab607203f25767181b15c10a39dd2433df3c5e9f41c2919428"
+    },
+    "inputs/c65-fixtures/job2-kind5-scale.bin": {
+      "bytes": 4,
+      "role": "canonical_fixtures",
+      "sha256": "5c6744631b5e405a8e29228520a993d2760a9390587f605151c94fd05b4fc1a8"
+    },
+    "inputs/c65-fixtures/job2-kind5-sums.bin": {
+      "bytes": 98304,
+      "role": "canonical_fixtures",
+      "sha256": "9300d768a18ec8fa16d54771120b2bca3073e7dde5d79b216ee11a153bdc1cf5"
+    },
+    "inputs/c65-fixtures/job2-kind6-codes.bin": {
+      "bytes": 24576,
+      "role": "canonical_fixtures",
+      "sha256": "ebea90ce62b9d1f2b4e56259436da07ef1bbb6fa09ef819ef8ee7ebda4db6d0b"
+    },
+    "inputs/c65-fixtures/job2-kind6-scale.bin": {
+      "bytes": 4,
+      "role": "canonical_fixtures",
+      "sha256": "e7ff7bf35cca9a082156c601c74d728247c0f448ec5a7e6372d12385939a111b"
+    },
+    "inputs/c65-fixtures/job2-kind6-sums.bin": {
+      "bytes": 32768,
+      "role": "canonical_fixtures",
+      "sha256": "adf5b490ef1fff71619240acb2728c36696a8fa8dcba7aadd1079cd7f334b7ba"
+    },
+    "inputs/c65-fixtures/job2-layer_output.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "ea5bbeb5c58c0479b334530241a21e01b641ce577a70df3ec52d981dfbc3428f"
+    },
+    "inputs/c65-fixtures/job2-o_proj.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "24af97b65aba8b419ca9ebadc8e3e8b00a8cf26df1003f6068a2a846197c6809"
+    },
+    "inputs/c65-fixtures/job2-payload.bin": {
+      "bytes": 65536,
+      "role": "canonical_fixtures",
+      "sha256": "7e393f1714edb3ef4e1908b793167b334c0ffc4ea40e4c71c02a6aadf7cb4dbc"
+    },
+    "inputs/c65-fixtures/job2-post_attention_norm.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "d93a37c5e357696ed4886981bb0d4e99ab6aef1eadcd041fb2daa74eda9c2384"
+    },
+    "inputs/c65-fixtures/job2-q_norm.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "5adf2e934a3fb41f756d70759b02332680b2ef7066ee67e5a49ae89dd70985dd"
+    },
+    "inputs/c65-fixtures/job2-q_proj.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "0487a722a1af398e8baffb33ccbffd3a3e053739b88440e6d95e37961272d2da"
+    },
+    "inputs/c65-fixtures/job2-q_rotary.bin": {
+      "bytes": 8192,
+      "role": "canonical_fixtures",
+      "sha256": "88874fc4cfb35b35664ebfe2f75781c91ac1535c2b9c823a1c50bb18bbd24c3d"
+    },
+    "inputs/c65-fixtures/job2-silu.bin": {
+      "bytes": 24576,
+      "role": "canonical_fixtures",
+      "sha256": "9db25ea2a4dbabac389c3d7440ffc6d52f4034b561abe0ccaeace111ae0270af"
+    },
+    "inputs/c65-fixtures/job2-up_proj.bin": {
+      "bytes": 24576,
+      "role": "canonical_fixtures",
+      "sha256": "04fa43253b2bd61bac31f963ec72597502a68d75d0cf7b3228c9929ea7c0f630"
+    },
+    "inputs/c65-fixtures/job2-v_proj.bin": {
+      "bytes": 2048,
+      "role": "canonical_fixtures",
+      "sha256": "42570ddb1afc26278a56f100e2fcdbff0690639abb8c97ccc7da6ab47a99d9dc"
+    },
+    "inputs/c65-fixtures/job2-writer.bin": {
+      "bytes": 4096,
+      "role": "canonical_fixtures",
+      "sha256": "64fe53a854d4fb4af00ccd9b9d8d8e45bb2e643a93b759528388a81cf7c0bc7a"
+    },
+    "inputs/c65-fixtures/seed-t0-group0-digest.bin": {
+      "bytes": 512,
+      "role": "canonical_fixtures",
+      "sha256": "eaa0dbc17c47622057f1e2d10e2158d8ac3cc7b2ff26b7e94412154af8bd2a55"
+    },
+    "inputs/c65-fixtures/seed-t0-group0-payload.bin": {
+      "bytes": 65536,
+      "role": "canonical_fixtures",
+      "sha256": "23d893085ac7c48fcb0a3706cdfcc9c19972387a40408d19a00d26c50a6abfb8"
+    },
+    "inputs/c65-fixtures/seed-t0-group1-digest.bin": {
+      "bytes": 512,
+      "role": "canonical_fixtures",
+      "sha256": "09a0dfa6cdfc24b749aa50930cbcf5524f38a0117ca0351dad12fa1fa826cf7a"
+    },
+    "inputs/c65-fixtures/seed-t0-group1-payload.bin": {
+      "bytes": 65536,
+      "role": "canonical_fixtures",
+      "sha256": "2271879d8fccfdb5e18e2fe2f48cdfa177879b3bfaa9d0dcffdb700e4bd4b965"
+    },
+    "inputs/c65-fixtures/seed-t0-group2-digest.bin": {
+      "bytes": 512,
+      "role": "canonical_fixtures",
+      "sha256": "5da7ad3f4999a145d2c2052219c89d1435362a229acd281bae6ac911ac62c436"
+    },
+    "inputs/c65-fixtures/seed-t0-group2-payload.bin": {
+      "bytes": 65536,
+      "role": "canonical_fixtures",
+      "sha256": "60230520060f978dab936486c22147cf07c29856791d695235ae78bb1384261f"
+    },
+    "inputs/c65-fixtures/seed-t0-group3-digest.bin": {
+      "bytes": 512,
+      "role": "canonical_fixtures",
+      "sha256": "bead2f760264e7f80a59ae8ba4dfa0e6e93fbdce978af6d950fd6a154f856cb7"
+    },
+    "inputs/c65-fixtures/seed-t0-group3-payload.bin": {
+      "bytes": 65536,
+      "role": "canonical_fixtures",
+      "sha256": "b91e093bf3746703f3f7b18ea82dbaba30c559053d1a7d705b9e5659a5cc0a99"
+    },
+    "inputs/c65-fixtures/seed-t1-group0-digest.bin": {
+      "bytes": 512,
+      "role": "canonical_fixtures",
+      "sha256": "f383a8367f82364efc879c17795ff5a73fd9fa18eb55b04f2ab450c6e1f8035f"
+    },
+    "inputs/c65-fixtures/seed-t1-group0-payload.bin": {
+      "bytes": 65536,
+      "role": "canonical_fixtures",
+      "sha256": "8bbb2a3331b7679d176e2e1d346a76ae12588c769523cca5f5b03a47f5c18217"
+    },
+    "inputs/c65-reference/runtime-on16/root-block-digests.hex": {
+      "bytes": 8580,
+      "role": "canonical_runtime",
+      "sha256": "cd60b9ed6a56c9f61beddcb14c13c362382a7eb6c706724f262280983197635f"
+    },
+    "inputs/c65-reference/runtime-on16/seed-A.hex": {
+      "bytes": 260,
+      "role": "canonical_runtime",
+      "sha256": "0507bfe835abc5426159c40bbec439412a5349f62a663c8df9938275363a79fb"
+    },
+    "inputs/c65-reference/runtime-on16/seed-B.hex": {
+      "bytes": 65,
+      "role": "canonical_runtime",
+      "sha256": "5caac6addf814c794af43539201217bb8ffca4a6a37e86a34f4e943132de1172"
+    },
+    "inputs/c65-reference/runtime-on16/silu-bf16.hex": {
+      "bytes": 327680,
+      "role": "canonical_runtime",
+      "sha256": "aad350894fe8eaf63075f804a4ba0223055524a2e71613ee8b10336caef250b5"
+    },
+    "inputs/c65-reference/runtime-on16/softmax-exp2.hex": {
+      "bytes": 17408,
+      "role": "canonical_runtime",
+      "sha256": "62ee2c08919cf96f1fcfe13522ec7f6761b18910a8c674050360ecdb0c70a414"
+    }
+  },
+  "rom_members": {
+    "root-block-digests.hex": {
+      "bytes": 8580,
+      "sha256": "cd60b9ed6a56c9f61beddcb14c13c362382a7eb6c706724f262280983197635f"
+    },
+    "seed-A.hex": {
+      "bytes": 260,
+      "sha256": "0507bfe835abc5426159c40bbec439412a5349f62a663c8df9938275363a79fb"
+    },
+    "seed-B.hex": {
+      "bytes": 65,
+      "sha256": "5caac6addf814c794af43539201217bb8ffca4a6a37e86a34f4e943132de1172"
+    },
+    "silu-bf16.hex": {
+      "bytes": 327680,
+      "sha256": "aad350894fe8eaf63075f804a4ba0223055524a2e71613ee8b10336caef250b5"
+    },
+    "softmax-exp2.hex": {
+      "bytes": 17408,
+      "sha256": "62ee2c08919cf96f1fcfe13522ec7f6761b18910a8c674050360ecdb0c70a414"
+    }
+  }
+}

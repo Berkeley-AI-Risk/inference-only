@@ -1,0 +1,190 @@
+{
+ "unit": "die clocks per job (one layer, one position) of rank_kv_history at RESCAN_VALUES=1, BUFFERED_ROWS=64, FOLD=2",
+ "fit_positions": [
+  64,
+  127,
+  255,
+  511,
+  1023,
+  2047,
+  4095,
+  8191
+ ],
+ "intercept": -2039.0,
+ "slope_per_position": 68.0,
+ "residuals": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "sweep_fit": {
+  "intercept": -2039.0,
+  "slope": 68.0
+ },
+ "layers": 36,
+ "die_slope_per_position_per_token": 2448.0,
+ "die_intercept_per_token": -73404.0,
+ "extrapolated": {
+  "2048": {
+   "position": 2047,
+   "unit_clocks_per_layer": 137157.0,
+   "die_clocks_per_token": 4937652.0,
+   "unit_measured_one_layer": 137157
+  },
+  "8192": {
+   "position": 8191,
+   "unit_clocks_per_layer": 554949.0,
+   "die_clocks_per_token": 19978164.0,
+   "unit_measured_one_layer": 554949
+  }
+ },
+ "preset": {
+  "1023": {
+   "records": 1984,
+   "clocks": 67525
+  },
+  "127": {
+   "records": 192,
+   "clocks": 6597
+  },
+  "2047": {
+   "records": 4032,
+   "clocks": 137157
+  },
+  "255": {
+   "records": 448,
+   "clocks": 15301
+  },
+  "4095": {
+   "records": 8128,
+   "clocks": 276421
+  },
+  "511": {
+   "records": 960,
+   "clocks": 32709
+  },
+  "63": {
+   "records": 64,
+   "clocks": 2245
+  },
+  "64": {
+   "records": 66,
+   "clocks": 2313
+  },
+  "8191": {
+   "records": 16320,
+   "clocks": 554949
+  }
+ },
+ "sensitivity": {
+  "lat100@P=1023": {
+   "clocks": 67675,
+   "pass": true
+  },
+  "lat110@P=1023": {
+   "clocks": 67695,
+   "pass": true
+  },
+  "lat118@P=1023": {
+   "clocks": 67711,
+   "pass": true
+  },
+  "lat120@P=1023": {
+   "clocks": 68705,
+   "pass": true
+  },
+  "lat130@P=1023": {
+   "clocks": 73675,
+   "pass": true
+  },
+  "lat150@P=1023": {
+   "clocks": 83615,
+   "pass": true
+  },
+  "lat200@P=1023": {
+   "clocks": 108465,
+   "pass": true
+  },
+  "lat40@P=1023": {
+   "clocks": 67555,
+   "pass": true
+  },
+  "lat400@P=1023": {
+   "clocks": 207865,
+   "pass": true
+  },
+  "mq2@P=1023": {
+   "clocks": 67525,
+   "pass": true
+  },
+  "rateharness@P=1023": {
+   "clocks": 67525,
+   "pass": true
+  },
+  "row2@P=1023": {
+   "clocks": 67526,
+   "pass": true
+  },
+  "row4@P=1023": {
+   "clocks": 67526,
+   "pass": true
+  },
+  "lat100@P=4095": {
+   "clocks": 276571,
+   "pass": true
+  },
+  "lat110@P=4095": {
+   "clocks": 276591,
+   "pass": true
+  },
+  "lat118@P=4095": {
+   "clocks": 276607,
+   "pass": true
+  },
+  "lat120@P=4095": {
+   "clocks": 280673,
+   "pass": true
+  },
+  "lat130@P=4095": {
+   "clocks": 301003,
+   "pass": true
+  },
+  "lat150@P=4095": {
+   "clocks": 341663,
+   "pass": true
+  },
+  "lat200@P=4095": {
+   "clocks": 443313,
+   "pass": true
+  },
+  "lat40@P=4095": {
+   "clocks": 276451,
+   "pass": true
+  },
+  "lat400@P=4095": {
+   "clocks": 849913,
+   "pass": true
+  },
+  "mq2@P=4095": {
+   "clocks": 276421,
+   "pass": true
+  },
+  "rateharness@P=4095": {
+   "clocks": 276421,
+   "pass": true
+  },
+  "row2@P=4095": {
+   "clocks": 276422,
+   "pass": true
+  },
+  "row4@P=4095": {
+   "clocks": 276422,
+   "pass": true
+  }
+ }
+}

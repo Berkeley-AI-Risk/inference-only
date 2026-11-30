@@ -1,0 +1,70 @@
+honest (secret statics and PSKs; some old sessions' keys disclosed)
+  ok   RESULT inj-event(KeyedR(l,s_6,t_6,kf_6,kr_6)) ==> inj-event(RunningF(l,t_6,kf_6,kr_6)) is true.
+  ok   RESULT inj-event(KeyedF(l,s_6,t_6,kf_6,kr_6)) ==> inj-event(RunningR(l,t_6,kf_6,kr_6)) is true.
+  ok   RESULT event(KeyedF(l1,s1,t1,k,k1)) && event(KeyedF(l2,s2,t2,k,k2)) ==> s1 = s2 is true.
+  ok   RESULT event(KeyedR(l1,s1,t1,k,k1)) && event(KeyedR(l2,s2,t2,k,k2)) ==> s1 = s2 is true.
+  ok   RESULT not (event(KeyedF(l1,s1,t1,k,k1)) && event(KeyedF(l2,s2,t2,k2,k))) is true.
+  ok   RESULT event(SealF(l1,s1,t1,k,j)) && event(SealF(l2,s2,t2,k,j)) ==> s1 = s2 is true.
+  ok   RESULT event(KeyedF(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kf_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedF(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kr_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedR(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kf_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedR(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kr_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT not attacker_bitstring_p1(activation[]) is true.
+  ok   RESULT event(AcceptR(l,s_6,t_6,k,j,m_2)) ==> event(SealF(l,s2,t_6,k,j)) || event(RevealF(l,t_6)) is true.
+  ok   RESULT not event(KeyedF(l,s_6,t_6,kf_6,kr_6)) is false.
+  ok   RESULT not event(KeyedR(l,s_6,t_6,kf_6,kr_6)) is false.
+  ok   RESULT not event(AcceptR(l,s_6,t_6,k,j,m_2)) is false.
+psk-public (enrollment-time PSK compromise: both PSKs public from the start)
+  ok   RESULT inj-event(KeyedR(l,s_6,t_6,kf_6,kr_6)) ==> inj-event(RunningF(l,t_6,kf_6,kr_6)) is true.
+  ok   RESULT inj-event(KeyedF(l,s_6,t_6,kf_6,kr_6)) ==> inj-event(RunningR(l,t_6,kf_6,kr_6)) is true.
+  ok   RESULT event(KeyedF(l1,s1,t1,k,k1)) && event(KeyedF(l2,s2,t2,k,k2)) ==> s1 = s2 is true.
+  ok   RESULT event(KeyedR(l1,s1,t1,k,k1)) && event(KeyedR(l2,s2,t2,k,k2)) ==> s1 = s2 is true.
+  ok   RESULT not (event(KeyedF(l1,s1,t1,k,k1)) && event(KeyedF(l2,s2,t2,k2,k))) is true.
+  ok   RESULT event(SealF(l1,s1,t1,k,j)) && event(SealF(l2,s2,t2,k,j)) ==> s1 = s2 is true.
+  ok   RESULT event(KeyedF(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kf_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedF(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kr_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedR(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kf_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedR(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kr_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT not attacker_bitstring_p1(activation[]) is true.
+  ok   RESULT event(AcceptR(l,s_6,t_6,k,j,m_2)) ==> event(SealF(l,s2,t_6,k,j)) || event(RevealF(l,t_6)) is true.
+  ok   RESULT not event(KeyedF(l,s_6,t_6,kf_6,kr_6)) is false.
+  ok   RESULT not event(KeyedR(l,s_6,t_6,kf_6,kr_6)) is false.
+  ok   RESULT not event(AcceptR(l,s_6,t_6,k,j,m_2)) is false.
+dh-broken (discrete logs computable (quantum adversary): only the PSK layer remains)
+  ok   RESULT inj-event(KeyedR(l,s_6,t_6,kf_6,kr_6)) ==> inj-event(RunningF(l,t_6,kf_6,kr_6)) is true.
+  ok   RESULT inj-event(KeyedF(l,s_6,t_6,kf_6,kr_6)) ==> inj-event(RunningR(l,t_6,kf_6,kr_6)) is true.
+  ok   RESULT event(KeyedF(l1,s1,t1,k,k1)) && event(KeyedF(l2,s2,t2,k,k2)) ==> s1 = s2 is true.
+  ok   RESULT event(KeyedR(l1,s1,t1,k,k1)) && event(KeyedR(l2,s2,t2,k,k2)) ==> s1 = s2 is true.
+  ok   RESULT not (event(KeyedF(l1,s1,t1,k,k1)) && event(KeyedF(l2,s2,t2,k2,k))) is true.
+  ok   RESULT event(SealF(l1,s1,t1,k,j)) && event(SealF(l2,s2,t2,k,j)) ==> s1 = s2 is true.
+  ok   RESULT event(KeyedF(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kf_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedF(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kr_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedR(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kf_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT event(KeyedR(l,s_6,t_6,kf_6,kr_6)) && attacker_key_p1(kr_6) ==> event(RevealF(l,t_6)) is true.
+  ok   RESULT not attacker_bitstring_p1(activation[]) is true.
+  ok   RESULT event(AcceptR(l,s_6,t_6,k,j,m_2)) ==> event(SealF(l,s2,t_6,k,j)) || event(RevealF(l,t_6)) is true.
+  ok   RESULT not event(KeyedF(l,s_6,t_6,kf_6,kr_6)) is false.
+  ok   RESULT not event(KeyedR(l,s_6,t_6,kf_6,kr_6)) is false.
+  ok   RESULT not event(AcceptR(l,s_6,t_6,k,j,m_2)) is false.
+forward-secrecy (every static key and PSK disclosed after the handshakes and traffic)
+  ok   RESULT inj-event(KeyedR(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningF(l,t_4,kf_4,kr_4)) is true.
+  ok   RESULT inj-event(KeyedF(l,s_4,t_4,kf_4,kr_4)) ==> inj-event(RunningR(l,t_4,kf_4,kr_4)) is true.
+  ok   RESULT not attacker_bitstring_p1(activation[]) is true.
+  ok   RESULT not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) is true.
+  ok   RESULT not (event(KeyedF(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kr_4)) is true.
+  ok   RESULT not (event(KeyedR(l,s_4,t_4,kf_4,kr_4)) && attacker_key_p1(kf_4)) is true.
+  ok   RESULT inj-event(AcceptR(l,s_4,t_4,k,j,m_2)) ==> inj-event(SealF(l,s2,t_4,k,j)) is true.
+  ok   RESULT not event(KeyedF(l,s_4,t_4,kf_4,kr_4)) is false.
+  ok   RESULT not event(KeyedR(l,s_4,t_4,kf_4,kr_4)) is false.
+  ok   RESULT not event(AcceptR(l,s_4,t_4,k,j,m_2)) is false.
+ctl-release-master (CONTROL: release design, card master and host generation, two boots)
+  reconstructed attack traces: 1
+  ok   RESULT event(SealF(b1,k,j)) && event(SealF(b2,k,j)) ==> b1 = b2 is false.
+ctl-emulation-seed (CONTROL: FPGA emulation entropy, die A booted twice with one seed)
+  reconstructed attack traces: 1
+  ok   RESULT event(KeyedF(b1,k)) && event(KeyedF(b2,k)) ==> b1 = b2 is false.
+ctl-no-zeroize (CONTROL: ephemerals survive the handshake, then long-term keys leak)
+  reconstructed attack traces: 2
+  ok   RESULT not attacker_bitstring_p1(activation[]) is false.
+  ok   RESULT not (event(KeyedF(k)) && attacker_key_p1(k)) is false.
+VERDICT PASS mismatches=0

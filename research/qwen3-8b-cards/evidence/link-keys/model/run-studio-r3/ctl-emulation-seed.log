@@ -1,0 +1,328 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new sA: exponent;
+{2}new sB: exponent;
+{3}new pskAB: key;
+{4}out(net, (exp(g,sA),exp(g,sB)));
+(
+    {5}let b: bitstring = boot1 in
+    {6}let s: exponent = sA in
+    {7}let Speer: group = exp(g,sB) in
+    {8}let psk: key = pskAB in
+    {9}in(net, seed: bitstring);
+    {10}let n: bitstring = drbgn(seed) in
+    {11}let e: exponent = drbge(seed) in
+    {12}let E: group = exp(g,e) in
+    {13}out(net, (hello,roleF,idA,n,E));
+    {14}in(net, (=hello,=roleR,=idB,nR: bitstring,ER: group));
+    {15}let t: bitstring = (idA,n,E,idB,nR,ER,exp(g,s),Speer) in
+    {16}let prk: key = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+    {17}let kf: key = kdf_expand(prk,lF2R) in
+    {18}let kc: key = kdf_expand(prk,lconf) in
+    {19}out(net, mac(kc,lconfF));
+    {20}in(net, =mac(kc,lconfR));
+    {21}event KeyedF(b,kf)
+) | (
+    {22}let s_1: exponent = sB in
+    {23}let Speer_1: group = exp(g,sA) in
+    {24}let psk_1: key = pskAB in
+    {25}in(net, seed_1: bitstring);
+    {26}let n_1: bitstring = drbgn(seed_1) in
+    {27}let e_1: exponent = drbge(seed_1) in
+    {28}let E_1: group = exp(g,e_1) in
+    {29}out(net, (hello,roleR,idB,n_1,E_1));
+    {30}in(net, (=hello,=roleF,=idA,nF: bitstring,EF: group));
+    {31}let t_1: bitstring = (idA,nF,EF,idB,n_1,E_1,Speer_1,exp(g,s_1)) in
+    {32}let prk_1: key = extract(psk_1,exp(EF,e_1),exp(EF,s_1),exp(Speer_1,e_1),t_1) in
+    {33}let kc_1: key = kdf_expand(prk_1,lconf) in
+    {34}out(net, mac(kc_1,lconfR));
+    {35}in(net, =mac(kc_1,lconfF))
+) | (
+    {36}phase 1;
+    {37}let b_1: bitstring = boot2 in
+    {38}let s_2: exponent = sA in
+    {39}let Speer_2: group = exp(g,sB) in
+    {40}let psk_2: key = pskAB in
+    {41}in(net, seed_2: bitstring);
+    {42}let n_2: bitstring = drbgn(seed_2) in
+    {43}let e_2: exponent = drbge(seed_2) in
+    {44}let E_2: group = exp(g,e_2) in
+    {45}out(net, (hello,roleF,idA,n_2,E_2));
+    {46}in(net, (=hello,=roleR,=idB,nR_1: bitstring,ER_1: group));
+    {47}let t_2: bitstring = (idA,n_2,E_2,idB,nR_1,ER_1,exp(g,s_2),Speer_2) in
+    {48}let prk_2: key = extract(psk_2,exp(ER_1,e_2),exp(Speer_2,e_2),exp(ER_1,s_2),t_2) in
+    {49}let kf_1: key = kdf_expand(prk_2,lF2R) in
+    {50}let kc_2: key = kdf_expand(prk_2,lconf) in
+    {51}out(net, mac(kc_2,lconfF));
+    {52}in(net, =mac(kc_2,lconfR));
+    {53}event KeyedF(b_1,kf_1)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new sA: exponent;
+{2}new sB: exponent;
+{3}new pskAB: key;
+{4}out(net, (exp(g,sA),exp(g,sB)));
+(
+    {9}in(net, seed: bitstring);
+    {11}let e: exponent = drbge(seed) in
+    {12}let E: group = exp(g,e) in
+    {10}let n: bitstring = drbgn(seed) in
+    {13}out(net, (hello,roleF,idA,n,E));
+    {14}in(net, (=hello,=roleR,=idB,nR: bitstring,ER: group));
+    {7}let Speer: group = exp(g,sB) in
+    {6}let s: exponent = sA in
+    {15}let t: bitstring = (idA,n,E,idB,nR,ER,exp(g,s),Speer) in
+    {8}let psk: key = pskAB in
+    {16}let prk: key = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+    {18}let kc: key = kdf_expand(prk,lconf) in
+    {19}out(net, mac(kc,lconfF));
+    {20}in(net, =mac(kc,lconfR));
+    {17}let kf: key = kdf_expand(prk,lF2R) in
+    {5}let b: bitstring = boot1 in
+    {21}event KeyedF(b,kf)
+) | (
+    {25}in(net, seed_1: bitstring);
+    {27}let e_1: exponent = drbge(seed_1) in
+    {28}let E_1: group = exp(g,e_1) in
+    {26}let n_1: bitstring = drbgn(seed_1) in
+    {29}out(net, (hello,roleR,idB,n_1,E_1));
+    {30}in(net, (=hello,=roleF,=idA,nF: bitstring,EF: group));
+    {23}let Speer_1: group = exp(g,sA) in
+    {22}let s_1: exponent = sB in
+    {31}let t_1: bitstring = (idA,nF,EF,idB,n_1,E_1,Speer_1,exp(g,s_1)) in
+    {24}let psk_1: key = pskAB in
+    {32}let prk_1: key = extract(psk_1,exp(EF,e_1),exp(EF,s_1),exp(Speer_1,e_1),t_1) in
+    {33}let kc_1: key = kdf_expand(prk_1,lconf) in
+    {34}out(net, mac(kc_1,lconfR));
+    {35}in(net, =mac(kc_1,lconfF))
+) | (
+    {36}phase 1;
+    {41}in(net, seed_2: bitstring);
+    {43}let e_2: exponent = drbge(seed_2) in
+    {44}let E_2: group = exp(g,e_2) in
+    {42}let n_2: bitstring = drbgn(seed_2) in
+    {45}out(net, (hello,roleF,idA,n_2,E_2));
+    {46}in(net, (=hello,=roleR,=idB,nR_1: bitstring,ER_1: group));
+    {39}let Speer_2: group = exp(g,sB) in
+    {38}let s_2: exponent = sA in
+    {47}let t_2: bitstring = (idA,n_2,E_2,idB,nR_1,ER_1,exp(g,s_2),Speer_2) in
+    {40}let psk_2: key = pskAB in
+    {48}let prk_2: key = extract(psk_2,exp(ER_1,e_2),exp(Speer_2,e_2),exp(ER_1,s_2),t_2) in
+    {50}let kc_2: key = kdf_expand(prk_2,lconf) in
+    {51}out(net, mac(kc_2,lconfF));
+    {52}in(net, =mac(kc_2,lconfR));
+    {49}let kf_1: key = kdf_expand(prk_2,lF2R) in
+    {37}let b_1: bitstring = boot2 in
+    {53}event KeyedF(b_1,kf_1)
+)
+
+-- Query event(KeyedF(b1,k)) && event(KeyedF(b2,k)) ==> b1 = b2 in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 193 rules (107 with conclusion selected). Queue: 67 rules.
+400 rules inserted. Base: 355 rules (152 with conclusion selected). Queue: 78 rules.
+600 rules inserted. Base: 455 rules (154 with conclusion selected). Queue: 163 rules.
+800 rules inserted. Base: 523 rules (162 with conclusion selected). Queue: 194 rules.
+1000 rules inserted. Base: 563 rules (170 with conclusion selected). Queue: 217 rules.
+1200 rules inserted. Base: 575 rules (162 with conclusion selected). Queue: 222 rules.
+1400 rules inserted. Base: 589 rules (169 with conclusion selected). Queue: 222 rules.
+1600 rules inserted. Base: 628 rules (170 with conclusion selected). Queue: 228 rules.
+1800 rules inserted. Base: 627 rules (170 with conclusion selected). Queue: 204 rules.
+2000 rules inserted. Base: 665 rules (170 with conclusion selected). Queue: 147 rules.
+2200 rules inserted. Base: 691 rules (170 with conclusion selected). Queue: 84 rules.
+2400 rules inserted. Base: 722 rules (170 with conclusion selected). Queue: 21 rules.
+Starting query event(KeyedF(b1,k)) && event(KeyedF(b2,k)) ==> b1 = b2
+goal reachable: attacker_bitstring_p1(seed_3) && attacker_bitstring(seed_4) && attacker_bitstring(seed_3) -> event(KeyedF(boot2[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[]))) && event(KeyedF(boot1[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[])))
+
+Derivation:
+
+1. We assume as hypothesis that
+attacker_bitstring(seed_3).
+
+2. We assume as hypothesis that
+attacker_bitstring(seed_4).
+
+3. By 2, the attacker may know seed_4.
+Using the function drbge the attacker may obtain drbge(seed_4).
+attacker_exponent(drbge(seed_4)).
+
+4. Using the function g the attacker may obtain g.
+attacker_group(g).
+
+5. By 4, the attacker may know g.
+By 3, the attacker may know drbge(seed_4).
+Using the function exp the attacker may obtain exp(g,drbge(seed_4)).
+attacker_group(exp(g,drbge(seed_4))).
+
+6. By 2, the attacker may know seed_4.
+Using the function drbgn the attacker may obtain drbgn(seed_4).
+attacker_bitstring(drbgn(seed_4)).
+
+7. The attacker initially knows idB[].
+attacker_bitstring(idB[]).
+
+8. The attacker initially knows roleR[].
+attacker_bitstring(roleR[]).
+
+9. The attacker initially knows hello[].
+attacker_bitstring(hello[]).
+
+10. By 9, the attacker may know hello[].
+By 8, the attacker may know roleR[].
+By 7, the attacker may know idB[].
+By 6, the attacker may know drbgn(seed_4).
+By 5, the attacker may know exp(g,drbge(seed_4)).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleR[],idB[],drbgn(seed_4),exp(g,drbge(seed_4))).
+attacker_bitstring((hello[],roleR[],idB[],drbgn(seed_4),exp(g,drbge(seed_4)))).
+
+11. By 1, the attacker may know seed_3.
+Using the function drbge the attacker may obtain drbge(seed_3).
+attacker_exponent(drbge(seed_3)).
+
+12. By 4, the attacker may know g.
+By 11, the attacker may know drbge(seed_3).
+Using the function exp the attacker may obtain exp(g,drbge(seed_3)).
+attacker_group(exp(g,drbge(seed_3))).
+
+13. By 1, the attacker may know seed_3.
+Using the function drbgn the attacker may obtain drbgn(seed_3).
+attacker_bitstring(drbgn(seed_3)).
+
+14. The attacker initially knows idA[].
+attacker_bitstring(idA[]).
+
+15. The attacker initially knows roleF[].
+attacker_bitstring(roleF[]).
+
+16. By 9, the attacker may know hello[].
+By 15, the attacker may know roleF[].
+By 14, the attacker may know idA[].
+By 13, the attacker may know drbgn(seed_3).
+By 12, the attacker may know exp(g,drbge(seed_3)).
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleF[],idA[],drbgn(seed_3),exp(g,drbge(seed_3))).
+attacker_bitstring((hello[],roleF[],idA[],drbgn(seed_3),exp(g,drbge(seed_3)))).
+
+17. The message seed_4 that the attacker may have by 2 may be received at input {25}.
+The message (hello[],roleF[],idA[],drbgn(seed_3),exp(g,drbge(seed_3))) that the attacker may have by 16 may be received at input {30}.
+So the message mac(kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) may be sent to the attacker at output {34}.
+attacker_bitstring(mac(kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[])).
+
+18. The message seed_3 that the attacker may have by 1 may be received at input {9}.
+The message (hello[],roleR[],idB[],drbgn(seed_4),exp(g,drbge(seed_4))) that the attacker may have by 10 may be received at input {14}.
+The message mac(kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) that the attacker may have by 17 may be received at input {20}.
+So event KeyedF(boot1[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[])) may be executed at {21}.
+event(KeyedF(boot1[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[]))).
+
+19. We assume as hypothesis that
+attacker_bitstring_p1(seed_3).
+
+20. By 3, the attacker may know drbge(seed_4).
+So the attacker may know drbge(seed_4) in phase 1.
+attacker_exponent_p1(drbge(seed_4)).
+
+21. Using the function g the attacker may obtain g in phase 1.
+attacker_group_p1(g).
+
+22. By 21, the attacker may know g in phase 1.
+By 20, the attacker may know drbge(seed_4) in phase 1.
+Using the function exp the attacker may obtain exp(g,drbge(seed_4)) in phase 1.
+attacker_group_p1(exp(g,drbge(seed_4))).
+
+23. By 6, the attacker may know drbgn(seed_4).
+So the attacker may know drbgn(seed_4) in phase 1.
+attacker_bitstring_p1(drbgn(seed_4)).
+
+24. The attacker initially knows idB[] in phase 1.
+attacker_bitstring_p1(idB[]).
+
+25. The attacker initially knows roleR[] in phase 1.
+attacker_bitstring_p1(roleR[]).
+
+26. The attacker initially knows hello[] in phase 1.
+attacker_bitstring_p1(hello[]).
+
+27. By 26, the attacker may know hello[] in phase 1.
+By 25, the attacker may know roleR[] in phase 1.
+By 24, the attacker may know idB[] in phase 1.
+By 23, the attacker may know drbgn(seed_4) in phase 1.
+By 22, the attacker may know exp(g,drbge(seed_4)) in phase 1.
+Using the function bitstring-bitstring-bitstring-bitstring-group-tuple the attacker may obtain (hello[],roleR[],idB[],drbgn(seed_4),exp(g,drbge(seed_4))) in phase 1.
+attacker_bitstring_p1((hello[],roleR[],idB[],drbgn(seed_4),exp(g,drbge(seed_4)))).
+
+28. By 17, the attacker may know mac(kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]).
+So the attacker may know mac(kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) in phase 1.
+attacker_bitstring_p1(mac(kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[])).
+
+29. The message seed_3 that the attacker may have in phase 1 by 19 may be received at input {41}.
+The message (hello[],roleR[],idB[],drbgn(seed_4),exp(g,drbge(seed_4))) that the attacker may have in phase 1 by 27 may be received at input {46}.
+The message mac(kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lconf[]),lconfR[]) that the attacker may have in phase 1 by 28 may be received at input {52}.
+So event KeyedF(boot2[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[])) may be executed at {53}.
+event(KeyedF(boot2[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[]))).
+
+30. By 29, event(KeyedF(boot2[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[]))).
+By 18, event(KeyedF(boot1[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[]))).
+The goals are reached, combined in the following fact:
+event(KeyedF(boot2[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[]))) && event(KeyedF(boot1[],kdf_expand(extract(pskAB[],exp(exp(g,drbge(seed_3)),drbge(seed_4)),exp(exp(g,drbge(seed_3)),sB[]),exp(exp(g,drbge(seed_4)),sA[]),(idA[],drbgn(seed_3),exp(g,drbge(seed_3)),idB[],drbgn(seed_4),exp(g,drbge(seed_4)),exp(g,sA[]),exp(g,sB[]))),lF2R[]))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new sA: exponent creating sA_1 at {1}
+
+new sB: exponent creating sB_1 at {2}
+
+new pskAB: key creating pskAB_1 at {3}
+
+out(net, (~M,~M_1)) with ~M = exp(g,sA_1), ~M_1 = exp(g,sB_1) at {4}
+
+in(net, a) at {9}
+
+out(net, (~M_2,~M_3,~M_4,~M_5,~M_6)) with ~M_2 = hello, ~M_3 = roleF, ~M_4 = idA, ~M_5 = drbgn(a), ~M_6 = exp(g,drbge(a)) at {13}
+
+in(net, (hello,roleR,idB,drbgn(a_1),exp(g,drbge(a_1)))) at {14}
+
+out(net, ~M_7) with ~M_7 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a_1)),drbge(a)),exp(exp(g,sB_1),drbge(a)),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lconf),lconfF) at {19}
+
+in(net, a_1) at {25}
+
+out(net, (~M_8,~M_9,~M_10,~M_11,~M_12)) with ~M_8 = hello, ~M_9 = roleR, ~M_10 = idB, ~M_11 = drbgn(a_1), ~M_12 = exp(g,drbge(a_1)) at {29}
+
+in(net, (hello,roleF,idA,drbgn(a),exp(g,drbge(a)))) at {30}
+
+out(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a)),drbge(a_1)),exp(exp(g,drbge(a)),sB_1),exp(exp(g,sA_1),drbge(a_1)),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lconf),lconfR) at {34}
+
+in(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a)),drbge(a_1)),exp(exp(g,drbge(a)),sB_1),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lconf),lconfR) at {20}
+
+event KeyedF(boot1,kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a_1)),drbge(a)),exp(exp(g,sB_1),drbge(a)),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lF2R)) at {21} (goal)
+
+in(net, a) at {41}
+
+out(net, (~M_14,~M_15,~M_16,~M_17,~M_18)) with ~M_14 = hello, ~M_15 = roleF, ~M_16 = idA, ~M_17 = drbgn(a), ~M_18 = exp(g,drbge(a)) at {45}
+
+in(net, (hello,roleR,idB,drbgn(a_1),exp(g,drbge(a_1)))) at {46}
+
+out(net, ~M_19) with ~M_19 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a_1)),drbge(a)),exp(exp(g,sB_1),drbge(a)),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lconf),lconfF) at {51}
+
+in(net, ~M_13) with ~M_13 = mac(kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a)),drbge(a_1)),exp(exp(g,drbge(a)),sB_1),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lconf),lconfR) at {52}
+
+event KeyedF(boot2,kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a_1)),drbge(a)),exp(exp(g,sB_1),drbge(a)),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lF2R)) at {53} (goal)
+
+The event KeyedF(boot2,kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a)),drbge(a_1)),exp(exp(g,drbge(a)),sB_1),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lF2R)) is executed at {53}.
+The event KeyedF(boot1,kdf_expand(extract(pskAB_1,exp(exp(g,drbge(a)),drbge(a_1)),exp(exp(g,drbge(a)),sB_1),exp(exp(g,drbge(a_1)),sA_1),(idA,drbgn(a),exp(g,drbge(a)),idB,drbgn(a_1),exp(g,drbge(a_1)),exp(g,sA_1),exp(g,sB_1))),lF2R)) is executed at {21}.
+A trace has been found.
+RESULT event(KeyedF(b1,k)) && event(KeyedF(b2,k)) ==> b1 = b2 is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(KeyedF(b1,k)) && event(KeyedF(b2,k)) ==> b1 = b2 is false.
+
+--------------------------------------------------------------
+

@@ -1,0 +1,97 @@
+(* LKA1 die-link key agreement (issue 278), in the conventions of PR 267's enrollment model.
+   Three dies on two ring links: A is F of link AB, B is R of AB and F of BC (one static key on
+   both of B's ports), C is R of BC. Every die process is replicated: each copy is one handshake
+   after a reset, a CLEAR or a revocation, so the host may replay any earlier message, generation
+   or job number into any later handshake. Generate the experiments with check.py. *)
+set ignoreTypes = false.
+type exponent.
+type group.
+type key.
+free net:channel.
+const g:group.
+free hello, roleF, roleR, lF2R, lR2F, lconf, lconfF, lconfR, lab, lbc, idA, idB, idC:bitstring.
+free activation:bitstring [private].
+fun exp(group,exponent):group.
+equation forall x:exponent,y:exponent; exp(exp(g,x),y)=exp(exp(g,y),x).
+
+(* HKDF-style HMAC-SHA256 as PRFs: PRK = HMAC(psk, Zee||Zes||Zse||T); keys = HMAC(PRK, label). *)
+fun extract(key,group,group,group,bitstring):key.
+fun kdf_expand(key,bitstring):key.
+fun mac(key,bitstring):bitstring.
+(* gather_lane: per-exchange key from a direction's master and the host's generation. *)
+fun linkkey(key,bitstring):key.
+fun aead(bitstring,key,bitstring,bitstring):bitstring.
+reduc forall m:bitstring,k:key,n:bitstring,a:bitstring; aead_open(aead(m,k,n,a),k,n,a)=m.
+(* FPGA emulation entropy: public functions of a host-supplied seed (used by one control only). *)
+fun drbgn(bitstring):bitstring.
+fun drbge(bitstring):exponent.
+
+event RunningF(bitstring,bitstring,key,key).
+event RunningR(bitstring,bitstring,key,key).
+event KeyedF(bitstring,bitstring,bitstring,key,key).
+event KeyedR(bitstring,bitstring,bitstring,key,key).
+event RevealF(bitstring,bitstring).
+event SealF(bitstring,bitstring,bitstring,key,bitstring).
+event AcceptR(bitstring,bitstring,bitstring,key,bitstring,bitstring).
+
+query l:bitstring,s:bitstring,t:bitstring,kf:key,kr:key; event(KeyedF(l,s,t,kf,kr)) && attacker(kf) phase 1 ==> false.
+
+(* Role F of link lk. rev = this handshake's keys are later disclosed (a compromised old session);
+   such a session seals no activation. *)
+let DieF(lk:bitstring,s:exponent,Speer:group,psk:key,me:bitstring,peer:bitstring,rev:bool) =
+  new sess:bitstring;
+  new n:bitstring; new e:exponent;
+  let E = exp(g,e) in
+  out(net,(hello,roleF,me,n,E));
+  in(net,(=hello,=roleR,=peer,nR:bitstring,ER:group));
+  let t = (me,n,E,peer,nR,ER,exp(g,s),Speer) in
+  let prk = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+  let kf = kdf_expand(prk,lF2R) in let kr = kdf_expand(prk,lR2F) in let kc = kdf_expand(prk,lconf) in
+  event RunningF(lk,t,kf,kr);
+  out(net,mac(kc,lconfF));
+  in(net,=mac(kc,lconfR));
+  event KeyedF(lk,sess,t,kf,kr);
+  out(net,e);
+  if rev then (event RevealF(lk,t); out(net,(kf,kr)))
+  else (
+    in(net,(gen:bitstring,job:bitstring));
+    let kx = linkkey(kf,gen) in
+    event SealF(lk,sess,t,kx,job);
+    out(net,aead(activation,kx,job,t))).
+
+(* Role R of link lk. It accepts one data frame after confirmation. *)
+let DieR(lk:bitstring,s:exponent,Speer:group,psk:key,me:bitstring,peer:bitstring) =
+  new sess:bitstring;
+  new n:bitstring; new e:exponent;
+  let E = exp(g,e) in
+  out(net,(hello,roleR,me,n,E));
+  in(net,(=hello,=roleF,=peer,nF:bitstring,EF:group));
+  let t = (peer,nF,EF,me,n,E,Speer,exp(g,s)) in
+  let prk = extract(psk,exp(EF,e),exp(EF,s),exp(Speer,e),t) in
+  let kf = kdf_expand(prk,lF2R) in let kr = kdf_expand(prk,lR2F) in let kc = kdf_expand(prk,lconf) in
+  event RunningR(lk,t,kf,kr);
+  out(net,mac(kc,lconfR));
+  in(net,=mac(kc,lconfF));
+  event KeyedR(lk,sess,t,kf,kr);
+  out(net,e);
+  in(net,(gen:bitstring,job:bitstring,frame:bitstring));
+  let kx = linkkey(kf,gen) in
+  let m = aead_open(frame,kx,job,t) in
+  event AcceptR(lk,sess,t,kx,job,m).
+
+(* Control: the release design. A card master M (secret, but the same after every reset) and the
+   host's generation give the link key; there is no die contribution. *)
+let ReleaseF(lk:bitstring,mk:key) =
+  new sess:bitstring;
+  in(net,(gen:bitstring,job:bitstring));
+  let kx = linkkey(kdf_expand(mk,lF2R),gen) in
+  event SealF(lk,sess,lk,kx,job);
+  out(net,aead(activation,kx,job,lk)).
+
+process
+  new sA:exponent; new sB:exponent; new sC:exponent;
+  new pskAB:key; new pskBC:key; new master:key;
+  out(net,(exp(g,sA),exp(g,sB),exp(g,sC)));
+  
+  ((!DieF(lab,sA,exp(g,sB),pskAB,idA,idB,false)) | (!DieR(lab,sB,exp(g,sA),pskAB,idB,idA)) | (!DieF(lbc,sB,exp(g,sC),pskBC,idB,idC,false)) | (!DieR(lbc,sC,exp(g,sB),pskBC,idC,idB))
+   | (phase 1; out(net,(sA,sB,sC,pskAB,pskBC))))

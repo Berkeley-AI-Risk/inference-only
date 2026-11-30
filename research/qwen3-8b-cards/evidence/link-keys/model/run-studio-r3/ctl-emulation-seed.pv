@@ -1,0 +1,52 @@
+(* CONTROL (issue 278): LKA1 with the FPGA emulation entropy, two boots of die A (role F), one boot
+   of die B (role R), no replication. Each die's nonce and ephemeral are public functions of a
+   host-supplied seed. Boot 2 of A runs after a reset (phase 1). Expected: the query is false, with
+   a reconstructed trace: the host gives A the same seed in both boots and replays B's boot-1 HELLO
+   and CONFIRM, so A derives the same F->R key twice. See DESIGN.md, "Control attack traces". *)
+set reconstructTrace = true.
+set ignoreTypes = false.
+type exponent.
+type group.
+type key.
+free net:channel.
+const g:group.
+free hello, roleF, roleR, lF2R, lconf, lconfF, lconfR, idA, idB, boot1, boot2:bitstring.
+fun exp(group,exponent):group.
+equation forall x:exponent,y:exponent; exp(exp(g,x),y)=exp(exp(g,y),x).
+fun extract(key,group,group,group,bitstring):key.
+fun kdf_expand(key,bitstring):key.
+fun mac(key,bitstring):bitstring.
+fun drbgn(bitstring):bitstring.
+fun drbge(bitstring):exponent.
+event KeyedF(bitstring,key).
+
+query b1:bitstring,b2:bitstring,k:key; event(KeyedF(b1,k)) && event(KeyedF(b2,k)) ==> b1 = b2.
+
+let DieF(b:bitstring,s:exponent,Speer:group,psk:key) =
+  in(net,seed:bitstring);
+  let n = drbgn(seed) in let e = drbge(seed) in let E = exp(g,e) in
+  out(net,(hello,roleF,idA,n,E));
+  in(net,(=hello,=roleR,=idB,nR:bitstring,ER:group));
+  let t = (idA,n,E,idB,nR,ER,exp(g,s),Speer) in
+  let prk = extract(psk,exp(ER,e),exp(Speer,e),exp(ER,s),t) in
+  let kf = kdf_expand(prk,lF2R) in let kc = kdf_expand(prk,lconf) in
+  out(net,mac(kc,lconfF));
+  in(net,=mac(kc,lconfR));
+  event KeyedF(b,kf).
+
+let DieR(s:exponent,Speer:group,psk:key) =
+  in(net,seed:bitstring);
+  let n = drbgn(seed) in let e = drbge(seed) in let E = exp(g,e) in
+  out(net,(hello,roleR,idB,n,E));
+  in(net,(=hello,=roleF,=idA,nF:bitstring,EF:group));
+  let t = (idA,nF,EF,idB,n,E,Speer,exp(g,s)) in
+  let prk = extract(psk,exp(EF,e),exp(EF,s),exp(Speer,e),t) in
+  let kc = kdf_expand(prk,lconf) in
+  out(net,mac(kc,lconfR));
+  in(net,=mac(kc,lconfF)).
+
+process
+  new sA:exponent; new sB:exponent; new pskAB:key;
+  out(net,(exp(g,sA),exp(g,sB)));
+  ((DieF(boot1,sA,exp(g,sB),pskAB) | DieR(sB,exp(g,sA),pskAB))
+   | (phase 1; DieF(boot2,sA,exp(g,sB),pskAB)))

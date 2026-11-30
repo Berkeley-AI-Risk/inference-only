@@ -1,0 +1,28 @@
+(* CONTROL (issue 278): the release keying, two boots, no replication. The card master M is secret
+   but the same after a reset; the link key is linkkey(kdf_expand(M, F2R), generation) and the frame
+   nonce is the host's job number. Boot 2 runs after a reset (phase 1). Expected: the query is false,
+   with a reconstructed trace: the host gives both boots the same generation and job number, so both
+   boots seal under the same (key, nonce). See DESIGN.md, "Control attack traces". *)
+set reconstructTrace = true.
+set ignoreTypes = false.
+type key.
+free net:channel.
+free lab, lF2R, boot1, boot2:bitstring.
+free act1, act2:bitstring [private].
+fun kdf_expand(key,bitstring):key.
+fun linkkey(key,bitstring):key.
+fun aead(bitstring,key,bitstring,bitstring):bitstring.
+reduc forall m:bitstring,k:key,n:bitstring,a:bitstring; aead_open(aead(m,k,n,a),k,n,a)=m.
+event SealF(bitstring,key,bitstring).
+
+query b1:bitstring,b2:bitstring,k:key,j:bitstring; event(SealF(b1,k,j)) && event(SealF(b2,k,j)) ==> b1 = b2.
+
+let ReleaseF(b:bitstring,mk:key,act:bitstring) =
+  in(net,(gen:bitstring,job:bitstring));
+  let kx = linkkey(kdf_expand(mk,lF2R),gen) in
+  event SealF(b,kx,job);
+  out(net,aead(act,kx,job,lab)).
+
+process
+  new master:key;
+  (ReleaseF(boot1,master,act1) | (phase 1; ReleaseF(boot2,master,act2)))
