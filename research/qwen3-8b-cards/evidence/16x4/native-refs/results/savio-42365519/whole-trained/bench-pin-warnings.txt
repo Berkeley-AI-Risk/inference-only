@@ -1,0 +1,13 @@
+%Warning-WIDTHEXPAND: whole-trained_replay.sv:283:56: Operator ADD expects 64 bits on the LHS, but LHS's ARRAYSEL generates 48 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:285:54: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's VARREF 'id' generates 32 bits.
+%Warning-WIDTHEXPAND: whole-trained_replay.sv:302:15: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 2 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:314:147: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'trace_fd' generates 32 bits.
+%Warning-WIDTHEXPAND: whole-trained_replay.sv:334:13: Operator TASKREF 'rank_reference_operand' expects 32 bits on the Function Argument, but Function Argument's VARREF 'active_token' generates 18 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:344:8: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'raw_bursts' generates 32 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:344:23: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'root_bursts' generates 32 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:344:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'tag_bursts' generates 32 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:344:54: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'responded' generates 32 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:344:85: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'held_command' generates 32 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:347:37: Logical operator LOGOR expects 1 bit on the RHS, but RHS's VARREF 'words' generates 32 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:347:46: Logical operator LOGOR expects 1 bit on the RHS, but RHS's VARREF 'commits' generates 32 bits.
+%Warning-WIDTHTRUNC: whole-trained_replay.sv:356:20: Logical operator LOGOR expects 1 bit on the LHS, but LHS's VARREF 'emu_errors' generates 32 bits.

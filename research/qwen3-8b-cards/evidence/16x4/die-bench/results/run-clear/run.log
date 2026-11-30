@@ -1,0 +1,11 @@
+WIPED clear-in-ladder at edge 109210: handshake, masters, die_exchange keys, engines and pins all zero
+WIPED clear-before-confirm at edge 359117: handshake, masters, die_exchange keys, engines and pins all zero
+REFUSED frame in place of CONFIRM at edge 608924: errors=1, handshake FAIL, state zero
+WIPED after-refusal at edge 608925: handshake, masters, die_exchange keys, engines and pins all zero
+LINKED session 3 at edge 858732 (bind at edge 613024): masters equal the reference, handshake residue 0
+WIPED withdraw-after-link at edge 858733: handshake, masters, die_exchange keys, engines and pins all zero
+PASS clear scenario: 858733 edges, 5 checks, 30 die flits, 28 neighbour flits, 4 sessions
+- ../die_bench.sv:346: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 3us; walltime 137.597 s; speed 18.723 ns/s
+- Verilator: cpu 130.794 s on 1 threads; allocated 20 MB

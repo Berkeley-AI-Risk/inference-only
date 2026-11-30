@@ -221,6 +221,67 @@
     "{work}/out/long-context-fit.json": "a096f930b3b4debc31a1cfefedb1de0be6b60ef1770972186083947c328a92c8"
    },
    "timeout": 600
+  },
+  {
+   "name": "position0-receipts",
+   "needs": [
+    "evidence/card-8x8-position0/compare_position0.py",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/card-8x8-position0/compare_position0.py",
+    "check",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz",
+    "evidence/card-8x8-position0/full-42343082",
+    "evidence/card-8x8-position0/rerun-42343083",
+    "--json",
+    "{work}/out/position0-check.json"
+   ],
+   "expect": {
+    "{work}/out/position0-check.json": "2470f555600189fa13230243cd57bfea05e023bc038a5d251b29fa60f4ce782d"
+   },
+   "timeout": 600
+  },
+  {
+   "name": "native-refs-traces-16x4",
+   "needs": [
+    "evidence/16x4/native-refs/refs-labelled/native-pins.hex.gz"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "-c",
+    "import gzip,sys\nfrom pathlib import Path\no=Path(sys.argv[2]); o.mkdir(parents=True,exist_ok=True)\nfor n in ('native-pins','native-trained-pins','native-trained-damaged-pins'): (o/(n+'.hex')).write_bytes(gzip.open(Path(sys.argv[1])/(n+'.hex.gz')).read())",
+    "evidence/16x4/native-refs/refs-labelled",
+    "{work}/out/native-refs-16x4"
+   ],
+   "expect": {
+    "{work}/out/native-refs-16x4/native-pins.hex": "88aa9180474384facf7d0aa0f6ae30c467ffea0eb58d51394153bfd084346c17",
+    "{work}/out/native-refs-16x4/native-trained-pins.hex": "3e415048c44dc05ed43d67cceb9c9e85a6c6f0e5b82b48b00ab998ec901bc7ab",
+    "{work}/out/native-refs-16x4/native-trained-damaged-pins.hex": "95267687df59446a209c498ea353f9962972cd211d49f3949355dcc09958cc13"
+   },
+   "timeout": 600
+  },
+  {
+   "name": "die-source-16x4",
+   "needs": [
+    "rtl/die-source-16x4/SHA256SUMS",
+    "rtl/die-source-16x4/MANIFEST-k3-lka1-z2s16.sha256"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,sys\nfrom pathlib import Path\ns,d=Path(sys.argv[1]),Path(sys.argv[2]); bad=[f for h,f in (l.split('  ',1) for l in (d/'SHA256SUMS').read_text().splitlines()) if hashlib.sha256((d/f).read_bytes()).hexdigest()!=h]\nown={'../card_rank_shape.sv','../whole-die-sources.f','../README.md'}\nrows=[l.split('  ',1) for l in (d/'MANIFEST-k3-lka1-z2s16.sha256').read_text().splitlines()]\nloc=lambda p: d/p[3:] if p in own else (s/p[3:] if p.startswith('../') else s/'source'/p)\nbad+=[p for h,p in rows if hashlib.sha256(loc(p).read_bytes()).hexdigest()!=h]\nprint('DIE_SOURCE_16X4', len(rows), 'entries', 'OK' if not bad and len(rows)==93 else 'BAD '+' '.join(bad)); sys.exit(1 if bad or len(rows)!=93 else 0)",
+    "rtl/die-source",
+    "rtl/die-source-16x4"
+   ],
+   "timeout": 600
   }
  ],
  "static_waivers": [
@@ -368,6 +429,21 @@
    "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
    "detail": "home-fixtures/home_params.svh",
    "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
+  },
+  {
+   "file": "evidence/16x4/die-bench/tests/ref/lka_ref.py",
+   "detail": "a546e36bf0527c9d3b16154b82465edd62144c0ac1fc5a18506a2244ba449ac4",
+   "reason": "RFC 7748 section 5.2 X25519 test vector in the self-test, not the hash of a file"
+  },
+  {
+   "file": "evidence/16x4/die-bench/tests/ref/lka_ref.py",
+   "detail": "e6db6867583030db3594c1a424b15f7c726624ec26b3353b10a903a6d0ab1c4c",
+   "reason": "RFC 7748 section 5.2 X25519 test vector in the self-test, not the hash of a file"
+  },
+  {
+   "file": "evidence/16x4/die-bench/tests/ref/lka_ref.py",
+   "detail": "c3da55379de9c6908e94ea4df28d084f32eccf03491c71f754b4075577a28552",
+   "reason": "RFC 7748 section 5.2 X25519 test vector in the self-test, not the hash of a file"
   }
  ]
 }

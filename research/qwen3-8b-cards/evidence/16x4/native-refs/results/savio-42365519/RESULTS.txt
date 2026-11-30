@@ -1,0 +1,45 @@
+== native 49
+LINK 16 die flits, 16 neighbour flits, 2 sessions, emu_errors=0
+PASS 499636 target rising edges, 1498910 phase comparisons; key withdrawal, two binds, stalled bank 0 burst, bad reply, invalid STEP
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:20.85
+	Maximum resident set size (kbytes): 1211420
+rc=0
+bench/wrapper pin warnings: 2
+88aa9180474384facf7d0aa0f6ae30c467ffea0eb58d51394153bfd084346c17  native-pins.hex
+== native trained
+BOUNDARY edges=299105 words=512 raw=256 root=128 tag=2 responses=3088 live_ids=4 stalls=49 errors=0
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=0 clocks=299105 samples=995903 raw=256 metadata=128 tags=2 replies=3088 peak_ids=4 held_cmd=49 offer=272410 first=295016 words=512 fault=0
+BOUNDARY edges=269158 words=0 raw=128 root=64 tag=1 responses=1544 live_ids=4 stalls=25 errors=1
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=1 clocks=269174 samples=846233 raw=128 metadata=64 tags=1 replies=1544 peak_ids=4 held_cmd=25 offer=-1 first=-1 words=0 fault=1
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:12.39
+	Maximum resident set size (kbytes): 1193420
+rc=0
+bench/wrapper pin warnings: 13
+95267687df59446a209c498ea353f9962972cd211d49f3949355dcc09958cc13  native-trained-damaged-pins.hex
+3e415048c44dc05ed43d67cceb9c9e85a6c6f0e5b82b48b00ab998ec901bc7ab  native-trained-pins.hex
+== whole 49
+LINK 16 die flits, 16 neighbour flits, 2 sessions, emu_errors=0
+PASS 499636 target rising edges, 1498910 phase comparisons; key withdrawal, two binds, stalled bank 0 burst, bad reply, invalid STEP
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:25.11
+	Maximum resident set size (kbytes): 1209280
+rc=0
+bench/wrapper pin warnings: 2
+88aa9180474384facf7d0aa0f6ae30c467ffea0eb58d51394153bfd084346c17  whole-pins.hex
+== whole trained
+BOUNDARY edges=299105 words=512 raw=256 root=128 tag=2 responses=3088 live_ids=4 stalls=49 errors=0
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=0 clocks=299105 samples=995903 raw=256 metadata=128 tags=2 replies=3088 peak_ids=4 held_cmd=49 offer=272410 first=295016 words=512 fault=0
+BOUNDARY edges=269158 words=0 raw=128 root=64 tag=1 responses=1544 live_ids=4 stalls=25 errors=1
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=1 clocks=269174 samples=846233 raw=128 metadata=64 tags=1 replies=1544 peak_ids=4 held_cmd=25 offer=-1 first=-1 words=0 fault=1
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:17.28
+	Maximum resident set size (kbytes): 1197072
+rc=0
+bench/wrapper pin warnings: 13
+95267687df59446a209c498ea353f9962972cd211d49f3949355dcc09958cc13  whole-trained-damaged-pins.hex
+3e415048c44dc05ed43d67cceb9c9e85a6c6f0e5b82b48b00ab998ec901bc7ab  whole-trained-pins.hex
+IDENTICAL native-pins.hex whole-pins.hex
+IDENTICAL native-trained-pins.hex whole-trained-pins.hex
+IDENTICAL native-trained-damaged-pins.hex whole-trained-damaged-pins.hex

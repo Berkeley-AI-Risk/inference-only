@@ -22,11 +22,13 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
 | P5 | LKA1 link-key agreement, ProVerif model: 7 of 7 experiments as expected (4 security experiments, 3 weakened-design controls that find the attack). | **Final** | [Link-key agreement](#link-key-agreement-lka1), `evidence/link-keys/model/` |
 | P6 | Independent reviews of the release die's RTL changes. | **Final** for the items listed; overall check on **HOLD** | [Reviews](#reviews), `evidence/reviews/REVIEWS.md` |
 | P7 | Side A of the eight-bank die (FPGA 1 of 2) meets its post-route timing constraints. | **Final** (timing reports independently checked) | [FPGA](#fpga-side-a-of-the-eight-bank-die) |
-| P8 | The 8x8 full-card test expects 9707 → 11 → 358. At each position it compares 35 intermediate layer outputs on every die, then compares the final token. A second run of the same binary must agree. | **Pending** (full-token run and rerun) | — |
+| P8 | The 8x8 full-card test expects 9707 → 11 → 358. At each position it compares 35 intermediate layer outputs on every die, then compares the final token. A second run of the same binary must agree. | **Pending** (position 1 and its rerun; position 0 passed, see P14) | [8x8 full card, position 0](#8x8-full-card-position-0) |
 | P9 | Erasure on the whole die: residue bench at every cause (CLEAR, reset, permit loss, internal fault). | **Pending** (residue r5) | — |
 | P10 | Side B of the eight-bank die: route, timing and image; then the two-FPGA board run of the three replays. | **Pending** (side-B route, image, F2 pair run) | — |
 | P11 | Full-token simulation, rerun and board checks for the 16x4 card. | **Pending** | [First-layer timing](#first-layer-timing) |
 | P12 | Card simulation reproducible from this folder (`card-sim/run.sh` build and layer-0 stop). | **Pending** (decision on the signed start-up fixtures) | [Reproduce](#reproduce) |
+| P13 | 16x4 die (four banks; source `rtl/die-source-16x4/` = the 90 files of the release die plus the shaped top `card_rank_shape.sv`): die bench 49 and CLEAR pass with the same edge counts as the 8x8 die; native references for control, trained clean and trained damaged pass, and the whole-die FPGA wrapper's traces are byte-identical to native (3 of 3). | **Final** (simulation) | [16x4 die](#16x4-die-die-bench-and-native-references), `evidence/16x4/` |
+| P14 | 8x8 full card, position 0 (part of P8): token 9707 → 11, equal to the dense reference. Layers 0–34 are checked bit-exact on every die (280 of 280 checks in each run), and the rerun is bit-identical. Layer 35 and the head are checked only through the token. | **Final** (simulation only; position 0 only) | [8x8 full card, position 0](#8x8-full-card-position-0), `evidence/card-8x8-position0/` |
 
 **Pending and open, stated plainly.**
 - The overall independent release check is on **HOLD**. It has not issued an overall pass.
@@ -49,7 +51,7 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
      projection_bank". Full depth is covered by the independent RTL reviewer's own SMT check (07:07 UTC).
      A later replay by another reviewer (16:14 UTC) added data mutants, which fail as they should, for
      `ffn_residual`, `ffn_sequence` and `qwen_softmax`.
-- P8–P12 identify the evidence still missing from this preview.
+- P8–P12 identify the evidence still missing from this preview. Of P8, only position 0 has passed (P14).
 
 ## The model
 
@@ -94,7 +96,7 @@ root fetch (`EARLY_ROOT=0`), and the debug register `PROBE` removed (`PROBE_ENAB
 | Memory banks per die | 8 | 4 |
 | Build | the die source as is | the same source with `-DQWEN_CARD_RANKS=16 -DQWEN_CARD_BANKS=4` |
 | FPGA test of one die | split over the two FPGAs of an AWS `f2.12xlarge` | whole on one FPGA |
-| Status in this preview | results P1–P7 | first-layer simulation below, full-token and board checks pending |
+| Status in this preview | results P1–P7; full card at position 0 (P14) | first-layer simulation below; die bench and native references (P13); full-token and board checks pending |
 
 The [original scaling proposal](../../docs/PROPOSED-REUSABLE-AWIC.md) explains how identical dies
 could share larger models, using a 32-die Llama 3.1 405B deployment as an example.
@@ -173,6 +175,29 @@ derived from published labels (`evidence/native-refs/fixtures/`):
   (fixed test constants of the die bench) gave the same pass results; its files are not included.
 - These are simulation results. The same replays on the F2 FPGAs are pending (P10).
 
+## 16x4 die: die bench and native references
+
+The 16x4 die is the release die source with a shaped top, built with `-DQWEN_CARD_RANKS=16
+-DQWEN_CARD_BANKS=4` (`rtl/die-source-16x4/`: the 90 files of `rtl/die-source/`, byte for byte, plus
+`card_rank_shape.sv`, `whole-die-sources.f` and a README). We ran the die bench and the three native-reference
+replays on it in Verilator 5.050 (`evidence/16x4/`).
+
+| Check | Result |
+|---|---|
+| Die bench 49 (+full) | PASS: 499,636 edges, 1,498,910 phase comparisons; WIPED at edge 249,836 |
+| Die bench CLEAR | PASS: 858,733 edges, 5 checks, 4 sessions; WIPED at 109,210, 359,117, 608,925 and 858,733; REFUSED at 608,924 |
+| Native reference, control | 499,636 edges; native and whole-die wrapper PASS; traces identical, `88aa9180…6c17` |
+| Native reference, trained clean | 299,105 edges; PASS; identical, `3e415048…c7ab` |
+| Native reference, trained damaged | 269,174 edges; PASS; identical, `95267687…cc13` |
+
+- Every die-bench edge count, and every WIPED and REFUSED edge, equals the 8x8 die's. The traces differ only
+  in pin widths.
+- The link fixture depends on the die count: the 16-die fixture puts the neighbours at positions 1 and 15.
+- The emulation seeds come from published labels: SHA-256("LKA1 emulation host kv seed r/16") for r = 0..15
+  and SHA-256("LKA1 emulation host peer seed 16"). The 16x4 card simulation uses the same labels.
+- These are simulation results. The F2 runs and the full-token and board checks for the 16x4 card are
+  pending (P11).
+
 ## Card arms (8x8 card)
 
 We simulated the complete encrypted 8x8 card cycle by cycle with Verilator 5.050: eight dies, 64 encrypted
@@ -197,6 +222,28 @@ residual against the reference. These are **simulated** clock counts of the card
 - Run lines and binary hashes are in `evidence/card-arms/RESULT-LINES.txt`, unedited, including the
   `WEIGHT_KEYS` lines. For the CLEAR run they record CLEAR at clock 6,904,284 and the first and last
   weight-key acceptances at 6,908,517 and 6,909,806. Those timestamps give the range in the table.
+
+## 8x8 full card, position 0
+
+**Scope:** position 0 only. Layers 0–34 are checked bit-exact on every die. Layer 35 and the head are checked
+only through the token. These are simulation results only.
+
+The full 8x8 card simulation (release tree z2s, binary `74c78df7…7b6c`, listed in
+`evidence/card-arms/RESULT-LINES.txt`) ran twice: a full run and a rerun. At position 0 the card took the prompt token 9707 and published token 11. That equals the
+dense reference's step-0 token (`oracle.json.gz`, sha256 `3f769b6a…e475`, shipped in
+`rtl/card/memory-fabric/validation/full-decoder/receipts/`).
+
+| | Full run | Rerun |
+|---|---|---|
+| Token line | `TOKEN 0 9707 11 12857711 12857729 64 8601993216 109572096` | identical |
+| Layer outputs equal to the reference (8 dies × layers 0–34) | 280 of 280 | 280 of 280 |
+| Position-0 lines (`BIND_READY`, `COMMAND`, `WEIGHT_KEYS`, 35 `BOUNDARY 0`, `TOKEN 0`) | `757d567a…0aa4` | identical |
+| Eight captures concatenated | `f97abe79…15a3` | identical |
+
+- The comparison is bit-exact: one differing bit in any die's layer output fails it.
+- `evidence/card-8x8-position0/` holds the run lines, the per-die and per-layer capture hashes and the
+  comparison script, but not the captures.
+- Position 1 (expected token 358) and its rerun are pending (P8).
 
 ## Context length
 
@@ -317,7 +364,8 @@ expected output hashes.
    page with an independent AES-GCM implementation.
 3. **Check the card's inputs** (step `card-preflight`): `card-sim/run.sh --preflight` checks the model,
    metadata, demonstration key and the reference inputs.
-4. **Check the shipped evidence** (steps `die-source`, `native-refs-traces`, `long-context-fit`): the die
+4. **Check the shipped evidence** (steps `die-source`, `native-refs-traces`, `long-context-fit`, and from
+   addition 1 `position0-receipts`, `native-refs-traces-16x4`, `die-source-16x4`): the die
    source against `SHA256SUMS`, the three published reference traces against their hashes, and the K/V cost
    fit recomputed from the logs.
 5. **Simulate the card** (`card-sim/run.sh --layer0-stop` or `--full`): **pending.** The card's signed
@@ -338,6 +386,9 @@ expected output hashes.
 | `evidence/long-context/` | K/V unit bench, logs and fit |
 | `evidence/link-keys/model/` | LKA1 ProVerif model, inputs and run logs |
 | `evidence/reviews/REVIEWS.md` | Summary of independent review verdicts |
+| `rtl/die-source-16x4/` | 16x4 die: the shaped top, its build list, the 93-entry manifest and `SHA256SUMS` |
+| `evidence/16x4/` | 16x4 die bench and native references |
+| `evidence/card-8x8-position0/` | 8x8 full card at position 0: run lines, capture hashes, comparison script |
 
 ## Changelog
 
@@ -346,3 +397,9 @@ New entries go at the end. Earlier entries and rows are not edited, except to ma
 - **2026-11-30, preview 1.** Results P1–P7 (Final or Extrapolated as marked); P8–P12 pending.
 - **2026-11-30, first-layer timing.** Added the 16x4 layer-stop result alongside the 8x8 result and
   clarified what the card’s signed authorization permits.
+- **2026-11-30, addition 1.** P13: the 16x4 die bench and native references (simulation), with the 16x4 die
+  source in `rtl/die-source-16x4/`. P14: the 8x8 full card at position 0 (simulation; position 0 only).
+  P8 stays pending, and its status cell now names the open check. The status row of "Two card shapes"
+  names P13 and P14. In `evidence/reviews/REVIEWS.md` section 6, three corrections: a retired word outlived
+  at most 8 sweep writes, not 383; the readback residue figures are clocks, not words; and two
+  consecutive exchanges leave time for two sweep writes, not "2 clocks".
