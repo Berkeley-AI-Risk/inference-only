@@ -1,0 +1,37 @@
+{
+ "dies": 16,
+ "layers_checked": "0..34",
+ "oracle_sha256": "3f769b6a6263d37c1a7b874279c780682df2d59f5009488ad7999cbf4779e475",
+ "oracle_tokens": [
+  11
+ ],
+ "position": 0,
+ "problems": [],
+ "prompt": [
+  9707
+ ],
+ "rerun_identical": true,
+ "runs": {
+  "full": {
+   "captures_sha256": "743042f30dc3f63012459fed9c98144f78684de59654501563a630cfdb103867",
+   "layer_checks": 560,
+   "lines_sha256": "cbbbadf6dea13c37f3ab3cf4938430a2984b2af9dd97fc2b8af797ed53055ebd",
+   "mismatches": 0,
+   "token_lines": [
+    "TOKEN 0 9707 11 13014889 13014907 64 9142534144 156196864"
+   ]
+  },
+  "rerun": {
+   "captures_sha256": "743042f30dc3f63012459fed9c98144f78684de59654501563a630cfdb103867",
+   "layer_checks": 560,
+   "lines_sha256": "cbbbadf6dea13c37f3ab3cf4938430a2984b2af9dd97fc2b8af797ed53055ebd",
+   "mismatches": 0,
+   "token_lines": [
+    "TOKEN 0 9707 11 13014889 13014907 64 9142534144 156196864"
+   ]
+  }
+ },
+ "schema": "qwen3-8b-card-position-v1",
+ "scope": "position 0 only; layers 0-34 bit-exact on every die; layer 35 and the head checked only through the token; simulation only",
+ "verdict": "PASS"
+}

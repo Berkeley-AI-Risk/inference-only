@@ -1,0 +1,40 @@
+{
+ "dies": 8,
+ "layers_checked": "0..34",
+ "oracle_sha256": "3f769b6a6263d37c1a7b874279c780682df2d59f5009488ad7999cbf4779e475",
+ "oracle_tokens": [
+  11,
+  358
+ ],
+ "position": 1,
+ "problems": [],
+ "prompt": [
+  9707
+ ],
+ "rerun_identical": true,
+ "runs": {
+  "full": {
+   "captures_sha256": "9540f77656c1fc34c7d500b5e890f102ed200d827abfd06bdfc6a36e45972c86",
+   "layer_checks": 280,
+   "lines_sha256": "e7639cc00ab29fa751f8b5827c6f5c55d2400e239634e631aedff1daabf7a1bd",
+   "mismatches": 0,
+   "token_lines": [
+    "TOKEN 0 9707 11 12857711 12857729 64 8601993216 109572096",
+    "TOKEN 1 11 358 12482001 12482019 64 8601993216 108818432"
+   ]
+  },
+  "rerun": {
+   "captures_sha256": "9540f77656c1fc34c7d500b5e890f102ed200d827abfd06bdfc6a36e45972c86",
+   "layer_checks": 280,
+   "lines_sha256": "e7639cc00ab29fa751f8b5827c6f5c55d2400e239634e631aedff1daabf7a1bd",
+   "mismatches": 0,
+   "token_lines": [
+    "TOKEN 0 9707 11 12857711 12857729 64 8601993216 109572096",
+    "TOKEN 1 11 358 12482001 12482019 64 8601993216 108818432"
+   ]
+  }
+ },
+ "schema": "qwen3-8b-card-position-v1",
+ "scope": "position 1 only; layers 0-34 bit-exact on every die; layer 35 and the head checked only through the token; simulation only",
+ "verdict": "PASS"
+}

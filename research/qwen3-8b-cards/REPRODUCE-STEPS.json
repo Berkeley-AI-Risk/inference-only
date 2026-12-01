@@ -282,6 +282,56 @@
     "rtl/die-source-16x4"
    ],
    "timeout": 600
+  },
+  {
+   "name": "position1-receipts-8x8",
+   "needs": [
+    "evidence/card-full-token/compare_position.py",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/card-full-token/compare_position.py",
+    "check",
+    "8",
+    "1",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz",
+    "evidence/card-full-token/8x8-position1/full-42343082",
+    "evidence/card-full-token/8x8-position1/rerun-42343083",
+    "--json",
+    "{work}/out/position1-8x8-check.json"
+   ],
+   "expect": {
+    "{work}/out/position1-8x8-check.json": "84cf780ebddc86f8022ffd87c578dc28aa1f92daf0a265d355b0f93bfec312dd"
+   },
+   "timeout": 600
+  },
+  {
+   "name": "position0-receipts-16x4",
+   "needs": [
+    "evidence/card-full-token/compare_position.py",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/card-full-token/compare_position.py",
+    "check",
+    "16",
+    "0",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz",
+    "evidence/card-full-token/16x4-position0/full-42364569",
+    "evidence/card-full-token/16x4-position0/rerun-42364570",
+    "--json",
+    "{work}/out/position0-16x4-check.json"
+   ],
+   "expect": {
+    "{work}/out/position0-16x4-check.json": "e97984167e9135c06bbf4d777c1857dc9a58d76aa9c0a5f96286397dd53038d7"
+   },
+   "timeout": 600
   }
  ],
  "static_waivers": [
