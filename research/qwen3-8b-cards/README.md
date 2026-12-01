@@ -23,7 +23,7 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
 | P6 | Independent reviews of the release die's RTL changes. | **Final** for the items listed; overall check on **HOLD** | [Reviews](#reviews), `evidence/reviews/REVIEWS.md` |
 | P7 | Side A of the eight-bank die (FPGA 1 of 2) meets its post-route timing constraints. | **Superseded** by P17: this fit is of the z2s pair, which is not the release pair, and it is withdrawn from the release | [FPGA](#fpga-side-a-of-the-eight-bank-die) |
 | P8 | The 8x8 full-card test expects 9707 → 11 → 358. At each position it compares 35 intermediate layer outputs on every die, then compares the final token. A second run of the same binary must agree. | **Final** (simulation only; position 0 in P14, position 1 in P15) | [8x8 full card, position 0](#8x8-full-card-position-0), [position 1](#8x8-full-card-position-1) |
-| P9 | Erasure on the whole die: residue bench at every cause (CLEAR, reset, permit loss, internal fault). | **Pending** (residue r5) | — |
+| P9 | Erasure on the whole die: residue bench at every cause (CLEAR, reset, permit loss, internal fault). | **Final** (simulation, both release shapes; one reset line is the next session's key derivation inside the hold, see the section) | [Erasure on the whole die](#erasure-on-the-whole-die), `evidence/residue/` |
 | P10 | Side B of the eight-bank die: route, timing and image; then the two-FPGA board run of the three replays. | **Final** in P17 (the release pair z2sc) | [FPGA: the release pair z2sc](#fpga-the-release-pair-z2sc) |
 | P11 | Full-token simulation, rerun and board checks for the 16x4 card. | **Pending** (position 1, its rerun and the board checks; position 0 and its rerun passed, see P16) | [First-layer timing](#first-layer-timing), [16x4 full card, position 0](#16x4-full-card-position-0) |
 | P12 | Card simulation reproducible from this folder (`card-sim/run.sh` build and layer-0 stop). | **Pending** (decision on the signed start-up fixtures) | [Reproduce](#reproduce) |
@@ -31,7 +31,7 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
 | P14 | 8x8 full card, position 0 (part of P8): token 9707 → 11, equal to the dense reference. Layers 0–34 are checked bit-exact on every die (280 of 280 checks in each run), and the rerun is bit-identical. Layer 35 and the head are checked only through the token. | **Final** (simulation only; position 0 only) | [8x8 full card, position 0](#8x8-full-card-position-0), `evidence/card-8x8-position0/` |
 | P15 | 8x8 full card, position 1 (completes P8): the card took token 11, its own position-0 output, and published 358, equal to the dense reference. Layers 0–34 are checked bit-exact on every die (280 of 280 checks in each run), and the rerun is bit-identical. Layer 35 and the head are checked only through the token. | **Final** (simulation only; position 1 only) | [8x8 full card, position 1](#8x8-full-card-position-1), `evidence/card-full-token/8x8-position1/` |
 | P16 | 16x4 full card, position 0 (part of P11): token 9707 → 11, equal to the dense reference. Layers 0–34 are checked bit-exact on all 16 dies (560 of 560 checks in each run), and the rerun is bit-identical. Layer 35 and the head are checked only through the token. | **Final** (simulation only; position 0 only) | [16x4 full card, position 0](#16x4-full-card-position-0), `evidence/card-full-token/16x4-position0/` |
-| P17 | The two-FPGA release pair z2sc (the release die source, split along cut `0x2a`): both halves meet their post-route timing constraints (setup WNS +0.711 ns on each side), and on an F2 instance the control, trained-clean and trained-damaged replays with the demonstration key give traces byte-identical to the native references (3 of 3). The F2 variant of the strict trace checker passes 3 of 3; the unmodified simulation checker fails 3 of 3, only on the simulation-only CONTRACT lines. Replaces P7: the side-A fit and the F2 pair now both come from z2sc. | **Final** (FPGA functional test with the demonstration key; timing figures read from the routed reports) | [FPGA: the release pair z2sc](#fpga-the-release-pair-z2sc) |
+| P17 | The two-FPGA release pair z2sc (the release die source, split along cut `0x2a`): both halves meet their post-route timing constraints (setup WNS +0.711 ns on each side), and on an F2 instance the control, trained-clean and trained-damaged replays with the demonstration key give traces byte-identical to the native references (3 of 3). The F2 variant of the strict trace checker passes 3 of 3; the unmodified simulation checker fails 3 of 3, only on the simulation-only CONTRACT lines. Replaces P7: the side-A fit and the F2 pair now both come from z2sc. | **Final** (FPGA functional test with the demonstration key; timing of both sides independently read from the routed reports by the checker) | [FPGA: the release pair z2sc](#fpga-the-release-pair-z2sc) |
 
 **Pending and open, stated plainly.**
 - The overall independent release check is on **HOLD**. It has not issued an overall pass.
@@ -60,8 +60,9 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
   die that stops silently leaves the bind pending with no fault, so the host must time out and issue CLEAR or
   reset. No key or data is released while the neighbours wait. A watchdog and an abort notice, as tested in
   the multi-card work, would need an RTL change.
-- P9, P11 and P12 identify the evidence still missing from this preview. P8 is complete (P14 and P15), and P10
-  is complete with the z2sc pair (P17). Of P11, only position 0 has passed (P16).
+- P11 and P12 identify the evidence still missing from this preview. P8 is complete (P14 and P15), P9 is
+  complete for both release shapes, and P10 is complete with the z2sc pair (P17). Of P11, only position 0 has
+  passed (P16).
 
 ## The model
 
@@ -226,7 +227,7 @@ residual against the reference. These are **simulated** clock counts of the card
 
 - **Scope of the fault arms:** on the card, a die fault also ends the card session, and the session end alone
   holds the permit down. So these arms show the wipe and the release after CLEAR; they cannot show the
-  die's revocation latch. The die-level residue bench shows the latch (P9, pending as a whole).
+  die's revocation latch. The die-level residue bench shows the latch (P9).
 - **Harness:** the weight-fault and K/V-fault arms ran on the third revision (r3) of the card test harness. Their
   replay after CLEAR runs to the layer-0 stop, so they show recovery up to that point, not a whole token.
 - The first STEP after every bind, including after CLEAR, pays for link agreement.
@@ -305,6 +306,33 @@ reference's step-0 token.
 - `evidence/card-full-token/16x4-position0/` holds the run lines, the per-die and per-layer capture hashes
   and the check output. The captures are not included.
 
+## Erasure on the whole die
+
+**Scope:** simulation only, one die of each release shape (8x8 z2s: 9,090 locations; 16x4 z2s16: 4,739).
+
+The residue bench fills every state location of the die with nonzero values, applies a cause, and reads every
+location on every clock edge through the 4,096-clock erase hold up to the first bind. It runs 29 trials:
+CLEAR and reset held for several lengths, permit loss, die, arithmetic and layer faults, a held weight-key
+offer, and each cause landing while the entropy source is seeding or generating. Details and the unedited
+logs are in `evidence/residue/`.
+
+| Cause | Result (8x8 z2s and 16x4 z2s16, identical lines) |
+|---|---|
+| CLEAR, permit loss and the internal faults (every length and entropy phase) | All seeded locations zero by edge 4,095 or 4,096; nothing reappears; no key ready or taken before the die is erased |
+| Reset held 1 or 3 clocks (with and without a fresh seed or an entropy phase) | All seeded locations zero by edge 4,095; nothing reappears |
+| Reset held 5,000 clocks | All seeded locations zero by edge 4,095. After release at 5,000 the record-key KDF derives the next session's key inside the 4,096-clock hold: its input word (`record_key_source.source.entropy`) is nonzero on edge 5,001 only and zero from 5,002. The key is not valid and no bind is accepted until edge 9,096 |
+
+- The bench reports the 5,000-clock reset line as a FAIL, because a location became nonzero after the first
+  all-zero edge. That location is the new derivation's input word, for one edge, under the hold. It is not
+  state from before the reset. In all six reset arms the first all-zero edge is 4,095.
+- The bench's r5 rule leaves out only the KDF's two working registers (`aes_key` and `state_q`), and only
+  after a reset release while the derivation runs. They count everywhere else.
+- **What this shows:** no state from before the cause reappears, and the new key is unusable until the hold
+  ends. It does not show that every register reads zero until the bind.
+- Reset erases the previous session. On the FPGA image the key derived after a reset is a deterministic
+  function of the host-written emulation seed and repeats across resets (see [What this does not
+  show](#what-this-does-not-show)). On an ASIC with the specified entropy source it would be a fresh draw.
+
 ## Context length
 
 Attention cost grows with context, because each token reads and checks every earlier K and V record.
@@ -372,8 +400,8 @@ follow-up checks on the four findings raised before this preview:
 - **RAM equivalence.** The design author's Yosys equivalence checks passed for all four one-port RAM
   rewrites at reduced depth. The independent reviewer's full-depth SMT check covered the memory writes.
 
-The [two known limitations](#results-at-a-glance) remain. The overall release check is on **HOLD**, and the
-whole-die erasure test (P9) is pending.
+The [two known limitations](#results-at-a-glance) remain. The overall release check is on **HOLD**. The
+whole-die erasure test (P9) is complete; see [Erasure on the whole die](#erasure-on-the-whole-die).
 
 ## FPGA: side A of the eight-bank die
 
@@ -406,7 +434,8 @@ Side B of z2s never routed, and z2sc completed first, so the side-A fit and the 
 z2sc. The earlier z2s side-A fit (P7) is withdrawn from the release.
 
 **Timing.** Figures read from each side's routed reports (AWS Small Shell). Both timing summaries report that
-all user-specified timing constraints are met.
+all user-specified timing constraints are met. The independent checker read both sides' routed reports and
+confirmed every figure in this table.
 
 | z2sc | Side A | Side B |
 |---|---|---|
@@ -498,6 +527,7 @@ expected output hashes.
 | `evidence/16x4/` | 16x4 die bench and native references |
 | `evidence/card-8x8-position0/` | 8x8 full card at position 0: run lines, capture hashes, comparison script |
 | `evidence/card-full-token/` | 8x8 full card at position 1 and 16x4 full card at position 0: run lines, capture hashes, comparison script |
+| `evidence/residue/` | Whole-die residue bench (P9) for the 8x8 and 16x4 dies: run logs, summaries, inventory |
 
 Some comments in shipped files name issues, pull requests or a folder of the authors' private development
 repository: the headers of the ProVerif model files in `evidence/link-keys/model/` and the header of
@@ -526,3 +556,8 @@ New entries go at the end. Earlier entries and rows are not edited, except to ma
   release, and it completes P10. To match, the status cells of P7 (marked superseded) and P10, the status rows
   of "Two card shapes", the last bullet of the position-0 section, the last bullet of "Native references",
   the 16x4 item of "What this does not show" and the head of the side-A section are updated.
+- **2026-12-01, addition 3.** P9: the whole-die residue bench on both release shapes (simulation), with the
+  logs in `evidence/residue/` and a new section "Erasure on the whole die"; P9 is now Final. P17: its status
+  cell and the timing paragraph of the z2sc section now say that the independent checker read both sides'
+  routed reports. To match, the last bullet of "Pending and open", the scope bullet of "Card arms" and the
+  last sentence of "Reviews" are updated.
