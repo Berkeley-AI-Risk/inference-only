@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / 'demos/simplestories-v2-5m'
 ARCHIVE = (ROOT / 'evidence/simplestories-tang-protected-seeded-board'
            / 'recorded-greedy-release-inputs.tar.gz')
-ARCHIVE_SHA256 = 'dd400df7df460f8ea2c01f9a2b501b413020b17bd65568c85471b46a7af19ce3'
+ARCHIVE_SHA256 = '49d984599f1f07c2c1bba1e86c5c45581a5adf0671bd494bc10a53efb5042fac'
 
 
 def replay(seeded):
