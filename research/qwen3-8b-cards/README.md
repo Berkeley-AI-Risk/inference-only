@@ -1,8 +1,8 @@
-# Encrypted inference card for Qwen3-8B: release die k3-lka1-z2s (preview)
+# Encrypted inference card for Qwen3-8B: release die k3-lka1-z2s
 
-**Status: PREVIEW, 2026-11-30.** This is not a release, and the overall independent release check is on
-**HOLD**. The table below marks each result **Final**, **Pending** (with the open check named) or
-**Extrapolated**. New evidence is added as new rows and new files; see the [Changelog](#changelog).
+**Status: RELEASE (RC2), 2026-12-01.** This folder was first published as a preview on
+2026-11-30 and completed by the additions listed in the [Changelog](#changelog). The table below marks each
+result **Final** or **Extrapolated**; rows replaced by later evidence are marked **Superseded**.
 
 This folder describes a proposed inference-only card that serves one model, Qwen3-8B. The card is built from
 identical dies. The design encrypts weight pages in external memory, inference payloads on the ring and
@@ -20,12 +20,12 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
 | P3 | Per-position cost of the release K/V unit: 2,448 die clocks per earlier position per token (one die, all layers). | **Final** (measured, unit simulation) | [Context length](#context-length), `evidence/long-context/` |
 | P4 | K/V history clocks per token at 2,048 and 8,192 positions: 4,937,652 and 19,978,164. | **Extrapolated** from P3 | [Context length](#context-length) |
 | P5 | LKA1 link-key agreement, ProVerif model: 7 of 7 experiments as expected (4 security experiments, 3 weakened-design controls that find the attack). | **Final** | [Link-key agreement](#link-key-agreement-lka1), `evidence/link-keys/model/` |
-| P6 | Independent reviews of the release die's RTL changes. | **Final** for the items listed; overall check on **HOLD** | [Reviews](#reviews), `evidence/reviews/REVIEWS.md` |
+| P6 | Independent reviews of the release die's RTL changes. | **Final** for the items listed | [Reviews](#reviews), `evidence/reviews/REVIEWS.md` |
 | P7 | Side A of the eight-bank die (FPGA 1 of 2) meets its post-route timing constraints. | **Superseded** by P17: this fit is of the z2s pair, which is not the release pair, and it is withdrawn from the release | [FPGA](#fpga-side-a-of-the-eight-bank-die) |
 | P8 | The 8x8 full-card test expects 9707 → 11 → 358. At each position it compares 35 intermediate layer outputs on every die, then compares the final token. A second run of the same binary must agree. | **Final** (simulation only; position 0 in P14, position 1 in P15) | [8x8 full card, position 0](#8x8-full-card-position-0), [position 1](#8x8-full-card-position-1) |
 | P9 | Erasure on the whole die: residue bench at every cause (CLEAR, reset, permit loss, internal fault). | **Final** (simulation, both release shapes; one reset line is the next session's key derivation inside the hold, see the section) | [Erasure on the whole die](#erasure-on-the-whole-die), `evidence/residue/` |
 | P10 | Side B of the eight-bank die: route, timing and image; then the two-FPGA board run of the three replays. | **Final** in P17 (the release pair z2sc) | [FPGA: the release pair z2sc](#fpga-the-release-pair-z2sc) |
-| P11 | Full-token simulation, rerun and board checks for the 16x4 card. | **Pending** (the board checks only; the full token passed in simulation: position 0 in P16, position 1 in P20) | [First-layer timing](#first-layer-timing), [16x4 full card, position 0](#16x4-full-card-position-0) |
+| P11 | Full-token simulation, rerun and board checks for the 16x4 card. | **Final**: the full token in simulation (position 0 in P16, position 1 in P20) and the board checks on two F2 FPGAs (P21) | [First-layer timing](#first-layer-timing), [16x4 full card, position 0](#16x4-full-card-position-0) |
 | P12 | Card simulation reproducible from this folder (`card-sim/run.sh` build and layer-0 stop). | **Final** for both shapes (simulation; built from this folder, binaries identical to the tested runs) | [Card simulation from this folder](#card-simulation-from-this-folder), `evidence/card-from-folder/` |
 | P13 | 16x4 die (four banks; source `rtl/die-source-16x4/` = the 90 files of the release die plus the shaped top `card_rank_shape.sv`): die bench 49 and CLEAR pass with the same edge counts as the 8x8 die; native references for control, trained clean and trained damaged pass, and the whole-die FPGA wrapper's traces are byte-identical to native (3 of 3). | **Final** (simulation) | [16x4 die](#16x4-die-die-bench-and-native-references), `evidence/16x4/` |
 | P14 | 8x8 full card, position 0 (part of P8): token 9707 → 11, equal to the dense reference. Layers 0–34 are checked bit-exact on every die (280 of 280 checks in each run), and the rerun is bit-identical. Layer 35 and the head are checked only through the token. | **Final** (simulation only; position 0 only) | [8x8 full card, position 0](#8x8-full-card-position-0), `evidence/card-8x8-position0/` |
@@ -35,10 +35,13 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
 | P18 | The card's 8 signed start-up fixture files (treaty votes and Home leases, for both card shapes) are regenerated byte for byte from public files. The demonstration signer derives its keys from public data. These fixtures exercise the start-up protocol. | **Final** | [Signed start-up fixtures](#signed-start-up-fixtures), `evidence/start-up-signer/` |
 | P19 | 16x4 card arms: CLEAR mid-token, a weight fault and a K/V fault, each followed by a replay to the layer-0 stop that matches the reference. Weight keys return only after each die's erase hold, at the same offsets as on the 8x8 card, and the faulted die's 44 key and packed-data registers read zero until CLEAR. | **Final** (simulation) | [Card arms (16x4 card)](#card-arms-16x4-card), `evidence/card-arms/RESULT-LINES-16x4.txt` |
 | P20 | 16x4 full card, position 1 (completes the full token of P11): the card took token 11, its own position-0 output, and published 358, equal to the dense reference. Layers 0–34 are checked bit-exact on all 16 dies (560 of 560 checks in each run), and the rerun is bit-identical. Layer 35 and the head are checked only through the token. | **Final** (simulation only; position 1 only) | [16x4 full card, position 1](#16x4-full-card-position-1), `evidence/card-full-token/16x4-position1/` |
+| P21 | The 16x4 die on two F2 FPGAs (s16c: the four-bank die of the release source, unchanged, split along the z2sc rule with banks 1 and 2 on side B): it meets its post-route timing constraints, and on an F2 instance the control, trained-clean and trained-damaged replays with the demonstration key give traces byte-identical to the 16x4 native references (3 of 3). Completes the board checks of P11. | **Final** (FPGA functional test with the demonstration key; timing of both sides read from the routed reports) | [FPGA: the 16x4 die on two FPGAs](#fpga-the-16x4-die-on-two-fpgas), `evidence/fpga-f2/s16c-pair/` |
+| P22 | Loadable release images, and the F2 runs can be repeated: the AWS FPGA images of the z2sc pair (P17) and of the 16x4 die (P21) have public load permission, with their identifiers and load commands; the host programs and checkers that drove their F2 runs are in this folder with the commands to rerun the three replays; the runs' receipts check against the native references. | **Final** | [Load the release images](#load-the-release-images), `fpga/release-images.json`, `fpga/f2-host-kit/`, `evidence/fpga-f2/` |
 
-**Pending and open, stated plainly.**
-- The overall independent release check is on **HOLD**. It has not issued an overall pass.
-- Four review findings were raised before this preview. Two are known limitations and two are closed
+**Known limitations, stated plainly.**
+- The independent release check and the senior architect recorded **ready** for this release (see the
+  [Changelog](#changelog)).
+- Four review findings were raised before the first preview. Two are known limitations and two are closed
   (details in `evidence/reviews/REVIEWS.md`, section 6):
   1. **Key binding: known limitation.** The card's management interface can accept the host's bind
      command while the dies are still erasing; it holds the command, and no die binds or starts until its
@@ -63,9 +66,9 @@ or computes every key (see [What this does not show](#what-this-does-not-show)).
   die that stops silently leaves the bind pending with no fault, so the host must time out and issue CLEAR or
   reset. No key or data is released while the neighbours wait. A watchdog and an abort notice, as tested in
   the multi-card work, would need an RTL change.
-- P11 identifies the evidence still missing from this preview: the board checks of the 16x4 card. P8 is
-  complete (P14 and P15), P9 is complete for both release shapes, P10 is complete with the z2sc pair (P17),
-  the 16x4 full token is complete in simulation (P16 and P20), and P12 is complete for both shapes.
+- No result row is pending. P8 is complete (P14 and P15), P9 for both release shapes, P10 with the z2sc
+  pair (P17), P11 with the 16x4 full token in simulation (P16 and P20) and the 16x4 die on two FPGAs
+  (P21), and P12 for both shapes.
 
 ## The model
 
@@ -109,8 +112,8 @@ root fetch (`EARLY_ROOT=0`), and the debug register `PROBE` removed (`PROBE_ENAB
 | Dies on the ring | 8 | 16 |
 | Memory banks per die | 8 | 4 |
 | Build | the die source as is | the same source with `-DQWEN_CARD_RANKS=16 -DQWEN_CARD_BANKS=4` |
-| FPGA test of one die | split over the two FPGAs of an AWS `f2.12xlarge` | whole on one FPGA |
-| Status in this preview | results P1–P6; full card at positions 0 and 1 (P8: P14, P15); the two-FPGA pair z2sc on F2 (P17, which replaces P7) | first-layer simulation below; die bench and native references (P13); full card at positions 0 and 1 (P16, P20); card arms (P19); board checks pending |
+| FPGA test of one die | split over the two FPGAs of an AWS `f2.12xlarge` | split over the two FPGAs of an AWS `f2.12xlarge` (cut s16c) |
+| Status in this release | results P1–P6; full card at positions 0 and 1 (P8: P14, P15); the two-FPGA pair z2sc on F2 (P17, which replaces P7) | first-layer simulation below; die bench and native references (P13); full card at positions 0 and 1 (P16, P20); card arms (P19); the die on two F2 FPGAs (P21) |
 
 The [original scaling proposal](../../docs/PROPOSED-REUSABLE-AWIC.md) explains how identical dies
 could share larger models, using a 32-die Llama 3.1 405B deployment as an example.
@@ -168,7 +171,7 @@ identity. Both are placeholders in this tree.
 electromagnetic or timing side channels); the parties who build, enrol or provision the card; FPGA
 reprogramming; the cloud host, the AWS shell and the FPGA platform.
 
-**This preview keeps no secret.** The weights are sealed under a published demonstration key (`demo-key/`).
+**This release keeps no secret.** The weights are sealed under a published demonstration key (`demo-key/`).
 The treaty votes and Home leases are signed by a demonstration signer. Its private keys are derived from
 public strings (`signed_update.py`, `DemoAuthority`), so anyone can sign as it. It shows the start-up
 protocol only. Never use it, or keys derived this way, for a real authority (see
@@ -191,10 +194,14 @@ derived from published labels (`evidence/native-refs/fixtures/`):
 - The `errors` criterion passed on every run: high 8 clocks after the bad memory reply in the control
   replay, and high on the 16 clocks after the damaged page.
 - The traces record the sampled output pins only; `evidence/native-refs/refs/PINS.md` lists them.
-- This preview ships the references and run results for the published-label seeds. The second seed set
+- This release ships the references and run results for the published-label seeds. The second seed set
   (fixed test constants of the die bench) gave the same pass results; its files are not included.
 - These are simulation results. The same three replays on the F2 FPGAs, with the release pair z2sc, give
   byte-identical traces (P17).
+- The harness that made these traces is in `evidence/native-refs/bench/`. Its `rerun_native.sh` rebuilds
+  and reruns the native replays of either die shape with Verilator and compares the three traces with the
+  references (steps `native-replay-8x8` and `native-replay-16x4`; step `native-bench` checks the harness
+  without a simulator). The split-pin replays need the cut netlist, which is not in this package.
 
 ## 16x4 die: die bench and native references
 
@@ -216,8 +223,12 @@ replays on it in Verilator 5.050 (`evidence/16x4/`).
 - The link fixture depends on the die count: the 16-die fixture puts the neighbours at positions 1 and 15.
 - The emulation seeds come from published labels: SHA-256("LKA1 emulation host kv seed r/16") for r = 0..15
   and SHA-256("LKA1 emulation host peer seed 16"). The 16x4 card simulation uses the same labels.
-- These are simulation results. The full token on the 16x4 card has passed in simulation (P16, P20); the F2
-  runs and the board checks for the 16x4 card are pending (P11).
+- `evidence/16x4/die-bench/tests/rerun_die_bench.sh OUT` lays out the source tree from `rtl/`, builds the
+  die bench, reruns both fixtures in OUT (outside this folder) and compares the traces with
+  `results/*/traces.sha256` (step `die-bench-16x4`). `build_run.sh` beside it is the script as run, kept
+  unchanged: it needs zsh and a source tree laid out by hand, and writes into `tests/`.
+- These are simulation results. The full token on the 16x4 card has passed in simulation (P16, P20); the
+  board checks of the 16x4 card are the F2 run of the die on two FPGAs (P21).
 
 ## Card arms (8x8 card)
 
@@ -331,7 +342,7 @@ reference's step-0 token.
 - **Clocks.** 13,014,889 management clocks, 157,178 (+1.22%) more than the 8x8 card's 12,857,711 at
   position 0.
 - The receipts were made while both runs were computing position 1. Both runs have since completed position
-  1 (P20, next section); the board checks are pending (P11).
+  1 (P20, next section); the board checks are in P21.
 - `evidence/card-full-token/16x4-position0/` holds the run lines, the per-die and per-layer capture hashes
   and the check output. The captures are not included.
 
@@ -445,7 +456,7 @@ named by role, verdicts quoted). In short: link-key agreement integration, the e
 admission after erasure, the K/V key-derivation scratch, the per-record K/V history (ASIC structure), the
 on-die K/V record key, weight-port revocation, the wipe patches, the four one-port RAM rewrites and the z2s
 `projection_bank` rewrite each have a **PASS**, with the limits listed there. Its section 6 records the
-follow-up checks on the four findings raised before this preview:
+follow-up checks on the four findings raised before the first preview:
 
 - **Lane readback.** With the lane output enabled on every clock, the test observed zero residual
   readbacks under CLEAR, reset and fault on both card shapes. Disabling the readback mask or shortening
@@ -453,8 +464,8 @@ follow-up checks on the four findings raised before this preview:
 - **RAM equivalence.** The design author's Yosys equivalence checks passed for all four one-port RAM
   rewrites at reduced depth. The independent reviewer's full-depth SMT check covered the memory writes.
 
-The [two known review limitations](#results-at-a-glance) remain. The overall release check is on **HOLD**. The
-whole-die erasure test (P9) is complete; see [Erasure on the whole die](#erasure-on-the-whole-die).
+The [two known review limitations](#results-at-a-glance) remain. The overall release check recorded **ready**.
+The whole-die erasure test (P9) is complete; see [Erasure on the whole die](#erasure-on-the-whole-die).
 
 ## FPGA: side A of the eight-bank die
 
@@ -519,8 +530,9 @@ reloaded before every step. On every identity read both FPGAs reported cut `0x2a
   hardware run has no such monitor.
 - In simulation, the split-pin replays of the z2sc cut are byte-identical to native (12 of 12), as for z2s.
 - This is a functional test with the demonstration key. On the FPGA the host holds or computes every key (see
-  [What this does not show](#what-this-does-not-show)). This preview gives no image identifier and no load
-  instruction.
+  [What this does not show](#what-this-does-not-show)). The receipts are in `evidence/fpga-f2/z2sc-pair/`
+  (step `f2-receipts-z2sc`), and the images can be loaded: see
+  [Load the release images](#load-the-release-images).
 
 ## Signed start-up fixtures
 
@@ -564,6 +576,114 @@ the card preflight, the start-up signer check, then `card-sim/run.sh --layer0-st
   the whole replay took 44 and 65 minutes. The 8x8 step peaked at 16.0 GiB of memory and the 16x4 step at
   41.0 GiB.
 
+## FPGA: the 16x4 die on two FPGAs
+
+The four-bank die of the 16x4 card did not route on one FPGA, so it is tested the way the eight-bank die is:
+split between the two FPGAs of an `f2.12xlarge`. The die source is unchanged: `rtl/die-source-16x4/` (the
+release die built with `QWEN_CARD_RANKS=16` and `QWEN_CARD_BANKS=4`), cut along the z2sc rule with banks 1
+and 2 on side B (cut s16c, pin-map sha256 `65c801f2…fe2e`). Side A holds bank pairs 0 and 3, the die's control
+logic and the link ends; side B holds bank pairs 1 and 2 and the attention engine. Both sides report identity
+tag `0x16042C`.
+
+**Side A's netlist after the cut.** The cut flow wrote some memories of side A from two processes (one per write
+port), which Vivado rejects. Side A's netlist was therefore rewritten after the cut with two of Yosys's own
+passes: the two write ports of each result-lane memory, which a SAT proof shows are never enabled together, were
+merged into one, and one memory (`value_words`) was mapped to flip-flops. The die source, the cut, the crossing
+and side B are unchanged. In simulation, the die bench and the three pin replays on the rewritten pair give the
+whole-die reference traces byte for byte; the F2 run below used the rewritten side A.
+
+**Timing.** Figures read from each side's routed reports (AWS Small Shell). Both timing summaries report that
+all user-specified timing constraints are met.
+
+| s16c | Side A | Side B |
+|---|---|---|
+| Setup WNS / failing endpoints | +0.711 ns / 0 | +0.711 ns / 0 |
+| Hold WHS / failing endpoints | +0.010 ns / 0 | +0.009 ns / 0 |
+| Asynchronous recovery / removal | +56.281 ns / +0.521 ns | +53.473 ns / +0.287 ns |
+| Pulse width WPWS / failing | 0.000 ns / 0 | 0.000 ns / 0 |
+| `check_timing` | 35 endpoints without a clock, all on the AWS shell's PCIe clock; 1 low-severity pulse-width item; every other check 0 | the same pattern |
+| Debug probes | none (probe width 0) | none (probe width 0) |
+
+**F2 run of the pair** (2026-12-01, 15:33–15:40 UTC). Side A and side B were loaded on the two FPGAs of one
+`f2.12xlarge`, with the demonstration key and the emulation seeds from the published 16-rank labels. Both
+slots were reloaded before every step. On every identity read both FPGAs reported tag `0x16042C` and probe
+width 0.
+
+| Replay | Result | Die clock edges (host = side A = side B) | Trace sha256 |
+|---|---|---:|---|
+| Control | PASS | 499,636 | `88aa9180…6c17`, identical to the native reference |
+| Trained, clean | PASS: all 512 embedding words accepted, no fault | 299,105 | `3e415048…c7ab`, identical |
+| Trained, damaged | PASS: the die refused the damaged weights (fault raised, 0 words accepted) and released no token | 269,174 | `95267687…cc13`, identical |
+
+- Each trace is byte-identical (`cmp`) to the published-label native reference in
+  `evidence/16x4/native-refs/refs-labelled/`, and each bench line equals the native run's (P13).
+- **Strict trace checker, as run.** It gives `STRICT_FINAL PASS rows=3/3`. The run script runs only the F2 variant of the
+  strict checker, `strict_k3sc_f2.sh`, which replaces the simulation checker's CONTRACT rows with hardware
+  criteria (see the z2sc pair above for why the simulation checker cannot pass on hardware).
+- Receipts: `evidence/fpga-f2/s16c-pair/` (step `f2-receipts-s16c`).
+- This tests one die of the 16x4 card on two FPGAs. It is a functional test with the demonstration key: on the
+  FPGA the host holds or computes every key (see [What this does not show](#what-this-does-not-show)).
+
+## Load the release images
+
+The release images are AWS FPGA images for the `f2.12xlarge` instance. They are built from the release die
+source in this folder, with no debug probes (every image reports probe width 0), and they hold no secret: the
+weights are sealed under the published demonstration key, and on the FPGA the host holds or computes every
+key. They have public load permission, so any AWS account can load them. `fpga/release-images.json` lists
+each image with its global image identifier (AGFI), its slot, its identity tag and its result row.
+
+| Image | Card shape | FPGA slot | AGFI | Identity | Result |
+|---|---|---|---|---|---|
+| z2sc side A | 8x8: eight-bank die, half A | 0 | `agfi-08c53985a8bea9259` | tag `0x2a`, side A | P17 |
+| z2sc side B | 8x8: eight-bank die, half B | 1 | `agfi-062088f725a3738e6` | tag `0x2a`, side B | P17 |
+| s16c side A | 16x4: four-bank die, half A of cut s16c | 0 | `agfi-0a8e95a485cebc82d` | tag `0x16042C`, side A | P21 |
+| s16c side B | 16x4: four-bank die, half B of cut s16c | 1 | `agfi-06df284c7bce5ab80` | tag `0x16042C`, side B | P21 |
+
+On an `f2.12xlarge` with the AWS FPGA management tools installed, load the eight-bank pair:
+
+```sh
+sudo fpga-clear-local-image -S 0
+sudo fpga-clear-local-image -S 1
+sudo fpga-load-local-image -S 0 -I agfi-08c53985a8bea9259
+sudo fpga-load-local-image -S 1 -I agfi-062088f725a3738e6
+sudo fpga-describe-local-image -S 0 -H
+sudo fpga-describe-local-image -S 1 -H
+```
+
+or the four-bank pair:
+
+```sh
+sudo fpga-clear-local-image -S 0
+sudo fpga-clear-local-image -S 1
+sudo fpga-load-local-image -S 0 -I agfi-0a8e95a485cebc82d
+sudo fpga-load-local-image -S 1 -I agfi-06df284c7bce5ab80
+sudo fpga-describe-local-image -S 0 -H
+sudo fpga-describe-local-image -S 1 -H
+```
+
+`fpga-describe-local-image` should report each image as `loaded` in its slot. The `reload-*.txt` files in
+`evidence/fpga-f2/` show the same reads from the release runs.
+
+### Rerun the replays
+
+`fpga/f2-host-kit/` holds the host programs and checkers that drove the release runs. Its
+[README](fpga/f2-host-kit/README.md) gives the commands: make the demonstration fixtures with Reproduce steps 1
+and 2, lay out the kit with `assemble.sh`, build the host program on the instance (aws-fpga SDK v2.3.4,
+Verilator 5.050), and run `run_pair_o.sh` (z2sc, and s16c for the four-bank pair). Each run reloads the image before
+every step, reads its identity tag and probe width, runs the control, trained-clean and trained-damaged
+replays, and compares each trace byte for byte with the native reference in this folder. A pass ends with
+`STRICT_FINAL PASS rows=3/3` from the F2 strict checker.
+
+The kit is the one used for P17 and P21, except that comment lines naming internal workers, tickets and
+hosts were reworded and the run folders were renamed; seven code lines changed with the folder names (the kit's
+README lists them). Step `f2-host-kit` checks its hash lists and identity settings without hardware.
+
+**What this gives a reader.** These are the images that produced the F2 results in P17 and P21. With an
+`f2.12xlarge` and the kit, anyone can repeat those runs and check the traces against the native references,
+instead of relying on our receipts (steps `f2-receipts-z2sc` and `f2-receipts-s16c` check the receipts
+without hardware). A rerun is a functional test of one die with the demonstration key; on the FPGA the host holds
+or computes every key, so it shows nothing about protection against someone with the FPGA.
+
 ## What this does not show
 
 - **Speed.** No figure here is a measured speed. Card clock counts come from simulation; there is no ASIC
@@ -578,14 +698,40 @@ the card preflight, the start-up signer check, then `card-sim/run.sh --layer0-st
 - **A token on hardware.** No token has been produced on FPGAs.
 - **An end-to-end proof.** The RAM equivalence checks cover specific RTL rewrites. The ProVerif model
   covers the link protocol. The complete card has no end-to-end formal proof.
-- **The 16x4 card on boards.** The 16x4 full token has been simulated (P16, P20); the board results are
-  pending (P11).
+- **Either full card on hardware.** The FPGA tests run one die: the eight-bank die split over two FPGAs
+  (P17) and the four-bank die on two FPGAs (P21). A full 8x8 card would need 16 FPGAs and a full 16x4 card
+  32 (two per die, as tested), and on AWS the links between dies would pass through the host.
 
 ## Reproduce
 
-Everything below uses only this folder and public inputs (the pinned checkpoint, Python 3.10+ with
-`requirements.txt`, and Verilator 5.050 for the card). `REPRODUCE-STEPS.json` lists every command with its
-expected output hashes.
+Everything below uses only this folder and public inputs: the pinned checkpoint, Python 3.10+ with the
+pinned `requirements.txt` (numpy 1.26.4, cryptography 50.0.2), the `openssl` command-line tool (step
+`check-seal`), and Verilator 5.050 with a C++ compiler for the simulations. `REPRODUCE-STEPS.json` lists
+every command with its expected output hashes, and `tools/run_reproduce.py` runs the steps and checks the
+hashes. From this folder, with a virtual environment outside it:
+
+```sh
+python3 -m venv VENV && VENV/bin/pip install -r requirements.txt
+python3 -I tools/run_reproduce.py --path VENV/bin:$PATH --work WORK \
+  --input qwen-w8-model=MODEL/model.bin \
+  --input lms-reference=../../demos/simplestories-v2-5m/variants/signed-update/reference/signed_update.py
+python3 -I tools/run_reproduce.py --path VENV/bin:$PATH --work WORK --only die-source,native-bench   # selected steps
+```
+
+WORK is any folder outside this one; later steps read earlier steps' outputs from it. `--path` is the `PATH`
+the steps run with, so their `python3` is the virtual environment's (Python 3.10 and 3.12 both passed every
+light step in the independent replay). Give VENV as an absolute path (for example `$HOME/qwen-venv`): the
+steps run from subfolders, so a relative entry would name another folder. `run_reproduce.py` also makes
+every `--path` entry absolute against the folder it was started from. `lms-reference` is the public `signed_update.py` of this repository,
+which step `start-up-signer` needs.
+
+**Memory.** The model chain (`model-layout`, `seal`) needs the 16.4 GB model download and about 19 GB of
+memory: `model-layout` peaked at about 16 GB resident and took about 27 minutes in the independent replay.
+The card steps need more: `card-layer0-8x8` peaked at 16.0 GiB and `card-layer0-16x4` at 41.0 GiB (see
+[Card simulation from this folder](#card-simulation-from-this-folder)). On a machine with less memory, add
+`--skip card-layer0-8x8,card-layer0-16x4`; their results are in `evidence/card-from-folder/`. The
+native-replay and die-bench reruns (step 8) need about 6 GB (8x8), 3.5 GB (16x4) and 4.9 GB (die bench)
+and took 5 to 11 minutes each; the native reruns also need steps 1 and 2 in the same WORK.
 
 1. **Prepare the model.** We do not host the 8.8 GB image. Rebuild `model.bin` (`a1e8a919…f833`) with the
    [Qwen3-8B guide](../../demos/qwen3-8b/README.md#prepare-the-fixed-model) (`tools/prepare_model.py
@@ -608,6 +754,18 @@ expected output hashes.
    reach the published layer-0 line from this folder (P12, see
    [Card simulation from this folder](#card-simulation-from-this-folder)). The 16x4 `--full` run also needs
    `attention/final-head-16.json`, which is not shipped; `run.sh` checks for it.
+6. **Check the F2 receipts and the host kit** (steps `f2-receipts-z2sc`,
+   `f2-receipts-s16c` and `f2-host-kit`): `evidence/fpga-f2/check_f2_receipts.py` checks each
+   run's receipts and its trace hashes against the native reference traces shipped in this
+   folder, and `fpga/f2-host-kit/check_kit.py` checks the kit's hash lists and identity settings.
+7. **Load the release images and rerun the replays** on your own `f2.12xlarge`: see
+   [Load the release images](#load-the-release-images) and `fpga/f2-host-kit/README.md`.
+8. **Rerun the native references and the 16x4 die bench** (steps `native-bench`,
+   `native-replay-8x8`, `native-replay-16x4` and `die-bench-16x4`): see
+   `evidence/native-refs/bench/README.md` and [the 16x4 die bench](#16x4-die-die-bench-and-native-references).
+   The two native reruns read the sealed fixtures and the plaintext layout that steps 1 and 2
+   (`model-layout`, `seal`) write into WORK, so run those first, in the same WORK (the 16.4 GB model
+   download and about 19 GB of memory); `tools/run_reproduce.py` names the missing files otherwise.
 
 ## Evidence files
 
@@ -631,6 +789,11 @@ expected output hashes.
 | `evidence/residue/` | Whole-die residue bench (P9) for the 8x8 and 16x4 dies: run logs, summaries, inventory |
 | `evidence/start-up-signer/` | Check the signed start-up fixtures against the public generators and source hashes (P18) |
 | `evidence/card-from-folder/` | Both cards built and run to the layer-0 stop from this folder (P12): run reports, step results, binary hashes |
+| `evidence/fpga-f2/` | F2 run receipts of the release images (P17, P21) and their check |
+| `fpga/release-images.json` | The release images: AGFI, slot, identity tag and result row (P22) |
+| `fpga/f2-host-kit/` | Host programs and checkers of the F2 runs, with the commands to rerun them (P22) |
+| `evidence/native-refs/bench/` | Native-replay harness of both die shapes, its check and the rerun script |
+| `tools/run_reproduce.py` | Runs the steps of `REPRODUCE-STEPS.json` and checks every expected hash |
 
 Some comments in shipped files name issues, pull requests or a folder of the authors' private development
 repository: the headers of the ProVerif model files in `evidence/link-keys/model/` and the header of
@@ -689,3 +852,24 @@ New entries go at the end. Earlier entries and rows are not edited, except to ma
   last paragraph of "Signed start-up fixtures", the 16x4 item of "What this does not show", steps 4 and 5 of
   "Reproduce" and "Evidence files" are updated, and `evidence/card-full-token/README.md` adds position 1 of the
   16x4 card.
+- **2026-12-01, release (RC2).** P21: the 16x4 die on two F2 FPGAs, with post-route timing and the F2
+  run of the three replays (3 of 3 byte-identical to native); it completes the board checks of P11. P22:
+  the release images have public load permission. The new section "Load the release images" and
+  `fpga/release-images.json` give their identifiers and load commands, `fpga/f2-host-kit/` holds the host
+  programs and checkers of the F2 runs with the commands to rerun them (step `f2-host-kit`), and
+  `evidence/fpga-f2/` holds the F2 receipts of the z2sc pair (P17) and of the 16x4 die, with
+  `check_f2_receipts.py` (steps `f2-receipts-z2sc` and `f2-receipts-s16c`). The independent release
+  check and the senior architect recorded ready for this release. To match, the title and status
+  paragraph, the P6 and P11 status cells, the heading and the first and last bullets of "Pending and open"
+  (now "Known limitations"), "Threat model", the 16x4 status of "Two card shapes", the last bullets of
+  the 16x4 die and 16x4 position-0 sections and of the z2sc section, the 16x4 item of "What this does not
+  show", Reproduce steps 6 and 7, and three rows of "Evidence files" are updated; new sections
+  "FPGA: the 16x4 die on two FPGAs" and "Load the release images" are added.
+  After the independent replay of the staged release: the native-replay harness of both die shapes
+  (`evidence/native-refs/bench/`), a rerun script for the 16x4 die bench
+  (`evidence/16x4/die-bench/tests/rerun_die_bench.sh`) and a step runner (`tools/run_reproduce.py`) are
+  added, with steps `native-bench`, `native-replay-8x8`, `native-replay-16x4` and `die-bench-16x4` and
+  Reproduce step 8; the Reproduce section lists `openssl`, the pinned cryptography version and the
+  memory and time of the layout step; `requirements.txt` pins cryptography 50.0.2; the note in the
+  emulation-seed files and the docstring of `make_emulation_seeds.py` no longer name internal folders
+  (the seed values are unchanged); two rows are added to "Evidence files".

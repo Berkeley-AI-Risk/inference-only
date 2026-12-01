@@ -1,0 +1,25 @@
+PAIR s16c agfi-0a8e95a485cebc82d (slot 0, A) + agfi-06df284c7bce5ab80 (slot 1, B), fixtures FIXTURES (demo key file demo-key.bin), steps: smoke 49 clean damaged, start 2026-12-01T15:33:31Z
+RELOAD_SECONDS 75.8 before smoke
+smoke info: rc=0 SMOKE PASS mode=info
+smoke step: rc=0 SMOKE PASS mode=step
+smoke time: rc=0 SMOKE PASS mode=time
+SLOT 0 ID=0x52414e4b INFO=0x16042c41 (side 'A', tag 0x16042c) IN_BITS=2123 OUT_BITS=60 PEER_IN_BITS=905 PEER_OUT_BITS=2251 PROBE_BITS=0 STATUS=0x00000000 CYCLE=0
+SLOT 1 ID=0x52414e4b INFO=0x16042c42 (side 'B', tag 0x16042c) IN_BITS=1877 OUT_BITS=1050 PEER_IN_BITS=2251 PEER_OUT_BITS=905 PROBE_BITS=0 STATUS=0x00000000 CYCLE=0
+STEP side=A polls=0 CYCLE 0 -> 1
+STEP side=B polls=0 CYCLE 0 -> 1
+TIME side=A kind=read_ID n=20000 min_ns=1229 p50_ns=1250 p90_ns=1260 p99_ns=1269 max_ns=27220 mean_ns=1270
+TIME side=A kind=read_OUT0 n=20000 min_ns=1229 p50_ns=1250 p90_ns=1260 p99_ns=1261 max_ns=11620 mean_ns=1263
+TIME side=A kind=write_CTRL0 n=20000 min_ns=30 p50_ns=160 p90_ns=600 p99_ns=1120 max_ns=9501 mean_ns=272
+TIME side=A kind=write_then_read n=20000 min_ns=1449 p50_ns=1470 p90_ns=1480 p99_ns=1490 max_ns=40111 mean_ns=1484
+TIME side=B kind=read_ID n=20000 min_ns=1109 p50_ns=1130 p90_ns=1130 p99_ns=1140 max_ns=12950 mean_ns=1137
+TIME side=B kind=read_OUT0 n=20000 min_ns=1109 p50_ns=1130 p90_ns=1130 p99_ns=1140 max_ns=11270 mean_ns=1136
+TIME side=B kind=write_CTRL0 n=20000 min_ns=30 p50_ns=160 p90_ns=1100 p99_ns=1120 max_ns=8920 mean_ns=272
+TIME side=B kind=write_then_read n=20000 min_ns=1449 p50_ns=1470 p90_ns=1480 p99_ns=1490 max_ns=39531 mean_ns=1483
+RELOAD_SECONDS 41.0 before 49
+replay 49: RESULT 49 PASS real	1m39.868s max_settle_rounds=5
+RELOAD_SECONDS 40.8 before clean
+replay clean: RESULT clean PASS real	1m4.858s max_settle_rounds=6
+RELOAD_SECONDS 40.3 before damaged
+replay damaged: RESULT damaged PASS real	0m55.612s max_settle_rounds=6
+strict_k3sc_f2.sh (041087d6, unmodified, IDENT=f2): rc=0 STRICT_FINAL PASS rows=3/3 (F2 variant: CONTRACT rows substituted by hardware criteria)
+DONE 2026-12-01T15:40:36Z: 6 passed, 0 failed -> RUN/out-s16c-20261201T153331Z

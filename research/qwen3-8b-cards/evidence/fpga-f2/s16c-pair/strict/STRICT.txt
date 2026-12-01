@@ -1,0 +1,9 @@
+CHECKED=2026-12-01T15:40:33Z
+MODE f2 (strict_k3sc_f2.sh 041087d61423fe74bc11704f788102ee9a15c4f91542f7db2fc4d3efc50e6f2f): NOT the simulation checker. CONTRACT rows SUBSTITUTED by hardware criteria (f2_smoke time; f2_smoke info SLOT 0/1 tags; HOST backend=F2). All other criteria as strict_k3sc.sh.
+TREE s16c SEEDS labelled PAIR s16c-f2 RUN=RUN/out-s16c-20261201T153331Z ADDON=RUN/s16c/addon-k3sc CHECKER 9084684fae70ef45e4f8ca44d061af4ba1abdd5ee10418a238c18ac8fcc5a630 check_traces_k3sc.sh EDGES=499636 299105 269174 TAG=0x16042C/0x16042C
+IDENTITY(f2, substituted) identity-49.txt:A=0x16042c,B=0x16042c identity-clean.txt:A=0x16042c,B=0x16042c identity-damaged.txt:A=0x16042c,B=0x16042c identity-smoke.txt:A=0x16042c,B=0x16042c smoke-info.txt:A=0x16042c,B=0x16042c smoke-step.txt:A=0x16042c,B=0x16042c smoke-time.txt:A=0x16042c,B=0x16042c
+SMOKE(f2, substituted) smoke-time:PASS(TIME A,B x read_ID,read_OUT0,write_CTRL0,write_then_read)
+ROW s16c-f2 49 PASS trace=[88aa9180474384facf7d0aa0f6ae30c467ffea0eb58d51394153bfd084346c17] contract=[SUBSTITUTED(f2): smoke-time:PASS(TIME A,B x read_ID,read_OUT0,write_CTRL0,write_then_read); identity-49.txt:A=0x16042c,B=0x16042c; backend=F2]
+ROW s16c-f2 clean PASS trace=[3e415048c44dc05ed43d67cceb9c9e85a6c6f0e5b82b48b00ab998ec901bc7ab] contract=[SUBSTITUTED(f2): smoke-time:PASS(TIME A,B x read_ID,read_OUT0,write_CTRL0,write_then_read); identity-clean.txt:A=0x16042c,B=0x16042c; backend=F2]
+ROW s16c-f2 damaged PASS trace=[95267687df59446a209c498ea353f9962972cd211d49f3949355dcc09958cc13] contract=[SUBSTITUTED(f2): smoke-time:PASS(TIME A,B x read_ID,read_OUT0,write_CTRL0,write_then_read); identity-damaged.txt:A=0x16042c,B=0x16042c; backend=F2]
+STRICT_FINAL PASS rows=3/3 (F2 variant: CONTRACT rows substituted by hardware criteria)

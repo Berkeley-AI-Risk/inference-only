@@ -1,4 +1,5 @@
-# Python packages for the replay steps. The reference runs used numpy 1.26.4 with
-# cryptography 43.0.0 (card replay) and 46.0.7 (sealing and independent check).
+# Python packages for the replay steps, pinned. The reference runs used numpy 1.26.4 with
+# cryptography 43.0.0 (card replay) and 46.0.7 (sealing and independent check). The independent replay
+# of this release passed every step with cryptography 50.0.2, the version pinned here.
 numpy==1.26.4
-cryptography>=43.0.0
+cryptography==50.0.2

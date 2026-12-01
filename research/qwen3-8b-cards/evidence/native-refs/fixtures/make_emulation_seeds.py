@@ -3,7 +3,7 @@
 
 Each seed is SHA-256 of an ASCII label with no newline, read as a big-endian 256-bit number. The labels
 are the ones the 8x8 card harnesses use (`test_group.cpp`, `test_group_arms.cpp` in
-analysis/release-card-k3, posted on internal review):
+rtl/card/integrated/die/memory/):
   kv_entropy_seed_emulation of rank r = SHA-256("LKA1 emulation host kv seed r/8"),  r = 0..7
   peer_key (all ranks)                = SHA-256("LKA1 emulation host peer seed 8")
 The die mixes peer_key with its own RTL label SHA-256("LKA1 emulation entropy seed p/N")
@@ -50,7 +50,7 @@ def build():
         "single_die_native_refs": {
             "kv_entropy_seed_emulation": kv[0]["value_hex"],
             "peer_key": peer["value_hex"],
-            "note": "card_rank RANK=0, LINK_POSITION=0; analysis/rc2-native-refs labelled set",
+            "note": "card_rank RANK=0, LINK_POSITION=0; published-label set",
         },
         "die_side_labels_reference_only": [DIE_LABEL.format(p=p, n=RANKS) for p in range(RANKS)],
     }

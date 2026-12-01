@@ -24,9 +24,10 @@ implements SimpleStories with fixed weights in RTL.
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
 identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
 The dies encrypt weight pages in external memory, data sent between dies, and attention-cache
-records stored off-die. Both simulated cards produced two successive tokens. One eight-bank die
-also passed functional tests across two AWS F2 FPGAs.
-[Card guide (preview)](research/qwen3-8b-cards/README.md) · [Details below](#qwen3-8b-on-multi-die-encrypted-cards-preview)
+records stored off-die. In simulation, both cards produced the same two successive tokens as the
+reference. One eight-bank die and one four-bank die each passed functional tests across two AWS F2
+FPGAs. Anyone can load these FPGA images on AWS and rerun the tests.
+[Card guide](research/qwen3-8b-cards/README.md) · [Details below](#qwen3-8b-on-multi-die-encrypted-cards)
 
 The [FPGA measurements](#the-demonstrated-designs-and-measurements) give
 host-observed generation rates. The [architecture and evidence map](docs/ARCHITECTURE.md)
@@ -169,10 +170,10 @@ The image returns a cached token in 0.89 seconds on average. Its fixed schedule 
 A separate [component simulation](demos/qwen3-8b/variants/protected-kv-simulation/README.md)
 exercises protected K/V.
 
-The [multi-die cards below](#qwen3-8b-on-multi-die-encrypted-cards-preview) run the same fixed model on
+The [multi-die cards below](#qwen3-8b-on-multi-die-encrypted-cards) run the same fixed model on
 many identical dies.
 
-### Qwen3-8B on multi-die encrypted cards (preview)
+### Qwen3-8B on multi-die encrypted cards
 
 The [Qwen3-8B card guide](research/qwen3-8b-cards/README.md) describes two complete cards at the
 register-transfer level (RTL). The cycle-accurate designs use the same model, numerics and token
@@ -190,17 +191,19 @@ Edward C. King provided helpful advice about this multi-die approach.
 | 16 dies × 4 banks per die | 789,347 | 12,555,371 | 0.0796 | Full card unbuilt |
 
 The first-layer counts start at `STEP` for input token 9707. Both simulations count card management clocks.
-For the dependent token, each card took its first output (token 11) as input and returned token 358.
-Dividing one million by the simulated clock count gives tokens/s/MHz for that step. The single-FPGA
-tables use the configured inference-core clock.
-[First-layer timing](research/qwen3-8b-cards/README.md#first-layer-timing) · [Eight-die dependent token](research/qwen3-8b-cards/README.md#8x8-full-card-position-1) · [Sixteen-die dependent token](research/qwen3-8b-cards/README.md#16x4-full-card-position-1)
+For the dependent token, the eight-die card took its first output (token 11) as input and returned
+token 358 in 12,482,001 clocks. Dividing one million by that count gives 0.0801 tokens/s/MHz for
+this step. The sixteen-die card took the same step in 12,555,371 clocks (0.0796 tokens/s/MHz).
+The single-FPGA tables use the configured inference-core clock.
+[First-layer timing](research/qwen3-8b-cards/README.md#first-layer-timing) · [Dependent-token run and rerun](research/qwen3-8b-cards/README.md#8x8-full-card-position-1)
 
 <a href="docs/figures/qwen3-8b-cards.svg#gh-light-mode-only"><img src="docs/figures/qwen3-8b-cards.svg#gh-light-mode-only" alt="Two proposed Qwen3-8B cards from one die source: eight dies with eight memory banks each, and sixteen dies with four banks each, joined in a ring by encrypted links. Memory holds sealed weight pages and encrypted K/V records." width="800"></a>
 <a href="docs/figures/qwen3-8b-cards-dark.svg#gh-dark-mode-only"><img src="docs/figures/qwen3-8b-cards-dark.svg#gh-dark-mode-only" alt="Two proposed Qwen3-8B cards from one die source: eight dies with eight memory banks each, and sixteen dies with four banks each, joined in a ring by encrypted links. Memory holds sealed weight pages and encrypted K/V records." width="800"></a>
 
-Both cards use the same die source with different die and bank counts. The published eight-bank
-die test used both FPGAs of an AWS `f2.12xlarge`. On AWS, traffic between dies would pass through
-the host, so this preview has no planned full-card board throughput measurement.
+Both cards use the same die source with different die and bank counts. For FPGA testing, the eight-bank die
+is split across two FPGAs of an AWS `f2.12xlarge`, and so is the four-bank die.
+A complete eight-die card would require 16 FPGAs, and a complete sixteen-die card 32. On AWS, traffic between dies would pass through
+the host, so this release has no planned full-card board throughput measurement.
 
 **Design.** Both cards are **F-AWICs with periodic reauthorization**. The Qwen3-8B model commitment is
 fixed in hardware. Each die needs a current signed grant to run that model. If any grant expires,
@@ -219,8 +222,8 @@ Mistral-7B.
 
 **Results so far**
 
-- In full-card simulation, both cards produced 9707 → 11 → 358. At each step, layers 0–34
-  matched the reference bit for bit on every die, the output token matched, and a second run
+- In full-card simulation, both cards produced 9707 → 11 → 358. For each step, layers 0–34
+  matched the reference bit for bit on every die, the final token matched, and a second run
   reproduced the result bit for bit.
   [Eight-die results](research/qwen3-8b-cards/README.md#8x8-full-card-position-1) · [Sixteen-die results](research/qwen3-8b-cards/README.md#16x4-full-card-position-1)
 - In whole-die simulations of both shapes, CLEAR, reset, permit loss and internal fault erased
@@ -236,11 +239,18 @@ Mistral-7B.
   all three replays with the demonstration key matched the native reference traces byte for
   byte. With damaged weights, the die accepted zero words and released no token.
   [Two-FPGA results](research/qwen3-8b-cards/README.md#fpga-the-release-pair-z2sc)
+- Both FPGA halves of one four-bank die of the sixteen-die card met their post-route timing
+  constraints, and on two F2 FPGAs the die passed the same three replays byte for byte.
+  [Four-bank two-FPGA results](research/qwen3-8b-cards/README.md#fpga-the-16x4-die-on-two-fpgas)
+- These FPGA images have public load permission, so anyone can load them on an AWS
+  `f2.12xlarge` and rerun the three replays with the published host programs. They hold no secret:
+  the weights are sealed under a published demonstration key.
+  [Load the images and rerun](research/qwen3-8b-cards/README.md#load-the-release-images)
 
-**Pending.** The four-bank die’s FPGA results await publication. The independent check of the full release is still open.
-The card guide tracks the remaining release checks for each configuration. The full release is on hold,
-and this preview includes no loadable FPGA image. Physical attacks and the provisioning of real keys are
-out of scope. On the FPGA, the host holds every key.
+**Scope.** An independent check and the senior architect recorded this release as ready. The card
+guide lists every result with its evidence and the known limitations. Neither full card has been
+built on hardware: the FPGA tests run one die. Physical attacks and the provisioning of real keys
+are out of scope. On the FPGA, the host holds every key.
 
 ### Model guides
 
@@ -263,8 +273,9 @@ physical-security certification.
 - **[Qwen3-8B / AWS F2 guide](demos/qwen3-8b/README.md):** the single-FPGA release,
   measured prompt/decode speeds, installation with a token-ID client,
   hardware sources and numerical reference. A browser app is not yet included.
-- **[Qwen3-8B / encrypted multi-die cards](research/qwen3-8b-cards/README.md)** (design preview)
-  covers both card configurations, which data the dies encrypt, and the simulation and FPGA timing results.
+- **[Qwen3-8B / encrypted multi-die cards](research/qwen3-8b-cards/README.md)** (design release)
+  covers both card configurations, which data the dies encrypt, the simulation and FPGA results,
+  and how to load the FPGA images and rerun the FPGA tests.
 
 <img src="demos/simplestories-v2-5m/fpga.jpeg" alt="The Tang Mega 138K board used for the SimpleStories inference-only demonstration, connected by USB." width="720">
 

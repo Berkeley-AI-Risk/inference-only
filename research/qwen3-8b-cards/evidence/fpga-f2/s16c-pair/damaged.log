@@ -1,0 +1,14 @@
+START=2026-12-01T15:39:36Z
+HOST backend=F2 cut=65c801f25dfb683ad14f5f259870d509a7e1c04549614ee0519ad8d07df8fe2e A: in=2123 out=60 peer_in=905 peer_out=2251  B: in=1877 out=1050 peer_in=2251 peer_out=905 probe=0
+BOUNDARY edges=269158 words=0 raw=128 root=64 tag=1 responses=1544 live_ids=4 stalls=25 errors=1
+LINK 8 die flits, 8 neighbour flits, 1 sessions, emu_errors=0
+TRAINED damaged=1 clocks=269174 samples=846233 raw=128 metadata=64 tags=1 replies=1544 peak_ids=4 held_cmd=25 offer=-1 first=-1 words=0 fault=1
+HOST edges=269174 cycle_A=269174 cycle_B=269174 syncs=1115407 settles=279100 settle_rounds=11456 max_settle_rounds=6 reads=38310563 writes=605332 reads_per_edge=142.33 writes_per_edge=2.25 max_reads_edge=743 max_writes_edge=63 max_access_edge=806 A_reads=20727229 A_writes=316842 B_reads=17583334 B_writes=288490 backend=F2 host_cycles=0 target_ratio=0
+HOST settle_round_histogram 0:270498 1:7298 2:530 3:1 4:771 5:1 6:1
+- RUN/s16c/host-gen/host_trained_bench.sv:302: Verilog $finish
+
+real	0m55.612s
+user	0m55.364s
+sys	0m0.230s
+END=2026-12-01T15:40:32Z
+rc=0

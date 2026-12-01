@@ -1,6 +1,6 @@
 {
  "schema": "rc2-replay-steps-v1",
- "about": "How to reproduce this package's results from this folder alone, with the published demonstration key. Each step runs from the package root unless cwd says otherwise; {work} is any empty folder. Steps 'model-layout', 'seal' and 'card-*' need about 19 GB of memory, except 'card-layer0-16x4', which needs about 44 GB.",
+ "about": "How to reproduce this package's results from this folder alone, with the published demonstration key. Each step runs from the package root unless cwd says otherwise; {work} is any empty folder. Steps 'model-layout', 'seal' and 'card-*' need about 19 GB of memory, except 'card-layer0-16x4', which needs about 44 GB; in the independent replay of this release 'model-layout' peaked at about 16 GB resident and took about 27 minutes. 'check-seal' needs the openssl command-line tool. The steps 'native-replay-*' and 'die-bench-16x4' need Verilator 5.050 and a C++ compiler on PATH; each took 5 to 11 minutes in a test rerun before release. tools/run_reproduce.py runs the steps and checks every expected hash.",
  "inputs": {
   "qwen-w8-model": {
    "sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
@@ -449,6 +449,168 @@
     "{work}/out/card-layer0-16x4/result-lines.txt": "7e03f0f9581cf2a2345c3e7c8cbb6c1720993a31af574ce82c4ab523707ae113"
    },
    "timeout": 14400
+  },
+  {
+   "name": "f2-receipts-z2sc",
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/fpga-f2/check_f2_receipts.py",
+    "z2sc",
+    "evidence/fpga-f2/z2sc-pair",
+    "evidence/native-refs/addon-k3/refs-labelled",
+    "--json",
+    "{work}/out/f2-receipts-z2sc.json"
+   ],
+   "expect": {
+    "{work}/out/f2-receipts-z2sc.json": "20b88cc3c4ea165c85d2dd90d8d959c650789d775f0c6413a878f91477ea6e5c"
+   },
+   "needs": [
+    "evidence/fpga-f2/check_f2_receipts.py",
+    "evidence/fpga-f2/z2sc-pair/SHA256SUMS"
+   ],
+   "timeout": 600
+  },
+  {
+   "name": "f2-host-kit",
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "fpga/f2-host-kit/check_kit.py",
+    ".",
+    "--json",
+    "{work}/out/f2-host-kit.json"
+   ],
+   "expect": {
+    "{work}/out/f2-host-kit.json": "295f126fd4cae0a45faf584d8577161f3f9a5df1b53d87b1f1ae799b2ca1e534"
+   },
+   "needs": [
+    "fpga/f2-host-kit/check_kit.py",
+    "fpga/f2-host-kit/SHA256SUMS"
+   ],
+   "timeout": 600
+  },
+  {
+   "name": "native-bench",
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/native-refs/bench/check_bench.py",
+    ".",
+    "--work",
+    "{work}/native-bench",
+    "--json",
+    "{work}/out/native-bench.json"
+   ],
+   "expect": {
+    "{work}/out/native-bench.json": "80de896a8cf9d0db2d966ce62189697b75d001181fc073e5502f2f0eb8fcc0fc"
+   },
+   "needs": [
+    "evidence/native-refs/bench/check_bench.py",
+    "evidence/native-refs/bench/SHA256SUMS"
+   ],
+   "timeout": 600
+  },
+  {
+   "name": "native-replay-8x8",
+   "cmd": [
+    "bash",
+    "evidence/native-refs/bench/rerun_native.sh",
+    "8x8",
+    "{work}/out/sealed",
+    "{work}/native-8x8",
+    "{work}/out/layout/model.bin"
+   ],
+   "expect": {
+    "{work}/native-8x8/COMPARE.txt": "c0cd34db3ca3f10c2952c33a443a20808ce458107062cc875d5f94fa3f50accd"
+   },
+   "needs": [
+    "evidence/native-refs/bench/rerun_native.sh",
+    "evidence/native-refs/bench/SHA256SUMS",
+    "evidence/native-refs/addon-k3/refs-labelled"
+   ],
+   "needs_work": [
+    "out/sealed/weights.bin",
+    "out/sealed/roots-tags.bin",
+    "out/sealed/demo-key.bin",
+    "out/layout/model.bin"
+   ],
+   "needs_work_from": [
+    "model-layout",
+    "seal"
+   ],
+   "timeout": 7200
+  },
+  {
+   "name": "native-replay-16x4",
+   "cmd": [
+    "bash",
+    "evidence/native-refs/bench/rerun_native.sh",
+    "16x4",
+    "{work}/out/sealed",
+    "{work}/native-16x4",
+    "{work}/out/layout/model.bin"
+   ],
+   "expect": {
+    "{work}/native-16x4/COMPARE.txt": "74ccaf8d82e0e9095eb1cc298be8b0474b1eef64dc9c91e8dee0c2ebca9c98ac"
+   },
+   "needs": [
+    "evidence/native-refs/bench/rerun_native.sh",
+    "evidence/native-refs/bench/SHA256SUMS",
+    "evidence/16x4/native-refs/refs-labelled"
+   ],
+   "needs_work": [
+    "out/sealed/weights.bin",
+    "out/sealed/roots-tags.bin",
+    "out/sealed/demo-key.bin",
+    "out/layout/model.bin"
+   ],
+   "needs_work_from": [
+    "model-layout",
+    "seal"
+   ],
+   "timeout": 7200
+  },
+  {
+   "name": "die-bench-16x4",
+   "cmd": [
+    "bash",
+    "evidence/16x4/die-bench/tests/rerun_die_bench.sh",
+    "{work}/die-bench-16x4"
+   ],
+   "expect": {
+    "{work}/die-bench-16x4/COMPARE.txt": "e8b141a254faa41932f1b0e507a1ef628d30c13bcb1b05cb5a04fc1ca6ebbf01"
+   },
+   "needs": [
+    "evidence/16x4/die-bench/tests/rerun_die_bench.sh",
+    "evidence/16x4/die-bench/tests/die_bench.sv"
+   ],
+   "timeout": 7200
+  },
+  {
+   "name": "f2-receipts-s16c",
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/fpga-f2/check_f2_receipts.py",
+    "s16c",
+    "evidence/fpga-f2/s16c-pair",
+    "evidence/16x4/native-refs/refs-labelled",
+    "--json",
+    "{work}/out/f2-receipts-s16c.json"
+   ],
+   "expect": {
+    "{work}/out/f2-receipts-s16c.json": "f9bd8178662cfef00602bb7d57e299db96aec0feff155bbab2cbb7fe3194bc53"
+   },
+   "needs": [
+    "evidence/fpga-f2/check_f2_receipts.py",
+    "evidence/fpga-f2/s16c-pair/SHA256SUMS"
+   ],
+   "timeout": 600
   }
  ],
  "static_waivers": [
@@ -611,6 +773,131 @@
    "file": "rtl/card-16x4/integrated/kv/check_token_stack.py",
    "detail": "attention/final-head-",
    "reason": "16-rank full-token path: card-sim/run.sh --full --shape 16x4 needs attention/final-head-16.json, which is not shipped (run.sh checks for it); the layer-0 stop does not read it"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/evidence/.",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/base/host/",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/z2sc/addon-k3/refs-labelled/",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/whole16/addon-s16/refs-labelled/",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/z2sc-pair/.",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/evidence/native-refs/addon-k3/refs-labelled/",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/host/main.cpp",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/host/f2_backend.cpp",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/host/regs.h",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/host/trained_memory.cpp",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/z2s16-whole/.",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/evidence/16x4/native-refs/refs-labelled/",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/z2sc-pair/run_pair_o.sh",
+   "detail": "/fixtures-demo/model.bin.",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/z2sc-pair/run_pair_o.sh",
+   "detail": "/f2run/out-z2sc-",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/s16c/addon-k3/refs-labelled/",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/assemble.sh",
+   "detail": "/s16c-pair/.",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/s16c-pair/run_pair_o.sh",
+   "detail": "/fixtures-demo/model.bin.",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/s16c-pair/run_pair_o.sh",
+   "detail": "/f2run/out-z2sc-",
+   "reason": "on the F2 instance: a path under a shell variable (the card folder $CARD, the kit folder $K, the destination $DEST, $HOME or $SDK_DIR) or in a comment, which the replay's static scan reads as absolute; nothing here runs in the replay"
+  },
+  {
+   "file": "fpga/f2-host-kit/check_kit.py",
+   "detail": "z2s16-whole/addon-s16/refs.sha256",
+   "reason": "check_kit.py checks either 16x4 kit (the two-FPGA s16c-pair/ or the one-FPGA z2s16-whole/) and requires exactly one of them; this path belongs to the kit that is not shipped"
+  },
+  {
+   "file": "fpga/f2-host-kit/check_kit.py",
+   "detail": "z2s16-whole/f2_smoke_one.cpp",
+   "reason": "check_kit.py checks either 16x4 kit (the two-FPGA s16c-pair/ or the one-FPGA z2s16-whole/) and requires exactly one of them; this path belongs to the kit that is not shipped"
+  },
+  {
+   "file": "fpga/f2-host-kit/check_kit.py",
+   "detail": "addon-k3/refs-labelled/",
+   "reason": "a name prefix in z2sc-pair/SHA256SUMS; check_kit.py maps it to evidence/native-refs/addon-k3/refs-labelled/, which exists"
+  },
+  {
+   "file": "evidence/native-refs/bench/harness-8x8/run_pin_replay.py",
+   "detail": "-obj/Vcut_pin_tb",
+   "reason": "the Verilator build output that run_pin_replay.py makes in the run folder (outside this package) and then runs; not a shipped file"
+  },
+  {
+   "file": "evidence/native-refs/bench/harness-16x4/run_pin_replay.py",
+   "detail": "-obj/Vcut_pin_tb",
+   "reason": "the Verilator build output that run_pin_replay.py makes in the run folder (outside this package) and then runs; not a shipped file"
+  },
+  {
+   "file": "evidence/native-refs/bench/rerun_native.sh",
+   "detail": "/out/sealed/",
+   "reason": "in a comment: an output of the Reproduce steps under {work}, not a path in this package"
+  },
+  {
+   "file": "evidence/native-refs/bench/rerun_native.sh",
+   "detail": "/out/layout/model.bin",
+   "reason": "in a comment: an output of the Reproduce steps under {work}, not a path in this package"
   }
  ]
 }

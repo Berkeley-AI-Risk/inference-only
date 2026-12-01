@@ -1,0 +1,9 @@
+k3 s16c replay 49, seeds labelled, reference refs-labelled/native-pins.hex, INFO 0x16042C, edges 499636
+cmp: identical to refs-labelled/native-pins.hex
+sha256 88aa9180474384facf7d0aa0f6ae30c467ffea0eb58d51394153bfd084346c17 OK
+bench line equals native: PASS 499636 target rising edges, 1498910 phase comparisons; key withdrawal, two binds, stalled bank 0 burst, bad reply, invalid STEP
+HOST edges/CYCLE = 499636 on both sides
+HOST reports probe=0 (no PROBE register)
+HOST cut=65c801f25dfb683ad14f5f259870d509a7e1c04549614ee0519ad8d07df8fe2e (the s16c cut's pin map)
+max_settle_rounds=5 (4 in simulation)
+RESULT 49 PASS

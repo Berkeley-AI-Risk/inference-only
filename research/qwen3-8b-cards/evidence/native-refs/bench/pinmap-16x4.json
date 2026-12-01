@@ -1,0 +1,337 @@
+{
+ "IN": [
+  {
+   "pin": "rank_live",
+   "lsb": 0,
+   "width": 1
+  },
+  {
+   "pin": "rank_reset_n",
+   "lsb": 1,
+   "width": 1
+  },
+  {
+   "pin": "weight_key_valid",
+   "lsb": 2,
+   "width": 1
+  },
+  {
+   "pin": "local_bind",
+   "lsb": 3,
+   "width": 1
+  },
+  {
+   "pin": "local_start",
+   "lsb": 4,
+   "width": 1
+  },
+  {
+   "pin": "private_weight_keys",
+   "lsb": 5,
+   "width": 256
+  },
+  {
+   "pin": "kv_entropy_seed_emulation",
+   "lsb": 261,
+   "width": 256
+  },
+  {
+   "pin": "peer_key",
+   "lsb": 517,
+   "width": 256
+  },
+  {
+   "pin": "generation",
+   "lsb": 773,
+   "width": 32
+  },
+  {
+   "pin": "active_token",
+   "lsb": 805,
+   "width": 18
+  },
+  {
+   "pin": "active_prefix",
+   "lsb": 823,
+   "width": 1
+  },
+  {
+   "pin": "draw_word",
+   "lsb": 824,
+   "width": 64
+  },
+  {
+   "pin": "draw_temperature",
+   "lsb": 888,
+   "width": 2
+  },
+  {
+   "pin": "commit_tag",
+   "lsb": 890,
+   "width": 57
+  },
+  {
+   "pin": "prefix_take",
+   "lsb": 947,
+   "width": 1
+  },
+  {
+   "pin": "embed_accept",
+   "lsb": 948,
+   "width": 1
+  },
+  {
+   "pin": "stage_accept",
+   "lsb": 949,
+   "width": 1
+  },
+  {
+   "pin": "token_take",
+   "lsb": 950,
+   "width": 1
+  },
+  {
+   "pin": "tx_ready",
+   "lsb": 951,
+   "width": 2
+  },
+  {
+   "pin": "rx_valid",
+   "lsb": 953,
+   "width": 2
+  },
+  {
+   "pin": "rx_data",
+   "lsb": 955,
+   "width": 512
+  },
+  {
+   "pin": "burst_ready",
+   "lsb": 1467,
+   "width": 4
+  },
+  {
+   "pin": "rsp_valid",
+   "lsb": 1471,
+   "width": 4
+  },
+  {
+   "pin": "rsp_last",
+   "lsb": 1475,
+   "width": 4
+  },
+  {
+   "pin": "rsp_error",
+   "lsb": 1479,
+   "width": 4
+  },
+  {
+   "pin": "phy_idle",
+   "lsb": 1483,
+   "width": 4
+  },
+  {
+   "pin": "rsp_id",
+   "lsb": 1487,
+   "width": 8
+  },
+  {
+   "pin": "rsp_data",
+   "lsb": 1495,
+   "width": 2048
+  },
+  {
+   "pin": "record_idle",
+   "lsb": 3543,
+   "width": 1
+  },
+  {
+   "pin": "cmd_ready",
+   "lsb": 3544,
+   "width": 1
+  },
+  {
+   "pin": "write_ready",
+   "lsb": 3545,
+   "width": 1
+  },
+  {
+   "pin": "ack_valid",
+   "lsb": 3546,
+   "width": 1
+  },
+  {
+   "pin": "ack_error",
+   "lsb": 3547,
+   "width": 1
+  },
+  {
+   "pin": "read_valid",
+   "lsb": 3548,
+   "width": 1
+  },
+  {
+   "pin": "read_last",
+   "lsb": 3549,
+   "width": 1
+  },
+  {
+   "pin": "read_error",
+   "lsb": 3550,
+   "width": 1
+  },
+  {
+   "pin": "read_data",
+   "lsb": 3551,
+   "width": 256
+  }
+ ],
+ "OUT": [
+  {
+   "pin": "weight_key_ready",
+   "lsb": 0,
+   "width": 1
+  },
+  {
+   "pin": "rank_keyed",
+   "lsb": 1,
+   "width": 1
+  },
+  {
+   "pin": "ready_bind",
+   "lsb": 2,
+   "width": 1
+  },
+  {
+   "pin": "ready_start",
+   "lsb": 3,
+   "width": 1
+  },
+  {
+   "pin": "errors",
+   "lsb": 4,
+   "width": 1
+  },
+  {
+   "pin": "prefix_present",
+   "lsb": 5,
+   "width": 1
+  },
+  {
+   "pin": "embed_offer",
+   "lsb": 6,
+   "width": 1
+  },
+  {
+   "pin": "prepared",
+   "lsb": 7,
+   "width": 1
+  },
+  {
+   "pin": "token_present",
+   "lsb": 8,
+   "width": 1
+  },
+  {
+   "pin": "stage_tag",
+   "lsb": 9,
+   "width": 57
+  },
+  {
+   "pin": "choices",
+   "lsb": 66,
+   "width": 18
+  },
+  {
+   "pin": "tx_valid",
+   "lsb": 84,
+   "width": 2
+  },
+  {
+   "pin": "rx_ready",
+   "lsb": 86,
+   "width": 2
+  },
+  {
+   "pin": "tx_data",
+   "lsb": 88,
+   "width": 512
+  },
+  {
+   "pin": "burst_valid",
+   "lsb": 600,
+   "width": 4
+  },
+  {
+   "pin": "burst_metadata",
+   "lsb": 604,
+   "width": 4
+  },
+  {
+   "pin": "rsp_ready",
+   "lsb": 608,
+   "width": 4
+  },
+  {
+   "pin": "burst_id",
+   "lsb": 612,
+   "width": 8
+  },
+  {
+   "pin": "burst_address",
+   "lsb": 620,
+   "width": 192
+  },
+  {
+   "pin": "cmd_valid",
+   "lsb": 812,
+   "width": 1
+  },
+  {
+   "pin": "cmd_write",
+   "lsb": 813,
+   "width": 1
+  },
+  {
+   "pin": "write_valid",
+   "lsb": 814,
+   "width": 1
+  },
+  {
+   "pin": "write_last",
+   "lsb": 815,
+   "width": 1
+  },
+  {
+   "pin": "ack_ready",
+   "lsb": 816,
+   "width": 1
+  },
+  {
+   "pin": "read_ready",
+   "lsb": 817,
+   "width": 1
+  },
+  {
+   "pin": "abort_rank",
+   "lsb": 818,
+   "width": 1
+  },
+  {
+   "pin": "cmd_address",
+   "lsb": 819,
+   "width": 35
+  },
+  {
+   "pin": "write_data",
+   "lsb": 854,
+   "width": 256
+  }
+ ],
+ "board_in_0": "rank_clk",
+ "IN_W": 3807,
+ "OUT_W": 1110,
+ "PEER_IN_W": 1,
+ "PEER_OUT_W": 1,
+ "BUILD_TAG": "0x16042B"
+}

@@ -1,0 +1,9 @@
+k3 s16c replay clean, seeds labelled, reference refs-labelled/native-trained-pins.hex, INFO 0x16042C, edges 299105
+cmp: identical to refs-labelled/native-trained-pins.hex
+sha256 3e415048c44dc05ed43d67cceb9c9e85a6c6f0e5b82b48b00ab998ec901bc7ab OK
+bench line equals native: TRAINED damaged=0 clocks=299105 samples=995903 raw=256 metadata=128 tags=2 replies=3088 peak_ids=4 held_cmd=49 offer=272410 first=295016 words=512 fault=0
+HOST edges/CYCLE = 299105 on both sides
+HOST reports probe=0 (no PROBE register)
+HOST cut=65c801f25dfb683ad14f5f259870d509a7e1c04549614ee0519ad8d07df8fe2e (the s16c cut's pin map)
+max_settle_rounds=6 (4 in simulation)
+RESULT clean PASS
