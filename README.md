@@ -111,7 +111,8 @@ core clock in MHz. [Benchmark protocol](docs/benchmarks/FPGA-SPEED-BENCHMARK.md)
 | Tang Mega 138K | F-AWIC, protected K/V and seeded sampling (temperature 1) | Authenticated in external DDR | 25 | 7.03 | 0.281 | [Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) |
 | Tang Mega 138K | S-AWIC, signed updates | Unverified external DDR | 25 | 10.10 | 0.404 | [Runnable release](demos/simplestories-v2-5m/variants/signed-update/tang/README.md) · public demonstration keys |
 | Tang Mega 138K | S-AWIC, periodic reauthorization | Unverified external DDR | 25 | 7.64 | 0.306 | [Runnable token-ID demonstration](demos/simplestories-v2-5m/variants/home-authorization/INSTALL.md) · public demonstration keys |
-| AWS F2 | S-AWIC, signed updates and periodic reauthorization | Protected K/V | 75 | 10.83 | 0.144 | [Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image |
+| AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | Protected K/V | 75 | 10.83 | 0.144 | [Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image |
+| AWS F2 | S-AWIC, signed updates and periodic reauthorization (reset-guarded, seeded sampling at temperature 1) | Protected K/V | 75 | 10.79 | 0.144 | [Board measured](evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -121,10 +122,7 @@ started from CLEAR and prompt token 378, then generated 128 tokens each.
 
 The [protected seeded benchmark](evidence/simplestories-tang-protected-seeded-board/README.md#128-output-benchmark) uses image `490a5852`. Both 128-output trials matched the scalar reference. The unverified external-K/V seeded row uses image `d271626a` and its own paired benchmark.
 
-The S-AWIC on AWS F2 used greedy decoding and matched all 1,026 reference
-tokens across two passes of six prompts. Its cached rate uses UTC reply timestamps for the two
-one-token, 128-output trials. The other rows use monotonic generation-loop
-timestamps. [F2 timing and board evidence](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2)
+The greedy F2 image matched 1,026 reference tokens across two passes of six prompts. Its cached rate uses UTC reply timestamps from the two 128-output trials. The reset-guarded seeded image matched all 128 reference tokens on both repetitions. Its rate uses monotonic timestamps at each checked reply. [Greedy board capture](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · [Seeded board capture](evidence/simplestories-guarded-seeded-sawic-f2/README.md)
 
 <!-- COMMON-FPGA-SPEED:START -->
 

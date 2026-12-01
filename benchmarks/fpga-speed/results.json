@@ -1735,6 +1735,10 @@
       "bytes": 206176,
       "sha256": "ae81f740b937068d4dd111010871c557dfa28b62b44a6f95de5a155607bc1bdf"
     },
+    "demos/simplestories-v2-5m/reference/seeded-sampling/goldens/around128-t0-seed-a.json": {
+      "bytes": 11047,
+      "sha256": "f517af7880aa9160379c71fb1804a234a40e509051b4f629cdea7f78b0e73e6e"
+    },
     "demos/simplestories-v2-5m/reference/seeded-sampling/goldens/around128-t2-seed-a.json": {
       "bytes": 11062,
       "sha256": "65352789f3acd613e2104d8515a51d6873ca15e041ce683d12bc7d2afb345d7b"
@@ -1855,6 +1859,10 @@
       "bytes": 32972,
       "sha256": "01c87aeadc503c9abf662300b3fb5e779702a8529f181b2891d5b35f4fff9b9c"
     },
+    "evidence/simplestories-guarded-seeded-sawic-f2/checked-token-replies.json": {
+      "bytes": 13694,
+      "sha256": "29d0150dafbd4e40fb7ac4ce086b70958ec57158d3f2f49b64c625a263bd48c2"
+    },
     "evidence/simplestories-tang-protected-seeded-board/COMMON-SPEED.json": {
       "bytes": 35644,
       "sha256": "47a71115df263867f12cd038ff063f6012fb67d5e5e41f85d207179d91c60748"
@@ -1896,6 +1904,28 @@
         "counted_cached_outputs": 254,
         "cached_host_seconds": 23.446018,
         "cached_tokens_per_second": 10.83339610163227
+      }
+    },
+    {
+      "id": "simplestories-guarded-seeded-sawic-f2",
+      "identity": {
+        "core_clock_mhz": 75,
+        "capture_sha256": "29d0150dafbd4e40fb7ac4ce086b70958ec57158d3f2f49b64c625a263bd48c2"
+      },
+      "attention_cache": "Protected K/V",
+      "complete": true,
+      "package_status": "[Board measured](evidence/simplestories-guarded-seeded-sawic-f2/README.md) \u00b7 private FPGA image",
+      "timestamp_boundary": "checked_token_reply",
+      "clock": "host_monotonic_ns",
+      "trial_cached_seconds": [
+        11.764954544,
+        11.766955108
+      ],
+      "greedy_control_cached_seconds": 11.729267695,
+      "rate": {
+        "counted_cached_outputs": 254,
+        "cached_host_seconds": 23.531909652,
+        "cached_tokens_per_second": 10.793854122179681
       }
     }
   ],

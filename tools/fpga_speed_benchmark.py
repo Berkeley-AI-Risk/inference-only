@@ -22,6 +22,8 @@ PROTOCOL = 'one-token-128-host-v2'
 MODEL = 'demos/simplestories-v2-5m'
 COMBINED_F2 = 'simplestories-combined-sawic-f2'
 F2_EVIDENCE = 'evidence/' + COMBINED_F2
+SEEDED_F2 = 'simplestories-guarded-seeded-sawic-f2'
+SEEDED_F2_CAPTURE = f'evidence/{SEEDED_F2}/checked-token-replies.json'
 START, END = '<!-- COMMON-FPGA-SPEED:START -->', '<!-- COMMON-FPGA-SPEED:END -->'
 
 
@@ -360,6 +362,44 @@ def combined_f2_utc_row(sources, reference):
                      'cached_tokens_per_second': 254 / elapsed}}
 
 
+def seeded_f2_row(sources, pins):
+    capture = sources[SEEDED_F2_CAPTURE]
+    need(capture['platform'] == 'AWS F2' and capture['model'] == 'SimpleStories-V2-5M signed model A'
+         and capture['routed_core_MHz'] == 75 and capture['prompt_tokens'] == [378]
+         and capture['timing_unit'] == 'nanoseconds elapsed from host trial STEP start to each checked token reply',
+         'Unexpected seeded F2 identity or timing boundary')
+    trials = capture['trials']
+    need([(t['temperature_code'], t['repetition']) for t in trials] == [(2, 1), (2, 2), (0, 1)],
+         'Expected two fixed-seed trials and one greedy control')
+    intervals_ns = []
+    for t in trials:
+        code = t['temperature_code']
+        name = f'around128-t{code}-seed-a.json'
+        path = f'{MODEL}/reference/seeded-sampling/goldens/{name}'
+        golden = sources[path]
+        need(t['reference'] == name and t['reference_sha256'] == pins[path]['sha256']
+             and golden['seed'] == '0x99aabbccddeeff001122334455667788'
+             and golden['temperature'] == ('1' if code == 2 else '0')
+             and golden['prompt_tokens'] == capture['prompt_tokens']
+             and len(t['tokens']) == 128 and all(type(v) is int for v in t['tokens'])
+             and t['tokens'] == golden['generated_tokens'], 'Seeded F2 reference or token mismatch')
+        arrivals = t['checked_elapsed_ns']
+        need(len(arrivals) == 128 and all(type(v) is int and v > 0 for v in arrivals)
+             and all(a < b for a, b in zip(arrivals, arrivals[1:])), 'Invalid seeded F2 reply times')
+        intervals_ns.append(arrivals[-1] - arrivals[0])
+    need(trials[0]['checked_elapsed_ns'] != trials[1]['checked_elapsed_ns'], 'Duplicate timed run')
+    elapsed = sum(intervals_ns[:2]) / 1e9
+    return {'id': SEEDED_F2, 'identity': {'core_clock_mhz': capture['routed_core_MHz'],
+            'capture_sha256': pins[SEEDED_F2_CAPTURE]['sha256']},
+            'attention_cache': 'Protected K/V', 'complete': True,
+            'package_status': f'[Board measured](evidence/{SEEDED_F2}/README.md) · private FPGA image',
+            'timestamp_boundary': 'checked_token_reply', 'clock': 'host_monotonic_ns',
+            'trial_cached_seconds': [v / 1e9 for v in intervals_ns[:2]],
+            'greedy_control_cached_seconds': intervals_ns[2] / 1e9,
+            'rate': {'counted_cached_outputs': 254, 'cached_host_seconds': elapsed,
+                     'cached_tokens_per_second': 254 / elapsed}}
+
+
 def calculate(root):
     root = Path(root)
     selection = json.loads((root / SELECTION).read_text())
@@ -433,7 +473,7 @@ def calculate(root):
     return {'schema': 'fpga-common-speed-results-v1', 'protocol': selection['protocol'],
             'timestamp_boundary': BOUNDARY, 'complete_rows': sum(x['complete'] for x in rows),
             'total_rows': len(rows), 'rows': rows, 'source_sha256': selection['sources'],
-            'supplemental_rows': [combined_f2_utc_row(sources, reference)],
+            'supplemental_rows': [combined_f2_utc_row(sources, reference), seeded_f2_row(sources, selection['sources'])],
             'scope': 'Recomputed recorded output/timing evidence; no fresh hardware or numerical-model replay.'}
 
 
@@ -459,7 +499,8 @@ def model_tables(result):
             ('simplestories-protected-seeded-sampling', 'F-AWIC, protected K/V and seeded sampling (temperature 1)', None),
             ('simplestories-signed-update', 'S-AWIC, signed updates', plain_ddr),
             ('simplestories-home-authorization', 'S-AWIC, periodic reauthorization', plain_ddr),
-            (COMBINED_F2, 'S-AWIC, signed updates and periodic reauthorization', None),
+            (COMBINED_F2, 'S-AWIC, signed updates and periodic reauthorization (greedy)', None),
+            (SEEDED_F2, 'S-AWIC, signed updates and periodic reauthorization (reset-guarded, seeded sampling at temperature 1)', None),
         ],
         'TLM26 (top-2-of-8 MoE) on Tang Mega 138K': [
             ('tlm26-moe-overlap-r2-50mhz', 'F-AWIC, overlapped schedule', None),
@@ -494,7 +535,7 @@ def model_tables(result):
             status = row['package_status'].replace('; ', ' · ')
             board_cell = ''
             if multiple_platforms:
-                platform = 'AWS F2' if row_id == COMBINED_F2 else 'Tang Mega 138K'
+                platform = 'AWS F2' if row_id in (COMBINED_F2, SEEDED_F2) else 'Tang Mega 138K'
                 board_cell = f' {platform} |'
             lines.append(f'|{board_cell} {label} | {cache} | {clock:g} | {speed} | {per_mhz} | {status} |')
         tables.append('\n'.join(lines))

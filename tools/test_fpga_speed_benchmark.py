@@ -284,7 +284,7 @@ class CommonSpeedTests(unittest.TestCase):
             '### Qwen3-1.7B on AWS F2',
             '### Qwen3-8B on AWS F2',
         ])
-        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [8, 2, 2, 1])
+        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [9, 2, 2, 1])
         self.assertEqual(text.count(bench.START), len(tables))
         self.assertEqual(text.count(bench.END), len(tables))
         actual = [part.split(bench.END, 1)[0].strip() for part in text.split(bench.START)[1:]]
@@ -303,9 +303,25 @@ class CommonSpeedTests(unittest.TestCase):
         self.assertIn('| F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.05 | 0.282 |', tables[0])
         self.assertIn('| F-AWIC, protected K/V and seeded sampling (temperature 1) | '
                       'Authenticated in external DDR | 25 | 7.03 | 0.281 |', tables[0])
-        self.assertIn('| AWS F2 | S-AWIC, signed updates and periodic reauthorization | '
+        self.assertIn('| AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | '
                       'Protected K/V | 75 | 10.83 | 0.144 | [Board measured]', tables[0])
         self.assertIn('| 100 | 1.12 | 0.0112 |', tables[3])
+
+    def test_guarded_seeded_f2_capture(self):
+        selection = json.loads((ROOT / bench.SELECTION).read_text())
+        pins = selection['sources']
+        sources = bench.read_sources(ROOT, selection)
+        capture = bench.SEEDED_F2_CAPTURE
+        row = bench.seeded_f2_row(sources, pins)
+        self.assertAlmostEqual(row['rate']['cached_tokens_per_second'], 10.793854, places=6)
+        self.assertEqual(row['rate']['counted_cached_outputs'], 254)
+        for arm, field in [(0, 'checked_elapsed_ns'), (1, 'tokens'), (2, 'tokens')]:
+            with self.subTest(arm=arm, field=field):
+                bad = copy.deepcopy(sources[capture])
+                values = bad['trials'][arm][field]
+                values[1] = values[0]
+                with self.assertRaises(ValueError):
+                    bench.seeded_f2_row({**sources, capture: bad}, pins)
 
     def test_f2_utc_rate_and_invalid_reply_evidence(self):
         selection = json.loads((ROOT / bench.SELECTION).read_text())
