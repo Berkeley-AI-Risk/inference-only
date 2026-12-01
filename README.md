@@ -24,9 +24,8 @@ implements SimpleStories with fixed weights in RTL.
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
 identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
 The dies encrypt weight pages in external memory, data sent between dies, and attention-cache
-records stored off-die. In simulation, the eight-die card produced two successive tokens and
-the sixteen-die card produced its first token. One eight-bank die also passed functional tests
-across two AWS F2 FPGAs.
+records stored off-die. Both simulated cards produced two successive tokens. One eight-bank die
+also passed functional tests across two AWS F2 FPGAs.
 [Card guide (preview)](research/qwen3-8b-cards/README.md) · [Details below](#qwen3-8b-on-multi-die-encrypted-cards-preview)
 
 The [FPGA measurements](#the-demonstrated-designs-and-measurements) give
@@ -188,20 +187,19 @@ Edward C. King provided helpful advice about this multi-die approach.
 | Card configuration | First layer (simulated clocks) | Dependent token (simulated clocks) | Simulated tokens/s/MHz | Measured board tokens/s |
 | --- | ---: | ---: | ---: | ---: |
 | 8 dies × 8 banks per die | 785,443 | 12,482,001 | 0.0801 | Full card unbuilt |
-| 16 dies × 4 banks per die | 789,347 | Pending | Pending | Full card unbuilt |
+| 16 dies × 4 banks per die | 789,347 | 12,555,371 | 0.0796 | Full card unbuilt |
 
 The first-layer counts start at `STEP` for input token 9707. Both simulations count card management clocks.
-For the dependent token, the eight-die card took its first output (token 11) as input and returned
-token 358 in 12,482,001 clocks. Dividing one million by that count gives 0.0801 tokens/s/MHz for
-this step. The single-FPGA tables use the configured inference-core clock.
-[First-layer timing](research/qwen3-8b-cards/README.md#first-layer-timing) · [Dependent-token run and rerun](research/qwen3-8b-cards/README.md#8x8-full-card-position-1)
+For the dependent token, each card took its first output (token 11) as input and returned token 358.
+Dividing one million by the simulated clock count gives tokens/s/MHz for that step. The single-FPGA
+tables use the configured inference-core clock.
+[First-layer timing](research/qwen3-8b-cards/README.md#first-layer-timing) · [Eight-die dependent token](research/qwen3-8b-cards/README.md#8x8-full-card-position-1) · [Sixteen-die dependent token](research/qwen3-8b-cards/README.md#16x4-full-card-position-1)
 
 <a href="docs/figures/qwen3-8b-cards.svg#gh-light-mode-only"><img src="docs/figures/qwen3-8b-cards.svg#gh-light-mode-only" alt="Two proposed Qwen3-8B cards from one die source: eight dies with eight memory banks each, and sixteen dies with four banks each, joined in a ring by encrypted links. Memory holds sealed weight pages and encrypted K/V records." width="800"></a>
 <a href="docs/figures/qwen3-8b-cards-dark.svg#gh-dark-mode-only"><img src="docs/figures/qwen3-8b-cards-dark.svg#gh-dark-mode-only" alt="Two proposed Qwen3-8B cards from one die source: eight dies with eight memory banks each, and sixteen dies with four banks each, joined in a ring by encrypted links. Memory holds sealed weight pages and encrypted K/V records." width="800"></a>
 
-Both cards use the same die source with different die and bank counts. For FPGA testing, the eight-bank die
-is split across two FPGAs of an AWS `f2.12xlarge`. The four-bank die targets one FPGA.
-Either complete card would require 16 FPGAs. On AWS, traffic between dies would pass through
+Both cards use the same die source with different die and bank counts. The published eight-bank
+die test used both FPGAs of an AWS `f2.12xlarge`. On AWS, traffic between dies would pass through
 the host, so this preview has no planned full-card board throughput measurement.
 
 **Design.** Both cards are **F-AWICs with periodic reauthorization**. The Qwen3-8B model commitment is
@@ -221,10 +219,10 @@ Mistral-7B.
 
 **Results so far**
 
-- In full-card simulation, the eight-die card produced 9707 → 11 → 358 and the sixteen-die card
-  produced 9707 → 11. For each reported step, layers 0–34 matched the reference bit for bit
-  on every die, the final token matched, and a second run reproduced the result bit for bit.
-  [Eight-die results](research/qwen3-8b-cards/README.md#8x8-full-card-position-1) · [Sixteen-die results](research/qwen3-8b-cards/README.md#16x4-full-card-position-0)
+- In full-card simulation, both cards produced 9707 → 11 → 358. At each step, layers 0–34
+  matched the reference bit for bit on every die, the output token matched, and a second run
+  reproduced the result bit for bit.
+  [Eight-die results](research/qwen3-8b-cards/README.md#8x8-full-card-position-1) · [Sixteen-die results](research/qwen3-8b-cards/README.md#16x4-full-card-position-1)
 - In whole-die simulations of both shapes, CLEAR, reset, permit loss and internal fault erased
   the previous session’s state. After a long reset, the test flagged one clock when the next
   session’s key derivation made a register nonzero while binding was still blocked.
@@ -239,8 +237,7 @@ Mistral-7B.
   byte. With damaged weights, the die accepted zero words and released no token.
   [Two-FPGA results](research/qwen3-8b-cards/README.md#fpga-the-release-pair-z2sc)
 
-**Pending.** The sixteen-die card’s second token and rerun, the four-bank die’s FPGA fit and
-F2 run, and the overall independent release check remain open.
+**Pending.** The four-bank die’s FPGA results await publication. The independent check of the full release is still open.
 The card guide tracks the remaining release checks for each configuration. The full release is on hold,
 and this preview includes no loadable FPGA image. Physical attacks and the provisioning of real keys are
 out of scope. On the FPGA, the host holds every key.
