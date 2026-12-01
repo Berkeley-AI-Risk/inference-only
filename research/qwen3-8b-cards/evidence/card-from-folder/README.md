@@ -3,12 +3,15 @@
 **Scope:** layer 0 of one STEP at position 0, on each card shape. These are simulation results only
 (Verilator 5.050).
 
-Each card was built from this folder's sources and run to the layer-0 stop by `clean_export_replay.py`, with
-the steps of `REPRODUCE-STEPS.json` from `outdir` to `start-up-signer`, followed by `card-layer0-8x8` or
-`card-layer0-16x4`. Each job ran on its own 32-core Linux x86_64 node. Every step ran in bubblewrap with all
-namespaces unshared and no network. The sandbox saw only the folder, the toolchain and the two public inputs
-(`qwen-w8-model` and `lms-reference`, both hash-checked), and the demonstration key derived from its public
-label. Local paths are left out of the two reports.
+Each card was built from this folder's sources and run to the layer-0 stop by an unpublished wrapper script,
+which ran the steps of `REPRODUCE-STEPS.json` from `outdir` to `start-up-signer`, followed by
+`card-layer0-8x8` or `card-layer0-16x4`. Each job ran on its own 32-core Linux x86_64 node. Every step ran in
+bubblewrap with all namespaces unshared and no network. The sandbox saw only the folder, the toolchain and the
+two public inputs (`qwen-w8-model` and `lms-reference`, both hash-checked), and the demonstration key derived
+from its public label. Local paths are left out of the two reports. The numbers in the report filenames are
+the cluster job IDs of the two runs. A reader repeats the runs with `tools/run_reproduce.py`, steps
+`card-layer0-8x8` and `card-layer0-16x4` in `REPRODUCE-STEPS.json` (see
+[Reproduce](../../README.md#reproduce)).
 
 | Report | Card | Steps | Result line | Simulation binary | Wire log |
 |---|---|---|---|---|---|
