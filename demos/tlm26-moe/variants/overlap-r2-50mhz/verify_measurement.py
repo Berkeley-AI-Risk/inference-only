@@ -94,7 +94,7 @@ def main():
     assert abs(checked[1]['rate']-3.097428714761486)<1e-12
     assert abs(checked[2]['rate']-9.077744452657152)<1e-12
     parser=R/'tools/fpga_speed_benchmark.py'
-    assert sha(parser)=='cc06c323e4fa3e5fed3bdbc726e8148fd2b5155c362eebd5992a6068e1a0bcc9'
+    assert sha(parser)=='4e6532f45c65b1d39df272e5b67ff19c60061fb45d38549c06fadf4252452cc7'
     spec=importlib.util.spec_from_file_location('common_reader',parser)
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
     for row,review in zip(rows,checked):
