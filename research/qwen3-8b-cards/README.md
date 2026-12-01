@@ -400,7 +400,7 @@ follow-up checks on the four findings raised before this preview:
 - **RAM equivalence.** The design author's Yosys equivalence checks passed for all four one-port RAM
   rewrites at reduced depth. The independent reviewer's full-depth SMT check covered the memory writes.
 
-The [two known limitations](#results-at-a-glance) remain. The overall release check is on **HOLD**. The
+The [two known review limitations](#results-at-a-glance) remain. The overall release check is on **HOLD**. The
 whole-die erasure test (P9) is complete; see [Erasure on the whole die](#erasure-on-the-whole-die).
 
 ## FPGA: side A of the eight-bank die
@@ -561,3 +561,7 @@ New entries go at the end. Earlier entries and rows are not edited, except to ma
   cell and the timing paragraph of the z2sc section now say that the independent checker read both sides'
   routed reports. To match, the last bullet of "Pending and open", the scope bullet of "Card arms" and the
   last sentence of "Reviews" are updated.
+
+- **2026-12-01, README correction.** The main README now reports the published P8, P9 and P14–P17
+  results. The Reviews section distinguishes the two review limitations from the separate link
+  handshake liveness limitation.
