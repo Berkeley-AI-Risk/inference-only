@@ -1,0 +1,8 @@
+host-pins.hex sha256 8344b4c359751e8871c3d28143b96574ff81c6ecdd71fdb9039a31a07fb56e35 OK
+cmp: host-pins.hex identical to refs/h49-native-pins.hex.gz
+bench line equals reference: PASS 507828 target rising edges, 1523486 phase comparisons; key withdrawal, two binds, stalled bank 0 burst, bad reply, invalid STEP
+HOST edges/CYCLE = 507828 on both sides
+HOST cut=dbc45010affbde16c3418e5687636936babec62f3de044fce8ddd02212d9f3ee (q32 cut pin map)
+HOST probe=0
+max_settle_rounds=5
+RESULT h49 PASS

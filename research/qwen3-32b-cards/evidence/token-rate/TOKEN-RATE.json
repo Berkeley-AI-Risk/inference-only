@@ -1,0 +1,38 @@
+{
+ "about": "Token rate of the Qwen3-32B four-card pipeline (8x8 cards), token 9707 at position 0, real stage images under the published demonstration key, card-link build. PENDING: the four cluster jobs below have been submitted to the cluster (queued, not yet started). When they finish, 'status' becomes 'measured', the job folders card<k>-<job>/ are added, and 'measured' holds the figures that check_token_rate.py recomputes from them. Until then this record holds no figure.",
+ "jobs": [
+  {
+   "card": 0,
+   "cluster_job_id": 42435983,
+   "ends_with": "card OUT",
+   "layers": "embedding + 0-15"
+  },
+  {
+   "card": 1,
+   "cluster_job_id": 42435984,
+   "ends_with": "card OUT",
+   "layers": "16-31"
+  },
+  {
+   "card": 2,
+   "cluster_job_id": 42435985,
+   "ends_with": "card OUT",
+   "layers": "32-48"
+  },
+  {
+   "card": 3,
+   "cluster_job_id": 42435986,
+   "ends_with": "greedy token",
+   "layers": "49-63 + final norm + head"
+  }
+ ],
+ "measured": null,
+ "method": {
+  "four_tapes": "the slowest stage's clocks",
+  "single_user": "sum of the four stage clocks; cable transit between cards is not simulated and not included",
+  "stage_clocks": "cards 0-2: done_clock of PROFILE_HANDOFF_OK; card 3: clocks of PROFILE_HANDOFF_TOKEN_OK; all counted from the card's STEP command",
+  "tokens_per_s_per_mhz": "1,000,000 / clocks"
+ },
+ "schema": "q32-token-rate-v1",
+ "status": "pending"
+}

@@ -29,6 +29,11 @@ reference. One eight-bank die and one four-bank die each passed functional tests
 FPGAs. Anyone can load these FPGA images on AWS and rerun the tests.
 [Card guide](research/qwen3-8b-cards/README.md) · [Details below](#qwen3-8b-on-multi-die-encrypted-cards)
 
+We are extending the die design to Qwen3-32B, split by layers over four cards. In simulation with the real
+Qwen3-32B weights, the first card matched the reference after each of its first 15 layers on all eight dies,
+and one 32B die passed functional tests across two AWS F2 FPGAs using test seeds rather than weights; the
+token rate has not been measured yet. [Qwen3-32B status](research/qwen3-32b-cards/README.md)
+
 The [FPGA measurements](#the-demonstrated-designs-and-measurements) give
 host-observed generation rates. The [architecture and evidence map](docs/ARCHITECTURE.md)
 connects each implementation to its source, tests and proof obligations.

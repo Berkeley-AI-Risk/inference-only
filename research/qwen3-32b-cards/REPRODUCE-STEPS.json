@@ -1,0 +1,136 @@
+{
+ "schema": "rc2-replay-steps-v1",
+ "about": "Checks of this folder's receipts, from this folder alone, with Python 3 and its standard library. Each step runs from this folder; {work} is any empty folder. They check consistency and reference hashes only: the 32B die source, the stage images and the reference tools are not published, so the simulations and the F2 run cannot be rerun from here.",
+ "inputs": {},
+ "steps": [
+  {
+   "name": "outdir",
+   "cmd": [
+    "mkdir",
+    "-p",
+    "{work}/out"
+   ]
+  },
+  {
+   "name": "f2-receipts-q32s16",
+   "needs": [
+    "evidence/fpga-f2/check_q32_f2_receipts.py",
+    "evidence/fpga-f2/q32s16-pair/SHA256SUMS"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/fpga-f2/check_q32_f2_receipts.py",
+    "evidence/fpga-f2/q32s16-pair",
+    "--json",
+    "{work}/out/f2-q32s16.json"
+   ],
+   "expect": {
+    "{work}/out/f2-q32s16.json": "7cb792b209be21c330319b04d1cf1a4dacc3c6e0a532f2658e0debd1e7f83526"
+   },
+   "timeout": 300
+  },
+  {
+   "name": "sim-receipts",
+   "needs": [
+    "evidence/real-weights-sim/check_sim_receipts.py",
+    "evidence/real-weights-sim/SHA256SUMS",
+    "evidence/real-weights-sim/REFERENCE.json"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/real-weights-sim/check_sim_receipts.py",
+    "evidence/real-weights-sim",
+    "--json",
+    "{work}/out/sim.json"
+   ],
+   "expect": {
+    "{work}/out/sim.json": "77c0e2a942afca728cf87fd7ca98d16f3b8eec72882ccf8e420caa12de50a56d"
+   },
+   "timeout": 300
+  },
+  {
+   "name": "token-rate",
+   "needs": [
+    "evidence/token-rate/check_token_rate.py",
+    "evidence/token-rate/SHA256SUMS",
+    "evidence/token-rate/TOKEN-RATE.json",
+    "evidence/real-weights-sim/REFERENCE.json",
+    "README.md"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/token-rate/check_token_rate.py",
+    "evidence/token-rate",
+    "--json",
+    "{work}/out/token-rate.json"
+   ],
+   "expect": {
+    "{work}/out/token-rate.json": "dc98f0907b2d1cb45cd0b9a3c4c1a39005049f9bead37c38bf49edd676f8d4b1"
+   },
+   "timeout": 300
+  }
+ ],
+ "static_waivers": [
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "dbc45010affbde16c3418e5687636936babec62f3de044fce8ddd02212d9f3ee",
+   "reason": "sha256 of the cut's pin map, which the host printed in each replay's HOST line; the pin map is part of the unpublished host kit"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "h49/host-pins.hex",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "db49/sw-pins.txt",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "db49/full-pins.hex",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "dbclear/sw-pins.txt",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "8344b4c359751e8871c3d28143b96574ff81c6ecdd71fdb9039a31a07fb56e35",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "ad9821a1c1878fe72e732aa1321410e3e414586cb6089eb5bb9a243b77e21ba6",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "5007cb74e422de23e009f6b54033eac881b3d113e939bb009926d6472778dace",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/fpga-f2/check_q32_f2_receipts.py",
+   "detail": "e31ece01b2f4f5d1bd80a6da5b5ba261e0e71d9047836002004da4b2bb59d20f",
+   "reason": "an F2 trace or its whole-die reference trace: named and hashed in the receipts, not shipped (several hundred megabytes each; see evidence/fpga-f2/README.md)"
+  },
+  {
+   "file": "evidence/real-weights-sim/check_sim_receipts.py",
+   "detail": "Qwen/Qwen3-32B",
+   "reason": "the Hugging Face model name printed by the runner, not a path"
+  },
+  {
+   "file": "evidence/token-rate/check_token_rate.py",
+   "detail": "Qwen/Qwen3-32B",
+   "reason": "the Hugging Face model name printed by the runner, not a path"
+  }
+ ]
+}

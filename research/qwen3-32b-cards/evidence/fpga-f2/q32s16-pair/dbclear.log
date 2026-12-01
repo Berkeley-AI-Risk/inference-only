@@ -1,0 +1,18 @@
+START=2026-12-01T16:32:09Z
+HOST backend=F2 cut=dbc45010affbde16c3418e5687636936babec62f3de044fce8ddd02212d9f3ee A: in=2641 out=61 peer_in=917 peer_out=4073  B: in=1359 out=1049 peer_in=4073 peer_out=917 probe=0
+WIPED clear-in-ladder at edge 113306: link pins zero (internal state not observable here)
+WIPED clear-before-confirm at edge 367309: link pins zero (internal state not observable here)
+REFUSED frame in place of CONFIRM at edge 621212: errors=1, no ready_start
+WIPED after-refusal at edge 621213: link pins zero (internal state not observable here)
+LINKED session 3 at edge 875116 (bind at edge 629408): ready_start (internal masters not observable here)
+WIPED withdraw-after-link at edge 875117: link pins zero (internal state not observable here)
+PASS clear scenario: 875117 edges, 5 checks, 30 die flits, 28 neighbour flits, 4 sessions
+HOST edges=875117 cycle_A=875117 cycle_B=875117 syncs=3500482 settles=875182 settle_rounds=108 max_settle_rounds=5 reads=169789285 writes=1751152 reads_per_edge=194.02 writes_per_edge=2.00 max_reads_edge=801 max_writes_edge=60 max_access_edge=838 A_reads=114652453 A_writes=875517 B_reads=55136832 B_writes=875635 backend=F2 host_cycles=0 target_ratio=0
+HOST settle_round_histogram 0:875108 1:56 2:10 3:4 5:4
+- KIT/host-gen/host_db_bench.sv:279: Verilog $finish
+
+real	3m56.369s
+user	3m55.457s
+sys	0m0.896s
+END=2026-12-01T16:36:06Z
+rc=0

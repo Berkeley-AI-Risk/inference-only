@@ -1,0 +1,13 @@
+START=2026-12-01T16:26:04Z
+HOST backend=F2 cut=dbc45010affbde16c3418e5687636936babec62f3de044fce8ddd02212d9f3ee A: in=2641 out=61 peer_in=917 peer_out=4073  B: in=1359 out=1049 peer_in=4073 peer_out=917 probe=0
+LINK 16 die flits, 16 neighbour flits, 2 sessions, emu_errors=0
+PASS 507828 target rising edges, 1523486 phase comparisons; key withdrawal, two binds, stalled bank 0 burst, bad reply, invalid STEP
+HOST edges=507828 cycle_A=507828 cycle_B=507828 syncs=2031314 settles=507866 settle_rounds=76 max_settle_rounds=5 reads=98529809 writes=1016247 reads_per_edge=194.02 writes_per_edge=2.00 max_reads_edge=857 max_writes_edge=60 max_access_edge=876 A_reads=66533698 A_writes=508072 B_reads=31996111 B_writes=508175 backend=F2 host_cycles=0 target_ratio=0
+HOST settle_round_histogram 0:507815 1:36 2:10 3:2 4:1 5:2
+- KIT/host-gen/host_h49_bench.sv:220: Verilog $finish
+
+real	2m17.878s
+user	2m17.251s
+sys	0m0.618s
+END=2026-12-01T16:28:22Z
+rc=0
