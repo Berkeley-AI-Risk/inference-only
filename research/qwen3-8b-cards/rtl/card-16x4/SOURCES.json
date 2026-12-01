@@ -1,0 +1,911 @@
+{
+  "base_commit": "PRIVATE-REVISION",
+  "overlay": "shared-full (variant-shared-full.tgz, sha256 eb23e0855c16cccb6a0e99656c36a18b15c63fb3b0186c79039d94fc5a1c69ad)",
+  "files": 129,
+  "changed": 45,
+  "entries": [
+    {
+      "path": "enc-extra/board1_async_fifo_gray.sv",
+      "sha256": "56386e97357660dfc1bf44eb2b3d1308cf80a6b5927a7f08ba8d5888ca8bdb4e",
+      "derived_from": "git blob 802f2f9979390e3e931f41cc70b62fe73e7d9b67 (die/links/export_decoder.py)",
+      "base_sha256": "56386e97357660dfc1bf44eb2b3d1308cf80a6b5927a7f08ba8d5888ca8bdb4e",
+      "changed": false
+    },
+    {
+      "path": "enc-extra/sha.sv",
+      "sha256": "274e4c50163bf1229f9f9ea8a57d8620df863ab78c6719bc0d4ccc69cebba0fd",
+      "derived_from": "PRIVATE-REVISION:coordination/architect/combined-sawic-context-induction-20261125/sha-provider/inputs/sha.sv",
+      "base_sha256": "274e4c50163bf1229f9f9ea8a57d8620df863ab78c6719bc0d4ccc69cebba0fd",
+      "changed": false
+    },
+    {
+      "path": "enc-extra/su_lms_verify.sv",
+      "sha256": "85a7198fc5d941b08c2163308552ec0e9b8320346ef1e64c52727c510da27c55",
+      "derived_from": "PRIVATE-REVISION:coordination/architect/genesys2-card13-handoff/delta/design/su_lms_verify.sv",
+      "base_sha256": "85a7198fc5d941b08c2163308552ec0e9b8320346ef1e64c52727c510da27c55",
+      "changed": false
+    },
+    {
+      "path": "enc-extra/su_sha256.sv",
+      "sha256": "d004ab01cf7faa75a48a7e2ff59e7fe8dd28a53cc7113ae8575774300a55b117",
+      "derived_from": "PRIVATE-REVISION:coordination/architect/combined-sawic-context-induction-20261125/sha-provider/inputs/su_sha256.sv",
+      "base_sha256": "d004ab01cf7faa75a48a7e2ff59e7fe8dd28a53cc7113ae8575774300a55b117",
+      "changed": false
+    },
+    {
+      "path": "integrated/attention/final-head.json",
+      "sha256": "4c46542d6284b6648e6cd2ccb417501101d626c1943d4d6352ca3f046040b53a",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/attention/final-head.json",
+      "base_sha256": "4c46542d6284b6648e6cd2ccb417501101d626c1943d4d6352ca3f046040b53a",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/confidential/qwen_aes256_math.sv",
+      "sha256": "8bb7b617972b15eb4fbaea7472eb296b7eec6ef8d916450e7059a2f8c86eb761",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/confidential/qwen_aes256_math.sv",
+      "base_sha256": "8bb7b617972b15eb4fbaea7472eb296b7eec6ef8d916450e7059a2f8c86eb761",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/confidential/qwen_encrypted_burst_port.sv",
+      "sha256": "acb476fea98789622ed785297c68a5e57a14ec5a780bf3b206bc7c85d246fd46",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/confidential/qwen_encrypted_burst_port.sv",
+      "base_sha256": "acb476fea98789622ed785297c68a5e57a14ec5a780bf3b206bc7c85d246fd46",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/confidential/qwen_gcm_math.sv",
+      "sha256": "678829f08d926c4e4d4ff56966704e858f4736b63156ce2aec6aebc16c0a17af",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/confidential/qwen_gcm_math.sv",
+      "base_sha256": "678829f08d926c4e4d4ff56966704e858f4736b63156ce2aec6aebc16c0a17af",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/confidential/qwen_profiled_burst_memory_port.sv",
+      "sha256": "12b2adcac63e5675666d57ed8411bff0d6d11159bb4c87d30277378ad016fcb6",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/confidential/qwen_profiled_burst_memory_port.sv",
+      "base_sha256": "12b2adcac63e5675666d57ed8411bff0d6d11159bb4c87d30277378ad016fcb6",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/confidential/qwen_rank_weight_key_gate.sv",
+      "sha256": "6470faa8fd343516175f88a11d8542e7e6d36a472fcd195c4acccb8df692d2ca",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/confidential/qwen_rank_weight_key_gate.sv",
+      "base_sha256": "6470faa8fd343516175f88a11d8542e7e6d36a472fcd195c4acccb8df692d2ca",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/confidential/qwen_weight_page_open.sv",
+      "sha256": "8034fdccdcf0f52dc53d8f757c9a04fc637d3191215d509f72ae883b00a5b1be",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/confidential/qwen_weight_page_open.sv",
+      "base_sha256": "8034fdccdcf0f52dc53d8f757c9a04fc637d3191215d509f72ae883b00a5b1be",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/confidential/seal_sim_image.py",
+      "sha256": "cb3b987ea6ffe4368c6f61b99ee961e298dbc8c1f0b08912891c58b7407ba190",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/confidential/seal_sim_image.py",
+      "base_sha256": "cb3b987ea6ffe4368c6f61b99ee961e298dbc8c1f0b08912891c58b7407ba190",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/die_layers_tb.sv",
+      "sha256": "505bb52fb5e7eb0891b1c5813ce4a1ea2ccdbd8f7f04e87229e0310f5b2ce0ec",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/die_layers_tb.sv",
+      "base_sha256": "31917ff5b38ab55fc3847b20861024a1ac0a761d9acdbb04e2517244a865d33f",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/export.py",
+      "sha256": "41481a246c1f35c6fce3af30bbc008b0da4bce5d0a98266e8a6a078f4c0ae8d2",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/export.py",
+      "base_sha256": "41481a246c1f35c6fce3af30bbc008b0da4bce5d0a98266e8a6a078f4c0ae8d2",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/links/export_decoder.py",
+      "sha256": "7cafba6b46716949208a9094b164a691b4d9567fa1ab05f1c43d49a309936019",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/links/export_decoder.py",
+      "base_sha256": "7cafba6b46716949208a9094b164a691b4d9567fa1ab05f1c43d49a309936019",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/links/qwen_cdc_stage_commit.sv",
+      "sha256": "03672a39542fcbd01ad9ef50416cc3a9926fedaaca653236c82cb85cacf97788",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/links/qwen_cdc_stage_commit.sv",
+      "base_sha256": "3d2338bb8b933534999a91fdcd94ae39218963da2565ffbb444e7bea2c17f45f",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/links/qwen_clocked_burst_group.sv",
+      "sha256": "724939cb95b0b64f230e8cee40e60106db2041338816dc3217f1eb013df14100",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/links/qwen_clocked_burst_group.sv",
+      "base_sha256": "3584d96d955bdc64e2e021f244ff2db167542af986f3e864bb813ebc4931b1e9",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/links/qwen_clocked_decode_control.sv",
+      "sha256": "6aeda8a9e3c3c02248aa6a942052685dc74fed5f514f2bee6c76bf0b80c71245",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/links/qwen_clocked_decode_control.sv",
+      "base_sha256": "7b75620d081177d9347915d891036da71133f0a6f08b92f218cf01e80cadfe53",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/links/qwen_clocked_serving_group.sv",
+      "sha256": "413c47a354d82d8de8705f54652241e5a66dd67f2592814e690bd1dbbc6f6904",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/links/qwen_clocked_serving_group.sv",
+      "base_sha256": "925db0272b013e941d637bdf06aaba95efb6a6b91eb6518726d8efaf879b62ca",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/links/qwen_peer_cdc_ring.sv",
+      "sha256": "14cfe8ddd0abb53af93206ed000bcca48f8bb8473a6f62b3f8f06b2bab58115e",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/links/qwen_peer_cdc_ring.sv",
+      "base_sha256": "fe21903bcfdc2a61beacdfa9d2a0e669913737c8a9abc74ec230c6e7998a2bf0",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/memory/authorized_burst_qwen_group.sv",
+      "sha256": "d9e6e8c69efbd399e386cf6985c18dc77eef2ea8b5d5aa77123e39fd4e971c81",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/authorized_burst_qwen_group.sv",
+      "base_sha256": "d9e6e8c69efbd399e386cf6985c18dc77eef2ea8b5d5aa77123e39fd4e971c81",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/build_signed_group.py",
+      "sha256": "4f6fa36f830d69e818d46bd641332c576ef26868e818494fd644c10b68128c41",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/build_signed_group.py",
+      "base_sha256": "4f6fa36f830d69e818d46bd641332c576ef26868e818494fd644c10b68128c41",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/export_bursts.py",
+      "sha256": "8d430dff1fe823119c6df068cb7abf097907b65509d332eccfa72703dbac3796",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/export_bursts.py",
+      "base_sha256": "8d430dff1fe823119c6df068cb7abf097907b65509d332eccfa72703dbac3796",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/qwen_burst_compute_group.sv",
+      "sha256": "f7098138bcab3ac7f03b98954e8f333d9562486a314b8a6bcf996e62997f260c",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/qwen_burst_compute_group.sv",
+      "base_sha256": "f7098138bcab3ac7f03b98954e8f333d9562486a314b8a6bcf996e62997f260c",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/qwen_burst_memory_port.sv",
+      "sha256": "9e17f309ad17b47b270d1e1a1dd56b0cf75f77b3afcc0f5f93e15ac58bdeee5c",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/qwen_burst_memory_port.sv",
+      "base_sha256": "9e17f309ad17b47b270d1e1a1dd56b0cf75f77b3afcc0f5f93e15ac58bdeee5c",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/qwen_peer_link_guard.sv",
+      "sha256": "1b2201ba3fa305c6d8329d4a4c4a4f1f2d58b3518307a1423367ad3c0172dcef",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/qwen_peer_link_guard.sv",
+      "base_sha256": "86b5aa95e7f43f50c5b39118b10e3deb54fd815f9e1197c67f985cb6e95d1ffd",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/memory/qwen_serving_group.sv",
+      "sha256": "87e9779d5aad300f19da0bd7fc74b5258a733882ded83d014d19f0258c951467",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/qwen_serving_group.sv",
+      "base_sha256": "87e9779d5aad300f19da0bd7fc74b5258a733882ded83d014d19f0258c951467",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/qwen_token_tape.sv",
+      "sha256": "aa42decb5dbbaed08c6c7bd39c6fe372259d8b32771a07c965f3791f44eff8a0",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/qwen_token_tape.sv",
+      "base_sha256": "aa42decb5dbbaed08c6c7bd39c6fe372259d8b32771a07c965f3791f44eff8a0",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/run_group.py",
+      "sha256": "57277a752520f0e78f23889e96d39e78420961a9d6174211f60cb0364d79056b",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/run_group.py",
+      "base_sha256": "9922139006ebaf8dada2760f8ad239b93b8cf8fdd50ac36577745d3eaa6c222d",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/memory/sources.json",
+      "sha256": "325bee4151d4d7db7a3dbef83371b511cc017a2c9d6e04f9677032fe8d2a2a63",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/sources.json",
+      "base_sha256": "325bee4151d4d7db7a3dbef83371b511cc017a2c9d6e04f9677032fe8d2a2a63",
+      "changed": false
+    },
+    {
+      "path": "integrated/die/memory/test_group.cpp",
+      "sha256": "96788a47b8ae3488a0fb521002dba365d9f8a5fcf8df1da10582cc98d7b65a4e",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/memory/test_group.cpp",
+      "base_sha256": "8671972e355f9e4899daa17d0b8e54e4212b5170d24e71981d955ac7b2b410c8",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/qwen_compute_group_tb.sv",
+      "sha256": "f54e691958aa24adc0dd1bf365258d073c68c32b801b3714fe0ef7efe53fb9ee",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/qwen_compute_group_tb.sv",
+      "base_sha256": "12ada0bd4692db8cc75ceeb6fe68a9b8578a3404e1b181b1ba357a75274cdd24",
+      "changed": true
+    },
+    {
+      "path": "integrated/die/sources.json",
+      "sha256": "114957eae19fbfb92da1b056f7e1165bb877b6320a9381c54d12b93a140db67e",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/sources.json",
+      "base_sha256": "114957eae19fbfb92da1b056f7e1165bb877b6320a9381c54d12b93a140db67e",
+      "changed": false
+    },
+    {
+      "path": "integrated/ffn/ffn_memory.hpp",
+      "sha256": "e1a2672b63d6b0b7a3e44e3b2512cc032c1e26351b3f8dac117713130e6e7c1c",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/ffn/ffn_memory.hpp",
+      "base_sha256": "c0be69b511d23526b1604b8b2786c00049230b80503990c7f018da0b279544da",
+      "changed": true
+    },
+    {
+      "path": "integrated/kv/check_decoder_layer.py",
+      "sha256": "0a6e41762ad87ac9527c8804afd8597ef94b2aa3017005798254f7adedcb6cf3",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/check_decoder_layer.py",
+      "base_sha256": "7785c6eb1eaa04a044611a9bec0cea1c523a0eb59dd895c039d66769053d2895",
+      "changed": true
+    },
+    {
+      "path": "integrated/kv/check_residual.py",
+      "sha256": "70cf7c8d2caab0c145aaead09f4b82d0a0fc694685e87d4e2879f04fe30fe4e4",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/check_residual.py",
+      "base_sha256": "70cf7c8d2caab0c145aaead09f4b82d0a0fc694685e87d4e2879f04fe30fe4e4",
+      "changed": false
+    },
+    {
+      "path": "integrated/kv/check_token_stack.py",
+      "sha256": "bff6df5310cc327ceffa3e30a4ef189e17d63345a7d592e2e99c27f962ce80b9",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/check_token_stack.py",
+      "base_sha256": "99f3367b4410d980369cdcde5ea92eb04aad79e4fdb19d66914a20f8cc9318fd",
+      "changed": true
+    },
+    {
+      "path": "integrated/kv/test_attention_group.cpp",
+      "sha256": "2344a291763bcf756a4fa0c016f67d0d063833d4a91f4d76e3b989e97539dad4",
+      "derived_from": "stage-probe harness analysis/stage-probe/packet-probe/integrated/kv/test_attention_group.cpp (the file compiled into 42205018)",
+      "base_sha256": "f99952d70af508dacc55da7e06b0d9ed31393e32700810d6bac5ca720419c5aa",
+      "changed": true
+    },
+    {
+      "path": "integrated/kv/test_layer_replay.cpp",
+      "sha256": "8e17791610f052c57ea5103d7ec703d9d72339635613075e0bc1c3d88541b161",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/test_layer_replay.cpp",
+      "base_sha256": "4e608b4ace304bc1045ddef7ff6b76003f197b044818a3d289f0a48fb9b20781",
+      "changed": true
+    },
+    {
+      "path": "integrated/kv/test_layer_replay.sh",
+      "sha256": "7a601fb985774f659db4adecbfbe7d863a1f105571e5fa1729edff4da0de0d9a",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/test_layer_replay.sh",
+      "base_sha256": "8cd5aba907af4e25bf8203630ca6dd5eb7407fa3bccafbd209318a0825946d59",
+      "changed": true
+    },
+    {
+      "path": "integrated/renewable_group.sv",
+      "sha256": "c59acc8bcfb0463bfd7a766819e6732edffcc6833ea292d315a5ffbf126fba31",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/renewable_group.sv",
+      "base_sha256": "5d2606472953d0f2d9cbacbd6240b9fa81305c4ccc785ccec701941fc9d73d14",
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/authorized_qwen_group.sv",
+      "sha256": "bd2d3741595f75258b0344a7c1281a409f5ff364b19d49827f3e9b6c7a6180f2",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/authorized_qwen_group.sv",
+      "base_sha256": "bd2d3741595f75258b0344a7c1281a409f5ff364b19d49827f3e9b6c7a6180f2",
+      "changed": false
+    },
+    {
+      "path": "integrated/treaty/fixtures/envelopes.hex",
+      "sha256": "45bbea290c626cf311b620e613f228cd679efe731b3573f6ba5924cccdbb1b64",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/fixtures/envelopes.hex",
+      "base_sha256": "45bbea290c626cf311b620e613f228cd679efe731b3573f6ba5924cccdbb1b64",
+      "changed": false
+    },
+    {
+      "path": "integrated/treaty/fixtures/fixture_params.svh",
+      "sha256": "447b1b6f83f5651a836856e8f00819e07563c46e36ea6fc004a7093c3550ba8b",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/fixtures/fixture_params.svh",
+      "base_sha256": "447b1b6f83f5651a836856e8f00819e07563c46e36ea6fc004a7093c3550ba8b",
+      "changed": false
+    },
+    {
+      "path": "integrated/treaty/fixtures-16/envelopes.hex",
+      "sha256": "d551bc53a9f91b7107cad0f5ff5e82f240a40abf462b0466cdb9e1e7104c9c1a",
+      "derived_from": "new: lab treaty envelopes for the 16 x 64 deployment identity (make_fixtures.py, QWEN_CARD_RANKS=16)",
+      "base_sha256": null,
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/fixtures-16/fixture_params.svh",
+      "sha256": "90d83a1441a8ccce67ea4ed342197981f129eba3429819cffab47ba5a5dbeb24",
+      "derived_from": "new: as envelopes.hex",
+      "base_sha256": null,
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/home-fixtures/home_params.svh",
+      "sha256": "bce975d3265e05bea6698c47d2f8b6b2ada77b14f20f7c4f4222fac0b1b07d45",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/home-fixtures/home_params.svh",
+      "base_sha256": "bce975d3265e05bea6698c47d2f8b6b2ada77b14f20f7c4f4222fac0b1b07d45",
+      "changed": false
+    },
+    {
+      "path": "integrated/treaty/home-fixtures/leases.hex",
+      "sha256": "16a5cc8db4ea00902571101e870cfb9a27efe6c6837f1716ec80fef21b911a07",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/home-fixtures/leases.hex",
+      "base_sha256": "16a5cc8db4ea00902571101e870cfb9a27efe6c6837f1716ec80fef21b911a07",
+      "changed": false
+    },
+    {
+      "path": "integrated/treaty/home-fixtures-16/home_params.svh",
+      "sha256": "ba146c053264a0c8e8f780de199bf64ffe50ae956c7ca69539a154b7529a6432",
+      "derived_from": "new: as leases.hex",
+      "base_sha256": null,
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/home-fixtures-16/leases.hex",
+      "sha256": "23a90e5944d5066c2c6f816b67f12f08c060235f1eb2afbf724f97c8d6e66bca",
+      "derived_from": "new: lab Home leases for ranks 0..15 (make_home_fixtures.py, QWEN_CARD_RANKS=16)",
+      "base_sha256": null,
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/make_fixtures.py",
+      "sha256": "6a5983b8c2f97d71651c8223613cf53c776b367d0f1537f7f03b569896091244",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/make_fixtures.py",
+      "base_sha256": "b5a8f2b3fae1b928fde1e4b723f7e338cf2659ab15c5f25d79d7671e88697fa9",
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/make_home_fixtures.py",
+      "sha256": "47e4d6d7c936de96f7244f2ade96d7ee90c5e706484cc3478434472bafbc5951",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/make_home_fixtures.py",
+      "base_sha256": "6922a8ff673f5ced2ef1be932471233b48db2e7a423e4b0b298e04dfcf3122c9",
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/model-binding.json",
+      "sha256": "e4e808289c089829ad995cca096e2a71eda2b332f8eba167be9447995925620e",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/model-binding.json",
+      "base_sha256": "e4e808289c089829ad995cca096e2a71eda2b332f8eba167be9447995925620e",
+      "changed": false
+    },
+    {
+      "path": "integrated/treaty/qwen_field_authority.sv",
+      "sha256": "4f210cde8f7b1893a6e81e9235106352943c3c43fda70de347ba61608bec374b",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/qwen_field_authority.sv",
+      "base_sha256": "1de5caf2919214e2d6a50467c50c1362985e7569a20bc2392d88bfc681578a92",
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/signed_home_lease.sv",
+      "sha256": "185b21a76823855686921f6e5cdfef70b64b0ba48228539caab8401b18fda181",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/signed_home_lease.sv",
+      "base_sha256": "823cb85ddd8075ce3d4d3477e7cdbb28359bc8bcd4ff9dbf8540eacd1ac355e5",
+      "changed": true
+    },
+    {
+      "path": "integrated/treaty/sources.json",
+      "sha256": "b7782272d85526136392a9697998a57e665eb7e1d7f9a8f0b4b8201ae056f84e",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/sources.json",
+      "base_sha256": "b7782272d85526136392a9697998a57e665eb7e1d7f9a8f0b4b8201ae056f84e",
+      "changed": false
+    },
+    {
+      "path": "integrated/treaty/treaty_gate.sv",
+      "sha256": "d58a88e78c8c6feee4f3247de017100f7c0347c4bd051d247e4e06b0b82e6e24",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/treaty/treaty_gate.sv",
+      "base_sha256": "d58a88e78c8c6feee4f3247de017100f7c0347c4bd051d247e4e06b0b82e6e24",
+      "changed": false
+    },
+    {
+      "path": "memory-fabric/validation/full-decoder/receipts/oracle.json.gz",
+      "sha256": "3f769b6a6263d37c1a7b874279c780682df2d59f5009488ad7999cbf4779e475",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/memory-fabric/validation/full-decoder/receipts/oracle.json.gz",
+      "base_sha256": "3f769b6a6263d37c1a7b874279c780682df2d59f5009488ad7999cbf4779e475",
+      "changed": false
+    },
+    {
+      "path": "memory-fabric/validation/raw-width/memory_service.hpp",
+      "sha256": "9e4c54f8940890da8162191a70e05efda6bca858c429c3a4f11fcaf15f43edda",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/memory-fabric/validation/raw-width/memory_service.hpp",
+      "base_sha256": "9e4c54f8940890da8162191a70e05efda6bca858c429c3a4f11fcaf15f43edda",
+      "changed": false
+    },
+    {
+      "path": "memory-fabric/validation/replay.py",
+      "sha256": "3d76359ec94354ab36e618b7b9ca93dbe3649c1e4834b2fe840f9826361b3079",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/memory-fabric/validation/replay.py",
+      "base_sha256": "3d76359ec94354ab36e618b7b9ca93dbe3649c1e4834b2fe840f9826361b3079",
+      "changed": false
+    },
+    {
+      "path": "rtl/HardFloat_consts.vi",
+      "sha256": "9395048c482d1a7cb9576b59481d675a708b44b5e4079c10920ab0d9863816ac",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/HardFloat_consts.vi (packet rtl/)",
+      "base_sha256": "9395048c482d1a7cb9576b59481d675a708b44b5e4079c10920ab0d9863816ac",
+      "changed": false
+    },
+    {
+      "path": "rtl/HardFloat_localFuncs.vi",
+      "sha256": "31bd34eeb1961b79c4e5613fc641f1f7bf410197423e5d8dbbe467142745ce18",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/HardFloat_localFuncs.vi (packet rtl/)",
+      "base_sha256": "31bd34eeb1961b79c4e5613fc641f1f7bf410197423e5d8dbbe467142745ce18",
+      "changed": false
+    },
+    {
+      "path": "rtl/HardFloat_primitives.v",
+      "sha256": "7f0b727d866bf52d91e02b3a918b6d18072687845db12bfd215f7be5608cc5a4",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/HardFloat_primitives.v (packet rtl/)",
+      "base_sha256": "7f0b727d866bf52d91e02b3a918b6d18072687845db12bfd215f7be5608cc5a4",
+      "changed": false
+    },
+    {
+      "path": "rtl/HardFloat_rawFN.v",
+      "sha256": "1289d44d80f1a51fe250128de8273bb386e59957c1e93bc6729eed860e53f344",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/HardFloat_rawFN.v (packet rtl/)",
+      "base_sha256": "1289d44d80f1a51fe250128de8273bb386e59957c1e93bc6729eed860e53f344",
+      "changed": false
+    },
+    {
+      "path": "rtl/HardFloat_specialize.v",
+      "sha256": "56b1c677f276439bb9fbb51b611a79f3f05b117ace744d9e7415f0717355e909",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/HardFloat_specialize.v (packet rtl/)",
+      "base_sha256": "56b1c677f276439bb9fbb51b611a79f3f05b117ace744d9e7415f0717355e909",
+      "changed": false
+    },
+    {
+      "path": "rtl/HardFloat_specialize.vi",
+      "sha256": "f7c0ee5b813c03e7e61495391b90c744055a70019174a08771dcf6526468e10f",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/HardFloat_specialize.vi (packet rtl/)",
+      "base_sha256": "f7c0ee5b813c03e7e61495391b90c744055a70019174a08771dcf6526468e10f",
+      "changed": false
+    },
+    {
+      "path": "rtl/addRecFN.v",
+      "sha256": "6f6f74f411ef08d0e1cd57383910c8b1f2b8558675943b57d2ad21aa18e7db74",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/addRecFN.v (packet rtl/)",
+      "base_sha256": "6f6f74f411ef08d0e1cd57383910c8b1f2b8558675943b57d2ad21aa18e7db74",
+      "changed": false
+    },
+    {
+      "path": "rtl/awic_root_block_verifier.sv",
+      "sha256": "bdfe5619d9a91b8e060f7b747c47fbdc4b08f2221dd6cf6ef3cc9623229c7094",
+      "derived_from": "shared-full overlay analysis/shared-roots/shared-full/rtl/awic_root_block_verifier.sv",
+      "base_sha256": "3beb623b525b0710e487d8208a3f4cdad182f8e0117fc0201c3e3472390947f6",
+      "changed": true
+    },
+    {
+      "path": "rtl/awic_root_cache.sv",
+      "sha256": "c46d2aaf4e2477e7bc8f5db5401527287e20d4e9c94650add825866e157e1127",
+      "derived_from": "shared-full overlay analysis/shared-roots/shared-full/rtl/awic_root_cache.sv",
+      "base_sha256": "c46d2aaf4e2477e7bc8f5db5401527287e20d4e9c94650add825866e157e1127",
+      "changed": false
+    },
+    {
+      "path": "rtl/awic_root_digest_rom.sv",
+      "sha256": "f0b0b548c1bca572809b5bb0e74f5366cedea0b4b11725bbcfc68e2f13e17dfc",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/awic_root_digest_rom.sv (packet rtl/)",
+      "base_sha256": "f0b0b548c1bca572809b5bb0e74f5366cedea0b4b11725bbcfc68e2f13e17dfc",
+      "changed": false
+    },
+    {
+      "path": "rtl/die_exchange.sv",
+      "sha256": "4a972de31c5f4cb02d0b665837c2128066b7d3671d4235203d3014b6f35c360f",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/die_exchange.sv (packet rtl/)",
+      "base_sha256": "f4df5414fcba4de1ac2813439b53a680916251e447e8abb6c47472bfffe19fb7",
+      "changed": true
+    },
+    {
+      "path": "rtl/die_layer.sv",
+      "sha256": "8f3299145cb7927e159a53a2e64f588f277e5f5d10e04d05fe808468132dfcf7",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/die_layer.sv (packet rtl/)",
+      "base_sha256": "6db0c7bcc1675b3c1725a345e8cb61ca9da012a21b49f5846d40a63fd131d346",
+      "changed": true
+    },
+    {
+      "path": "rtl/divSqrtRecFN_small.v",
+      "sha256": "4a80af3024b26938821d304007374e9b26f2eacf7f03d8cfa3b8aa24143b99ba",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/divSqrtRecFN_small.v (packet rtl/)",
+      "base_sha256": "4a80af3024b26938821d304007374e9b26f2eacf7f03d8cfa3b8aa24143b99ba",
+      "changed": false
+    },
+    {
+      "path": "rtl/exp_neg_q30.memh",
+      "sha256": "c3e491c6abcd545f73dce0fabb37f86d2eed31a0334268da1e035a75f4c62a3f",
+      "derived_from": "PRIVATE-REVISION:pretrained-model-poc/model_rtl_evidence/attention_sublayer/exp_neg_q30.memh (packet rtl/)",
+      "base_sha256": "c3e491c6abcd545f73dce0fabb37f86d2eed31a0334268da1e035a75f4c62a3f",
+      "changed": false
+    },
+    {
+      "path": "rtl/fNToRecFN.v",
+      "sha256": "a2c134c0ec62293be2d5e7d8fa9f924633497384d2ecbf745b03e2af0602283c",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/fNToRecFN.v (packet rtl/)",
+      "base_sha256": "a2c134c0ec62293be2d5e7d8fa9f924633497384d2ecbf745b03e2af0602283c",
+      "changed": false
+    },
+    {
+      "path": "rtl/ffn_normalize.sv",
+      "sha256": "1537bc5457a70578c99bb93762e2545ac373d1368a964c80f3449256cf038468",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/ffn/ffn_normalize.sv (packet rtl/)",
+      "base_sha256": "1537bc5457a70578c99bb93762e2545ac373d1368a964c80f3449256cf038468",
+      "changed": false
+    },
+    {
+      "path": "rtl/ffn_residual.sv",
+      "sha256": "fab4c184ba9fabb80f8a5409ce6c7c4a495c8fe379a26fe3f2b22ae17d6223ac",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/ffn/ffn_residual.sv (packet rtl/)",
+      "base_sha256": "fab4c184ba9fabb80f8a5409ce6c7c4a495c8fe379a26fe3f2b22ae17d6223ac",
+      "changed": false
+    },
+    {
+      "path": "rtl/ffn_sequence.sv",
+      "sha256": "a0c19b064c52e29b68fd850a6f2411725759923bcbc5927156365a531853c324",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/ffn/ffn_sequence.sv (packet rtl/)",
+      "base_sha256": "a88bb1b42171c31e1653bce6c68eec7863a80487432a461da478b2ad0397df61",
+      "changed": true
+    },
+    {
+      "path": "rtl/gather_lane.sv",
+      "sha256": "3fc9e29c5cbf37e2d9e667fed7334737580b738133fe51e42a19cb7c9acc8026",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/gather_lane.sv (packet rtl/)",
+      "base_sha256": "66c622335a499dd35dacc8a60fd89f1513e36e4890aac9815899edc6cf79d921",
+      "changed": true
+    },
+    {
+      "path": "rtl/gather_rank.sv",
+      "sha256": "74eb4079c7e22f1575341cfab8236eae209ee1064b65c79ce20e66fd7978657d",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/gather_rank.sv (packet rtl/)",
+      "base_sha256": "3d97acc0dbc498da82ade53ac675d77d5be429dcd3dd486f4c0e1d73dd6ac7df",
+      "changed": true
+    },
+    {
+      "path": "rtl/iNToRecFN.v",
+      "sha256": "311d203ae94fc0e1a8d9beaf6aa9fb1c9555bd72cc72b558e5f75d2372d0e341",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/iNToRecFN.v (packet rtl/)",
+      "base_sha256": "311d203ae94fc0e1a8d9beaf6aa9fb1c9555bd72cc72b558e5f75d2372d0e341",
+      "changed": false
+    },
+    {
+      "path": "rtl/isSigNaNRecFN.v",
+      "sha256": "a5e856da18f488ea5a38ec9c8e1df452b1743c0d68d09a645736f6cbdb430422",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/isSigNaNRecFN.v (packet rtl/)",
+      "base_sha256": "a5e856da18f488ea5a38ec9c8e1df452b1743c0d68d09a645736f6cbdb430422",
+      "changed": false
+    },
+    {
+      "path": "rtl/layer_projection_rank.sv",
+      "sha256": "8fb33b575213b27dfb8f81484c7792980ff0963ca1dcb25638956d717a0a911d",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/attention/layer_projection_rank.sv (packet rtl/)",
+      "base_sha256": "fa7bc8f8b54e9b2d0e4efa2891dab862fb7170e814f0ed9c9ebd77c90087f95b",
+      "changed": true
+    },
+    {
+      "path": "rtl/mulRecFN.v",
+      "sha256": "de4c6e2504f05f9db3792c5f42d0290a47240c8f377def735483aee9b1459aec",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/mulRecFN.v (packet rtl/)",
+      "base_sha256": "de4c6e2504f05f9db3792c5f42d0290a47240c8f377def735483aee9b1459aec",
+      "changed": false
+    },
+    {
+      "path": "rtl/peer_auth.sv",
+      "sha256": "df0ad2fd3423f247b795f0f7fc05a561dc3d49d6f1efde1a97b4b7b25d92e8d8",
+      "derived_from": "shared-full overlay analysis/shared-roots/shared-full/rtl/peer_auth.sv",
+      "base_sha256": "df0ad2fd3423f247b795f0f7fc05a561dc3d49d6f1efde1a97b4b7b25d92e8d8",
+      "changed": false
+    },
+    {
+      "path": "rtl/prepared_qkv_rank.sv",
+      "sha256": "60830c2431e770b7b128cedc6b3dd76f58d21091dd995c30c29e0c4727495081",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/attention/prepared_qkv_rank.sv (packet rtl/)",
+      "base_sha256": "c734233aa72602a3b740020128f326fdb2cf0104c7b9476d9ffd66387e7851cf",
+      "changed": true
+    },
+    {
+      "path": "rtl/projection_bank.sv",
+      "sha256": "2ebffca503fa337e35833dbc9f0c642e5c56614a35551bf67a83fbe17a0d487c",
+      "derived_from": "shared-full overlay analysis/shared-roots/shared-full/rtl/projection_bank.sv",
+      "base_sha256": "a18fdc63e9850287f5a90460b75f45cb74747ebce26df9f757cd368bcf3f82b3",
+      "changed": true
+    },
+    {
+      "path": "rtl/projection_rank.sv",
+      "sha256": "57d9b5459beddcdab97f9ab3a424b009203619e5ad4c565485052b35ba1e6875",
+      "derived_from": "shared-full overlay analysis/shared-roots/shared-full/rtl/projection_rank.sv",
+      "base_sha256": "fb116a0da297cf9f61404abc793c542fdb3a76b71dee0233add1e445a62b83f2",
+      "changed": true
+    },
+    {
+      "path": "rtl/qk_rank_prepare.sv",
+      "sha256": "d61686d6878bdfe964c07c3fb84440dea263c339c03eabaf74aa9138a4552880",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/attention/qk_rank_prepare.sv (packet rtl/)",
+      "base_sha256": "d1cbcbde8fdaed79d0a476f9c684789d0268dbff6819502326a7293ce23ec8b1",
+      "changed": true
+    },
+    {
+      "path": "rtl/qwen_attention_pair.sv",
+      "sha256": "c4b757f6aaa27c3f7a3603e9b6f34350257de256ec58edf917b5ebd10589f357",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/trained-attention/qwen_attention_pair.sv (packet rtl/)",
+      "base_sha256": "c4b757f6aaa27c3f7a3603e9b6f34350257de256ec58edf917b5ebd10589f357",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_av_stream16.sv",
+      "sha256": "d749188b7324f09681b18a82873cea7f31cfb302862069d030684de432bb1140",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_av_stream16.sv (packet rtl/)",
+      "base_sha256": "d749188b7324f09681b18a82873cea7f31cfb302862069d030684de432bb1140",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_bf16_elementwise.sv",
+      "sha256": "0522a854adb3a399c68c7e1ff691be2ea4e1a276ada065458f8ef9fe8fa4b7fd",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_bf16_elementwise.sv (packet rtl/)",
+      "base_sha256": "0522a854adb3a399c68c7e1ff691be2ea4e1a276ada065458f8ef9fe8fa4b7fd",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_card_shape.sv",
+      "sha256": "e8d1448b02ed63b084ec53c4362d06ba3a23248e9c7dc201ce8d3c3cc8e5c089",
+      "derived_from": "new: shape package (tools/shape_rtl.py)",
+      "base_sha256": null,
+      "changed": true
+    },
+    {
+      "path": "rtl/qwen_compute_die.sv",
+      "sha256": "ab602a2855eabdcb5b93c8ecb1813a60bd789d509e7805206330439d303fd65e",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/qwen_compute_die.sv (packet rtl/)",
+      "base_sha256": "41eb51150561f399a9e09b21e55eb8fb3c6b9fb3229402dc05a9ea9f45cae27a",
+      "changed": true
+    },
+    {
+      "path": "rtl/qwen_compute_group.sv",
+      "sha256": "63f2ba975d94c7fd0787e4f534ea9cd3ca26395b8505c959fc44f19b941f1cd0",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/die/qwen_compute_group.sv (packet rtl/)",
+      "base_sha256": "92276ef7693cf87e16305191b21831453e66a77b0d271b908a4e02bce93e4dde",
+      "changed": true
+    },
+    {
+      "path": "rtl/qwen_exact_activation_pipeline.sv",
+      "sha256": "fb07b9c4a1b7228bf658163baa4dbc41e72a6d12e90f9aa4ede51a88b301f674",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_exact_activation_pipeline.sv (packet rtl/)",
+      "base_sha256": "fb07b9c4a1b7228bf658163baa4dbc41e72a6d12e90f9aa4ede51a88b301f674",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_exp_negative.sv",
+      "sha256": "9dba15eef6b86a26f8fd62c5ce6a98bdf7c3fa682a8542e0055aa2816e4cc1d1",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_exp_negative.sv (packet rtl/)",
+      "base_sha256": "9dba15eef6b86a26f8fd62c5ce6a98bdf7c3fa682a8542e0055aa2816e4cc1d1",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_fp32_add_stage.sv",
+      "sha256": "7a50d2086c80ed2380016895b35f329addfa57b819fd2825a8435cfb5fa9eeec",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_fp32_add_stage.sv (packet rtl/)",
+      "base_sha256": "7a50d2086c80ed2380016895b35f329addfa57b819fd2825a8435cfb5fa9eeec",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_fp32_mul_stage.sv",
+      "sha256": "bdad4cc560a9ef100ae463841aa63289244e520203a550b5b81a00cf1746874a",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_fp32_mul_stage.sv (packet rtl/)",
+      "base_sha256": "bdad4cc560a9ef100ae463841aa63289244e520203a550b5b81a00cf1746874a",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_model_address.sv",
+      "sha256": "9c8623a8fee0c2a67b56922ab9ea735a9b2b87a4c6f71fe65c53abb88886cfbf",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-row-scale-prefetch/rtl/candidate/qwen_model_address.sv (packet rtl/)",
+      "base_sha256": "9c8623a8fee0c2a67b56922ab9ea735a9b2b87a4c6f71fe65c53abb88886cfbf",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_model_hash_frame.sv",
+      "sha256": "616e451704b1b5a870276cce97d334548ccd1221b04ee82464acefbd5bd0078a",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_model_hash_frame.sv (packet rtl/)",
+      "base_sha256": "616e451704b1b5a870276cce97d334548ccd1221b04ee82464acefbd5bd0078a",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_model_page_auth_shared_worker.sv",
+      "sha256": "3a3968980a1cfee272f0dd0a56eb5775b86b0083886e0eb4ce384da879f9cc7f",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-one-stream/rtl/stream/qwen_model_page_auth_shared_worker.sv (packet rtl/)",
+      "base_sha256": "3a3968980a1cfee272f0dd0a56eb5775b86b0083886e0eb4ce384da879f9cc7f",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_projection_scale.sv",
+      "sha256": "2525a9c37543fcd68e3e4a6ddc4a92bf537ea5b27960eaeb6d0c3ffcc4c7d2a0",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_projection_scale.sv (packet rtl/)",
+      "base_sha256": "2525a9c37543fcd68e3e4a6ddc4a92bf537ea5b27960eaeb6d0c3ffcc4c7d2a0",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_qk_dot128.sv",
+      "sha256": "5967b9e95b1948050a0e27585f1dd03477722bb2940130be9aacdfc42db7cc04",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_qk_dot128.sv (packet rtl/)",
+      "base_sha256": "5967b9e95b1948050a0e27585f1dd03477722bb2940130be9aacdfc42db7cc04",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_rms_norm.sv",
+      "sha256": "afe3551f67e10b4aeb66451eb0c18e80606672bd812dde5285654b3302b558d0",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_rms_norm.sv (packet rtl/)",
+      "base_sha256": "afe3551f67e10b4aeb66451eb0c18e80606672bd812dde5285654b3302b558d0",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_rotary_head.sv",
+      "sha256": "d657e0e0bbf4960bfb5aa5925f34563d53b3e9b94439a8ac6686c608455004ce",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_rotary_head.sv (packet rtl/)",
+      "base_sha256": "d657e0e0bbf4960bfb5aa5925f34563d53b3e9b94439a8ac6686c608455004ce",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_rotary_pair.sv",
+      "sha256": "2f66d7c7956037530c5ac21c9f0672dc64a312ee21ef569238ad81dad3795a9f",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_rotary_pair.sv (packet rtl/)",
+      "base_sha256": "2f66d7c7956037530c5ac21c9f0672dc64a312ee21ef569238ad81dad3795a9f",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_session_draw.sv",
+      "sha256": "a70ff102aa9771b3a65d5959d1369b18a83d6f562236005fbbf0b6df22897895",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/sampling/qwen_session_draw.sv (packet rtl/)",
+      "base_sha256": "a70ff102aa9771b3a65d5959d1369b18a83d6f562236005fbbf0b6df22897895",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_sha256_pipeline.sv",
+      "sha256": "595a4a0d62dfd8e08b7e86ebc59fb14fa06369b43f426b19217e0941efa29688",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_sha256_pipeline.sv (packet rtl/)",
+      "base_sha256": "595a4a0d62dfd8e08b7e86ebc59fb14fa06369b43f426b19217e0941efa29688",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_silu_rom.sv",
+      "sha256": "ba0618aa7a53082851680963acad7a84180ad56d2b97bae7adeb2a3db73d99be",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_silu_rom.sv (packet rtl/)",
+      "base_sha256": "ba0618aa7a53082851680963acad7a84180ad56d2b97bae7adeb2a3db73d99be",
+      "changed": false
+    },
+    {
+      "path": "rtl/qwen_softmax.sv",
+      "sha256": "ca7240af4a2b2d0199669d68c1454843f1e8b6bd3450b502ab52727ad374cde6",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/qwen_softmax.sv (packet rtl/)",
+      "base_sha256": "ca7240af4a2b2d0199669d68c1454843f1e8b6bd3450b502ab52727ad374cde6",
+      "changed": false
+    },
+    {
+      "path": "rtl/rank_authenticated_attention.sv",
+      "sha256": "9cc1d104381e211769a42dc4221f4c044d2ea24dd9eb7b34adac885685241404",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/rank_authenticated_attention.sv (packet rtl/)",
+      "base_sha256": "e6c8e3f8b336b036e0a656a3a8f931c013cabf589fc5698d177ecc8b3a00e651",
+      "changed": true
+    },
+    {
+      "path": "rtl/rank_kv_history.sv",
+      "sha256": "546d3068b28eca94d6cb7d30a9206771d992bc181f3356d929d6bb3877c7125a",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/rank_kv_history.sv (packet rtl/)",
+      "base_sha256": "b8e18c73abde3343219fb0431f6852d5cfd9761a25808dd16fcc50db1a48916c",
+      "changed": true
+    },
+    {
+      "path": "rtl/rank_quantizer.sv",
+      "sha256": "853913027155ffa9816d4babeb1368206ce875265a07c01d8c30836dcde199c0",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/rank/rank_quantizer.sv (packet rtl/)",
+      "base_sha256": "8185420df64f14e9eed27ca28caadaa4b8200b1e587884146fb854a8c967bff6",
+      "changed": true
+    },
+    {
+      "path": "rtl/raw_bank.sv",
+      "sha256": "82bc21925dbb3669583841109bb11a94b5400cdd445f3882bbae9a5edbf4b568",
+      "derived_from": "shared-full overlay analysis/shared-roots/shared-full/rtl/raw_bank.sv",
+      "base_sha256": "82bc21925dbb3669583841109bb11a94b5400cdd445f3882bbae9a5edbf4b568",
+      "changed": false
+    },
+    {
+      "path": "rtl/recFNToFN.v",
+      "sha256": "d92d8fa52330b830d66c80ddc0c092b9cf36f13a25864eb8e042beee020b5827",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/recFNToFN.v (packet rtl/)",
+      "base_sha256": "d92d8fa52330b830d66c80ddc0c092b9cf36f13a25864eb8e042beee020b5827",
+      "changed": false
+    },
+    {
+      "path": "rtl/recFNToIN.v",
+      "sha256": "0a0de60eb089a04f1828a16f6a06d2a90d3285f488763696ebcbd45175bd0aad",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/recFNToIN.v (packet rtl/)",
+      "base_sha256": "0a0de60eb089a04f1828a16f6a06d2a90d3285f488763696ebcbd45175bd0aad",
+      "changed": false
+    },
+    {
+      "path": "rtl/recFNToRecFN.v",
+      "sha256": "29cd3e577b6f6c6e30a4daadb362951099cbd6a9b2ccedfb14300497b7e29ee8",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/recFNToRecFN.v (packet rtl/)",
+      "base_sha256": "29cd3e577b6f6c6e30a4daadb362951099cbd6a9b2ccedfb14300497b7e29ee8",
+      "changed": false
+    },
+    {
+      "path": "rtl/residual_attention_rank.sv",
+      "sha256": "32788b9ce85b3652e802163d0177271a7ac416a88756f12f77562b1382fa273f",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/kv/residual_attention_rank.sv (packet rtl/)",
+      "base_sha256": "c21e753cb6b559ae9eb5bd9cb57c5544a5e22349c636e4085fe639e3eaf7172f",
+      "changed": true
+    },
+    {
+      "path": "rtl/root-block-digests.hex",
+      "sha256": "cd60b9ed6a56c9f61beddcb14c13c362382a7eb6c706724f262280983197635f",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/rom/root-block-digests.hex (packet rtl/)",
+      "base_sha256": "cd60b9ed6a56c9f61beddcb14c13c362382a7eb6c706724f262280983197635f",
+      "changed": false
+    },
+    {
+      "path": "rtl/seeded_rank.sv",
+      "sha256": "14c39217b10f57a7b73826f6660143f0636dfe7cd110b7069b861a3ab289c49e",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/sampling/seeded_rank.sv (packet rtl/)",
+      "base_sha256": "14c39217b10f57a7b73826f6660143f0636dfe7cd110b7069b861a3ab289c49e",
+      "changed": false
+    },
+    {
+      "path": "rtl/seeded_wire_rank.sv",
+      "sha256": "7e266b7742ecfe126a61e4082effe0b6928736f37c051655428ae17eb3e79399",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/sampling/seeded_wire_rank.sv (packet rtl/)",
+      "base_sha256": "7e266b7742ecfe126a61e4082effe0b6928736f37c051655428ae17eb3e79399",
+      "changed": false
+    },
+    {
+      "path": "rtl/silu-bf16.hex",
+      "sha256": "aad350894fe8eaf63075f804a4ba0223055524a2e71613ee8b10336caef250b5",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/rom/silu-bf16.hex (packet rtl/)",
+      "base_sha256": "aad350894fe8eaf63075f804a4ba0223055524a2e71613ee8b10336caef250b5",
+      "changed": false
+    },
+    {
+      "path": "rtl/softmax-exp2.hex",
+      "sha256": "62ee2c08919cf96f1fcfe13522ec7f6761b18910a8c674050360ecdb0c70a414",
+      "derived_from": "PRIVATE-REVISION:upstream/8b-token-retirement/rtl/rom/softmax-exp2.hex (packet rtl/)",
+      "base_sha256": "62ee2c08919cf96f1fcfe13522ec7f6761b18910a8c674050360ecdb0c70a414",
+      "changed": false
+    },
+    {
+      "path": "rtl/sources.f",
+      "sha256": "220bc2fa9f5eb194932ba5669358f92184b7b1ccb18b3110d4c9bd2ec862c290",
+      "derived_from": "packet rtl/sources.f (written by integrated/die/export.py)",
+      "base_sha256": "6c0328ba0f28eaa83d1915684f6dba37d480b7fb4d664360971bf6c31ad03707",
+      "changed": true
+    },
+    {
+      "path": "rtl/sources.json",
+      "sha256": "114957eae19fbfb92da1b056f7e1165bb877b6320a9381c54d12b93a140db67e",
+      "derived_from": "packet rtl/sources.json (written by integrated/die/export.py)",
+      "base_sha256": "114957eae19fbfb92da1b056f7e1165bb877b6320a9381c54d12b93a140db67e",
+      "changed": false
+    },
+    {
+      "path": "rtl/token_embedding.sv",
+      "sha256": "ffbef362abdc7e8356cf19034adde4d67092386e7533ffdd6ef605394b47039a",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/attention/token_embedding.sv (packet rtl/)",
+      "base_sha256": "ffbef362abdc7e8356cf19034adde4d67092386e7533ffdd6ef605394b47039a",
+      "changed": false
+    },
+    {
+      "path": "rtl/vocabulary_winner.sv",
+      "sha256": "10a903c06093a556c112869b0f0999cbbc852761311cc067396423dc33d971fd",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/attention/vocabulary_winner.sv (packet rtl/)",
+      "base_sha256": "10a903c06093a556c112869b0f0999cbbc852761311cc067396423dc33d971fd",
+      "changed": false
+    },
+    {
+      "path": "rtl/winner_collective.sv",
+      "sha256": "a63c5553a7e90713ad0b883735eef6745225e40383c3131d02a2f4d3297d6a31",
+      "derived_from": "PRIVATE-REVISION:research/reusable-die/integrated/attention/winner_collective.sv (packet rtl/)",
+      "base_sha256": "6e87333bb158f168b5ac738f4f9be37f30ea6983935f28fa8855fa4ba3bb4f89",
+      "changed": true
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+ "schema": "qwen3-8b-card-from-folder-v1",
+ "about": "Summary of one clean-export replay of this folder on a 32-core node (Linux x86_64), with local paths left out. Every step ran in bubblewrap with all namespaces unshared and no network; the sandbox saw only the folder, the toolchain (Verilator 5.050, clang 17 with the gcc 11.4 library) and the public inputs.",
+ "job": 42432454,
+ "verdict": "PASS",
+ "utc_end": "2026-12-01T08:02:54Z",
+ "files": 952,
+ "tree_sha256": "5098e6edd8da5c6c99d8c67ba5a592cbba5c1edcc97fc6ec6e8556c2100e914b",
+ "python": "3.12.7",
+ "isolation": {
+  "kind": "bwrap",
+  "namespaces_unshared": "all (--unshare-all: user, ipc, pid, net, uts, cgroup)",
+  "probe_result": "{'visible': [], 'network': 'unreachable: OSError'}"
+ },
+ "inputs": {
+  "qwen-w8-model": {
+   "sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
+   "status": "hash-ok"
+  },
+  "lms-reference": {
+   "sha256": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
+   "status": "hash-ok"
+  }
+ },
+ "steps": [
+  {
+   "name": "outdir",
+   "status": "PASS",
+   "seconds": 0.5,
+   "peak_rss_gib": 0.0,
+   "checked_outputs": []
+  },
+  {
+   "name": "demo-key",
+   "status": "PASS",
+   "seconds": 0.5,
+   "peak_rss_gib": 0.0,
+   "checked_outputs": [
+    {
+     "path": "{work}/out/demo-key.bin",
+     "sha256": "eabeae51f07fe5f1adfa0ffaf2e68c76df71ec7368b5dce04efa4a535883482b",
+     "match": true
+    },
+    {
+     "path": "{work}/out/PUBLIC-DEMO-KEY.json",
+     "sha256": "a2f90aa2f1ba2800927dc745422032dfbd76678c6418fa2e4bc02587bce90661",
+     "match": true
+    }
+   ]
+  },
+  {
+   "name": "model-layout",
+   "status": "PASS",
+   "seconds": 131.7,
+   "peak_rss_gib": 16.48,
+   "checked_outputs": [
+    {
+     "path": "{work}/out/layout/model.bin",
+     "sha256": "611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df",
+     "match": true
+    },
+    {
+     "path": "{work}/out/layout/layout.json",
+     "sha256": "47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a",
+     "match": true
+    }
+   ]
+  },
+  {
+   "name": "metadata",
+   "status": "PASS",
+   "seconds": 3.6,
+   "peak_rss_gib": 0.17,
+   "checked_outputs": [
+    {
+     "path": "{work}/out/meta/metadata-padded.bin",
+     "sha256": "7d415237a4201bf518faa59860d8780c3cb07b0f71ce94c822f9cbff886a0bae",
+     "match": true
+    },
+    {
+     "path": "{work}/out/meta/root-block-digests.hex",
+     "sha256": "cd60b9ed6a56c9f61beddcb14c13c362382a7eb6c706724f262280983197635f",
+     "match": true
+    }
+   ]
+  },
+  {
+   "name": "seal-root",
+   "status": "PASS",
+   "seconds": 0.5,
+   "peak_rss_gib": 0.0,
+   "checked_outputs": []
+  },
+  {
+   "name": "seal",
+   "status": "PASS",
+   "seconds": 53.7,
+   "peak_rss_gib": 0.04,
+   "checked_outputs": [
+    {
+     "path": "{work}/out/sealed/weights.bin",
+     "sha256": "b824b5b1ce2346052c3cb0b67607ecc944c5684a8879fd54a0c0a183d7c0f5ce",
+     "match": true
+    },
+    {
+     "path": "{work}/out/sealed/roots-tags.bin",
+     "sha256": "3ec6754f16460d8847344d513e88defa2c07e77a74f6e042964b8a695958a8ba",
+     "match": true
+    },
+    {
+     "path": "{work}/out/sealed/sealed.json",
+     "sha256": "c5216b6d2f2bb3faa219f7c3e74cba483afe5adff17e49944f77a87581b98d01",
+     "match": true
+    },
+    {
+     "path": "{work}/out/sealed/demo-key.bin",
+     "sha256": "eabeae51f07fe5f1adfa0ffaf2e68c76df71ec7368b5dce04efa4a535883482b",
+     "match": true
+    }
+   ]
+  },
+  {
+   "name": "check-seal",
+   "status": "PASS",
+   "seconds": 54.5,
+   "peak_rss_gib": 0.25,
+   "checked_outputs": []
+  },
+  {
+   "name": "card-preflight",
+   "status": "PASS",
+   "seconds": 42.7,
+   "peak_rss_gib": 0.07,
+   "checked_outputs": []
+  },
+  {
+   "name": "start-up-signer",
+   "status": "PASS",
+   "seconds": 105.2,
+   "peak_rss_gib": 0.09,
+   "checked_outputs": [
+    {
+     "path": "{work}/out/start-up-signer/fixtures/envelopes.hex",
+     "sha256": "45bbea290c626cf311b620e613f228cd679efe731b3573f6ba5924cccdbb1b64",
+     "match": true
+    },
+    {
+     "path": "{work}/out/start-up-signer/fixtures/fixture_params.svh",
+     "sha256": "447b1b6f83f5651a836856e8f00819e07563c46e36ea6fc004a7093c3550ba8b",
+     "match": true
+    },
+    {
+     "path": "{work}/out/start-up-signer/home-fixtures/leases.hex",
+     "sha256": "16a5cc8db4ea00902571101e870cfb9a27efe6c6837f1716ec80fef21b911a07",
+     "match": true
+    },
+    {
+     "path": "{work}/out/start-up-signer/home-fixtures/home_params.svh",
+     "sha256": "bce975d3265e05bea6698c47d2f8b6b2ada77b14f20f7c4f4222fac0b1b07d45",
+     "match": true
+    },
+    {
+     "path": "{work}/out/start-up-signer/fixtures-16/envelopes.hex",
+     "sha256": "d551bc53a9f91b7107cad0f5ff5e82f240a40abf462b0466cdb9e1e7104c9c1a",
+     "match": true
+    },
+    {
+     "path": "{work}/out/start-up-signer/fixtures-16/fixture_params.svh",
+     "sha256": "90d83a1441a8ccce67ea4ed342197981f129eba3429819cffab47ba5a5dbeb24",
+     "match": true
+    },
+    {
+     "path": "{work}/out/start-up-signer/home-fixtures-16/leases.hex",
+     "sha256": "23a90e5944d5066c2c6f816b67f12f08c060235f1eb2afbf724f97c8d6e66bca",
+     "match": true
+    },
+    {
+     "path": "{work}/out/start-up-signer/home-fixtures-16/home_params.svh",
+     "sha256": "ba146c053264a0c8e8f780de199bf64ffe50ae956c7ca69539a154b7529a6432",
+     "match": true
+    }
+   ]
+  },
+  {
+   "name": "card-layer0-8x8",
+   "status": "PASS",
+   "seconds": 2230.6,
+   "peak_rss_gib": 16.02,
+   "checked_outputs": [
+    {
+     "path": "{work}/out/card-layer0-8x8/result-lines.txt",
+     "sha256": "8bf2108555e0b753b7199d75e9c0f191db28a4e630f78e170aba7ef1b9cf3b94",
+     "match": true
+    }
+   ]
+  }
+ ],
+ "static": {
+  "path-absent": {
+   "open": 0,
+   "waived": 24
+  },
+  "pinned-hash-absent": {
+   "open": 0,
+   "waived": 8
+  }
+ },
+ "result_lines": [
+  "LAYER0_STOP 0 9707 785443 11312 8 8 222298112 3833856",
+  "wire.sha256 83b21fec79359f3a51d137e6d40140c9a4eb49b2680bba6061b0adb9feee95f9",
+  "BUILD_OK binary 74c78df75780ec0d0c1b0f0846f72046e0e45b409de9dfb0ed1849c901147b6c verilate_seconds 427 compile_seconds 248"
+ ]
+}

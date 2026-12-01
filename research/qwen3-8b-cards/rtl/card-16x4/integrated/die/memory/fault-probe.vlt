@@ -1,0 +1,16 @@
+`verilator_config
+// k3 zero probe (card integrator, 2026-11-30): read-only views for test_group_arms.cpp built with
+// -DQWEN_FAULT_PROBE. Observation only: public_flat_rd exposes these variables to the harness and drives nothing.
+public_flat_rd -module "qwen_weight_page_open" -var "round_keys"
+public_flat_rd -module "qwen_weight_page_open" -var "h"
+public_flat_rd -module "qwen_weight_page_open" -var "h2"
+public_flat_rd -module "qwen_weight_page_open" -var "h3"
+public_flat_rd -module "qwen_weight_page_open" -var "h4"
+public_flat_rd -module "qwen_weight_page_open" -var "acc"
+public_flat_rd -module "qwen_weight_page_open" -var "tag"
+public_flat_rd -module "qwen_weight_page_open" -var "tag_mask"
+public_flat_rd -module "qwen_weight_page_open" -var "setup_state"
+public_flat_rd -module "qwen_weight_page_open" -var "aes"
+public_flat_rd -module "qwen_encrypted_burst_port" -var "packed_data"
+public_flat_rd -module "qwen_rank_revocation" -var "revoked"
+public_flat_rd -module "qwen_rank_revocation" -var "permit"

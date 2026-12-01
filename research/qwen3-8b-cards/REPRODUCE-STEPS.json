@@ -1,6 +1,6 @@
 {
  "schema": "rc2-replay-steps-v1",
- "about": "How to reproduce this package's results from this folder alone, with the published demonstration key. Each step runs from the package root unless cwd says otherwise; {work} is any empty folder. Steps 'model-layout', 'seal' and 'card-*' need about 19 GB of memory.",
+ "about": "How to reproduce this package's results from this folder alone, with the published demonstration key. Each step runs from the package root unless cwd says otherwise; {work} is any empty folder. Steps 'model-layout', 'seal' and 'card-*' need about 19 GB of memory, except 'card-layer0-16x4', which needs about 44 GB.",
  "inputs": {
   "qwen-w8-model": {
    "sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
@@ -368,6 +368,87 @@
     "{work}/out/start-up-signer/home-fixtures-16/home_params.svh": "ba146c053264a0c8e8f780de199bf64ffe50ae956c7ca69539a154b7529a6432"
    },
    "timeout": 1800
+  },
+  {
+   "name": "position1-receipts-16x4",
+   "needs": [
+    "evidence/card-full-token/compare_position.py",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/card-full-token/compare_position.py",
+    "check",
+    "16",
+    "1",
+    "rtl/card/memory-fabric/validation/full-decoder/receipts/oracle.json.gz",
+    "evidence/card-full-token/16x4-position1/full-42364569",
+    "evidence/card-full-token/16x4-position1/rerun-42364570",
+    "--json",
+    "{work}/out/position1-16x4-check.json"
+   ],
+   "expect": {
+    "{work}/out/position1-16x4-check.json": "840103367c8f8c77689cb38f8a2b95337eaa44ff3594f8f11026b20d1f968241"
+   },
+   "timeout": 600
+  },
+  {
+   "name": "card-layer0-8x8",
+   "needs": [
+    "card-sim/run.sh",
+    "requirements.txt"
+   ],
+   "cmd": [
+    "bash",
+    "card-sim/run.sh",
+    "--layer0-stop",
+    "--shape",
+    "8x8",
+    "--model",
+    "{work}/out/layout/model.bin",
+    "--metadata",
+    "{work}/out/meta/metadata-padded.bin",
+    "--sealed",
+    "{work}/out/sealed",
+    "--out",
+    "{work}/out/card-layer0-8x8",
+    "--jobs",
+    "56"
+   ],
+   "expect": {
+    "{work}/out/card-layer0-8x8/result-lines.txt": "8bf2108555e0b753b7199d75e9c0f191db28a4e630f78e170aba7ef1b9cf3b94"
+   },
+   "timeout": 14400
+  },
+  {
+   "name": "card-layer0-16x4",
+   "needs": [
+    "card-sim/run.sh",
+    "requirements.txt"
+   ],
+   "cmd": [
+    "bash",
+    "card-sim/run.sh",
+    "--layer0-stop",
+    "--shape",
+    "16x4",
+    "--model",
+    "{work}/out/layout/model.bin",
+    "--metadata",
+    "{work}/out/meta/metadata-padded.bin",
+    "--sealed",
+    "{work}/out/sealed",
+    "--out",
+    "{work}/out/card-layer0-16x4",
+    "--jobs",
+    "56"
+   ],
+   "expect": {
+    "{work}/out/card-layer0-16x4/result-lines.txt": "7e03f0f9581cf2a2345c3e7c8cbb6c1720993a31af574ce82c4ab523707ae113"
+   },
+   "timeout": 14400
   }
  ],
  "static_waivers": [
@@ -475,6 +556,61 @@
    "file": "evidence/16x4/die-bench/tests/ref/lka_ref.py",
    "detail": "c3da55379de9c6908e94ea4df28d084f32eccf03491c71f754b4075577a28552",
    "reason": "RFC 7748 section 5.2 X25519 test vector in the self-test, not the hash of a file"
+  },
+  {
+   "file": "rtl/card-16x4/integrated/kv/check_residual.py",
+   "detail": "inputs/card-layout/metadata-padded.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4-base/integrated/kv/check_residual.py",
+   "detail": "inputs/card-layout/metadata-padded.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4/memory-fabric/validation/replay.py",
+   "detail": "inputs/card-layout/model.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4-base/memory-fabric/validation/replay.py",
+   "detail": "inputs/card-layout/model.bin",
+   "reason": "made by the reader: steps model-layout and metadata write it; card-sim/run.sh links it into OUT/root (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4/integrated/die/memory/build_signed_group.py",
+   "detail": "research/reusable-die/integrated/treaty/",
+   "reason": "signed (non-clocked) group build reads a Git revision of the owner's tree; card-sim/run.sh uses tools/build_clocked.py instead (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4-base/integrated/die/memory/build_signed_group.py",
+   "detail": "research/reusable-die/integrated/treaty/",
+   "reason": "signed (non-clocked) group build reads a Git revision of the owner's tree; card-sim/run.sh uses tools/build_clocked.py instead (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4/integrated/die/memory/run_group.py",
+   "detail": "sampling/results/clocked-oracle.json",
+   "reason": "only the seeded (--sampled) trajectory reads it; card-sim/run.sh runs the greedy serving replay (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4-base/integrated/die/memory/run_group.py",
+   "detail": "sampling/results/clocked-oracle.json",
+   "reason": "only the seeded (--sampled) trajectory reads it; card-sim/run.sh runs the greedy serving replay (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4/integrated/kv/check_residual.py",
+   "detail": "45cde02da86b4483e8046d7945c63ada084765abd590b4d25298cb4b79a9e582",
+   "reason": "65-position dense oracle, read only with the prefix option; the layer-0 stop and the two-token run use the shipped 8-step oracle (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4-base/integrated/kv/check_residual.py",
+   "detail": "45cde02da86b4483e8046d7945c63ada084765abd590b4d25298cb4b79a9e582",
+   "reason": "65-position dense oracle, read only with the prefix option; the layer-0 stop and the two-token run use the shipped 8-step oracle (same file in the 16x4 card tree)"
+  },
+  {
+   "file": "rtl/card-16x4/integrated/kv/check_token_stack.py",
+   "detail": "attention/final-head-",
+   "reason": "16-rank full-token path: card-sim/run.sh --full --shape 16x4 needs attention/final-head-16.json, which is not shipped (run.sh checks for it); the layer-0 stop does not read it"
   }
  ]
 }

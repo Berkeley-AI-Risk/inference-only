@@ -1,0 +1,16 @@
+localparam int HOME_RANK0=0;
+localparam int HOME_RANK1=1580;
+localparam int HOME_RANK2=3160;
+localparam int HOME_RANK3=4740;
+localparam int HOME_RANK4=6320;
+localparam int HOME_RANK5=7900;
+localparam int HOME_RANK6=9480;
+localparam int HOME_RANK7=11060;
+localparam int HOME_RENEW7=12640;
+localparam int HOME_EPOCH2=14220;
+localparam int HOME_BOOT12=15800;
+localparam int HOME_OTHER=17380;
+localparam int HOME_OVERLONG=18960;
+localparam int HOME_BYTES=20540;
+localparam logic [127:0] HOME_ID=128'h4f90f19d2839dd8edc295a91ed723f53;
+localparam logic [255:0] HOME_ROOT=256'hb9d87016f408facf65e5572ef386c84b0c43344690f2cc3dde264eb4b8ce11d7;
