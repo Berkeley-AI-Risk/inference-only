@@ -5,6 +5,10 @@
   "qwen-w8-model": {
    "sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
    "about": "model.bin of the fixed Qwen3-8B W8 image (8,828,026,880 bytes). Not hosted: regenerate it from public inputs. In the public inference-only repository at commit 0399bea26eb78c4fcdf4be9242161a9d6501e948, from demos/qwen3-8b/, run `pip install -r model/requirements.txt` and then `python tools/prepare_model.py --source UPSTREAM --download --output MODEL --threads 8`. This downloads Qwen/Qwen3-8B from Hugging Face at revision b968826d9c46dd6066d109eabc6255188de91218 (about 16.4 GB; every file is checked against model/source-lock.json) and refuses any result whose sha256 is not this one. Place MODEL/model.bin at tools/layout/inputs/model-export/model.bin."
+  },
+  "lms-reference": {
+   "sha256": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
+   "about": "signed_update.py, the LMS reference whose DemoAuthority signs the card's start-up fixtures. It is in the public inference-only repository at demos/simplestories-v2-5m/variants/signed-update/reference/signed_update.py (for example at commit 292198616948e171ec148c3f0b2502cb21a26487)."
   }
  },
  "steps": [
@@ -332,6 +336,38 @@
     "{work}/out/position0-16x4-check.json": "e97984167e9135c06bbf4d777c1857dc9a58d76aa9c0a5f96286397dd53038d7"
    },
    "timeout": 600
+  },
+  {
+   "name": "start-up-signer",
+   "inputs": [
+    "lms-reference"
+   ],
+   "needs": [
+    "evidence/start-up-signer/check_signer.py",
+    "rtl/card/integrated/treaty/make_fixtures.py",
+    "rtl/card/integrated/treaty/make_home_fixtures.py",
+    "rtl/card/SOURCES.json"
+   ],
+   "cmd": [
+    "python3",
+    "-I",
+    "-B",
+    "evidence/start-up-signer/check_signer.py",
+    "{input:lms-reference}",
+    "rtl/card/integrated/treaty",
+    "{work}/out/start-up-signer"
+   ],
+   "expect": {
+    "{work}/out/start-up-signer/fixtures/envelopes.hex": "45bbea290c626cf311b620e613f228cd679efe731b3573f6ba5924cccdbb1b64",
+    "{work}/out/start-up-signer/fixtures/fixture_params.svh": "447b1b6f83f5651a836856e8f00819e07563c46e36ea6fc004a7093c3550ba8b",
+    "{work}/out/start-up-signer/home-fixtures/leases.hex": "16a5cc8db4ea00902571101e870cfb9a27efe6c6837f1716ec80fef21b911a07",
+    "{work}/out/start-up-signer/home-fixtures/home_params.svh": "bce975d3265e05bea6698c47d2f8b6b2ada77b14f20f7c4f4222fac0b1b07d45",
+    "{work}/out/start-up-signer/fixtures-16/envelopes.hex": "d551bc53a9f91b7107cad0f5ff5e82f240a40abf462b0466cdb9e1e7104c9c1a",
+    "{work}/out/start-up-signer/fixtures-16/fixture_params.svh": "90d83a1441a8ccce67ea4ed342197981f129eba3429819cffab47ba5a5dbeb24",
+    "{work}/out/start-up-signer/home-fixtures-16/leases.hex": "23a90e5944d5066c2c6f816b67f12f08c060235f1eb2afbf724f97c8d6e66bca",
+    "{work}/out/start-up-signer/home-fixtures-16/home_params.svh": "ba146c053264a0c8e8f780de199bf64ffe50ae956c7ca69539a154b7529a6432"
+   },
+   "timeout": 1800
   }
  ],
  "static_waivers": [
@@ -411,21 +447,6 @@
    "reason": "65-position dense oracle, read only with the prefix option; the layer-0 stop and the two-token run use the shipped 8-step oracle"
   },
   {
-   "file": "demo-key/tools/integrated/treaty/make_fixtures.py",
-   "detail": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
-   "reason": "independent LMS reference, used only to rebuild the treaty test envelopes; not a step here"
-  },
-  {
-   "file": "rtl/card/integrated/treaty/make_fixtures.py",
-   "detail": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
-   "reason": "independent LMS reference, used only to rebuild the treaty test envelopes; not a step here"
-  },
-  {
-   "file": "rtl/card-base/integrated/treaty/make_fixtures.py",
-   "detail": "a568a80976dd35a7d4143e714758fc44af0c19bf9a029f42baceb6779bb7bd1b",
-   "reason": "independent LMS reference, used only to rebuild the treaty test envelopes; not a step here"
-  },
-  {
    "file": "rtl/card/integrated/kv/check_token_stack.py",
    "detail": "attention/final-head-",
    "reason": "16-rank (16x4) full-token path only; the 8x8 card reads attention/final-head.json, which is shipped"
@@ -439,46 +460,6 @@
    "file": "evidence/native-refs/fixtures/make_emulation_seeds.py",
    "detail": "rc2-emulation-seeds/1",
    "reason": "schema name written into the seeds JSON, not a path"
-  },
-  {
-   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
-   "detail": "fixtures/envelopes.hex",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
-  },
-  {
-   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
-   "detail": "home-fixtures/leases.hex",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
-  },
-  {
-   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
-   "detail": "fixtures/fixture_params.svh",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
-  },
-  {
-   "file": "rtl/card/integrated/die/memory/build_signed_group.py",
-   "detail": "home-fixtures/home_params.svh",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
-  },
-  {
-   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
-   "detail": "fixtures/envelopes.hex",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
-  },
-  {
-   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
-   "detail": "home-fixtures/leases.hex",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
-  },
-  {
-   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
-   "detail": "fixtures/fixture_params.svh",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
-  },
-  {
-   "file": "rtl/card-base/integrated/die/memory/build_signed_group.py",
-   "detail": "home-fixtures/home_params.svh",
-   "reason": "signed start-up fixture of the card build (DemoAuthority, held out of the preview until Q5 is decided); used only by the card build and layer-0 step, which the preview marks pending (P12)"
   },
   {
    "file": "evidence/16x4/die-bench/tests/ref/lka_ref.py",
