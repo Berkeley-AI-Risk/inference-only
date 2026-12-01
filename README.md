@@ -240,7 +240,7 @@ Mistral-7B.
   [Two-FPGA results](research/qwen3-8b-cards/README.md#fpga-the-release-pair-z2sc)
 
 **Pending.** The sixteen-die card’s second token and rerun, the four-bank die’s FPGA fit and
-F2 run, the decision on signed start-up fixtures, and the overall independent release check remain open.
+F2 run, and the overall independent release check remain open.
 The card guide tracks the remaining release checks for each configuration. The full release is on hold,
 and this preview includes no loadable FPGA image. Physical attacks and the provisioning of real keys are
 out of scope. On the FPGA, the host holds every key.
