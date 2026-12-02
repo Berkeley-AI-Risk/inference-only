@@ -282,9 +282,8 @@ class CommonSpeedTests(unittest.TestCase):
             '### SimpleStories-V2-5M',
             '### TLM26 (top-2-of-8 MoE) on Tang Mega 138K',
             '### Qwen3-1.7B on AWS F2',
-            '### Qwen3-8B on AWS F2',
         ])
-        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [9, 2, 2, 1])
+        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [9, 2, 2])
         self.assertEqual(text.count(bench.START), len(tables))
         self.assertEqual(text.count(bench.END), len(tables))
         actual = [part.split(bench.END, 1)[0].strip() for part in text.split(bench.START)[1:]]
@@ -305,7 +304,8 @@ class CommonSpeedTests(unittest.TestCase):
                       'Authenticated in external DDR | 25 | 7.03 | 0.281 |', tables[0])
         self.assertIn('| AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | '
                       'Protected K/V | 75 | 10.83 | 0.144 | [Board measured]', tables[0])
-        self.assertIn('| 100 | 1.12 | 0.0112 |', tables[3])
+        qwen8 = next(row for row in result['rows'] if row['id'] == 'qwen3-8b')
+        self.assertAlmostEqual(qwen8['rate']['cached_tokens_per_second'], 1.12, places=2)
 
     def test_guarded_seeded_f2_capture(self):
         selection = json.loads((ROOT / bench.SELECTION).read_text())

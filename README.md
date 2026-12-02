@@ -13,10 +13,10 @@ matching a model commitment fixed in hardware. **Signed-Update AWICs (S-AWICs)**
 permit new model commitments authorized by signatures from designated
 signing authorities.
 
-The FPGA demonstrations implement AWICs and run four pretrained models.
+The single-FPGA demonstrations featured here implement AWICs and run three pretrained models.
 SimpleStories-V2-5M and the TLM26 mixture-of-experts model run on a Sipeed
-Tang Mega 138K board. SimpleStories-V2-5M also runs on Amazon EC2 F2 FPGA
-instances, as do Qwen3-1.7B and Qwen3-8B. The host supplies tokens and requests the next one. The circuit
+Tang Mega 138K board. SimpleStories-V2-5M and Qwen3-1.7B run on Amazon EC2 F2 FPGA
+instances. The host supplies tokens and requests the next one. The circuit
 chooses tensor addresses, schedules the arithmetic and checks weights fetched
 from external memory. The [preliminary HWIC research](#experimental-hwic-research)
 implements SimpleStories with fixed weights in RTL.
@@ -26,7 +26,8 @@ identical dies: eight dies with eight memory banks each, or sixteen dies with fo
 The dies encrypt weight pages in external memory, data sent between dies, and attention-cache
 records stored off-die. In simulation, both cards produced the same two successive tokens as the
 reference. One eight-bank die and one four-bank die each passed functional tests across two AWS F2
-FPGAs. Anyone can load these FPGA images on AWS and rerun the tests.
+FPGAs. Each die read a trained embedding row sealed under the published demonstration key and
+rejected a damaged copy. Anyone can load these FPGA images on AWS and rerun the tests.
 [Card guide](research/qwen3-8b-cards/README.md) · [Details below](#qwen3-8b-on-multi-die-encrypted-cards)
 
 We are extending the die design to Qwen3-32B, split by layers over four cards. In simulation with the real
@@ -158,31 +159,13 @@ Both TLM26 rows use validated generation-loop replies. The five-layer release om
 A separate [full-model simulation](demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
 checks authenticated retained K/V and the operands used by the model.
 
-<!-- COMMON-FPGA-SPEED:START -->
-
-### Qwen3-8B on AWS F2
-
-| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release |
-| --- | --- | ---: | ---: | ---: | --- |
-| F-AWIC | Unverified external K/V | 100 | 1.12 | 0.0112 | [Runnable release](demos/qwen3-8b/INSTALL.md) · public AWS FPGA image |
-
-<!-- COMMON-FPGA-SPEED:END -->
-
-The image returns a cached token in 0.89 seconds on average. Its fixed schedule streams 7.57 GB of 8-bit projection weights per token through a bank that accepts up to 256 bytes per core clock. Even with every needed weight ready on time, accepting those weights takes at least 0.30 seconds at the configured 100 MHz. The measured interval also covers fetching and checking weights, attention, other model operations, and returning the token. A matched timing comparison is needed to isolate the cost of weight authentication. [8B arithmetic inventory](demos/qwen3-8b/TRAINING-CAPACITY.md) · [Board timings](demos/qwen3-8b/README.md#additional-validation-workloads)
-
-A separate [component simulation](demos/qwen3-8b/variants/protected-kv-simulation/README.md)
-exercises protected K/V.
-
-The [multi-die cards below](#qwen3-8b-on-multi-die-encrypted-cards) run the same fixed model on
-many identical dies.
-
 ### Qwen3-8B on multi-die encrypted cards
 
 The [Qwen3-8B card guide](research/qwen3-8b-cards/README.md) describes two complete cards at the
-register-transfer level (RTL). The cycle-accurate designs use the same model, numerics and token
-interface as the single-FPGA design above. One goal is to generate
-each token faster than the single-FPGA design by reading separate memory banks and computing different
-parts of each layer in parallel. Using identical dies also gives the design a path to larger models.
+register-transfer level (RTL). Both cycle-accurate designs run Qwen3-8B with signed 8-bit projection
+weights and greedy token selection. To reduce the time per token, the dies read from separate
+memory banks and compute different parts of each layer in parallel. Using identical dies also
+gives the design a path to larger models.
 The host supplies input token IDs and receives output token IDs.
 Edward C. King provided helpful advice about this multi-die approach.
 
@@ -273,9 +256,6 @@ physical-security certification.
 - **[Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md):** the billion-parameter
   hardware result, measured prompt/decode speeds, frozen-model boundary,
   installation, browser app, hardware sources and numerical reference.
-- **[Qwen3-8B / AWS F2 guide](demos/qwen3-8b/README.md):** the single-FPGA release,
-  measured prompt/decode speeds, installation with a token-ID client,
-  hardware sources and numerical reference. A browser app is not yet included.
 - **[Qwen3-8B / encrypted multi-die cards](research/qwen3-8b-cards/README.md)** (design release)
   covers both card configurations, which data the dies encrypt, the simulation and FPGA results,
   and how to load the FPGA images and rerun the FPGA tests.
@@ -320,7 +300,7 @@ distinctions using the Tang Mega designs. Its [formal-verification report](demos
 covers source-bound control, authentication, state-ownership and numerical
 results for its named configurations. [Qwen3-1.7B has separate component
 results](demos/qwen3-1.7b/FORMAL-STATUS.md), whose complete development solver
-bundle is not supplied; [Qwen3-8B has no supplied proof suite](demos/qwen3-8b/FORMAL-STATUS.md).
+bundle is not supplied.
 Whole-machine refinement remains open for all designs.
 The [training-capacity assessments](TRAINING-CAPACITY.md) give separate results
 for SimpleStories and Qwen. How much useful training computation someone with
@@ -363,12 +343,11 @@ running them requires neither hardware compilation nor a paid FPGA design
 license. Installing the model erases flash, so preserve the factory backup
 first. The tested host workflow uses Apple Silicon macOS.
 
-For Qwen, follow the AWS F2 installation guide for
-[Qwen3-1.7B](demos/qwen3-1.7b/INSTALL.md) or [Qwen3-8B](demos/qwen3-8b/INSTALL.md).
+To run Qwen3-1.7B on AWS F2, follow the [installation guide](demos/qwen3-1.7b/INSTALL.md).
 Load the publicly available tested FPGA image, reconstruct the fixed model
 from the pinned upstream checkpoint, and build the included host client.
-No FPGA compilation is needed for that path. You provide your own AWS account
-and rental; the 1.7B browser app can run on your Mac and connect to the F2 host
+The prebuilt image runs without FPGA compilation. You provide your own AWS account
+and rental. The browser app can run on your Mac and connect to the F2 host
 over SSH. Hardware sources, build instructions and numerical-reference tools
 are also included.
 
@@ -423,14 +402,14 @@ those antecedents from directly reused components.
 
 ## Technical documentation and licenses
 
-Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), or [Qwen3-8B on AWS F2](demos/qwen3-8b/README.md). Each guide links to its implementation, installation and evidence.
+Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), or [Qwen3-8B on encrypted multi-die cards](research/qwen3-8b-cards/README.md). Each guide links to its implementation and evidence.
 
 ### Analysis
 
 | Subject | Documentation |
 | --- | --- |
 | Residual training assessment and model comparison | [Overview](TRAINING-CAPACITY.md), [methodology](docs/analysis/RESIDUAL-TRAINING-METHODOLOGY.md), [architecture and workload analysis](docs/analysis/ARCHITECTURE-DEPENDENT-CAPACITY.md) |
-| Model training-capacity assessments | [SimpleStories](demos/simplestories-v2-5m/TRAINING-CAPACITY.md), [Qwen3-1.7B](demos/qwen3-1.7b/TRAINING-CAPACITY.md), [Qwen3-8B conditional accounting](demos/qwen3-8b/TRAINING-CAPACITY.md) |
+| Model training-capacity assessments | [SimpleStories](demos/simplestories-v2-5m/TRAINING-CAPACITY.md), [Qwen3-1.7B](demos/qwen3-1.7b/TRAINING-CAPACITY.md) |
 | FPGA speed comparison | [Common workload, timing and recorded results](docs/benchmarks/FPGA-SPEED-BENCHMARK.md) |
 | GPU reference measurements | [H100 benchmarks and reproduction](docs/benchmarks/H100-BENCHMARK.md) |
 
@@ -440,7 +419,6 @@ Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/
 | --- | --- | --- | --- |
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
-| Qwen3-8B / AWS F2 | [Guide](demos/qwen3-8b/README.md), [installation](demos/qwen3-8b/INSTALL.md) | [Hardware](demos/qwen3-8b/HARDWARE.md) | [Validation](demos/qwen3-8b/VALIDATION.md), [formal scope](demos/qwen3-8b/FORMAL-STATUS.md), [reproduction](demos/qwen3-8b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
 
 Use each model's formal-status page for the supplied proofs, assumptions and
