@@ -21,7 +21,7 @@ chooses tensor addresses, schedules the arithmetic and checks weights fetched
 from external memory. The [preliminary HWIC research](#experimental-hwic-research)
 implements SimpleStories with fixed weights in RTL. A separate Tang Mega pilot runs
 stories260K with its weights fixed in on-chip ROM. ACL2 proved a clock-by-clock
-inference theorem for that fitted circuit. [stories260K on Tang Mega 138K](#stories260k-on-tang-mega-138k)
+inference theorem for that fitted circuit. [Formal verification of the stories260K design](#formal-verification-of-the-inference-only-design)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
 identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
@@ -105,30 +105,37 @@ core clock in MHz. [Benchmark protocol](docs/benchmarks/FPGA-SPEED-BENCHMARK.md)
 
 ### stories260K on Tang Mega 138K
 
-This fixed-weight pilot runs stories260K on a Tang Mega 138K with 260,032
-trained weights in on-chip ROM. It supports APPEND, STEP and CLEAR. The
-reference program specifies the serial output and the permitted reads,
-arithmetic operations and writes on each clock.
+The stories260K RTL implements a **hardwired-weight inference-only chip (HWIC)**.
+On the Tang Mega FPGA, all 260,032 trained weights reside in on-chip read-only
+memory. The host can append a token, request the next token or clear the sequence.
 
-Once the fit14 FPGA configuration has loaded and its digital signals have
-settled, the serial output is idle before the first rising core-clock edge.
-The circuit supplies its own reset on the first two rising edges, even if
-the reset button is never pressed. ACL2 proved that from the first rising
-edge the circuit follows the specification for every finite sequence of
-digital inputs on clean clocks, including malformed or interrupted requests.
-Every generated token it commits is exactly the one the fixed-point model
-chooses when run afresh on the entire current sequence. ACL2’s hardware
-libraries let us translate the fitted Verilog into clocked logic and reason
-about the signals the circuit uses. [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved)
+#### Measured generation speed
 
-| Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Evidence |
-| ---: | ---: | ---: | --- |
-| 26.923 | 6.77 | 0.251 | [Common FPGA benchmark](evidence/stories260k-fit14/README.md#common-fpga-speed-benchmark) |
+| Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Tang Mega 138K | HWIC, greedy | On-chip block RAM | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit14/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit14/board-common-speed.json) |
 
 Both one-token trials returned all 128 expected outputs. The host timed the
 validated token replies and pooled the 254 cached outputs across both trials.
 The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 128-token input limit. [Board tests and timing](evidence/stories260k-fit14/README.md#what-the-physical-board-did)
+
+#### Formal verification of the inference-only design
+
+We proved in ACL2 that the configured stories260K circuit follows its fixed
+inference program clock by clock. For every finite sequence of digital inputs
+on clean clocks, the serial output and the monitored reads, arithmetic
+operations and writes match what the program permits on each rising edge.
+This holds even for malformed or interrupted requests. Whenever the chip
+commits a token, it chooses exactly the token the fixed-point model would
+choose if it ran afresh on the entire current sequence.
+
+The proof begins once the fit14 FPGA configuration has loaded and its digital
+signals have settled. The serial output is idle before the first rising edge.
+The circuit supplies its own reset on the first two rising edges, even if
+the reset button is never pressed. We used ACL2’s hardware libraries to
+translate the fitted Verilog into clocked logic and prove these properties
+about the signals in the circuit. [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved)
 
 <a id="simplestories-v2-5m-on-tang-mega-138k"></a>
 <a id="simplestories-v2-5m-on-aws-f2"></a>
