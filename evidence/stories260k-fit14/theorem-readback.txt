@@ -1,0 +1,11 @@
+ACL2 !> :FIT14-STAGE-STRICTLY-RELOADED
+ACL2 !> :FIT14-EXACT-TOP-MATCHES
+ACL2 !> (IMPLIES
+      (TP-PINS-P HISTORY)
+      (LET ((OBSERVED (STORIES260K-BOARD-RUN-FROM-RESET POWERUP HISTORY)))
+        (AND (CONSP OBSERVED)
+             (EQUAL (CAR OBSERVED)
+                    '(((:UART-TX . 1)) ((:RESET))))
+             (TP-V2-MATCHES HISTORY (CDR OBSERVED)
+                            1 (STORIES260K-FIXED-ROM)
+                            (TP-RESET)))))

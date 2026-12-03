@@ -1,0 +1,14 @@
+Certified machine input audit: 3379 pre, 1808 post, 10436 total equations,
+4233 state, 3166 transitive clock/state/input keys. Public inputs:
+("uart_rx_d" "service_rst_n" "core_clk").
+
+Summary
+Form:  ( MAKE-EVENT (B* ...))
+Rules: NIL
+Warnings:  Invariant-risk
+Time:  5.85 seconds (prove: 0.00, print: 0.00, other: 5.85)
+ NIL
+SV !> "ACL2"
+ACL2 !> :PASSED
+ACL2 !> :PASSED
+ACL2 !> :FIT14-AUTHENTICATED-MACHINE-EXPANSION-MATCHES

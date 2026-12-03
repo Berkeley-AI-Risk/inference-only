@@ -13,13 +13,15 @@ matching a model commitment fixed in hardware. **Signed-Update AWICs (S-AWICs)**
 permit new model commitments authorized by signatures from designated
 signing authorities.
 
-The single-FPGA demonstrations featured here implement AWICs and run three pretrained models.
+The single-FPGA AWIC demonstrations run three pretrained models.
 SimpleStories-V2-5M and the TLM26 mixture-of-experts model run on a Sipeed
 Tang Mega 138K board. SimpleStories-V2-5M and Qwen3-1.7B run on Amazon EC2 F2 FPGA
 instances. The host supplies tokens and requests the next one. The circuit
 chooses tensor addresses, schedules the arithmetic and checks weights fetched
 from external memory. The [preliminary HWIC research](#experimental-hwic-research)
-implements SimpleStories with fixed weights in RTL.
+implements SimpleStories with fixed weights in RTL. A separate Tang Mega pilot runs
+stories260K with its weights fixed in on-chip ROM. ACL2 proved a clock-by-clock
+inference theorem for that fitted circuit. [stories260K on Tang Mega 138K](#stories260k-on-tang-mega-138k)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
 identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
@@ -96,10 +98,37 @@ the same prompt with the same temperature and seed reproduces the same tokens.
 
 Protected K/V means the chip verifies external cached keys and values before attention uses them.
 
-Cached tokens/s measures single-stream generation between token replies on the
-local control host. “Inference core” is the configured decoder clock of
-the benchmarked FPGA image. Cached tokens/s/MHz divides the unrounded board rate by that
+In the benchmark tables, cached tokens/s measures single-stream generation
+between token replies on the local control host. “Inference core” is the
+configured decoder clock of the benchmarked FPGA image. Cached tokens/s/MHz divides the unrounded board rate by that
 core clock in MHz. [Benchmark protocol](docs/benchmarks/FPGA-SPEED-BENCHMARK.md) · [Full results](benchmarks/fpga-speed/results.json)
+
+### stories260K on Tang Mega 138K
+
+This fixed-weight pilot runs stories260K on a Tang Mega 138K with 260,032
+trained weights in on-chip ROM. It supports APPEND, STEP and CLEAR. The
+reference program specifies the serial output and the permitted reads,
+arithmetic operations and writes on each clock.
+
+Once the fit14 FPGA configuration has loaded and its digital signals have
+settled, the serial output is idle before the first rising core-clock edge.
+The circuit supplies its own reset on the first two rising edges, even if
+the reset button is never pressed. ACL2 proved that from the first rising
+edge the circuit follows the specification for every finite sequence of
+digital inputs on clean clocks, including malformed or interrupted requests.
+Every generated token it commits is exactly the one the fixed-point model
+chooses when run afresh on the entire current sequence. ACL2’s hardware
+libraries let us translate the fitted Verilog into clocked logic and reason
+about the signals the circuit uses. [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved)
+
+| Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Evidence |
+| ---: | ---: | ---: | --- |
+| 26.923 | 6.77 | 0.251 | [Common FPGA benchmark](evidence/stories260k-fit14/README.md#common-fpga-speed-benchmark) |
+
+Both one-token trials returned all 128 expected outputs. The host timed the
+validated token replies and pooled the 254 cached outputs across both trials.
+The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
+128-token input limit. [Board tests and timing](evidence/stories260k-fit14/README.md#what-the-physical-board-did)
 
 <a id="simplestories-v2-5m-on-tang-mega-138k"></a>
 <a id="simplestories-v2-5m-on-aws-f2"></a>
@@ -241,12 +270,14 @@ are out of scope. On the FPGA, the host holds every key.
 ### Model guides
 
 “Runnable release” means the image, model, app and installation instructions
-are available. The dense demonstrations supply ready-to-load FPGA images.
+are available. The runnable dense-model releases supply ready-to-load FPGA images.
 Each guide states the functional checks and timing, security and proof limits.
 Availability does not guarantee every workload or independently attest a
 loaded device. No Tang version has complete vendor-DDR timing or
 physical-security certification.
 
+- [stories260K / Tang Mega guide](evidence/stories260k-fit14/README.md) covers the
+  fixed-weight FPGA pilot, board results, the power-up theorem and the public ACL2 checks.
 - **[SimpleStories-V2-5M / Tang Mega guide](demos/simplestories-v2-5m/README.md):** hardware
   configurations, board selection, browser and token-client workflows, measured
   prompt/decode speeds, source, proofs and reproduction instructions.
@@ -301,7 +332,10 @@ covers source-bound control, authentication, state-ownership and numerical
 results for its named configurations. [Qwen3-1.7B has separate component
 results](demos/qwen3-1.7b/FORMAL-STATUS.md), whose complete development solver
 bundle is not supplied.
-Whole-machine refinement remains open for all designs.
+Work to extend the [existing SimpleStories ACL2 proofs](demos/simplestories-v2-5m/FORMAL-STATUS.md#acl2-results) to a whole-machine theorem is in progress.
+Whole-machine refinement remains open for the Qwen designs discussed here.
+The separate stories260K pilot establishes clock-by-clock agreement with the
+fixed inference program for its configured digital circuit. [Theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved)
 The [training-capacity assessments](TRAINING-CAPACITY.md) give separate results
 for SimpleStories and Qwen. How much useful training computation someone with
 physical possession of each chip could obtain remains open.
@@ -417,6 +451,7 @@ Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/
 
 | Model | Run and install | Hardware | Evidence and reproduction |
 | --- | --- | --- | --- |
+| stories260K / Tang Mega | [Board-tested pilot guide](evidence/stories260k-fit14/README.md) | [Fit and timing report](evidence/stories260k-fit14/board-timing.json) | [Board validation](evidence/stories260k-fit14/README.md#what-the-physical-board-did), [formal scope](evidence/stories260k-fit14/README.md#what-was-proved), [public checks](evidence/stories260k-fit14/README.md#checks-you-can-run) |
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |

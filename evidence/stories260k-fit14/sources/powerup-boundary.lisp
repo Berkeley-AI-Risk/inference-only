@@ -1,0 +1,157 @@
+(in-package "ACL2")
+(include-book "powerup-netlist" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+
+; Each row is (primitive instance port-alist parameter-alist), generated from
+; the authenticated mapped Verilog. Nets are local to their enclosing module.
+(defun s14-pu-cells (module)
+  (cdr (assoc-equal module *fit14-powerup-netlist*)))
+(defun s14-pu-instance (name cells)
+  (cond ((endp cells) nil)
+        ((equal name (cadar cells)) (car cells))
+        (t (s14-pu-instance name (cdr cells)))))
+(defun s14-pu-port (port cell) (cdr (assoc-equal port (caddr cell))))
+(defun s14-pu-init (cell) (cdr (assoc-equal "INIT" (cadddr cell))))
+(defun s14-pu-ffs (cells)
+  (if (endp cells) nil
+    (if (member-equal (caar cells) '("DFFCE" "DFFRE" "DFFSE" "DFFPE"))
+        (cons (car cells) (s14-pu-ffs (cdr cells)))
+      (s14-pu-ffs (cdr cells)))))
+(defconst *s14-pu-boundary* (s14-pu-cells "stories260k_boundary"))
+(defconst *s14-pu-registers* (s14-pu-ffs *s14-pu-boundary*))
+(defconst *s14-pu-inverted-clock*
+  (s14-pu-port "O" (s14-pu-instance "n9_s2" *s14-pu-boundary*)))
+(defconst *s14-pu-service* (s14-pu-instance "service" *s14-pu-boundary*))
+(defconst *s14-pu-reset-net* (s14-pu-port "service_rst_n" *s14-pu-service*))
+(assert-event (and (equal (len *s14-pu-registers*) 7)
+                   (equal (s14-pu-port "I" (s14-pu-instance "n9_s2" *s14-pu-boundary*)) "core_clk")
+                   (equal (s14-pu-port "core_clk" *s14-pu-service*) "core_clk")
+                   (equal (s14-pu-port "uart_rx_d" *s14-pu-service*) "uart_rx_d")))
+(defun s14-pu-module-port (module instance port)
+  (s14-pu-port port (s14-pu-instance instance (s14-pu-cells module))))
+(assert-event
+ (and (equal (s14-pu-module-port "stories260k_board" "GSR" "GSRI") "VCC")
+      (equal (s14-pu-module-port "stories260k_board" "VCC_cZ" "V") "VCC")
+      (equal (s14-pu-module-port "stories260k_board" "reset_button_ibuf" "I") "reset_button")
+      (equal (s14-pu-module-port "stories260k_board" "reset_button_ibuf" "O")
+             (s14-pu-module-port "stories260k_board" "chip" "reset_button_d"))
+      (equal (s14-pu-module-port "stories260k_board" "uart_rx_ibuf" "I") "uart_rx")
+      (equal (s14-pu-module-port "stories260k_board" "uart_rx_ibuf" "O")
+             (s14-pu-module-port "stories260k_board" "chip" "uart_rx_d"))
+      (equal (s14-pu-module-port "stories260k_board" "pll" "core_clk")
+             (s14-pu-module-port "stories260k_board" "chip" "core_clk"))
+      (equal (s14-pu-module-port "stories260k_board" "uart_tx_obuf" "O") "uart_tx")
+      (equal (s14-pu-module-port "stories260k_board" "uart_tx_obuf" "I")
+             (s14-pu-module-port "stories260k_board" "chip" "uart_tx_d"))
+      (equal (s14-pu-module-port "stories260k_boundary" "service" "uart_tx_d") "uart_tx_d")
+      (equal (s14-pu-module-port "stories260k_service" "tx" "uart_tx_d") "uart_tx_d")
+      (equal (s14-pu-module-port "fixed_uart_tx" "uart_tx_d_s" "F") "uart_tx_d")
+      (equal (car (s14-pu-instance "uart_tx_d_s" (s14-pu-cells "fixed_uart_tx"))) "LUT2")))
+(defun s14-pu-initial (cells)
+  (if (endp cells) nil
+    (acons (s14-pu-port "Q" (car cells)) (s14-pu-init (car cells))
+           (s14-pu-initial (cdr cells)))))
+(defconst *s14-pu-initial-boundary* (s14-pu-initial *s14-pu-registers*))
+(defun s14-pu-net (name env)
+  (cdr (assoc-equal name env)))
+(defun s14-pu-input (port cell env)
+  (s14-pu-net (s14-pu-port port cell) env))
+; VCC/GND, all enables, clocks and inactive asynchronous control connections
+; are checked against this binary primitive model by the extraction gate.
+(defun s14-pu-cell-next (cell clock env)
+  (let ((active (equal clock (s14-pu-port "CLK" cell)))
+        (hold (s14-pu-input "Q" cell env))
+        (d (s14-pu-input "D" cell env))
+        (ce (s14-pu-input "CE" cell env)))
+    (cond ((and (equal (car cell) "DFFCE") (equal (s14-pu-input "CLEAR" cell env) 1)) 0)
+          ((and (equal (car cell) "DFFPE") (equal (s14-pu-input "PRESET" cell env) 1)) 1)
+          ((not active) hold)
+          ((and (equal (car cell) "DFFSE") (equal (s14-pu-input "SET" cell env) 1)) 1)
+          ((and (equal (car cell) "DFFRE") (equal (s14-pu-input "RESET" cell env) 1)) 0)
+          ((equal ce 1) d)
+          (t hold))))
+(defun s14-pu-update (cells clock env)
+  (if (endp cells) nil
+    (acons (s14-pu-port "Q" (car cells)) (s14-pu-cell-next (car cells) clock env)
+           (s14-pu-update (cdr cells) clock env))))
+; A row holds raw button, PLL lock, PLL calibration inhibit and serial RX.
+; Allow both internal PLL digital outputs to vary freely on each rising edge.
+(defun s14-pu-tick (q clock row)
+  (s14-pu-update *s14-pu-registers* clock
+    (list* (cons "reset_button_d" (car row)) (cons "pll_lock" (cadr row))
+           (cons "O_LOCK_3" (caddr row)) '("VCC" . 1) '("GND" . 0) q)))
+(defthm s14-pu-optional-first-fall-keeps-the-initial-registers
+  (equal (s14-pu-tick *s14-pu-initial-boundary* *s14-pu-inverted-clock* any-row)
+         *s14-pu-initial-boundary*))
+(defun s14-pu-before-first-rise (fall-first)
+  (if fall-first (s14-pu-tick *s14-pu-initial-boundary* *s14-pu-inverted-clock* nil)
+    *s14-pu-initial-boundary*))
+(defun s14-pu-row-p (row)
+  (and (true-listp row) (equal (len row) 4)
+       (bitp (car row)) (bitp (cadr row)) (bitp (caddr row)) (bitp (cadddr row))))
+(defun s14-pu-rows-p (rows)
+  (if (atom rows) (null rows)
+    (and (s14-pu-row-p (car rows)) (s14-pu-rows-p (cdr rows)))))
+(defun s14-pu-q-bits-p (q)
+  (if (atom q) (null q)
+    (and (bitp (cdar q)) (s14-pu-q-bits-p (cdr q)))))
+(defun s14-pu-q-p (q)
+  (and (equal (strip-cars q) (strip-cars *s14-pu-initial-boundary*))
+       (s14-pu-q-bits-p q)))
+(defun s14-pu-raw-pins (rows q)
+  (if (endp rows) nil
+    (let* ((row (car rows))
+           (high (s14-pu-tick q "core_clk" row))
+           (low (s14-pu-tick high *s14-pu-inverted-clock* row)))
+      (cons (list (s14-pu-net *s14-pu-reset-net* q) (cadddr row))
+            (s14-pu-raw-pins (cdr rows) low)))))
+; ACL2 evaluates the two possible initial clock phases from the fitted INITs.
+(defthm s14-pu-first-service-edge-has-reset
+  (equal (s14-pu-net *s14-pu-reset-net* (s14-pu-before-first-rise fall-first)) 0)
+  :hints (("Goal" :cases (fall-first))))
+(defthm s14-pu-initial-q-valid
+  (s14-pu-q-p (s14-pu-before-first-rise fall-first))
+  :hints (("Goal" :cases (fall-first))))
+; Look up any boundary register by its position in the static netlist.
+(defthm s14-pu-lookup-bit
+  (implies (and (s14-pu-q-bits-p q) (member-equal wire (strip-cars q)))
+           (bitp (cdr (assoc-equal wire q))))
+  :hints (("Goal" :induct (s14-pu-q-bits-p q))))
+(defthm s14-pu-tick-preserves-binary-boundary
+  (implies (and (s14-pu-q-p q) (s14-pu-row-p row))
+           (s14-pu-q-p (s14-pu-tick q clock row)))
+  :hints (("Goal" :use ((:instance s14-pu-lookup-bit (wire "button_sync[0]")) (:instance s14-pu-lookup-bit (wire "lock_sync[1]")) (:instance s14-pu-lookup-bit (wire "lock_sync[0]")) (:instance s14-pu-lookup-bit (wire "service_rst_n")) (:instance s14-pu-lookup-bit (wire "button_sync[1]")) (:instance s14-pu-lookup-bit (wire "button_sync_Z[1]")) (:instance s14-pu-lookup-bit (wire "button_sync_Z[0]"))) :in-theory (e/d (s14-pu-q-p s14-pu-tick) (bitp s14-pu-lookup-bit)))))
+(defthm s14-pu-reset-bit
+  (implies (s14-pu-q-p q) (bitp (s14-pu-net *s14-pu-reset-net* q)))
+  :hints (("Goal" :use ((:instance s14-pu-lookup-bit (wire *s14-pu-reset-net*)))
+           :in-theory (enable s14-pu-q-p))))
+; The UART output pad is driven by a LUT of the TX register initial values.
+(defun s14-pu-tx-lut (q)
+  (let* ((lut (s14-pu-instance "uart_tx_d_s" (s14-pu-cells "fixed_uart_tx")))
+         (index (+ (s14-pu-input "I0" lut q) (* 2 (s14-pu-input "I1" lut q)))))
+    (if (logbitp index (s14-pu-init lut)) 1 0)))
+(defun s14-pu-settled-tx ()
+  (s14-pu-tx-lut (s14-pu-initial (s14-pu-ffs (s14-pu-cells "fixed_uart_tx")))))
+(defthm s14-pu-configured-output-is-idle
+  (equal (s14-pu-settled-tx) 1))
+; The receive block exports the inverted service reset to the transmitter.
+(assert-event
+ (and (equal (s14-pu-module-port "stories260k_service" "rx" "service_rst_n") "service_rst_n")
+      (equal (s14-pu-module-port "fixed_uart_rx" "n6_s2" "I") "service_rst_n")
+      (equal (s14-pu-module-port "fixed_uart_rx" "n6_s2" "O") "n6_6")
+      (equal (car (s14-pu-instance "n6_s2" (s14-pu-cells "fixed_uart_rx"))) "INV")
+      (equal (s14-pu-module-port "stories260k_service" "rx" "n6_6")
+             (s14-pu-module-port "stories260k_service" "tx" "n6_6"))))
+(defun s14-pu-pad-before-first-rise (fall-first prior-tx)
+  (let* ((rst (s14-pu-net *s14-pu-reset-net* (s14-pu-before-first-rise fall-first)))
+         (async-net (s14-pu-module-port "fixed_uart_rx" "n6_s2" "O"))
+         (inputs (acons async-net (if (equal rst 0) 1 0) prior-tx)))
+    (s14-pu-tx-lut
+      (s14-pu-update (s14-pu-ffs (s14-pu-cells "fixed_uart_tx")) :no-edge inputs))))
+(defthm s14-pu-asynchronous-reset-holds-tx-idle-before-clocking
+  (equal (s14-pu-pad-before-first-rise fall-first prior-tx) 1)
+  :hints (("Goal" :cases (fall-first))))
+(defthm s14-pu-second-rise-also-samples-reset
+  (equal (s14-pu-net *s14-pu-reset-net*
+           (s14-pu-tick (s14-pu-tick (s14-pu-before-first-rise fall-first) "core_clk" first-row)
+                        *s14-pu-inverted-clock* first-row)) 0)
+  :hints (("Goal" :cases (fall-first))))

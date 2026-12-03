@@ -1,0 +1,56 @@
+(in-package "ACL2")
+(defconst *fit14-powerup-netlist*
+  '(
+    ("stories260k_board"
+      ("IBUF" "clk_50mhz_ibuf" (("O" . "clk_50mhz_d") ("I" . "clk_50mhz")) ())
+      ("IBUF" "reset_button_ibuf" (("O" . "reset_button_d") ("I" . "reset_button")) ())
+      ("IBUF" "uart_rx_ibuf" (("O" . "uart_rx_d") ("I" . "uart_rx")) ())
+      ("OBUF" "uart_tx_obuf" (("O" . "uart_tx") ("I" . "uart_tx_d")) ())
+      ("Gowin_PLL" "pll" (("clk_50mhz_d" . "clk_50mhz_d") ("pll_lock" . "pll_lock") ("core_clk" . "core_clk") ("O_LOCK_3" . "O_LOCK_3")) ())
+      ("stories260k_boundary" "chip" (("reset_button_d" . "reset_button_d") ("core_clk" . "core_clk") ("pll_lock" . "pll_lock") ("O_LOCK_3" . "O_LOCK_3") ("uart_rx_d" . "uart_rx_d") ("uart_tx_d" . "uart_tx_d")) ())
+      ("VCC" "VCC_cZ" (("V" . "VCC")) ())
+      ("GND" "GND_cZ" (("G" . "GND")) ())
+      ("GSR" "GSR" (("GSRI" . "VCC")) ())
+    )
+    ("stories260k_boundary"
+      ("DFFCE" "button_sync_0_s0" (("Q" . "button_sync[0]") ("D" . "reset_button_d") ("CLK" . "core_clk") ("CLEAR" . "GND") ("CE" . "VCC")) (("INIT" . 0)))
+      ("DFFCE" "lock_sync_1_s0" (("Q" . "lock_sync[1]") ("D" . "lock_sync[0]") ("CLK" . "core_clk") ("CLEAR" . "GND") ("CE" . "VCC")) (("INIT" . 0)))
+      ("DFFRE" "lock_sync_0_s0" (("Q" . "lock_sync[0]") ("D" . "pll_lock") ("CLK" . "core_clk") ("RESET" . "O_LOCK_3") ("CE" . "VCC")) (("INIT" . 0)))
+      ("DFFRE" "service_rst_n_s0" (("Q" . "service_rst_n") ("D" . "lock_sync[1]") ("CLK" . "n9_6") ("RESET" . "button_sync_Z[1]") ("CE" . "VCC")) (("INIT" . 0)))
+      ("DFFCE" "button_sync_1_s0" (("Q" . "button_sync[1]") ("D" . "button_sync_Z[0]") ("CLK" . "core_clk") ("CLEAR" . "GND") ("CE" . "VCC")) (("INIT" . 0)))
+      ("DFFSE" "button_sync_1_s1" (("Q" . "button_sync_Z[1]") ("D" . "button_sync_Z[0]") ("CLK" . "core_clk") ("SET" . "GND") ("CE" . "VCC")) (("INIT" . 1)))
+      ("DFFSE" "button_sync_0_s1" (("Q" . "button_sync_Z[0]") ("D" . "reset_button_d") ("CLK" . "core_clk") ("SET" . "GND") ("CE" . "VCC")) (("INIT" . 1)))
+      ("INV" "n9_s2" (("O" . "n9_6") ("I" . "core_clk")) ())
+      ("stories260k_service" "service" (("core_clk" . "core_clk") ("service_rst_n" . "service_rst_n") ("uart_rx_d" . "uart_rx_d") ("uart_tx_d" . "uart_tx_d")) ())
+      ("VCC" "VCC_cZ" (("V" . "VCC")) ())
+      ("GND" "GND_cZ" (("G" . "GND")) ())
+    )
+    ("Gowin_PLL"
+      ("Gowin_PLL_MOD" "u_pll" (("clk_50mhz_d" . "clk_50mhz_d") ("pll_rst" . "pll_rst") ("icpsel" . "icpsel[1:0]") ("lpfres" . "lpfres[2:0]") ("pll_lock" . "pll_lock") ("core_clk" . "core_clk")) ())
+      ("PLL_INIT" "u_pll_init" (("clk_50mhz_d" . "clk_50mhz_d") ("pll_lock" . "pll_lock") ("pll_rst" . "pll_rst") ("O_LOCK_3" . "O_LOCK_3") ("lpfres" . "lpfres[2:0]") ("icpsel" . "icpsel[1:0]")) ())
+    )
+    ("Gowin_PLL_MOD"
+      ("PLL" "PLL_inst" (("LOCK" . "pll_lock") ("CLKOUT0" . "core_clk") ("CLKOUT1" . "clkout1") ("CLKOUT2" . "clkout2") ("CLKOUT3" . "clkout3") ("CLKOUT4" . "clkout4") ("CLKOUT5" . "clkout5") ("CLKOUT6" . "clkout6") ("CLKFBOUT" . "clkfbout") ("CLKIN" . "clk_50mhz_d") ("CLKFB" . "GND") ("RESET" . "pll_rst") ("PLLPWD" . "GND") ("RESET_I" . "GND") ("RESET_O" . "GND") ("FBDSEL" . "{GND,GND,GND,GND,GND,GND}") ("IDSEL" . "{GND,GND,GND,GND,GND,GND}") ("MDSEL" . "{GND,GND,GND,GND,GND,GND,GND}") ("MDSEL_FRAC" . "{GND,GND,GND}") ("ODSEL0" . "{GND,GND,GND,GND,GND,GND,GND}") ("ODSEL0_FRAC" . "{GND,GND,GND}") ("ODSEL1" . "{GND,GND,GND,GND,GND,GND,GND}") ("ODSEL2" . "{GND,GND,GND,GND,GND,GND,GND}") ("ODSEL3" . "{GND,GND,GND,GND,GND,GND,GND}") ("ODSEL4" . "{GND,GND,GND,GND,GND,GND,GND}") ("ODSEL5" . "{GND,GND,GND,GND,GND,GND,GND}") ("ODSEL6" . "{GND,GND,GND,GND,GND,GND,GND}") ("DT0" . "{GND,GND,GND,GND}") ("DT1" . "{GND,GND,GND,GND}") ("DT2" . "{GND,GND,GND,GND}") ("DT3" . "{GND,GND,GND,GND}") ("ICPSEL" . "{GND,GND,GND,GND,icpsel[1:0]}") ("LPFRES" . "lpfres[2:0]") ("LPFCAP" . "{GND,GND}") ("PSSEL" . "{GND,GND,GND}") ("PSDIR" . "GND") ("PSPULSE" . "GND") ("ENCLK0" . "VCC") ("ENCLK1" . "GND") ("ENCLK2" . "GND") ("ENCLK3" . "VCC") ("ENCLK4" . "VCC") ("ENCLK5" . "VCC") ("ENCLK6" . "VCC") ("SSCPOL" . "GND") ("SSCON" . "GND") ("SSCMDSEL" . "{GND,GND,GND,GND,GND,GND,GND}") ("SSCMDSEL_FRAC" . "{GND,GND,GND}")) (("CLK0_IN_SEL" . 0) ("CLK0_OUT_SEL" . 0) ("CLK1_IN_SEL" . 0) ("CLK1_OUT_SEL" . 0) ("CLK2_IN_SEL" . 0) ("CLK2_OUT_SEL" . 0) ("CLK3_IN_SEL" . 0) ("CLK3_OUT_SEL" . 0) ("CLK4_IN_SEL" . 0) ("CLK4_OUT_SEL" . 0) ("CLK5_IN_SEL" . 0) ("CLK5_OUT_SEL" . 0) ("CLK6_IN_SEL" . 0) ("CLK6_OUT_SEL" . 0) ("CLKFB_SEL" . "\"INTERNAL\"") ("CLKOUT0_DT_DIR" . 1) ("CLKOUT0_DT_STEP" . 0) ("CLKOUT0_EN" . "\"TRUE\"") ("CLKOUT0_PE_COARSE" . 0) ("CLKOUT0_PE_FINE" . 0) ("CLKOUT1_DT_DIR" . 1) ("CLKOUT1_DT_STEP" . 0) ("CLKOUT1_EN" . "\"FALSE\"") ("CLKOUT1_PE_COARSE" . 0) ("CLKOUT1_PE_FINE" . 0) ("CLKOUT2_DT_DIR" . 1) ("CLKOUT2_DT_STEP" . 0) ("CLKOUT2_EN" . "\"FALSE\"") ("CLKOUT2_PE_COARSE" . 0) ("CLKOUT2_PE_FINE" . 0) ("CLKOUT3_DT_DIR" . 1) ("CLKOUT3_DT_STEP" . 0) ("CLKOUT3_EN" . "\"FALSE\"") ("CLKOUT3_PE_COARSE" . 0) ("CLKOUT3_PE_FINE" . 0) ("CLKOUT4_EN" . "\"FALSE\"") ("CLKOUT4_PE_COARSE" . 0) ("CLKOUT4_PE_FINE" . 0) ("CLKOUT5_EN" . "\"FALSE\"") ("CLKOUT5_PE_COARSE" . 0) ("CLKOUT5_PE_FINE" . 0) ("CLKOUT6_EN" . "\"FALSE\"") ("CLKOUT6_PE_COARSE" . 0) ("CLKOUT6_PE_FINE" . 0) ("DE0_EN" . "\"FALSE\"") ("DE1_EN" . "\"FALSE\"") ("DE2_EN" . "\"FALSE\"") ("DE3_EN" . "\"FALSE\"") ("DE4_EN" . "\"FALSE\"") ("DE5_EN" . "\"FALSE\"") ("DE6_EN" . "\"FALSE\"") ("DYN_DPA_EN" . "\"FALSE\"") ("DYN_DT0_SEL" . "\"FALSE\"") ("DYN_DT1_SEL" . "\"FALSE\"") ("DYN_DT2_SEL" . "\"FALSE\"") ("DYN_DT3_SEL" . "\"FALSE\"") ("DYN_FBDIV_SEL" . "\"FALSE\"") ("DYN_ICP_SEL" . "\"TRUE\"") ("DYN_IDIV_SEL" . "\"FALSE\"") ("DYN_LPF_SEL" . "\"TRUE\"") ("DYN_MDIV_SEL" . "\"FALSE\"") ("DYN_ODIV0_SEL" . "\"FALSE\"") ("DYN_ODIV1_SEL" . "\"FALSE\"") ("DYN_ODIV2_SEL" . "\"FALSE\"") ("DYN_ODIV3_SEL" . "\"FALSE\"") ("DYN_ODIV4_SEL" . "\"FALSE\"") ("DYN_ODIV5_SEL" . "\"FALSE\"") ("DYN_ODIV6_SEL" . "\"FALSE\"") ("DYN_PE0_SEL" . "\"FALSE\"") ("DYN_PE1_SEL" . "\"FALSE\"") ("DYN_PE2_SEL" . "\"FALSE\"") ("DYN_PE3_SEL" . "\"FALSE\"") ("DYN_PE4_SEL" . "\"FALSE\"") ("DYN_PE5_SEL" . "\"FALSE\"") ("DYN_PE6_SEL" . "\"FALSE\"") ("FBDIV_SEL" . 1) ("FCLKIN" . "\"50\"") ("ICP_SEL" . "6'bXXXXXX") ("IDIV_SEL" . 2) ("LPF_CAP" . 0) ("LPF_RES" . "3'bXXX") ("MDIV_FRAC_SEL" . 0) ("MDIV_SEL" . 28) ("ODIV0_FRAC_SEL" . 0) ("ODIV0_SEL" . 26) ("ODIV1_SEL" . 16) ("ODIV2_SEL" . 2) ("ODIV3_SEL" . 8) ("ODIV4_SEL" . 8) ("ODIV5_SEL" . 8) ("ODIV6_SEL" . 8) ("RESET_I_EN" . "\"FALSE\"") ("RESET_O_EN" . "\"FALSE\"") ("SSC_EN" . "\"FALSE\"")))
+    )
+    ("PLL_INIT"
+      ("LUT3" "O_LOCK_s1" (("F" . "O_LOCK_3") ("I0" . "state[0]") ("I1" . "state[1]") ("I2" . "state[2]")) (("INIT" . 127)))
+      ("DFFCE" "state_2_s0" (("Q" . "state[2]") ("D" . "n513_12") ("CLK" . "clk_50mhz_d") ("CLEAR" . "n20_6") ("CE" . "VCC")) (("INIT" . 0)))
+      ("DFFCE" "state_1_s0" (("Q" . "state[1]") ("D" . "n516_11") ("CLK" . "clk_50mhz_d") ("CLEAR" . "n20_6") ("CE" . "VCC")) (("INIT" . 0)))
+      ("DFFCE" "state_0_s0" (("Q" . "state[0]") ("D" . "n519_11") ("CLK" . "clk_50mhz_d") ("CLEAR" . "n20_6") ("CE" . "VCC")) (("INIT" . 0)))
+    )
+    ("stories260k_service"
+      ("fixed_uart_rx" "rx" (("core_clk" . "core_clk") ("uart_rx_d" . "uart_rx_d") ("service_rst_n" . "service_rst_n") ("rx_valid" . "rx_valid") ("n6_6" . "n6_6") ("rx_byte" . "rx_byte[7:0]")) ())
+      ("stories260k_core" "core" (("core_clk" . "core_clk") ("n1081_4" . "n1081_4") ("n174_3" . "n174_3") ("n175_3" . "n175_3") ("n176_3" . "n176_3") ("n177_3" . "n177_3") ("n178_3" . "n178_3") ("n179_3" . "n179_3") ("n241_6" . "n241_6") ("service_rst_n" . "service_rst_n") ("kind_0_9" . "kind_0_9") ("n6_6" . "n6_6") ("kind_0_8" . "kind_0_8") ("n1014_4" . "n1014_4") ("opcode" . "opcode[1:0]") ("cached" . "cached[6:0]") ("length" . "length[7:0]") ("low_byte" . "low_byte[7:0]") ("high_byte" . "high_byte[3:0]") ("tape_word" . "tape_word[8:0]") ("rx_index" . "rx_index[2:0]") ("busy_Z" . "busy_Z") ("n17360_3" . "n17360_3") ("n13658_14" . "n13658_14") ("tape_read_Z" . "tape_read_Z") ("done_Z" . "done_Z") ("n216_7" . "n216_7") ("n216_10" . "n216_10") ("winner" . "winner[8:0]") ("tape_addr" . "tape_addr[6:0]")) ())
+      ("fixed_uart_tx" "tx" (("core_clk" . "core_clk") ("n6_6" . "n6_6") ("respond" . "respond") ("sending" . "sending") ("n1075_5" . "n1075_5") ("tx_index" . "tx_index[2:0]") ("response_low" . "response_low[7:0]") ("response_crc" . "response_crc[7:0]") ("response_kind_0" . "response_kind[0]") ("response_kind_1" . "response_kind[1]") ("response_kind_3" . "response_kind[3]") ("response_kind_6" . "response_kind[6]") ("response_kind_7" . "response_kind[7]") ("response_high" . "response_high[0]") ("uart_tx_d" . "uart_tx_d") ("busy_q" . "busy_q")) ())
+    )
+    ("fixed_uart_rx"
+      ("DFFPE" "serial_sync_q_s0" (("Q" . "serial_sync_q") ("D" . "serial_meta_q") ("CLK" . "core_clk") ("PRESET" . "n6_6") ("CE" . "VCC")) (("INIT" . 1)))
+      ("DFFPE" "serial_meta_q_s0" (("Q" . "serial_meta_q") ("D" . "uart_rx_d") ("CLK" . "core_clk") ("PRESET" . "n6_6") ("CE" . "VCC")) (("INIT" . 1)))
+      ("INV" "n6_s2" (("O" . "n6_6") ("I" . "service_rst_n")) ())
+    )
+    ("fixed_uart_tx"
+      ("LUT2" "uart_tx_d_s" (("F" . "uart_tx_d") ("I0" . "shift_q[0]") ("I1" . "busy_q")) (("INIT" . 11)))
+      ("DFFPE" "shift_q_0_s1" (("Q" . "shift_q[0]") ("D" . "n106_6") ("CLK" . "core_clk") ("PRESET" . "n6_6") ("CE" . "bit_q_3_8")) (("INIT" . 1)))
+      ("DFFCE" "busy_q_s2" (("Q" . "busy_q") ("D" . "n119_10") ("CLK" . "core_clk") ("CLEAR" . "n6_6") ("CE" . "VCC")) (("INIT" . 0)))
+    )
+  ))

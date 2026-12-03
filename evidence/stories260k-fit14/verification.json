@@ -1,0 +1,69 @@
+{
+  "theorem": "ACL2::STORIES260K-INFERENCE-ONLY",
+  "acl2_version": "8.7",
+  "certification_finish_pacific": "2026-12-03T00:24:01-08:00",
+  "clean_checkout_readback": {
+    "acl2_wall_seconds": 767.177,
+    "bindings_sha256": "6f95d7c2492b97bce532a2892e5c4ffde4c12a2233445aa7f15bb2bad73479a0",
+    "commit": "0a97cdcce0937fd9a1ef78986c8ea72ea3d030f5",
+    "events": [
+      "acl2::stories260k-inference-only"
+    ],
+    "finish_pacific": "2026-12-03T00:38:34.475073-08:00",
+    "readback_sha256": "b001a5a71e163ffd26d5d1037ee0a6a363d843eec44c808d32e1030f2693d6d6",
+    "stage": "exact",
+    "start_pacific": "2026-12-03T00:25:08.090762-08:00",
+    "status": "exact-top-strictly-reloaded"
+  },
+  "readback_guards": {
+    "exact_comparison_includes_rule_classes": true,
+    "new_axioms_allowed": false,
+    "skipped_proofs_allowed": false,
+    "system_books_only_trust_tags": true,
+    "uncertified_books_allowed": false
+  },
+  "distinct_certificates": 1127,
+  "hardware_certification_log_sha256": "b943199c3cda8b91b15f4bd7125eb6d9aaf402bde5ab23f814defce722121082",
+  "top_certificate_sha256": "761be078e5cdc23950768d598068167b90c03d7c969f5ca1b3d4ad5a847a55a0",
+  "authenticated_inputs_sha256": {
+    "fit14_bitstream": "b9d08e2d1cb634e4aed62406c050312d8843f37be4616bfb07011d24625c8670",
+    "fit14_netlist": "9a050a27a9b5a2a7143dd63e5d1779ee7f149541057d326c87613c166f90f6da",
+    "fit14_manifest": "c5a4317ded621a0ae2890e5cd618576f2315d12587a979a78b2c0f083f5e4f00",
+    "trained_checkpoint": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+    "gowin_primitive_library": "7109c2568188627465d218bc099cf72f12e90807c21d4d862d2335b499043544",
+    "corrected_sv_frontend": "99f4a19521edf7aa657744c3865bec70f05ffd4135696b7c04f0dc3a6c46486c"
+  },
+  "fresh_machine_expansion": {
+    "acl2_wall_seconds": 56.616,
+    "finish_pacific": "2026-12-03T00:44:10.757057-08:00",
+    "log_sha256": "0b19ee4c74e4e1c2e70690d8e39e2095e093925396ae819fe348a04962cb24b3",
+    "native_machine_cert_sha256": "6673a5d46a7580cf04a203f5492da350def0fb0e21b2e0d91019c93bcf77788b",
+    "native_machine_source_sha256": "2cd2689ead6166b70328ec6cf233a049fcc82dcd644502d188bbed9fd1460789",
+    "netlist_sha256": "eef8dda4ea616b24ecb34e551bd804b78eee599c338b654432f0c53440709397",
+    "primitives_sha256": "6c2a4238056c4d5472e24265d8da8dee364841a4807944c8abeb3b05a071dd40",
+    "replay_commit": "0a97cdcce0937fd9a1ef78986c8ea72ea3d030f5",
+    "start_pacific": "2026-12-03T00:43:14.140639-08:00",
+    "verdict": ":FIT14-AUTHENTICATED-MACHINE-EXPANSION-MATCHES"
+  },
+  "board_trial": {
+    "image_sha256": "b9d08e2d1cb634e4aed62406c050312d8843f37be4616bfb07011d24625c8670",
+    "start_utc": "2026-12-02T02:17:06.234419+00:00",
+    "finish_utc": "2026-12-02T02:19:16.907231+00:00",
+    "benchmark": {
+      "BOS_seconds": 0.118976292,
+      "BOS_cached_tokens_per_second": 8.406251729411162,
+      "case-03.txt": {
+        "prefill_seconds": 7.24161725,
+        "cached_seconds": [
+          0.152915084,
+          0.152858208,
+          0.153010083
+        ]
+      },
+      "case-05.txt": {
+        "prefill_seconds": 16.319059917,
+        "cached_seconds": []
+      }
+    }
+  }
+}

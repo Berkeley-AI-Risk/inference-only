@@ -1,0 +1,34 @@
+{
+  "theorem": "ACL2::STORIES260K-INFERENCE-ONLY-FROM-CONFIGURED-POWERUP",
+  "acl2_version": "8.7",
+  "baseline_theorem": "ACL2::STORIES260K-INFERENCE-ONLY",
+  "certified_utc": "2026-12-03T16:40:37.460878+00:00",
+  "strict_readback_finished_utc": "2026-12-03T16:42:25.252691+00:00",
+  "startup_source_sha256": "63647fe1ddb2fbd6fd160bf33d9b1e885d9d6efd2b3c592e05d9b86e045a9c7e",
+  "top_certificate_sha256": "791f9a1995fcf3dcca94a3732020d4e38a18a4c494104711a8ab4544ba1e1aa7",
+  "strict_readback_sha256": "67fabb59d8596b58e2f9c8cfe961a508270da689d22c8fc63a933f35181e7508",
+  "strict_readback_excerpt_lines": [
+    4349,
+    4363
+  ],
+  "strict_readback_verdict": ":FIT14-POWERUP-EXACT-TOP-MATCHES",
+  "strict_readback_checks": [
+    "new event absent before include",
+    "exact untranslated theorem",
+    "empty rule classes",
+    "original exact theorem",
+    "no skipped proofs or redefinition",
+    "uncertified books and new axioms disallowed",
+    "all reported trust tags from system books"
+  ],
+  "startup_binding": {
+    "netlist_sha256": "9a050a27a9b5a2a7143dd63e5d1779ee7f149541057d326c87613c166f90f6da",
+    "primitive_library_sha256": "7109c2568188627465d218bc099cf72f12e90807c21d4d862d2335b499043544",
+    "startup_table_sha256": "30108fd8fd05c24036102444629f2732c83a9cd35ba783949387aab3a5fdb7cd",
+    "yosys_checked_cells": 36,
+    "yosys_checked_connections": 220,
+    "yosys_checked_parameters": 110,
+    "changed_fields_rejected": 366,
+    "vendor_simulation_clock_cycles": 256
+  }
+}
