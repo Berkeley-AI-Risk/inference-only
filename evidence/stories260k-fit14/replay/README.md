@@ -151,8 +151,11 @@ certificates. Those checks establish that the individual proofs replay in
 their recorded environments. An end-to-end build exercises a different
 condition, because every downstream book must use newly built dependencies.
 
-The isolated rebuild has re-certified the fitted circuit translator and
-reproduced its 10,436 equations with the historical proof directories
-blocked. A fresh process loaded that new certificate and passed the
-project trust-tag and load-annotation checks. Full isolated certification
-and readback of both top theorems are still being tested.
+On December 4, 2026, a clean run on the proof host finished with exit status 0. It started with the corrected ACL2 8.7 system books, zero project certificates and the historical proof directories blocked. It certified all 1,190 project book instances from the published inputs and reproduced the circuit translation with 10,436 compiled equations. Each top-level theorem then loaded in a separate fresh ACL2 process. Both matched the expected statement, rule classes, trust annotations and project load set. Each process loaded 1,154 system books. [Runner outcome](clean-rebuild/isolated-outcome.json) · [Readback results](clean-rebuild/readback.json)
+
+| Theorem | Project instances loaded | SHA-256 of the certificate built in this run |
+| --- | ---: | --- |
+| `stories260k-inference-only` | 1,186 | `c16df0f7edfd4409d1dd1d8d4b1f8d2c651771a5a7b3a2a317c74d4ab650bc21` |
+| `stories260k-inference-only-from-configured-powerup` | 1,190 | `445faa8e5b189da8b728fe7f1058950a1686da758ed2511e46c645af90ebea4c` |
+
+The [certification journal](clean-rebuild/certified.jsonl) records a certificate digest for every project instance in that run. The published rebuild command generates fresh certificates locally and compares the resulting top-level load sets with the [accepted inventory](loaded-books.json).
