@@ -44,7 +44,7 @@ them to a new directory.
 
 | Input to supply | Where it comes from |
 | --- | --- |
-| Gowin primitive library | `IDE/simlib/gw5a/prim_sim.v` from [Gowin EDA Standard](https://www.gowinsemi.com/en/support/download_eda/) 1.9.12.04. |
+| Gowin primitive library | `IDE/simlib/gw5a/prim_sim.v` from [Gowin’s versioned EDA downloads](https://www.gowinsemi.com/en/document/main/database/14/?order=ASC&page=1&support_search=&type=version). Choose the Standard EDA 1.9.12.04 software package. The required file SHA-256 is `7109c2568188627465d218bc099cf72f12e90807c21d4d862d2335b499043544`. |
 | Three PLL/IP sources | [Pinned Sipeed Tang Mega examples](https://github.com/sipeed/TangMega-138K-example/tree/06e7d8b118d345915ab6f257b7c22226f81575cd). The helper applies six fit14 settings and checks the resulting hashes. Alternatively pass the original fitted IP directory with `--pll-dir`. |
 
 ```sh
@@ -59,6 +59,42 @@ regenerating just the fitted service netlist and its primitives. The
 bitstream used for the board test is identified by hash and remains
 unpublished. Repeating the physical board trial requires that image. Proof verification uses the netlist and the prepared HDL.
 [Recorded identities](../verification.json) · [License notices](NOTICES.md)
+
+## Check the generated ROM and startup tables
+
+The theorem evaluates an integer model whose ROM contents appear in
+`sources/rom-inputs.lisp`. To verify where those integers came from,
+download the [pinned upstream checkpoint](https://huggingface.co/karpathy/tinyllamas/resolve/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K/stories260K.bin).
+The checker authenticates the checkpoint, applies the specified rounding
+and scales, reads the initializers from the included fit14 netlist, and
+recreates the ACL2 book byte for byte. This covers the 260,032 trained
+weights, 1,024 rotary values, 4,097 exponential table entries and all 169
+fitted ROM instances. The Python conversion is independently executable.
+The ACL2 [ROM theorem](../sources/native-rom.lisp) compares the logical
+and mapped words inside the proof.
+
+```sh
+python3 -I -B replay/bindings/check-model-rom.py --checkpoint "$CHECKPOINT"
+```
+
+The startup theorem uses a table of 36 selected cells from eight modules.
+Regenerate it from the netlist and compare it with the theorem input.
+An independent Yosys check compares all 220 connections and 110 parameters
+and rejects 366 deliberately altered cell types, connections and parameters.
+
+```sh
+python3 -I -B replay/bindings/extract_powerup.py \
+  netlist/stories260k.vg "$GOWIN_PRIMITIVES" "$WORK/powerup-netlist.lisp"
+cmp "$WORK/powerup-netlist.lisp" sources/powerup-netlist.lisp
+python3 -I -B replay/bindings/check_powerup_binding.py \
+  netlist/stories260k.vg sources/powerup-netlist.lisp
+```
+
+To test the same startup boundary with the Gowin primitive models and
+Icarus Verilog, run `python3 -I -B replay/bindings/check_vendor_startup.py
+netlist/stories260k.vg "$GOWIN_PRIMITIVES"` from the evidence directory.
+The unmodified startup slice passes 256 rising/falling edges. Deliberate
+mutations produce simulator failures that the checker requires and records.
 
 ## Rebuild the certificates
 
