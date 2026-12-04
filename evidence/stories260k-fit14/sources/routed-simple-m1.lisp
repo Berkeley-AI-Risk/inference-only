@@ -1,0 +1,51 @@
+(in-package "SV")
+(include-book "routed-simple-transfer" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(defun s14-simple-four-words (values)
+ (list (nth 0 values) (nth 1 values) (nth 2 values) (nth 3 values)))
+(defun s14-simple-physical-words (pc payload)
+ (s14-simple-four-words (s14-fast-role-values (cadr (nth pc *s14-native-observer-roles*)) payload)))
+(defun s14-simple-m1-transaction-reads (decoded ram rom tape)
+ (let* ((op (caar decoded)) (args (acl2::tp-args (cddar decoded) (cadr decoded) ram rom tape))
+        (a (cadar args)) (b (cadadr args)) (c (cadr (nth 2 args))) (d (cadr (nth 3 args))))
+   (case op
+     (:embed (list a b (acl2::tp-read (list :rom :emb 0 a b) ram rom tape) nil))
+     (:lut (list a (acl2::tp-read (list :rom :exp 0 0 (max 0 (min 4096 a))) ram rom tape) nil nil))
+     (otherwise (list a b c d)))))
+(defun s14-simple-compute-with-words (op words)
+ (s14-fast-result op (nth 0 words) (nth 1 words) (nth 2 words) (nth 3 words)))
+(local (defthmd s14-raw-fast-word-equals-transaction-function-on-m1-reads
+ (implies (not (member-eq (caar decoded) '(:mul :mac :msub :div :isqrt)))
+  (equal (s14-simple-compute-with-words (caar decoded) (s14-simple-m1-transaction-reads decoded ram rom tape))
+         (loghead 64 (nth 3 (acl2::tp-transaction decoded ram rom tape)))))
+ :hints (("Goal" :in-theory (e/d (s14-simple-compute-with-words s14-fast-result s14-simple-m1-transaction-reads
+              acl2::tp-transaction acl2::tp-value)
+        (acl2::tp-args acl2::tp-address acl2::tp-read acl2::tp-root-iter loghead)) :do-not-induct t))))
+(local (defthmd s14-raw-simple-physical-words-are-the-registered-program-arguments
+  (equal (s14-simple-compute-with-words (car (nth pc *s14-pc-insns*)) (s14-simple-physical-words pc payload))
+         (s14-simple-reference-word pc payload))
+  :hints (("Goal" :in-theory (e/d (s14-simple-reference-word s14-simple-compute-with-words s14-simple-physical-words s14-simple-four-words)
+                (s14-fast-result s14-fast-role-values nth))))))
+(defun s14-simple-pc-is-supported (pc)
+ (implies (s14-simple-pc-p pc) (not (member-eq (car (nth pc *s14-pc-insns*)) '(:mul :mac :msub :div :isqrt)))))
+(defun s14-simple-supported-prefix (n)
+ (if (zp n) t (and (s14-simple-pc-is-supported (1- n)) (s14-simple-supported-prefix (1- n)))))
+(local (defthmd s14-simple-supported-whole-program (s14-simple-supported-prefix 104)))
+(local (defthmd s14-simple-supported-site
+ (implies (and (natp n) (natp pc) (< pc n) (s14-simple-supported-prefix n)) (s14-simple-pc-is-supported pc))
+ :hints (("Goal" :induct (s14-simple-supported-prefix n) :in-theory (e/d (s14-simple-supported-prefix) (s14-simple-pc-is-supported)))
+         ("Subgoal *1/2" :cases ((equal pc (1- n)))))))
+(defthm s14-real-m1-fast-transaction-value-on-the-fitted-destination-data-bus
+ (implies (and (natp pc) (< pc 104) (s14-simple-pc-p pc)
+               (unsigned-byte-p acl2::*s14-fast-payload-width* payload) (s14-physical-issue-source-domain pc payload)
+               (equal (car (nth pc *s14-pc-insns*)) (caar decoded))
+               (equal (s14-simple-physical-words pc payload) (s14-simple-m1-transaction-reads decoded ram rom tape))
+               (integerp other-mac) (integerp other-quotient) (integerp other-root))
+  (equal (s14-routed-result-bus pc (nth 4 (s14-simple-physical-slot pc payload initial unrelated))
+                                other-mac other-quotient other-root)
+         (loghead 64 (nth 3 (acl2::tp-transaction decoded ram rom tape)))))
+ :hints (("Goal" :use (s14-all-50-native-fast-embed-and-lut-sites-drive-the-exact-destination-data-bus
+                s14-raw-fast-word-equals-transaction-function-on-m1-reads
+                s14-raw-simple-physical-words-are-the-registered-program-arguments
+                s14-simple-supported-whole-program (:instance s14-simple-supported-site (n 104)))
+    :in-theory (union-theories (theory 'minimal-theory) '(s14-simple-pc-is-supported (:e natp)))
+    :do-not-induct t)) :rule-classes nil)

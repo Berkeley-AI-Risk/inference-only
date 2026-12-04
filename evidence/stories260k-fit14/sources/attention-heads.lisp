@@ -1,0 +1,122 @@
+(in-package "ACL2")
+(include-book "attention-value" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(defthm s14-model-pairs-survive-each-head
+ (equal (s14-attention-model-pairs cnt at hh k ell (s14-prob-phase n j h ram rom tape) rom tape)
+        (s14-attention-model-pairs cnt at hh k ell ram rom tape))
+ :hints (("Goal" :induct (s14-prob-phase n j h ram rom tape)
+          :in-theory (e/d (s14-prob-phase) (s14-probability-three-writes s14-attention-model-pairs)))))
+(defthmd s14-other-heads-retain-their-stored-pairs
+ (implies (and (natp j) (natp n) (natp at) (not (equal h hh)))
+  (equal (s14-attention-pairs cnt at hh k ell (s14-prob-phase n j h ram rom tape) rom tape)
+         (s14-attention-pairs cnt at hh k ell ram rom tape)))
+ :hints (("Goal" :induct (s14-attention-pairs cnt at hh k ell ram rom tape)
+          :in-theory (e/d (s14-attention-pairs) (s14-prob-phase tp-read floor)))
+         ("Subgoal *1/2" :use ((:instance s14-reached-probability-phase-sum-and-stores
+                          (jj at) (coord (+ (* 8 (floor hh 2)) k))))
+          :do-not-induct t)))
+(defun s14-prob-heads (n h times ram rom tape)
+ (if (zp n) ram
+   (s14-prob-heads (1- n) (1+ h) times (s14-prob-phase times 0 h ram rom tape) rom tape)))
+(defthmd s14-probability-head-order-matches-the-read-write-block
+ (implies (and (natp n) (natp h) (natp pos))
+   (equal (s14-reference-span (* 3 (1+ pos) n) (s14-att-prob-cell-index h 0 pos)
+                                      (nth 5 (tp-attend ell pos)) ram rom tape)
+          (s14-prob-heads n h (1+ pos) ram rom tape)))
+ :hints (("Goal" :induct (s14-prob-heads n h (1+ pos) ram rom tape)
+     :in-theory (e/d (s14-prob-heads) (s14-prob-phase s14-reference-span tp-attend s14-att-prob-cell-index)))
+         ("Subgoal *1/2" :use ((:instance s14-one-head-score-lut-add-phase-is-a-real-m1-span
+                               (j 0) (n (1+ pos)))
+                   (:instance s14-reference-span-split
+                            (n (* 3 (1+ pos))) (m (* 3 (1+ pos) (1- n)))
+                            (i (s14-att-prob-cell-index h 0 pos)) (block (nth 5 (tp-attend ell pos)))))
+          :in-theory (e/d (s14-prob-heads s14-att-prob-cell-index) (s14-prob-phase s14-reference-span tp-attend))
+          :nonlinearp t :do-not-induct t)))
+(defthmd s14-probability-head-writes-are-disjoint
+ (implies (and (natp n) (natp h) (natp hh) (natp times))
+  (let* ((out (s14-prob-heads n h times ram rom tape))
+         (worked (and (<= h hh) (< hh (+ h n))))
+         (model (s14-attention-model-pairs times 0 hh k ell ram rom tape))
+         (base (tp-read (list :sum hh) ram rom tape)))
+   (and (equal (tp-read (list :sum hh) out rom tape) (if worked (s14-probability-scan model base) base))
+        (equal (s14-attention-pairs times 0 hh k ell out rom tape)
+               (if worked model (s14-attention-pairs times 0 hh k ell ram rom tape))))))
+ :hints (("Goal" :induct (s14-prob-heads n h times ram rom tape)
+    :in-theory (e/d (s14-prob-heads) (s14-prob-phase s14-attention-pairs s14-attention-model-pairs
+                                      tp-read s14-probability-scan)))
+         ("Subgoal *1/2" :cases ((equal hh h))
+           :use ((:instance s14-reached-probability-phase-sum-and-stores (n times) (j 0) (jj 0))
+                 (:instance s14-stored-pairs-on-a-probability-phase-subinterval
+                                (n times) (j 0) (at 0) (count times))
+                 (:instance s14-other-heads-retain-their-stored-pairs
+                              (n times) (j 0) (at 0) (cnt times)))
+           :do-not-induct t)))
+(defthm s14-attention-block-counts
+ (implies (natp pos)
+ (let ((bls (tp-attend ell pos)))
+   (and (equal (tp-count (nth 5 bls)) (* 24 (1+ pos))) (equal (tp-count (nth 6 bls)) 64)
+        (equal (tp-count (nth 7 bls)) (* 64 (1+ pos))) (equal (tp-count (nth 8 bls)) 64))))
+ :hints (("Goal" :in-theory (enable tp-count tp-product tp-block tp-attend))))
+(defthmd s14-full-real-lut-and-sum-block-shares-each-heads-stored-probabilities
+ (implies (and (natp h) (< h 8) (natp pos))
+  (let* ((times (1+ pos)) (block (nth 5 (tp-attend ell pos)))
+         (out (tp-run-block (tp-count block) block ram rom tape))
+         (stored (s14-attention-pairs times 0 h k ell out rom tape))
+         (model (s14-attention-model-pairs times 0 h k ell ram rom tape))
+         (base (tp-read (list :sum h) ram rom tape)))
+    (and (equal stored model)
+         (equal (tp-read (list :sum h) out rom tape) (s14-probability-scan stored base)))))
+ :hints (("Goal" :use ((:instance s14-probability-head-order-matches-the-read-write-block (h 0) (n 8))
+                (:instance s14-probability-head-writes-are-disjoint (n 8) (h 0) (hh h) (times (1+ pos))))
+        :in-theory (e/d (s14-reference-span-is-the-m1-block-suffix s14-att-prob-cell-index)
+                   (tp-run-block s14-reference-span tp-attend tp-count tp-read
+                    s14-prob-heads s14-attention-pairs s14-attention-model-pairs s14-probability-scan))
+        :do-not-induct t)))
+(defun s14-value-heads (n h times ell ram rom tape)
+ (if (zp n) ram
+   (s14-value-heads (1- n) (1+ h) times ell (s14-att-times times 0 h ell ram rom tape) rom tape)))
+(defthmd s14-value-head-order-matches-the-weighted-mac-block
+ (implies (and (natp n) (natp h) (natp pos) (natp ell))
+   (equal (s14-reference-span (* 8 (1+ pos) n) (s14-att-mac-index h 0 0 pos)
+                                      (nth 7 (tp-attend ell pos)) ram rom tape)
+          (s14-value-heads n h (1+ pos) ell ram rom tape)))
+ :hints (("Goal" :induct (s14-value-heads n h (1+ pos) ell ram rom tape)
+     :in-theory (e/d (s14-value-heads) (s14-att-times s14-reference-span tp-attend s14-att-mac-index)))
+         ("Subgoal *1/2" :use ((:instance s14-attention-time-loop-follows-the-real-mac-block-order
+                               (j 0) (n (1+ pos)))
+                   (:instance s14-reference-span-split
+                            (n (* 8 (1+ pos))) (m (* 8 (1+ pos) (1- n)))
+                            (i (s14-att-mac-index h 0 0 pos)) (block (nth 7 (tp-attend ell pos)))))
+          :in-theory (e/d (s14-value-heads s14-att-mac-index) (s14-att-times s14-reference-span tp-attend))
+          :nonlinearp t :do-not-induct t)))
+(defthmd s14-value-heads-compute-and-preserve-their-respective-coordinates
+ (implies (and (natp n) (natp h) (natp hh) (natp times) (natp k) (< k 8))
+  (let* ((out (s14-value-heads n h times ell ram rom tape))
+         (q (+ (* 8 hh) k)) (a (tp-read (list :att q) ram rom tape))
+         (p (s14-attention-pairs times 0 hh k ell ram rom tape)))
+   (and (equal (tp-read (list :att q) out rom tape)
+               (if (and (<= h hh) (< hh (+ h n))) (s14-dot-scan p a) a))
+        (equal (tp-read (list :sum hh) out rom tape) (tp-read (list :sum hh) ram rom tape))
+        (equal (s14-attention-pairs times 0 hh k ell out rom tape) p))))
+ :hints (("Goal" :induct (s14-value-heads n h times ell ram rom tape)
+          :in-theory (e/d (s14-value-heads) (s14-att-times tp-read s14-dot-scan s14-attention-pairs)))
+         ("Subgoal *1/2" :cases ((equal h hh))
+          :use ((:instance s14-many-attention-times-use-the-shared-stored-probabilities
+                     (n times) (j 0) (q (+ (* 8 hh) k)) (cnt times) (t0 0) (channel k) (layer ell)))
+          :do-not-induct t)))
+(defthm s14-complete-real-value-block-computes-all-weighted-dots
+ (implies (and (natp h) (< h 8) (natp k) (< k 8) (natp pos) (natp ell))
+  (let* ((times (1+ pos)) (block (nth 7 (tp-attend ell pos)))
+         (out (tp-run-block (tp-count block) block ram rom tape))
+         (q (+ (* 8 h) k)) (a (tp-read (list :att q) ram rom tape))
+         (pairs (s14-attention-pairs times 0 h k ell ram rom tape)))
+    (and (equal (tp-read (list :att q) out rom tape) (s14-dot-scan pairs a))
+         (equal (tp-read (list :sum h) out rom tape) (tp-read (list :sum h) ram rom tape))
+         (equal (s14-attention-pairs times 0 h k ell out rom tape) pairs))))
+ :hints (("Goal" :use ((:instance s14-value-head-order-matches-the-weighted-mac-block (h 0) (n 8))
+                 (:instance s14-value-heads-compute-and-preserve-their-respective-coordinates
+                               (n 8) (h 0) (hh h) (times (1+ pos))))
+        :in-theory (e/d (s14-reference-span-is-the-m1-block-suffix s14-att-mac-index)
+                   (tp-run-block s14-reference-span tp-attend tp-count tp-read
+                    s14-value-heads s14-attention-pairs s14-dot-scan))
+        :do-not-induct t)) :rule-classes nil)

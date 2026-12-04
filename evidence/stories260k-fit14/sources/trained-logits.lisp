@@ -1,0 +1,73 @@
+(in-package "ACL2")
+(include-book "trained-projection" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(include-book "rms-complete" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (in-theory (disable stories260k-fixed-rom (:e stories260k-fixed-rom))))
+(defthmd s14-rms-entire-output-span-is-a16
+ (implies (and (natp n) (natp j) (<= (+ n j) 64) (natp ell))
+   (s14-a16-source-span-p n j :n (tp-run-plan (tp-rms gain :x 64 ell pos) ram rom tape) rom tape))
+ :hints (("Goal" :induct (s14-project-terms n j gain :n ell 0 ram rom tape)
+      :in-theory (e/d (s14-a16-source-span-p) (tp-read tp-rms tp-run-plan signed-byte-p)))
+         ("Subgoal *1/2" :use ((:instance s14-real-rms-program-computes-64-a16-coordinates-with-positive-divisor
+                                        (q j))) :do-not-induct t)))
+(defthmd s14-tied-embedding-projection-transaction
+ (let ((head (nth 5 (tp-head pos)))
+       (proj (cadr (tp-project :emb :n :logit 512 64 1 0 pos))))
+  (equal (tp-transaction (tp-decode head i) ram rom tape)
+         (tp-transaction (tp-decode proj i) ram rom tape)))
+ :hints (("Goal" :in-theory (e/d (tp-head tp-rms tp-project tp-block tp-transaction tp-decode tp-address tp-args tp-indices tp-index)
+                        (tp-loop-env tp-read tp-value floor mod)) :do-not-induct t)))
+(defthmd s14-tied-embedding-span-is-the-real-projection
+ (let ((head (nth 5 (tp-head pos))) (proj (cadr (tp-project :emb :n :logit 512 64 1 0 pos))))
+  (equal (s14-reference-span n i head ram rom tape) (s14-reference-span n i proj ram rom tape)))
+ :hints (("Goal" :induct (s14-reference-span n i (nth 5 (tp-head pos)) ram rom tape)
+  :in-theory (e/d (s14-reference-span s14-tied-embedding-projection-transaction)
+               (tp-project tp-head tp-transaction tp-decode tp-write)))
+         ("Subgoal *1/2" :expand ((:free (block) (s14-reference-span n i block ram rom tape)))
+          :do-not-induct t)))
+(defthmd s14-head-stages-case-split
+ (let* ((head (tp-head pos)) (gain (tp-rms :final :x 64 0 pos))
+        (normalized (tp-run-plan gain ram rom tape))
+        (clear (nth 4 head)) (mac (nth 5 head)) (cleared (tp-run-block (tp-count clear) clear normalized rom tape)))
+  (and (equal (tp-run-plan (take 6 head) ram rom tape) (tp-run-block (tp-count mac) mac cleared rom tape))
+       (equal clear (car (tp-project :emb :n :logit 512 64 1 0 pos)))
+       (equal (tp-count mac) 32768)))
+ :hints (("Goal" :in-theory (e/d (tp-run-plan tp-rms tp-project tp-head tp-block tp-product tp-count)
+                (tp-run-block s14-reference-span-is-the-m1-block-suffix)) :do-not-induct t)))
+(defthmd s14-tied-head-first-six-blocks-are-rms-then-project
+ (let* ((gain (tp-rms :final :x 64 0 pos)) (normalized (tp-run-plan gain ram rom tape))
+        (project (tp-project :emb :n :logit 512 64 1 0 pos)))
+  (equal (tp-run-plan (take 6 (tp-head pos)) ram rom tape)
+         (tp-run-plan (take 2 project) normalized rom tape)))
+ :hints (("Goal" :use (s14-head-stages-case-split
+       (:instance s14-tied-embedding-span-is-the-real-projection (i 0) (n 32768)
+                 (ram (tp-run-block 512 (car (tp-project :emb :n :logit 512 64 1 0 pos))
+                          (tp-run-plan (tp-rms :final :x 64 0 pos) ram rom tape) rom tape))))
+   :expand ((take 2 (tp-project :emb :n :logit 512 64 1 0 pos))
+            (take 1 (cdr (tp-project :emb :n :logit 512 64 1 0 pos))))
+   :in-theory (e/d (tp-run-plan s14-reference-span-is-the-m1-block-suffix s14-project-clear-and-mac-counts)
+              (tp-head tp-rms tp-project tp-run-block tp-count s14-reference-span))
+   :do-not-induct t)))
+(defthm s14-all-512-real-trained-logits-fit-their-banks-from-arbitrary-ram
+ (implies (and (natp token) (< token 512))
+  (let* ((rom (stories260k-fixed-rom)) (normalized (tp-run-plan (tp-rms :final :x 64 0 pos) ram rom tape))
+         (src (s14-project-terms 64 0 :emb :n 0 token normalized rom tape))
+         (computed (tp-run-plan (take 6 (tp-head pos)) ram rom tape))
+         (logit (tp-read (list :logit token) computed rom tape)))
+    (and (equal logit (s14-dot-scan src 0)) (s14-mag-at-most logit 1073741824)
+         (signed-byte-p 33 logit) (signed-byte-p 40 logit))))
+ :hints (("Goal" :use ((:instance s14-tied-head-first-six-blocks-are-rms-then-project (rom (stories260k-fixed-rom)))
+             (:instance s14-real-clear-and-mac-blocks-equal-zero-seeded-dot
+               (w :emb) (src :n) (dst :logit) (rows 512) (cols 64) (div 1) (ell 0) (q token) (rom (stories260k-fixed-rom))
+               (ram (tp-run-plan (tp-rms :final :x 64 0 pos) ram (stories260k-fixed-rom) tape)))
+          (:instance s14-rms-entire-output-span-is-a16 (n 64) (j 0) (gain :final) (ell 0) (rom (stories260k-fixed-rom)))
+          (:instance s14-fixed-w10-row-needs-only-the-activation-bound
+               (n 64) (j 0) (w :emb) (src :n) (ell 0) (r token)
+               (ram (tp-run-plan (tp-rms :final :x 64 0 pos) ram (stories260k-fixed-rom) tape)))
+          (:instance s14-m1-w10-a16-projection-and-tied-logit-prefixes-fit
+               (pairs (s14-project-terms 64 0 :emb :n 0 token
+                       (tp-run-plan (tp-rms :final :x 64 0 pos) ram (stories260k-fixed-rom) tape) (stories260k-fixed-rom) tape))))
+  :in-theory (e/d (s14-project-terms-length) (tp-run-plan tp-run-block tp-project tp-rms tp-head tp-read
+                s14-project-terms s14-a16-source-span-p s14-dot-inputsp s14-dot-scan s14-mag-at-most signed-byte-p))
+  :do-not-induct t))
+ :rule-classes nil)

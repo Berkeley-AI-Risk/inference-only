@@ -1,0 +1,85 @@
+(in-package "SV")
+(include-book "native-effect-outside-issue" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (acl2::set-slow-alist-action nil))
+(defun s14-store-lane-row (i pre)
+ (let ((lane (nth i acl2::*s14-native-event-lanes*)))
+    (list (car lane) i (s14-lane-address lane t pre) (s14-lane-word lane t pre))))
+(defun s14-store-lane-event (i owner pre)
+ (let ((lane (nth i acl2::*s14-native-event-lanes*)))
+    (list :write owner (s14-lane-address lane t pre) (s14-lane-word lane t pre))))
+(defun s14-effect-single-write-catalog (i)
+ (let* ((mask (ash 1 (1+ (* 2 (nfix i))))) (lane (nth i acl2::*s14-native-event-lanes*)))
+  (and (natp mask) (not (eq :tape (car lane)))
+       (not (s14-effect-selected-port-locations acl2::*s14-native-event-lanes* 0 mask nil))
+       (equal (s14-effect-selected-port-locations acl2::*s14-native-event-lanes* 0 mask t)
+              (list (list i lane))))))
+(defun s14-effect-all-single-writes (indices)
+ (if (endp indices) t
+    (and (s14-effect-single-write-catalog (car indices)) (s14-effect-all-single-writes (cdr indices)))))
+(assert-event (s14-effect-all-single-writes (s14-native-enable-site-range 27)))
+(local (defthmd s14-store-check-catalog-member
+ (implies (and (s14-effect-all-single-writes items) (member-equal i items)) (s14-effect-single-write-catalog i))
+ :hints (("Goal" :induct (len items) :in-theory (union-theories '(s14-effect-all-single-writes (:induction len) member-equal endp)
+                  (theory 'minimal-theory))))))
+(local (defthmd s14-store-read-actual-ports
+ (equal (s14-captured-reads-at-mask lanes idx mask pre post)
+        (s14-effect-sample-port-locations (s14-effect-selected-port-locations lanes idx mask nil) nil pre post))
+ :hints (("Goal" :induct (s14-captured-reads-at-mask lanes idx mask pre post)
+     :in-theory (union-theories '(s14-captured-reads-at-mask s14-effect-selected-port-locations
+        s14-effect-sample-port-locations endp car-cons cdr-cons (:e s14-effect-sample-port-locations))
+       (theory 'minimal-theory))))))
+(local (defthmd s14-store-write-actual-ports
+ (equal (s14-effect-written-rows-at-mask lanes idx mask pre)
+        (s14-effect-sample-port-locations (s14-effect-selected-port-locations lanes idx mask t) t pre post))
+ :hints (("Goal" :induct (s14-effect-written-rows-at-mask lanes idx mask pre)
+     :in-theory (union-theories '(s14-effect-written-rows-at-mask s14-effect-selected-port-locations
+        s14-effect-sample-port-locations endp car-cons cdr-cons (:e s14-effect-sample-port-locations))
+       (theory 'minimal-theory))))))
+(local (defthmd s14-store-sampled-width-is-natural
+ (implies (equal mask (ash 1 (1+ (* 2 (nfix i))))) (natp mask))
+ :hints (("Goal" :in-theory (enable natp)))))
+(defthmd s14-store-one-hot-native-port-samples-its-real-word-and-address
+ (implies (and (member-equal i (s14-native-enable-site-range 27))
+            (equal (s14-sampled-storage-strobes acl2::*s14-native-event-lanes* pre) (ash 1 (1+ (* 2 (nfix i))))))
+   (and (equal (s14-active-physical-rows acl2::*s14-native-event-lanes* 0 nil pre post) nil)
+        (equal (s14-active-physical-rows acl2::*s14-native-event-lanes* 0 t pre post) (list (s14-store-lane-row i pre)))
+        (not (eq (car (nth i acl2::*s14-native-event-lanes*)) :tape))))
+ :hints (("Goal"
+      :use ((:instance s14-store-sampled-width-is-natural (mask (s14-sampled-storage-strobes acl2::*s14-native-event-lanes* pre)))
+            (:instance s14-store-check-catalog-member (items (s14-native-enable-site-range 27)))
+            (:instance s14-captured-read-rows-are-exactly-the-sampled-port-read-events (lanes acl2::*s14-native-event-lanes*) (idx 0))
+            (:instance s14-effect-actual-write-rows-come-from-all-physical-storage-strobes (lanes acl2::*s14-native-event-lanes*) (idx 0))
+            (:instance s14-store-read-actual-ports (lanes acl2::*s14-native-event-lanes*) (idx 0) (mask (ash 1 (1+ (* 2 (nfix i))))))
+            (:instance s14-store-write-actual-ports (lanes acl2::*s14-native-event-lanes*) (idx 0) (mask (ash 1 (1+ (* 2 (nfix i)))))))
+      :in-theory (union-theories '(s14-effect-single-write-catalog (:e s14-effect-all-single-writes) (:e s14-native-enable-site-range)
+               s14-effect-sample-port-locations s14-store-lane-row endp (:e endp) car-cons cdr-cons) (theory 'minimal-theory))
+       :do-not '(preprocess) :do-not-induct t)))
+(local (defthmd s14-store-single-native-row
+ (implies (not (eq :tape (car (nth i acl2::*s14-native-event-lanes*))))
+   (let ((rows (list (s14-store-lane-row i pre))))
+     (and (equal (s14-only-bank :tape rows) nil)
+          (equal (s14-lane-events :write owner (s14-except-bank :tape rows)) (list (s14-store-lane-event i owner pre))))))
+ :hints (("Goal" :in-theory (union-theories '(s14-store-lane-row s14-store-lane-event s14-only-bank s14-except-bank s14-lane-events
+                  endp nth (:e endp) (:e zp) (:e binary-+) car-cons cdr-cons) (theory 'minimal-theory)) :do-not-induct t))))
+(local (defthmd s14-store-native-authenticates-sole-write
+ (equal (s14-authenticate-native-issues (list (s14-store-lane-event i owner pre)) nil pre post)
+        (list (s14-store-lane-event i owner pre)))
+ :hints (("Goal" :in-theory (union-theories '(s14-store-lane-event s14-authenticate-native-issues endp (:e endp) car-cons cdr-cons)
+             (theory 'minimal-theory)) :do-not-induct t))))
+(defthmd s14-store-all-27-physical-word-lanes-emit-exactly-one-write-and-hold-the-fetch-history
+ (let ((record (s14-physical-record pre post edge ghost)))
+  (implies (and (member-equal i (s14-native-enable-site-range 27))
+       (equal (s14-sampled-storage-strobes acl2::*s14-native-event-lanes* pre) (ash 1 (1+ (* 2 (nfix i)))))
+       (equal (s14-control-sample :rst pre) 1) (equal (s14-control-sample :permit pre) 1)
+       (equal (s14-control-sample :busy pre) 1) (equal (s14-control-sample :done pre) 0)
+       (not (equal (s14-control-sample :age pre) 0)) (s14-effect-physical-issue-off pre post))
+    (and (equal (cadar record) (list (s14-store-lane-event i (car ghost) pre)))
+         (equal (cadr record) (list (car ghost) (append (cadr ghost) nil))))))
+ :hints (("Goal" :use (s14-store-one-hot-native-port-samples-its-real-word-and-address
+                (:instance s14-store-single-native-row (owner (car ghost)))
+                (:instance s14-store-native-authenticates-sole-write (owner (car ghost)))
+                s14-effect-no-active-issue-port-suppresses-exactly-the-engine-events)
+      :in-theory (union-theories '(s14-physical-record s14-observe-verified-board-edge s14-observe-board-edge
+       s14-ordering-empty-physical-fetch-set s14-lane-events s14-probe-issue-events s14-address-history endp
+       binary-append mv-nth (:e mv-nth) (:e zp) (:e binary-+) (:e endp) car-cons cdr-cons)
+       (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))

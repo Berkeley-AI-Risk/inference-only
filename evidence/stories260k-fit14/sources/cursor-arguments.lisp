@@ -1,0 +1,85 @@
+(in-package "ACL2")
+(include-book "cursor-transition" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic-3/top" :dir :system))
+(defun m5d-stored-extents-p (d)
+ (and (implies (consp d) (posp (car d))) (implies (consp (cdr d)) (posp (cadr d)))
+      (implies (consp (cddr d)) (posp (caddr d)))))
+(defun m5d-m1-block-fields-p (pc ell pos)
+ (let* ((b (m5d-source-block pc ell pos)) (dims (car b)))
+  (and (true-listp dims) (m5d-stored-extents-p dims) (<= (len dims) 3)
+       (equal (nth 3 b) pos)
+       (equal (nth 2 b) (if (or (< pc 2) (<= 90 pc)) 0 ell)))))
+(defun m5d-fields-pcs (n ell pos) (or (zp n) (and (m5d-m1-block-fields-p (1- n) ell pos) (m5d-fields-pcs (1- n) ell pos))))
+(defun m5d-fields-layers (n pos) (or (zp n) (and (m5d-fields-pcs 104 (1- n) pos) (m5d-fields-layers (1- n) pos))))
+(defun m5d-fields-positions (n) (or (zp n) (and (m5d-fields-layers 5 (1- n)) (m5d-fields-positions (1- n)))))
+(assert-event (m5d-fields-positions 128))
+(local (in-theory (disable m5d-fields-layers m5d-fields-pcs m5d-m1-block-fields-p m5d-source-block m5d-remaining-plan m5d-flat-index m5d-pc-index m5d-within-block m5d-body-width m5d-layout m5d-live-coordinate-p m5d-hardware-coordinate-p m5d-live-law m5d-digits-p m5d-digit-p tp-product tp-decode tp-loop-env)))
+(local (defthm m5d-fields-at-position
+ (implies (and (natp n) (natp pos) (< pos n) (m5d-fields-positions n)) (m5d-fields-layers 5 pos))
+ :hints (("Goal" :induct (m5d-fields-positions n)))))
+(local (defthm m5d-fields-at-layer
+ (implies (and (natp n) (natp ell) (< ell n) (m5d-fields-layers n pos)) (m5d-fields-pcs 104 ell pos))
+ :hints (("Goal" :induct (m5d-fields-layers n pos) :in-theory (enable m5d-fields-layers)))))
+(local (defthm m5d-fields-at-pc
+ (implies (and (natp n) (natp pc) (< pc n) (m5d-fields-pcs n ell pos)) (m5d-m1-block-fields-p pc ell pos))
+ :hints (("Goal" :induct (m5d-fields-pcs n ell pos) :in-theory (enable m5d-fields-pcs)))))
+(defthm m5d-live-pc-has-literal-ell-and-pos
+ (implies (m5d-hardware-coordinate-p pc ell pos limit)
+  (let* ((b (m5d-source-block pc ell pos)) (dims (car b)))
+    (and (true-listp dims) (m5d-stored-extents-p dims) (<= (len dims) 3) (equal (nth 2 b) ell) (equal (nth 3 b) pos))))
+ :hints (("Goal" :use ((:instance m5d-fields-at-position (n 128)) (:instance m5d-fields-at-layer (n 5)) (:instance m5d-fields-at-pc (n 104)))
+     :in-theory (e/d (m5d-hardware-coordinate-p m5d-m1-block-fields-p (:e m5d-fields-positions))
+                      (m5d-fields-positions m5d-fields-at-position m5d-fields-at-layer m5d-fields-at-pc)))) :rule-classes nil)
+(defun m5d-loop-bindings (d i j k)
+ (cond ((atom d) nil) ((atom (cdr d)) (list (cons 'i i)))
+       ((atom (cddr d)) (list (cons 'i i) (cons 'j j)))
+       (t (list (cons 'i i) (cons 'j j) (cons 'k k)))))
+(local (defthm m5d-at-most-three-dimensions
+ (implies (and (true-listp d) (<= (len d) 3)) (equal (cdddr d) nil))
+ :hints (("Goal" :expand ((len d) (len (cdr d)) (len (cddr d)) (len (cdddr d))) :do-not-induct t))))
+(local (defthm m5d-loop-at-three-digits
+ (implies (and (m5d-digit-p i ni) (m5d-digit-p j nj) (m5d-digit-p k nk))
+  (equal (tp-loop-env (list ni nj nk) '(i j k) (+ k (* nk (+ j (* nj i)))))
+         (list (cons 'i i) (cons 'j j) (cons 'k k))))
+ :hints (("Goal" :use ((:instance m5d-radix-split (a j) (b k) (nb nk))
+                       (:instance m5d-pair-of-digits (a j) (na nj) (b k) (nb nk))
+                       (:instance m5d-radix-split (a i) (b (+ k (* nk j))) (nb (* nj nk))))
+      :in-theory (enable tp-loop-env tp-product m5d-digit-p) :nonlinearp t)) :rule-classes nil))
+(local (defthm m5d-loop-at-two-digits
+ (implies (and (m5d-digit-p i ni) (m5d-digit-p j nj))
+  (equal (tp-loop-env (list ni nj) '(i j k) (+ j (* nj i))) (list (cons 'i i) (cons 'j j))))
+ :hints (("Goal" :use ((:instance m5d-radix-split (a i) (b j) (nb nj))) :in-theory (enable tp-loop-env tp-product m5d-digit-p) :nonlinearp t)) :rule-classes nil))
+(local (defthm m5d-loop-at-one-digit
+ (implies (m5d-digit-p i ni) (equal (tp-loop-env (list ni) '(i j k) i) (list (cons 'i i))))
+ :hints (("Goal" :in-theory (enable tp-loop-env tp-product m5d-digit-p))) :rule-classes nil))
+(local (defthm m5d-shorten-dimension-list
+ (implies (and (true-listp d) (<= (len d) 3))
+   (equal d (cond ((atom d) nil) ((atom (cdr d)) (list (car d)))
+      ((atom (cddr d)) (list (car d) (cadr d))) (t (list (car d) (cadr d) (caddr d))))))
+ :hints (("Goal" :use (m5d-at-most-three-dimensions) :do-not-induct t)) :rule-classes nil))
+(local (defthm m5d-model-loops-decode
+ (let* ((ni (or (car d) 1)) (nj (or (cadr d) 1)) (nk (or (caddr d) 1)))
+  (implies (and (true-listp d) (m5d-stored-extents-p d) (<= (len d) 3) (m5d-digit-p i ni) (m5d-digit-p j nj) (m5d-digit-p k nk))
+    (equal (tp-loop-env d '(i j k) (+ k (* nk (+ j (* nj i))))) (m5d-loop-bindings d i j k))))
+ :hints (("Goal" :cases ((atom d) (atom (cdr d)) (atom (cddr d)))
+         :use (m5d-shorten-dimension-list
+               (:instance m5d-loop-at-three-digits (ni (car d)) (nj (cadr d)) (nk (caddr d)))
+               (:instance m5d-loop-at-two-digits (ni (car d)) (nj (cadr d)))
+               (:instance m5d-loop-at-one-digit (ni (car d))))
+         :in-theory (e/d (m5d-stored-extents-p m5d-digit-p (:e tp-loop-env)) (tp-loop-env tp-product m5d-at-most-three-dimensions))
+         :do-not-induct t)) :rule-classes nil))
+(defthm m5d-literal-m1-decode-uses-the-physical-indices-layer-and-position
+ (implies (m5d-live-coordinate-p pc age i j k ell pos limit)
+   (let* ((b (m5d-source-block pc ell pos)) (n (m5d-pc-index pc ell pos i j k)))
+    (equal (tp-decode b n)
+           (list (nth (m5d-within-block pc) (cadr b))
+              (list* (cons 'ell ell) (cons 'pos pos) (m5d-loop-bindings (car b) i j k))))))
+ :hints (("Goal" :use (m5d-live-pc-has-literal-ell-and-pos m5d-source-current-block-and-extents
+    (:instance m5d-radix-split (a (+ k (* (m5d-pc-dim pc ell pos 2) (+ j (* (m5d-pc-dim pc ell pos 1) i)))))
+      (b (m5d-within-block pc)) (nb (m5d-body-width pc)))
+    (:instance m5d-model-loops-decode (d (car (m5d-source-block pc ell pos)))))
+    :in-theory (enable m5d-live-coordinate-p m5d-pc-index m5d-flat-index m5d-pc-dim tp-decode m5d-digit-p)
+    :nonlinearp t :do-not-induct t)) :rule-classes nil)
+
+
+

@@ -1,0 +1,178 @@
+(in-package "SV")
+(include-book "routed-kv-cold-word" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "kv-clock-source" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(include-book "cursor-frontier" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+(defun m5d-rkv-m1-word (v e p x ram)
+ (loghead 16 (acl2::tp-read (list (if v :vc :kc) e p x) ram nil nil)))
+(defun m5d-rkv-store-event (pc age) (and (equal age 7) (or (equal pc 38) (equal pc 39))))
+(defun m5d-rkv-store-ordinal (v e p x) (+ (* 320 p) (* 64 e) (* 2 x) (if v 1 0)))
+(defun m5d-rkv-store-matches (v e p x pc age i ell pos)
+ (and (m5d-rkv-store-clock v pc age) (equal e ell) (equal p pos) (equal x i)))
+(local (in-theory (disable acl2::m5d-retiring-source-p acl2::m5d-cursor-transaction acl2::m5d-pc-slot acl2::m5d-pc-dim
+    acl2::m5d-live-coordinate-p acl2::m5d-hardware-coordinate-p acl2::m5d-kv-source-row acl2::m5d-ram-after-cursor-clock
+    acl2::tp-read acl2::tp-write acl2::tp-get acl2::m5d-source-kv-copy acl2::m5d-ordinal-at-clock)))
+(local (defthmd m5d-rkv-source-stores
+ (implies (and (acl2::m5d-live-coordinate-p pc age i j k ell pos limit) (or (equal pc 38) (equal pc 39)))
+  (and (m5d-rkv-index-p ell pos i)
+       (equal (acl2::m5d-retiring-source-p pc age ell pos) (equal age 7))
+       (equal (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit)) (m5d-rkv-store-ordinal (equal pc 39) ell pos i))
+       (equal (nth 2 (acl2::m5d-cursor-transaction pc i j k ell pos ram rom tape)) (list (if (equal pc 39) :vc :kc) ell pos i))))
+ :hints (("Goal" :cases ((equal pc 38))
+    :use ((:instance acl2::m5d-kv-cursor-uses-exact-store-and-read-sites (acl2::pc pc) (acl2::ell ell) (acl2::pos pos) (acl2::limit limit) )
+          (:instance acl2::m5d-cache-copy-is-the-current-actual-source-transaction (acl2::pc pc) (acl2::age age) (acl2::i i) (acl2::j j) (acl2::k k) (acl2::ell ell) (acl2::pos pos) (acl2::limit limit) (acl2::ram ram) (acl2::rom rom) (acl2::tape tape) )
+          (:instance acl2::m5d-actual-m1-cache-copy-value-and-destination (acl2::ell ell) (acl2::pos pos) (acl2::ram ram) (acl2::rom rom) (acl2::tape tape) (acl2::lane i) (acl2::valuep (equal pc 39))))
+    :in-theory (e/d (m5d-rkv-index-p acl2::m5d-live-coordinate-p acl2::m5d-hardware-coordinate-p acl2::m5d-kv-source-row
+         acl2::m5d-retiring-source-p acl2::m5d-ordinal-at-clock m5d-rkv-store-ordinal)
+       (acl2::m5d-body-width acl2::m5d-source-block acl2::m5d-within-block acl2::m5d-cache-phase))
+    :do-not-induct t))))
+(local (defthm m5d-rkv-get-after-set
+ (equal (acl2::tp-get key (put-assoc-equal address value alist))
+    (if (equal key address) value (acl2::tp-get key alist)))
+ :hints (("Goal" :induct (put-assoc-equal address value alist) :in-theory (enable acl2::tp-get)))))
+(local (defthmd m5d-rkv-m1-word-after-cache-store
+ (equal (m5d-rkv-m1-word v e p x (acl2::tp-write (list (if storev :vc :kc) ell pos i) val ram))
+  (if (and (iff v storev) (equal e ell) (equal p pos) (equal x i)) (loghead 16 val) (m5d-rkv-m1-word v e p x ram)))
+ :hints (("Goal" :cases (v storev) :in-theory (e/d (m5d-rkv-m1-word acl2::tp-write acl2::tp-read) (acl2::tp-get))))))
+(local (defthmd m5d-rkv-m1-word-after-other-store
+ (implies (not (member-equal (car (butlast addr 1)) '(:kc :vc)))
+  (equal (m5d-rkv-m1-word v e p x (acl2::tp-write addr val ram)) (m5d-rkv-m1-word v e p x ram)))
+ :hints (("Goal" :cases (v) :in-theory (e/d (m5d-rkv-m1-word acl2::tp-read acl2::tp-write) (acl2::tp-get)))
+        ("Subgoal 1" :cases ((equal (butlast addr 1) (list :vc e p))))
+        ("Subgoal 2" :cases ((equal (butlast addr 1) (list :kc e p)))))))
+(defthmd m5d-rkv-decoded-m1-instruction-changes-only-its-own-cache-word
+ (let ((tx (acl2::m5d-cursor-transaction pc i j k ell pos ram rom tape))
+       (next (acl2::m5d-ram-after-cursor-clock pc age i j k ell pos ram rom tape)))
+  (implies (acl2::m5d-live-coordinate-p pc age i j k ell pos limit)
+    (equal (m5d-rkv-m1-word v e p x next)
+       (if (m5d-rkv-store-matches v e p x pc age i ell pos) (loghead 16 (nth 3 tx)) (m5d-rkv-m1-word v e p x ram)))))
+ :hints (("Goal" :cases ((equal pc 38) (equal pc 39))
+     :use (m5d-rkv-source-stores (:instance m5d-rkv-m1-word-after-cache-store (storev (equal pc 39))
+                      (val (nth 3 (acl2::m5d-cursor-transaction pc i j k ell pos ram rom tape))))
+       (:instance acl2::m5d-non-store-row-has-a-disjoint-m1-destination (acl2::pc pc) (acl2::age age) (acl2::i i) (acl2::j j) (acl2::k k) (acl2::ell ell) (acl2::pos pos) (acl2::limit limit) (acl2::ram ram) (acl2::rom rom) (acl2::tape tape) ))
+     :in-theory (e/d (m5d-rkv-store-matches m5d-rkv-store-clock acl2::m5d-ram-after-cursor-clock
+        m5d-rkv-m1-word-after-cache-store m5d-rkv-m1-word-after-other-store) (m5d-rkv-m1-word))
+     :do-not-induct t)))
+
+(defun m5d-rkv-before (q frontier)
+ (b* (((list v e p x) q))
+  (and (booleanp v) (m5d-rkv-index-p e p x) (< (m5d-rkv-store-ordinal v e p x) frontier))))
+(defun m5d-rkv-agrees (q prior ram)
+ (b* (((list v e p x) q))
+  (equal (m5d-rkv-logical-word v e p x prior) (m5d-rkv-m1-word v e p x ram))))
+(acl2::defun-sk m5d-rkv-valid-prefix (frontier prior ram)
+ (acl2::forall q (implies (m5d-rkv-before q frontier) (m5d-rkv-agrees q prior ram))))
+(in-theory (disable m5d-rkv-valid-prefix m5d-rkv-valid-prefix-necc))
+(local (defthm m5d-rkv-ordinal-natural
+ (implies (m5d-rkv-index-p e p x) (natp (m5d-rkv-store-ordinal v e p x)))
+ :hints (("Goal" :in-theory (enable m5d-rkv-index-p m5d-rkv-store-ordinal))) :rule-classes (:rewrite :type-prescription)))
+(defthmd m5d-native-cache-after-clear-has-an-empty-valid-prefix-for-any-physical-state
+ (m5d-rkv-valid-prefix 0 physical ram)
+ :hints (("Goal" :expand ((m5d-rkv-valid-prefix 0 physical ram)) :in-theory (enable m5d-rkv-before))))
+(defun m5d-rkv-all-write-ports-typed (prior rx)
+ (and (m5d-kv-port-typing nil 0 prior rx) (m5d-kv-port-typing nil 1 prior rx)
+      (m5d-kv-port-typing t 0 prior rx) (m5d-kv-port-typing t 1 prior rx)))
+(local (defthmd m5d-rkv-typed-probe-ports
+ (implies (and (booleanp v) (m5d-rkv-all-write-ports-typed prior rx))
+  (m5d-kv-port-typing v (m5d-rkv-bank e) prior rx))
+ :hints (("Goal" :cases ((equal v t) (< e 4)) :in-theory (union-theories '(m5d-rkv-all-write-ports-typed
+          m5d-rkv-bank booleanp) (theory 'minimal-theory))))))
+(local (fgl::def-fgl-thm m5d-rkv-ordinal-selects-one-coordinate
+ (implies (and (booleanp v) (booleanp val) (m5d-rkv-index-p e p x) (m5d-rkv-index-p ell pos i))
+  (equal (equal (m5d-rkv-store-ordinal v e p x) (m5d-rkv-store-ordinal val ell pos i))
+     (and (equal v val) (equal e ell) (equal p pos) (equal x i)))) :rule-classes nil))
+(local (defthm m5d-rkv-two-integers
+ (implies (and (natp a) (natp b) (< a (+ 1 b)) (not (< a b))) (equal a b)) :rule-classes nil))
+(local (defthmd m5d-rkv-old-or-newly-written
+ (let ((frontier (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit))))
+  (implies (and (acl2::m5d-live-coordinate-p pc age i j k ell pos limit)
+        (booleanp v) (m5d-rkv-index-p e p x)
+        (< (m5d-rkv-store-ordinal v e p x) (+ frontier (if (m5d-rkv-store-event pc age) 1 0))))
+    (or (< (m5d-rkv-store-ordinal v e p x) frontier)
+        (m5d-rkv-store-matches v e p x pc age i ell pos))))
+ :hints (("Goal" :cases ((m5d-rkv-store-event pc age))
+  :use (m5d-rkv-source-stores
+        (:instance m5d-rkv-ordinal-selects-one-coordinate (val (equal pc 39)))
+        (:instance m5d-rkv-two-integers (a (m5d-rkv-store-ordinal v e p x)) (b (m5d-rkv-store-ordinal (equal pc 39) ell pos i))))
+  :in-theory (e/d (m5d-rkv-store-clock m5d-rkv-store-event m5d-rkv-store-matches) (m5d-rkv-store-ordinal m5d-rkv-index-p))
+  :do-not-induct t))))
+(defun m5d-rkv-store-value-aligned (pc age i j k ell pos ram rom tape prior rx)
+ (implies (m5d-rkv-store-event pc age)
+   (equal (m5d-rkv-store-data 16 prior rx)
+          (loghead 16 (nth 3 (acl2::m5d-cursor-transaction pc i j k ell pos ram rom tape))))))
+
+(local (defthmd m5d-rkv-current-word-agrees-after-each-decoded-native-clock
+ (b* ((s (list 1 0 pc age i j k ell pos limit)) (frontier (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit))) (new-f (+ (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit)) (if (m5d-rkv-store-event pc age) 1 0))))
+  (implies (and (bitp rx) (equal (m5d-vg-cursor-view prior) s) (s14-progress-domain s)
+       (m5d-vg-uncancelled prior rx) (m5d-rkv-all-write-ports-typed prior rx) (m5d-rkv-store-value-aligned pc age i j k ell pos ram rom tape prior rx)
+       (m5d-rkv-valid-prefix frontier prior ram) (m5d-rkv-before q new-f))
+    (m5d-rkv-agrees q (s14-public-native-high prior 1 rx) (acl2::m5d-ram-after-cursor-clock pc age i j k ell pos ram rom tape))))
+ :hints (("Goal" :use (m5d-running-hardware-has-the-source-coordinate
+     (:instance m5d-rkv-valid-prefix-necc (frontier (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit))))
+     (:instance m5d-rkv-old-or-newly-written (v (car q)) (e (cadr q)) (p (caddr q)) (x (cadddr q)))
+     (:instance m5d-rkv-typed-probe-ports (v (car q)) (e (cadr q)))
+     (:instance m5d-routed-cold-word-changes-only-for-the-unique-scheduled-model-address (v (car q)) (e (cadr q)) (p (caddr q)) (x (cadddr q)))
+     (:instance m5d-rkv-decoded-m1-instruction-changes-only-its-own-cache-word (v (car q)) (e (cadr q)) (p (caddr q)) (x (cadddr q))))
+   :in-theory (union-theories '(m5d-rkv-before m5d-rkv-agrees m5d-rkv-store-value-aligned m5d-rkv-store-event
+        m5d-rkv-store-matches m5d-rkv-store-clock) (theory 'minimal-theory)) :do-not-induct t))))
+(defthmd m5d-native-cache-and-literal-m1-ram-preserve-the-valid-prefix-on-each-fitted-clock
+ (b* ((s (list 1 0 pc age i j k ell pos limit)) (f (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit))) (new-f (+ (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit)) (if (m5d-rkv-store-event pc age) 1 0))) (high (s14-public-native-high prior 1 rx)) (ram-next (acl2::m5d-ram-after-cursor-clock pc age i j k ell pos ram rom tape)))
+  (implies (and (bitp rx) (equal (m5d-vg-cursor-view prior) s) (s14-progress-domain s) (m5d-vg-uncancelled prior rx)
+     (m5d-rkv-all-write-ports-typed prior rx) (m5d-rkv-store-value-aligned pc age i j k ell pos ram rom tape prior rx) (m5d-rkv-valid-prefix f prior ram))
+   (m5d-rkv-valid-prefix new-f high ram-next)))
+ :hints (("Goal" :use ((:instance (:definition m5d-rkv-valid-prefix) (frontier (+ (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit)) (if (m5d-rkv-store-event pc age) 1 0))) (prior (s14-public-native-high prior 1 rx)) (ram (acl2::m5d-ram-after-cursor-clock pc age i j k ell pos ram rom tape)))
+       (:instance m5d-rkv-current-word-agrees-after-each-decoded-native-clock
+          (q (m5d-rkv-valid-prefix-witness (+ (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit)) (if (m5d-rkv-store-event pc age) 1 0)) (s14-public-native-high prior 1 rx) (acl2::m5d-ram-after-cursor-clock pc age i j k ell pos ram rom tape)))))
+   :in-theory (theory 'minimal-theory) :do-not-induct t)))
+(defthmd m5d-cold-native-cache-and-the-live-m1-engine-advance-together
+ (b* ((s (list 1 0 pc age i j k ell pos limit)) (f (acl2::m5d-ordinal-at-clock (list 1 0 pc age i j k ell pos limit))) (high (s14-public-native-high prior 1 rx)) (next (m5d-vg-cursor-view high)) (ram (acl2::tp-get :ram ref)) (tape (acl2::tp-get :tape ref))
+      (ref-next (mv-nth 0 (acl2::tp-engine rom ref))))
+  (implies (and (equal (m5d-vg-cursor-view prior) s) (s14-progress-domain s) (m5d-rkv-healthy-clock prior rx)
+   (m5d-rkv-all-write-ports-typed prior rx) (m5d-rkv-store-value-aligned pc age i j k ell pos ram rom tape prior rx) (m5d-rkv-valid-prefix f prior ram) (acl2::m5d-engine-valid rom ref)
+   (equal (acl2::m5d-reference-cursor ref) (acl2::m5d-logical-cursor s)))
+   (m5d-rkv-valid-prefix (acl2::m5d-ordinal-at-clock next) high (acl2::tp-get :ram ref-next))))
+ :hints (("Goal" :use (m5d-running-hardware-has-the-source-coordinate
+   m5d-routed-cursor-advances-m1-from-the-actual-prior-registers
+   (:instance acl2::m5d-cache-cursor-extends-on-precisely-the-store-retirement (acl2::pc pc) (acl2::age age) (acl2::i i) (acl2::j j) (acl2::k k) (acl2::ell ell) (acl2::pos pos) (acl2::limit limit))
+   (:instance acl2::m5d-refining-cursor-clock-computes-actual-engine-ram
+      (acl2::pc pc) (acl2::age age) (acl2::i i) (acl2::j j) (acl2::k k) (acl2::ell ell) (acl2::pos pos) (acl2::limit limit) (acl2::rom rom) (acl2::s ref))
+   (:instance m5d-native-cache-and-literal-m1-ram-preserve-the-valid-prefix-on-each-fitted-clock
+         (ram (acl2::tp-get :ram ref)) (tape (acl2::tp-get :tape ref))))
+    :in-theory (union-theories '(m5d-rkv-healthy-clock m5d-rkv-store-event) (theory 'minimal-theory)) :do-not-induct t)))
+
+(defun m5d-rkv-frontier (prior) (acl2::m5d-ordinal-at-clock (m5d-vg-cursor-view prior)))
+(defun m5d-rkv-scheduled-edge (rom ref prior rx)
+ (b* ((s (m5d-vg-cursor-view prior)) ((list busy fault pc age i j k ell pos limit) s)
+      (ram (acl2::tp-get :ram ref)) (tape (acl2::tp-get :tape ref)))
+   (and (equal s (list 1 0 pc age i j k ell pos limit)) (eql busy 1) (eql fault 0)
+        (s14-progress-domain s) (m5d-rkv-healthy-clock prior rx) (m5d-rkv-all-write-ports-typed prior rx)
+        (m5d-rkv-store-value-aligned pc age i j k ell pos ram rom tape prior rx)
+        (acl2::m5d-engine-valid rom ref) (equal (acl2::m5d-reference-cursor ref) (acl2::m5d-logical-cursor s)))))
+(local (defthmd m5d-rkv-qualified-edge-preserves-all-live-words
+ (implies (and (m5d-rkv-scheduled-edge rom ref prior rx)
+           (m5d-rkv-valid-prefix (m5d-rkv-frontier prior) prior (acl2::tp-get :ram ref)))
+  (let ((high (s14-public-native-high prior 1 rx)) (ref-next (mv-nth 0 (acl2::tp-engine rom ref))))
+    (m5d-rkv-valid-prefix (m5d-rkv-frontier high) high (acl2::tp-get :ram ref-next))))
+ :hints (("Goal" :use ((:instance m5d-cold-native-cache-and-the-live-m1-engine-advance-together
+        (pc (nth 2 (m5d-vg-cursor-view prior))) (age (nth 3 (m5d-vg-cursor-view prior))) (i (nth 4 (m5d-vg-cursor-view prior))) (j (nth 5 (m5d-vg-cursor-view prior))) (k (nth 6 (m5d-vg-cursor-view prior))) (ell (nth 7 (m5d-vg-cursor-view prior))) (pos (nth 8 (m5d-vg-cursor-view prior))) (limit (nth 9 (m5d-vg-cursor-view prior)))))
+  :in-theory (union-theories '(m5d-rkv-scheduled-edge m5d-rkv-frontier nth (:e zp) (:e binary-+) car-cons cdr-cons)
+                   (theory 'minimal-theory)) :do-not-induct t))))
+(defun m5d-rkv-reference-high (rom ref)
+ (mv-let (next serial events) (acl2::tp-engine rom ref) (declare (ignore serial events)) next))
+(defun m5d-rkv-checked-schedule (rxs rom ref prior)
+ (if (atom rxs) t (and (m5d-rkv-scheduled-edge rom ref prior (car rxs))
+   (m5d-rkv-checked-schedule (cdr rxs) rom (m5d-rkv-reference-high rom ref) (s14-public-native-high prior 1 (car rxs))))))
+(defun m5d-rkv-every-prefix-agrees (rxs rom ref prior)
+ (and (m5d-rkv-valid-prefix (m5d-rkv-frontier prior) prior (acl2::tp-get :ram ref))
+   (or (atom rxs) (m5d-rkv-every-prefix-agrees (cdr rxs) rom (m5d-rkv-reference-high rom ref)
+                                             (s14-public-native-high prior 1 (car rxs))))))
+(defthmd m5d-native-cache-validity-composes-through-every-prefix-of-the-fitted-schedule
+ (implies (and (m5d-rkv-checked-schedule rxs rom ref prior)
+         (m5d-rkv-valid-prefix (m5d-rkv-frontier prior) prior (acl2::tp-get :ram ref)))
+   (m5d-rkv-every-prefix-agrees rxs rom ref prior))
+ :hints (("Goal" :induct (m5d-rkv-checked-schedule rxs rom ref prior)
+  :in-theory (e/d (m5d-rkv-checked-schedule m5d-rkv-every-prefix-agrees m5d-rkv-reference-high m5d-rkv-qualified-edge-preserves-all-live-words)
+     (m5d-rkv-scheduled-edge m5d-rkv-frontier acl2::tp-engine acl2::tp-get s14-public-native-high)))))
+

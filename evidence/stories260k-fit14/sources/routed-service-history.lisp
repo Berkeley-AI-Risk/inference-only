@@ -1,0 +1,95 @@
+(in-package "SV")
+(include-book "routed-service-phases" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+(defun m5ds-source-commit (pins rom ref)
+ (and (equal (acl2::m5ds-phase pins ref) :run) (acl2::m5ds-commit rom (acl2::m5ds-serial-prepared (cadr pins) ref))))
+(defun m5ds-terminal-winner-input (pins rom prior ref)
+ (let ((commit (m5ds-source-commit pins rom ref)))
+  (implies commit (equal (m5d-tap-original-winner 9 prior (cadr pins)) (cadr commit)))))
+(defun m5ds-packet-argument-input (pins prior ref)
+ (let ((low (m5d-kv-entry-count "low_byte" 8 prior)) (high (m5d-kv-entry-count "high_byte" 8 prior)))
+   (implies (equal (acl2::m5ds-phase pins ref) :append)
+     (and (unsigned-byte-p 8 high) (unsigned-byte-p 8 low)
+          (equal (+ low (* 256 high)) (acl2::tp-token (acl2::m5ds-frame ref)))))))
+(defun m5ds-tape-phase-inputs (pins rom prior ref)
+ (let* ((phase (acl2::m5ds-phase pins ref)) (rx (cadr pins)) (tape (acl2::tp-get :tape ref)))
+  (or (member-eq phase '(:reset :clear))
+   (and (m5d-tap-service-write-typed prior rx) (equal (m5d-kv-entry-length prior) (len tape)) (< (len tape) 2048)
+        (iff (m5d-tap-command-append-p prior) (equal phase :append))
+        (equal (m5d-kv-probe-bit "chip/service/done_Z" prior rx) (if (m5ds-source-commit pins rom ref) 1 0))
+        (m5ds-packet-argument-input pins prior ref) (m5ds-terminal-winner-input pins rom prior ref)))))
+(local (fgl::def-fgl-thm m5ds-packet-gives-the-saved-native-ordinal
+ (implies (and (unsigned-byte-p 8 hi) (< hi 2) (unsigned-byte-p 8 lo))
+      (equal (m5d-tap-packed-argument 9 hi lo) (+ lo (* 256 hi)))) :rule-classes nil))
+(local (defthmd m5ds-accepted-append-uses-one-high-bit
+ (implies (m5d-tap-command-append-p prior) (< (m5d-kv-entry-count "high_byte" 8 prior) 2))
+ :hints (("Goal" :in-theory (union-theories '(m5d-tap-command-append-p) (theory 'minimal-theory))))))
+(local (defthmd m5ds-native-logical-tape-and-original-m1-tape-have-the-same-successor
+ (let* ((phase (acl2::m5ds-phase pins ref)) (tape (acl2::tp-get :tape ref)) (rx (cadr pins)))
+  (implies (and (not (member-eq phase '(:reset :clear))) (m5ds-tape-phase-inputs pins rom prior ref))
+     (equal (m5d-tap-next-logical-tape tape prior rx) (acl2::tp-get :tape (acl2::m5ds-next pins edge rom ref)))))
+ :hints (("Goal" :cases ((equal (acl2::m5ds-phase pins ref) :append) (m5ds-source-commit pins rom ref))
+   :use ((:instance acl2::m5ds-reference-append-and-running-commit-are-the-only-new-tape-words (acl2::pins pins) (acl2::s ref)
+           (acl2::rom rom) (acl2::edge edge))
+    (:instance m5ds-packet-gives-the-saved-native-ordinal (hi (m5d-kv-entry-count "high_byte" 8 prior)) (lo (m5d-kv-entry-count "low_byte" 8 prior)))
+    (:instance m5d-tap-public-store-selects-the-nine-real-winner-pins-or-the-two-saved-request-bytes (n 9) (rx (cadr pins))))
+   :in-theory (union-theories '(m5ds-tape-phase-inputs m5ds-packet-argument-input m5ds-terminal-winner-input m5ds-source-commit
+        m5d-tap-next-logical-tape m5d-tap-service-write-p m5ds-accepted-append-uses-one-high-bit
+        (:e natp) (:e <) (:e equal) member-equal (:e car) (:e cdr) iff) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd m5ds-native-board-is-released-on-every-nonreset-model-phase
+ (implies (not (equal (acl2::m5ds-phase pins ref) :reset)) (equal (car pins) 1))
+ :hints (("Goal" :in-theory (e/d (acl2::m5ds-phase) (acl2::tp-get acl2::m5ds-frame acl2::tp-kind acl2::tp-token)) :do-not-induct t))))
+(defthmd m5ds-the-original-token-tape-and-model-service-advance-together-through-all-phases
+ (implies (and (m5d-tap-valid-prefix (acl2::tp-get :tape ref) prior) (m5ds-tape-phase-inputs pins rom prior ref))
+     (m5d-tap-valid-prefix (acl2::tp-get :tape (acl2::m5ds-next pins edge rom ref)) (s14-public-native-high prior (car pins) (cadr pins))))
+ :hints (("Goal" :cases ((member-eq (acl2::m5ds-phase pins ref) '(:reset :clear)))
+   :use (m5ds-native-logical-tape-and-original-m1-tape-have-the-same-successor m5ds-native-board-is-released-on-every-nonreset-model-phase
+    (:instance acl2::m5ds-reference-append-and-running-commit-are-the-only-new-tape-words (acl2::pins pins) (acl2::s ref) (acl2::rom rom) (acl2::edge edge))
+    (:instance m5d-empty-token-tape-is-valid-from-every-four-valued-powerup-or-clear (physical (s14-public-native-high prior (car pins) (cadr pins))))
+    (:instance m5d-native-token-tape-retains-its-valid-prefix-on-append-completion-and-frame (tape (acl2::tp-get :tape ref)) (rx (cadr pins))))
+    :in-theory (union-theories '(m5ds-tape-phase-inputs member-equal (:e equal) (:e car) (:e cdr)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+(defun m5ds-cursor-cache-and-tape (rom physical ref)
+ (and (m5ds-cache-engine-invariant rom physical ref) (m5d-tap-valid-prefix (acl2::tp-get :tape ref) physical)))
+(defun m5ds-joined-clock-inputs (pins rom physical ref)
+ (and (bitp (car pins)) (bitp (cadr pins)) (m5ds-cache-phase-inputs pins rom physical ref) (m5ds-tape-phase-inputs pins rom physical ref)))
+(defthmd m5ds-one-real-board-clock-preserves-the-original-cursor-cache-and-token-tape
+ (implies (and (m5ds-cursor-cache-and-tape rom prior ref) (m5ds-joined-clock-inputs pins rom prior ref))
+   (m5ds-cursor-cache-and-tape rom (s14-public-native-high prior (car pins) (cadr pins)) (acl2::m5ds-next pins edge rom ref)))
+ :hints (("Goal" :use (m5ds-the-real-cursor-and-cache-follow-every-phase-of-the-original-service-cycle
+                       m5ds-the-original-token-tape-and-model-service-advance-together-through-all-phases)
+    :in-theory (union-theories '(m5ds-cursor-cache-and-tape m5ds-joined-clock-inputs) (theory 'minimal-theory)) :do-not-induct t)))
+(defthmd m5ds-reset-defines-the-empty-cache-and-tape-for-any-cold-physical-state
+ (m5ds-cursor-cache-and-tape rom physical (acl2::tp-reset))
+ :hints (("Goal" :use ((:instance m5d-empty-token-tape-is-valid-from-every-four-valued-powerup-or-clear)
+            (:instance m5d-native-cache-after-clear-has-an-empty-valid-prefix-for-any-physical-state (ram nil)))
+   :in-theory (union-theories '(m5ds-cursor-cache-and-tape m5ds-cache-engine-invariant (:e acl2::tp-reset) (:e acl2::tp-get)
+       (:e nfix) (:e binary-*))
+         (theory 'minimal-theory)) :do-not-induct t)))
+(defun m5ds-joined-history-inputs (history edge rom physical ref)
+ (if (atom history) t
+   (let* ((pins (car history)) (high (s14-public-native-high physical (car pins) (cadr pins))) (next (acl2::m5ds-next pins edge rom ref)))
+    (and (m5ds-joined-clock-inputs pins rom physical ref) (m5ds-joined-history-inputs (cdr history) (1+ edge) rom high next)))))
+(defun m5ds-every-physical-prefix-and-original-state-agree (history edge rom physical ref)
+ (and (m5ds-cursor-cache-and-tape rom physical ref)
+  (or (atom history)
+    (let* ((pins (car history)) (high (s14-public-native-high physical (car pins) (cadr pins))) (next (acl2::m5ds-next pins edge rom ref)))
+       (m5ds-every-physical-prefix-and-original-state-agree (cdr history) (1+ edge) rom high next)))))
+(defthmd m5ds-all-finite-executions-of-the-original-service-and-native-board-preserve-cursor-cache-and-tape
+ (implies (and (m5ds-cursor-cache-and-tape rom physical ref) (m5ds-joined-history-inputs history edge rom physical ref))
+       (m5ds-every-physical-prefix-and-original-state-agree history edge rom physical ref))
+ :hints (("Goal" :induct (m5ds-joined-history-inputs history edge rom physical ref)
+   :in-theory (e/d (m5ds-every-physical-prefix-and-original-state-agree m5ds-joined-history-inputs
+         m5ds-one-real-board-clock-preserves-the-original-cursor-cache-and-token-tape)
+        (m5ds-joined-clock-inputs m5ds-cursor-cache-and-tape s14-public-native-high acl2::m5ds-next)))))
+(defthmd m5ds-real-reset-and-every-prefix-of-idle-append-launch-active-completion-and-clear
+ (let ((initial (s14-public-native-high (s14-native-cold powerup) 0 1)))
+  (implies (m5ds-joined-history-inputs history 1 rom initial (acl2::tp-reset))
+       (m5ds-every-physical-prefix-and-original-state-agree history 1 rom initial (acl2::tp-reset))))
+ :hints (("Goal" :use ((:instance m5ds-reset-defines-the-empty-cache-and-tape-for-any-cold-physical-state
+                 (physical (s14-public-native-high (s14-native-cold powerup) 0 1)))
+      (:instance m5ds-all-finite-executions-of-the-original-service-and-native-board-preserve-cursor-cache-and-tape
+         (physical (s14-public-native-high (s14-native-cold powerup) 0 1)) (ref (acl2::tp-reset)) (edge 1)))
+    :in-theory (theory 'minimal-theory))))
+

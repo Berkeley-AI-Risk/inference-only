@@ -57,8 +57,8 @@
       "sha256": "f3d2be475cea886b4dac5d8b7b118810b333f9499145bbfcdac8e3305b1ee6ec"
     },
     "README.md": {
-      "bytes": 38178,
-      "sha256": "be71bfcb8158015d7729c53b1e88022325cbb5daf9359f76ba63154e99da7087"
+      "bytes": 38247,
+      "sha256": "adeddd44147d473dece7c6a9d76305488621b338cba699db93d76a892eb8bc1f"
     },
     "REFERENCES.md": {
       "bytes": 613,
@@ -76721,8 +76721,8 @@
       "sha256": "0dce803ccb289bdea9d91e91c741e3bb4b9e1113b5e5b2ad6a6ec9cb4050c28a"
     },
     "evidence/stories260k-fit14/README.md": {
-      "bytes": 12019,
-      "sha256": "129ef1c2389746d2bab191c4684f2a38ab115508fc140f6eb8cfbcc14afe314d"
+      "bytes": 12173,
+      "sha256": "428624a2c9958087c6f1391cb124094e4beb52a9d1cf3ff04e3e4ee9ac28212a"
     },
     "evidence/stories260k-fit14/SHA256SUMS": {
       "bytes": 2205,
@@ -76760,6 +76760,934 @@
       "bytes": 425,
       "sha256": "44b88e6fc554709e0b2a580198cf9ae0b9dd03da722316855763387604aa980b"
     },
+    "evidence/stories260k-fit14/replay/NOTICES.md": {
+      "bytes": 2149,
+      "sha256": "2718497dc29a6c61ed1fc3c34246edb9bcf9ba4d941f577e5e67a552f89235e2"
+    },
+    "evidence/stories260k-fit14/replay/README.md": {
+      "bytes": 4366,
+      "sha256": "58b0e5bc1ef161faee76cb1d2792c04ef28c973645318c1e290151d763c03853"
+    },
+    "evidence/stories260k-fit14/replay/TinyLlamas-MIT.txt": {
+      "bytes": 1120,
+      "sha256": "c04e58081c79ae12d9d5460e8603c1c81efd1d79f6cfba33b972bb18ae0c8f98"
+    },
+    "evidence/stories260k-fit14/replay/acl2-8.7-vl-nonblocking.patch": {
+      "bytes": 695,
+      "sha256": "cac6e22fd452491e1ae5a60802709f895d226580915d94a62dedac7cc0cad893"
+    },
+    "evidence/stories260k-fit14/replay/check-sources.py": {
+      "bytes": 6933,
+      "sha256": "8065256ee3dafe8d78b965ebca117214cdd16e52949154157e79d1899a9ba04a"
+    },
+    "evidence/stories260k-fit14/replay/normalize-lrat.py": {
+      "bytes": 603,
+      "sha256": "9bf134c9eb83c5b9aab4bc610a58d92d4553bf2e85aea633252642009fb9dbb7"
+    },
+    "evidence/stories260k-fit14/replay/prepare-hardware.py": {
+      "bytes": 9037,
+      "sha256": "f22513da0651ca3c3c7815a523ff592a6ba3fda5d938fee1b977c51a006e9363"
+    },
+    "evidence/stories260k-fit14/replay/satlink-cadical.sh": {
+      "bytes": 329,
+      "sha256": "aaaf84a358e1e592555f897b48d3a2d05f211e0522c09dd8f806c3de77d24529"
+    },
+    "evidence/stories260k-fit14/replay/source-map.json": {
+      "bytes": 1446744,
+      "sha256": "e7908ca5fe46f3550e05df5ab6191a84d909f8b25c51d44d7145280ea7112319"
+    },
+    "evidence/stories260k-fit14/replay/variants/00ffbac9edf1/reference-final-winner-intake-width.lisp": {
+      "bytes": 6264,
+      "sha256": "00ffbac9edf1996066e7781820c32e3af1988a78e60ea05b0ca77a217abe2b9a"
+    },
+    "evidence/stories260k-fit14/replay/variants/01fdf4d6029e/native-intake-kv-contacts.lisp": {
+      "bytes": 9964,
+      "sha256": "01fdf4d6029ecff87c50ebd1156e58a3374b905201580336e2cb61f66d21fd79"
+    },
+    "evidence/stories260k-fit14/replay/variants/03fdc552b8ec/native-fetch-reached-scratch.lisp": {
+      "bytes": 4225,
+      "sha256": "03fdc552b8ec1d3aeeea23973faa5eee21aeacfdb77936829197f04d10f05df9"
+    },
+    "evidence/stories260k-fit14/replay/variants/049c196634f4/native-reached-issue-products.lisp": {
+      "bytes": 13869,
+      "sha256": "049c196634f4160f81c38ebf6ec138c0cbab970550d1c51e4f3fb3fb3f7689ed"
+    },
+    "evidence/stories260k-fit14/replay/variants/05d0243cca10/reference-fitted-scratch-footprint.lisp": {
+      "bytes": 3485,
+      "sha256": "05d0243cca10d0bb83956a5bda4f0efcba836dfe7e8640b55e0caf8d19415095"
+    },
+    "evidence/stories260k-fit14/replay/variants/068adf5f30d0/native-joint-reached-fetch-bank-completion.lisp": {
+      "bytes": 7907,
+      "sha256": "068adf5f30d014d132405c83a933a3c7d13f5ccea69c57708c0aa7f729453c48"
+    },
+    "evidence/stories260k-fit14/replay/variants/0d4fd49edf73/reached-dot-prefixes.lisp": {
+      "bytes": 4292,
+      "sha256": "0d4fd49edf734f13dbb2decb0818a17a0d8de7901202033b0d56705573be9e4f"
+    },
+    "evidence/stories260k-fit14/replay/variants/0e65cc472894/native-joint-terminal-best-width.lisp": {
+      "bytes": 3088,
+      "sha256": "0e65cc472894d51c473e4229ca3c4aa5bac3e98b520003c5bfa2071ceaecec16"
+    },
+    "evidence/stories260k-fit14/replay/variants/0f420eeea428/native-reached-rom-clock-inputs.lisp": {
+      "bytes": 16669,
+      "sha256": "0f420eeea4281ad268a78c04ddb465f945f07497fa9d08dfaa3b256970597463"
+    },
+    "evidence/stories260k-fit14/replay/variants/116ad63ff3a2/native-short-issue-clock-35.lisp": {
+      "bytes": 228,
+      "sha256": "116ad63ff3a2bc784bb64b9a19de7ac854f6b05e309d2f6daf12c47733842a30"
+    },
+    "evidence/stories260k-fit14/replay/variants/130bf0c62076/native-ordinary-fetch-hold-rows.lisp": {
+      "bytes": 12449,
+      "sha256": "130bf0c620764e7d9bdc91446ba87b587df10dd2afeba304e91588963e41612d"
+    },
+    "evidence/stories260k-fit14/replay/variants/14442adf57fe/native-fetch-reached-exp-clock-inputs.lisp": {
+      "bytes": 8933,
+      "sha256": "14442adf57fe9725b6155b41c1bf8cca61e0aff618dd42cf0e3554fdca40531b"
+    },
+    "evidence/stories260k-fit14/replay/variants/145b316fac79/native-terminal-issue-origin.lisp": {
+      "bytes": 8480,
+      "sha256": "145b316fac7972f861dfae96a8785815c9672a10fc3e62a47b5f6880376be3d6"
+    },
+    "evidence/stories260k-fit14/replay/variants/14ecc3496ec7/native-special-fetch-v2.lisp": {
+      "bytes": 8010,
+      "sha256": "14ecc3496ec7e27000f12a6dbd3bfdfa6cf049a73b35a4fa2c5a6b71e88fd543"
+    },
+    "evidence/stories260k-fit14/replay/variants/1835129a6011/native-joint-retirement-window.lisp": {
+      "bytes": 8574,
+      "sha256": "1835129a60117856d1b885131504ebd3a376fd84159afef703ed2fa73731fb18"
+    },
+    "evidence/stories260k-fit14/replay/variants/1972f31841c2/native-fetch-tape-row.lisp": {
+      "bytes": 6180,
+      "sha256": "1972f31841c2933b6920bd75e63e75d32f0376d7b187ef25c7271950930c0de3"
+    },
+    "evidence/stories260k-fit14/replay/variants/1c621fe025d7/native-short-issue-history.lisp": {
+      "bytes": 13928,
+      "sha256": "1c621fe025d7b9adcd6a7eafe3b5f61f470e88feb8e930badbef8713038b92ac"
+    },
+    "evidence/stories260k-fit14/replay/variants/1dad55ea09e6/native-issue-literal-record.lisp": {
+      "bytes": 7762,
+      "sha256": "1dad55ea09e64701a3e52aa656e7712bd13905eac85875668afad5eb6f90d215"
+    },
+    "evidence/stories260k-fit14/replay/variants/1df48d962b7a/native-short-issue-clock-0.lisp": {
+      "bytes": 226,
+      "sha256": "1df48d962b7a695bfce32ee83148941a60f83a01907b59689d68d52bca236ff7"
+    },
+    "evidence/stories260k-fit14/replay/variants/1eac044d4edc/native-scalar-reached-operands.lisp": {
+      "bytes": 3169,
+      "sha256": "1eac044d4edc13cbbebb55df9f32085cc47872b8679326a496ee4902ff671a2d"
+    },
+    "evidence/stories260k-fit14/replay/variants/1f80da752324/native-joint-scratch-observer-row.lisp": {
+      "bytes": 2609,
+      "sha256": "1f80da7523246557f32d6008711a2f9d1b1580f3566db275b1d9c823913edc9d"
+    },
+    "evidence/stories260k-fit14/replay/variants/2251abe5bdb2/native-reached-rom-clock-shape.lisp": {
+      "bytes": 7117,
+      "sha256": "2251abe5bdb2c0eb6abf9bac12cad4c2bb7cbe469835e56fe69955e3999b6255"
+    },
+    "evidence/stories260k-fit14/replay/variants/23a954514cae/routed-kv-read-origin.lisp": {
+      "bytes": 2807,
+      "sha256": "23a954514cae4db4fa68deaa97fe4882fb10897b98b2c07199713d76bbe335bf"
+    },
+    "evidence/stories260k-fit14/replay/variants/2ec98c3ad8cd/reference-fitted-scratch-attention.lisp": {
+      "bytes": 11501,
+      "sha256": "2ec98c3ad8cdf9b5a03f7707ede618714a5e178665e2da81da012a9263a3ce02"
+    },
+    "evidence/stories260k-fit14/replay/variants/316e43c5e9a4/native-fetch-reached-cache-tape.lisp": {
+      "bytes": 11687,
+      "sha256": "316e43c5e9a41bf272cdc82b964ab24b318fcc3213577081cbb2cdada8afeca7"
+    },
+    "evidence/stories260k-fit14/replay/variants/31c0b597464b/native-fetch-observer-data.lisp": {
+      "bytes": 18079,
+      "sha256": "31c0b597464b27c061810559b5e7b52fe0e17067ca23182a432f6835ad51414b"
+    },
+    "evidence/stories260k-fit14/replay/variants/3226553df66d/native-joint-winner-contacts.lisp": {
+      "bytes": 3930,
+      "sha256": "3226553df66d0d2db7e211de93a107e63af5d645821bee5ce9e27ef16fa1a998"
+    },
+    "evidence/stories260k-fit14/replay/variants/322f8938c510/native-short-issue-clock.lisp": {
+      "bytes": 1799,
+      "sha256": "322f8938c510fec775364c877e5606d30eb74fd2c3194a5e75202a0055a0ebab"
+    },
+    "evidence/stories260k-fit14/replay/variants/3408348cde14/native-fetch-observer-intake.lisp": {
+      "bytes": 8600,
+      "sha256": "3408348cde14e03321ba0e858eeb5d235520321fa381d7e4ab2aceda4f20ce4d"
+    },
+    "evidence/stories260k-fit14/replay/variants/34ea5cbd3497/native-special-fetch-sampled.lisp": {
+      "bytes": 14127,
+      "sha256": "34ea5cbd34979c569dd4303a18add98d58812637484a50c345ae562133685321"
+    },
+    "evidence/stories260k-fit14/replay/variants/3b7fe490837b/native-issue-provider-join.lisp": {
+      "bytes": 13403,
+      "sha256": "3b7fe490837b79f2b28cf55b0b03633dd7d552e8c907043fbdd56337f92ea332"
+    },
+    "evidence/stories260k-fit14/replay/variants/3c4e6ab24170/native-issue-fetch-bridge.lisp": {
+      "bytes": 3536,
+      "sha256": "3c4e6ab241706cc42e634a62dd056bdda3ff42c4df69fe3a367de0fabd5ebd73"
+    },
+    "evidence/stories260k-fit14/replay/variants/3d0360bec928/native-fetch-scratch-banks.lisp": {
+      "bytes": 7605,
+      "sha256": "3d0360bec9287b34ef770224043da9ea308faea3e01d0ca1d4b473a0f8a2c97a"
+    },
+    "evidence/stories260k-fit14/replay/variants/3d7eb55281f6/native-special-fetch-join.lisp": {
+      "bytes": 11849,
+      "sha256": "3d7eb55281f60c0e33823a17034eadcdf7a6fe78360b28f910c006c65b1a3c5b"
+    },
+    "evidence/stories260k-fit14/replay/variants/3f5e07d7ac7d/native-fetch-reached-v2.lisp": {
+      "bytes": 5664,
+      "sha256": "3f5e07d7ac7d89c4e60e04b5cd6cfa476d6d4a2001c6f8f20f4f2435c17909db"
+    },
+    "evidence/stories260k-fit14/replay/variants/40f10e3afbea/native-store-cache-join.lisp": {
+      "bytes": 11902,
+      "sha256": "40f10e3afbea0bccd64e9b2d71a30c393e159f05b6235650de926ad2f430f0f6"
+    },
+    "evidence/stories260k-fit14/replay/variants/42804a8807e7/reference-fitted-scratch-writes.lisp": {
+      "bytes": 8945,
+      "sha256": "42804a8807e7f2c230a8bce3c88fa1b17e4b41a249964c398d1aeed7d2f71360"
+    },
+    "evidence/stories260k-fit14/replay/variants/42cc429061ff/native-short-issue-clock-70.lisp": {
+      "bytes": 230,
+      "sha256": "42cc429061ff7dc3f2c2acd3c13664a3f899b9983afd7d0834c378b51e66b737"
+    },
+    "evidence/stories260k-fit14/replay/variants/42fad8a5b34d/kv-match-mac.lisp": {
+      "bytes": 1034,
+      "sha256": "42fad8a5b34d3e0b20a3bc4b7b93169b0f88d24d65234137bfeadc829d4f7a44"
+    },
+    "evidence/stories260k-fit14/replay/variants/46884b49f22d/native-joint-kv-read-width.lisp": {
+      "bytes": 4608,
+      "sha256": "46884b49f22d673bba0a23d5f7165e7facfb370a16dcac6a70f1a4386d72e835"
+    },
+    "evidence/stories260k-fit14/replay/variants/4a3735d15539/native-reached-rom-clock-prefix.lisp": {
+      "bytes": 8784,
+      "sha256": "4a3735d15539d46e887f4a40967147a21163d3abf0ebc682ebe4f3b610a432db"
+    },
+    "evidence/stories260k-fit14/replay/variants/4b9986694062/native-scratch-post-words.lisp": {
+      "bytes": 2352,
+      "sha256": "4b9986694062972fb458d25b47608ed8f0d9d6b2d7fe91c2a15cdf3f53b84eae"
+    },
+    "evidence/stories260k-fit14/replay/variants/4bc77ebdf35c/native-special-fetch-rows.lisp": {
+      "bytes": 6298,
+      "sha256": "4bc77ebdf35cde19271d79e441fcf0e856fcbb7d802db4b10825ed79a6164534"
+    },
+    "evidence/stories260k-fit14/replay/variants/4cb04a4d52d4/projection-prefix.lisp": {
+      "bytes": 4374,
+      "sha256": "4cb04a4d52d4dc2438d9a98027fbf2e564792973decd1a3fdac2d397e93086b9"
+    },
+    "evidence/stories260k-fit14/replay/variants/5346b2633e1f/native-terminal-winner-issue-data.lisp": {
+      "bytes": 506,
+      "sha256": "5346b2633e1f71d35926f0cbc199c5f9b6ae712cec02d96c75aa5da098936e0b"
+    },
+    "evidence/stories260k-fit14/replay/variants/54abfde427df/native-joint-scratch-observer-address.lisp": {
+      "bytes": 4728,
+      "sha256": "54abfde427df0dc1499723c8f78bfad94538e90dae42c72529f5edfeba4d2943"
+    },
+    "evidence/stories260k-fit14/replay/variants/56420ae587c6/native-joint-slot-position.lisp": {
+      "bytes": 4867,
+      "sha256": "56420ae587c65dc3f579f3300fefecd97a765abe508aebed000eebb5338009aa"
+    },
+    "evidence/stories260k-fit14/replay/variants/565ffa0dfa75/native-issue-cache-address.lisp": {
+      "bytes": 9128,
+      "sha256": "565ffa0dfa75ac86c956fa95b3fda37ca35aff0f3fbe253893d51de518c0ff31"
+    },
+    "evidence/stories260k-fit14/replay/variants/5757229133ad/reference-fitted-kv-store-width.lisp": {
+      "bytes": 7384,
+      "sha256": "5757229133adb4f49242c8e38f200a23b18eb3af234affecc2d4c1ef808ce157"
+    },
+    "evidence/stories260k-fit14/replay/variants/588e9c4405e5/native-special-fetch-tape.lisp": {
+      "bytes": 7828,
+      "sha256": "588e9c4405e589ddb648cf2a321c5c0c0d834c982473e094b628c57068126ba8"
+    },
+    "evidence/stories260k-fit14/replay/variants/5a1421ed1be8/reference-fitted-scratch-post-store.lisp": {
+      "bytes": 2097,
+      "sha256": "5a1421ed1be820955c70cae75ab6dda5f43f46928468f794e58efc51e8140141"
+    },
+    "evidence/stories260k-fit14/replay/variants/5a8f263b1697/native-intake-kv-issue.lisp": {
+      "bytes": 16928,
+      "sha256": "5a8f263b16974afd5924cbab6f77ab291b7db264a27d2833475b8a3e06b4f779"
+    },
+    "evidence/stories260k-fit14/replay/variants/5ddc125ec746/reached-attention-prefix.lisp": {
+      "bytes": 13867,
+      "sha256": "5ddc125ec746c6f92fc688efd9cc1a0dcf3bf5b2f71a1d5e32fa6b5ae658e919"
+    },
+    "evidence/stories260k-fit14/replay/variants/6151246d7b9e/native-ordinary-fetch-clock-strobes.lisp": {
+      "bytes": 9019,
+      "sha256": "6151246d7b9ea139b1cc543e7e522d902cbc4bc67c71f94dd4a14f243e0587a3"
+    },
+    "evidence/stories260k-fit14/replay/variants/61567aaa8fb7/reference-fitted-scratch-transaction.lisp": {
+      "bytes": 8495,
+      "sha256": "61567aaa8fb77c20752df18bc9f96f20a5494ec51553f7792d68d817633236cf"
+    },
+    "evidence/stories260k-fit14/replay/variants/629927f5fe5b/native-special-fetch-rom-checks.lisp": {
+      "bytes": 7961,
+      "sha256": "629927f5fe5b007c5aafd85d511b57f2b7f2d4b424725be92003bf21a93fde32"
+    },
+    "evidence/stories260k-fit14/replay/variants/6bd287b4af53/native-joint-retirement-result.lisp": {
+      "bytes": 4261,
+      "sha256": "6bd287b4af53e94e0fbcd6cf46feca5d61c97ccc1cb70d0d8bbf6be355114b88"
+    },
+    "evidence/stories260k-fit14/replay/variants/6c1937a1acb1/native-joint-ordered-issue-operands.lisp": {
+      "bytes": 7706,
+      "sha256": "6c1937a1acb1bb48012b4d7de05e607674fc539e9949abfad79830f4efbf12c0"
+    },
+    "evidence/stories260k-fit14/replay/variants/6db8feafb4d2/routed-tape-fetch-contact.lisp": {
+      "bytes": 4355,
+      "sha256": "6db8feafb4d22632cf753d866b5b4ded16789ee2e3f7be56cb372b2fcb84e4e5"
+    },
+    "evidence/stories260k-fit14/replay/variants/6dc2e1d54870/native-joint-reached-fetch-sample.lisp": {
+      "bytes": 3250,
+      "sha256": "6dc2e1d5487020b955b81acd7f7283dcc5773ca10fb4bdceac6ae52f4c2e5e13"
+    },
+    "evidence/stories260k-fit14/replay/variants/6e5d59364e5f/native-fetch-reached-all-banks.lisp": {
+      "bytes": 20548,
+      "sha256": "6e5d59364e5f9664fcd56cdc6997fd4d5209ed77fd7809d41bef708bce0cc69e"
+    },
+    "evidence/stories260k-fit14/replay/variants/6e97cb938ea3/native-reached-issue-roles.lisp": {
+      "bytes": 4091,
+      "sha256": "6e97cb938ea309e9c3b68d799d62b14840eec9f2ef886ccfb641237d6acedead"
+    },
+    "evidence/stories260k-fit14/replay/variants/6f4e02374651/native-slow-issue-pin-equations.lisp": {
+      "bytes": 4519,
+      "sha256": "6f4e023746510a9ab75454d9fc7fae76af0423000a1f4c742247e49f22baa8bd"
+    },
+    "evidence/stories260k-fit14/replay/variants/6f74adcaf768/native-joint-b-fetch-strobe.lisp": {
+      "bytes": 5496,
+      "sha256": "6f74adcaf768a8abb335e0bfee809bbf47beb894041601e4e6c6662f61c0e735"
+    },
+    "evidence/stories260k-fit14/replay/variants/6f924bbdc1a5/routed-kv-cold-attention.lisp": {
+      "bytes": 7236,
+      "sha256": "6f924bbdc1a5548e2c0384de95edbb9be21f4de0aff6da4295777db4ebdb30ce"
+    },
+    "evidence/stories260k-fit14/replay/variants/6fae5e4d1630/native-joint-reached-ordinary-word.lisp": {
+      "bytes": 3264,
+      "sha256": "6fae5e4d16305227de61a0301f6773ff0450ec7311e3cc69cfdf4de8b09ccaf4"
+    },
+    "evidence/stories260k-fit14/replay/variants/706408f441b8/native-slow-issue-arithmetic.lisp": {
+      "bytes": 13650,
+      "sha256": "706408f441b87b1d04bbe75daa6c64597ca2bde826c6f86ce0fb840efff67a26"
+    },
+    "evidence/stories260k-fit14/replay/variants/7104202f320d/native-special-fetch-rom-samples.lisp": {
+      "bytes": 12870,
+      "sha256": "7104202f320d444ddd8fdd56f8ece6569380ed5aa808422d4c74259d00399442"
+    },
+    "evidence/stories260k-fit14/replay/variants/733d9a5b1145/native-special-fetch-exp.lisp": {
+      "bytes": 10194,
+      "sha256": "733d9a5b114569fadf00c99fd87d01e2632171c698ba47229384e4bd6dab0e20"
+    },
+    "evidence/stories260k-fit14/replay/variants/755af7567f90/native-scratch-observer-payload.lisp": {
+      "bytes": 9195,
+      "sha256": "755af7567f9081950aa9d637d5ff411a392bc3d60280b61671483346be7ef10f"
+    },
+    "evidence/stories260k-fit14/replay/variants/77d2d5a83311/native-slow-issue-history.lisp": {
+      "bytes": 9748,
+      "sha256": "77d2d5a83311accafc744b21508fd234448bbb5219ec848d828e892a95eaaefc"
+    },
+    "evidence/stories260k-fit14/replay/variants/78492df64a46/reference-fitted-scratch-reads.lisp": {
+      "bytes": 13255,
+      "sha256": "78492df64a46aca94afa24dac9fb7997c550de7ab43b3f66a04aab4a4d798678"
+    },
+    "evidence/stories260k-fit14/replay/variants/79de0569f686/native-joint-initialized-operand.lisp": {
+      "bytes": 5001,
+      "sha256": "79de0569f68698c52aa1236e4c176475adc9165b50809ac53536762fcfd84f4a"
+    },
+    "evidence/stories260k-fit14/replay/variants/7ac79c01a49a/native-slow-issue-intake.lisp": {
+      "bytes": 6188,
+      "sha256": "7ac79c01a49ae8f767548888d1aad8042dd974a2f6c6a4fac9cca570a70088cf"
+    },
+    "evidence/stories260k-fit14/replay/variants/7e6439ba1d22/native-joint-ordered-issue-rows.lisp": {
+      "bytes": 3211,
+      "sha256": "7e6439ba1d22d3eeb28cb96cc2bc2b4750a4fe93ea85d4427ba8648779a2e121"
+    },
+    "evidence/stories260k-fit14/replay/variants/7f20835c0b05/reference-fitted-kv-read-widths.lisp": {
+      "bytes": 6573,
+      "sha256": "7f20835c0b05131a573b0f33e3071df58864e2b341280c17cc8ee20414473f82"
+    },
+    "evidence/stories260k-fit14/replay/variants/814833abe872/native-slow-issue-observer.lisp": {
+      "bytes": 11717,
+      "sha256": "814833abe872a03d68aabc03603ebc3f4abc3a6949a98077f6f68a48cb1bc0de"
+    },
+    "evidence/stories260k-fit14/replay/variants/845b2393b075/native-issue-address-domain.lisp": {
+      "bytes": 8414,
+      "sha256": "845b2393b07545d60919705f84f6379f897aba96295334972cca12245cb6896d"
+    },
+    "evidence/stories260k-fit14/replay/variants/84bb9e53cc47/native-joint-service-clock-obligations.lisp": {
+      "bytes": 2930,
+      "sha256": "84bb9e53cc47489d93ae486271bd873b52c53ba19bd43d50c8833889a21fe064"
+    },
+    "evidence/stories260k-fit14/replay/variants/84d9be8a608a/native-intake-writeback-stores.lisp": {
+      "bytes": 29070,
+      "sha256": "84d9be8a608ad26aac81e9b58a25a1265001cdc369b8dce352568e859ba2bd0b"
+    },
+    "evidence/stories260k-fit14/replay/variants/864d5eb95648/native-joint-v2-issue-immediate.lisp": {
+      "bytes": 5326,
+      "sha256": "864d5eb95648d0cd8fddee48f1353db49cce75b2915f11d9077f21bc1b3f3011"
+    },
+    "evidence/stories260k-fit14/replay/variants/867e68d36de2/native-short-issue-clock-range.lisp": {
+      "bytes": 4413,
+      "sha256": "867e68d36de2c8c5a7876e4c7717c1feeac7b7b2456b7cf13315daa36f9380f6"
+    },
+    "evidence/stories260k-fit14/replay/variants/88e28399cfcb/native-joint-v2-store-clock.lisp": {
+      "bytes": 2961,
+      "sha256": "88e28399cfcb1d5126abf5518e65bc0e5753cf9ab8636e55a610012ca2b7ddf1"
+    },
+    "evidence/stories260k-fit14/replay/variants/893307db38ac/native-joint-fetch-capture.lisp": {
+      "bytes": 2449,
+      "sha256": "893307db38ac204d3bbc967e087eee89c984e2ff18530e987a4abda15a929446"
+    },
+    "evidence/stories260k-fit14/replay/variants/89a53f484574/native-joint-store-destination.lisp": {
+      "bytes": 3280,
+      "sha256": "89a53f484574f96cac36f5cc31f653ab79b3cb315e63a45014d51b3172b7ca56"
+    },
+    "evidence/stories260k-fit14/replay/variants/89b9be199c53/native-fetch-scalar-banks.lisp": {
+      "bytes": 6038,
+      "sha256": "89b9be199c533cc994a3bc4eb2bed986f1086b603114efe6b32477c75dafb935"
+    },
+    "evidence/stories260k-fit14/replay/variants/89fa7d536825/native-short-issue.lisp": {
+      "bytes": 23836,
+      "sha256": "89fa7d53682533cd2530d069fa8b4ca470bd24585ed41fdfad1e521953e20538"
+    },
+    "evidence/stories260k-fit14/replay/variants/8a48e877d16f/native-joint-ordinary-source-words.lisp": {
+      "bytes": 4817,
+      "sha256": "8a48e877d16f66aea7b44a2c960748767966c1908267ab777f0f553228991b73"
+    },
+    "evidence/stories260k-fit14/replay/variants/8b549308b402/native-joint-kv-store-address.lisp": {
+      "bytes": 6450,
+      "sha256": "8b549308b4023674ac2fa07e1eab82a0825e19f647598743bb2ee6574e7e1a34"
+    },
+    "evidence/stories260k-fit14/replay/variants/8c46598bb84c/native-kv-store-observer.lisp": {
+      "bytes": 5246,
+      "sha256": "8c46598bb84cb2c581c185fde52fcb6f580485ef8a6d82645098e48d128c6a86"
+    },
+    "evidence/stories260k-fit14/replay/variants/8d7ddf4bd4c5/reference-fitted-scratch-score.lisp": {
+      "bytes": 14824,
+      "sha256": "8d7ddf4bd4c57330eca6a7d285f45d985d34956ee176d2c5345dd8fb91d8b266"
+    },
+    "evidence/stories260k-fit14/replay/variants/8f8c5d760236/native-joint-token-nonfetch-strobe.lisp": {
+      "bytes": 4265,
+      "sha256": "8f8c5d760236d36cffa9a1c0edb2d558ff2d5a742e3fb1225d26a7cc475bea56"
+    },
+    "evidence/stories260k-fit14/replay/variants/91afa5aa855c/native-effect-issue-destination.lisp": {
+      "bytes": 4590,
+      "sha256": "91afa5aa855ce9aea591906091327b42214f2c4887027b9a260cce4989c74ce7"
+    },
+    "evidence/stories260k-fit14/replay/variants/92f4438c4a11/native-intake-tape-hold.lisp": {
+      "bytes": 8619,
+      "sha256": "92f4438c4a11a7d543a9c7819cc123ffe80df3e85c17c1d2fdfcf6c2202d4a3c"
+    },
+    "evidence/stories260k-fit14/replay/variants/949a94899f6d/native-issue-held-fetch-roles.lisp": {
+      "bytes": 435,
+      "sha256": "949a94899f6d3fa4b810889bba77f398c4988b78f508ac57135c5d5df93a76e7"
+    },
+    "evidence/stories260k-fit14/replay/variants/9527509e0d96/reference-fitted-scratch-projection.lisp": {
+      "bytes": 13396,
+      "sha256": "9527509e0d969ca218099445365460cc94a8e1f66384b3c91e267415f6589264"
+    },
+    "evidence/stories260k-fit14/replay/variants/9541da5c0c86/native-fetch-observer-original.lisp": {
+      "bytes": 13609,
+      "sha256": "9541da5c0c86f6792287e34237b4253209261592194c4bd3c09eee5741694df5"
+    },
+    "evidence/stories260k-fit14/replay/variants/9a25e3fbd0e4/native-intake-kv-clock.lisp": {
+      "bytes": 6652,
+      "sha256": "9a25e3fbd0e4fc34b87b1ba547ad67510d30a1eb6c88d633eafae4102f1d152d"
+    },
+    "evidence/stories260k-fit14/replay/variants/9cb33c8369e3/reference-fitted-kv-read-transaction.lisp": {
+      "bytes": 3411,
+      "sha256": "9cb33c8369e301a3b63d7814beeb0f583af8c0d1f0d49686aa273d82f759453c"
+    },
+    "evidence/stories260k-fit14/replay/variants/9e4f9e60b077/native-ordinary-fetch-hold.lisp": {
+      "bytes": 14468,
+      "sha256": "9e4f9e60b0771350ea58943939fd7ccba3cea7f375adb181b54fb04f8c5a25fa"
+    },
+    "evidence/stories260k-fit14/replay/variants/9f30d4c82966/native-issue-reached-address.lisp": {
+      "bytes": 15271,
+      "sha256": "9f30d4c829668b2389ab343b8fcdc881aff3a884989593712bceaec1181e9a95"
+    },
+    "evidence/stories260k-fit14/replay/variants/a25b2dc52faf/native-slow-issue-reference.lisp": {
+      "bytes": 9483,
+      "sha256": "a25b2dc52faf1db632e553cbd9481ee7d56f696408859f9020481dcfa68ff744"
+    },
+    "evidence/stories260k-fit14/replay/variants/a3206e10a80f/native-special-fetch-role.lisp": {
+      "bytes": 2842,
+      "sha256": "a3206e10a80f15210c64f25f1814bece705cee3d6eae021cda76f60ed63d9639"
+    },
+    "evidence/stories260k-fit14/replay/variants/a4fe49529f14/reference-fitted-scratch-catalog.lisp": {
+      "bytes": 2202,
+      "sha256": "a4fe49529f14b517e816c8336262feaeb4327955e3062fef7616c72f4c86ea77"
+    },
+    "evidence/stories260k-fit14/replay/variants/a5cdb8289f7d/native-special-fetch-clock.lisp": {
+      "bytes": 7475,
+      "sha256": "a5cdb8289f7d5b43b4144ee77849c5dd12e34667b3f42d51e4d2909240aaff1d"
+    },
+    "evidence/stories260k-fit14/replay/variants/a6a88fe74018/native-joint-fetched-ordinary-history.lisp": {
+      "bytes": 1945,
+      "sha256": "a6a88fe74018685fc42e2ef4a158e51b583133c086d01028f4a720eec101bc47"
+    },
+    "evidence/stories260k-fit14/replay/variants/a81d16e84727/native-fetch-reached-special-clock-inputs.lisp": {
+      "bytes": 13325,
+      "sha256": "a81d16e84727c1afac430ce3c450da1edac5d4212b5c0602b4fe375b758382f4"
+    },
+    "evidence/stories260k-fit14/replay/variants/abe602b81fc7/native-intake-kv.lisp": {
+      "bytes": 13014,
+      "sha256": "abe602b81fc77b23a6a30f361d60d71f9431ae0b2300fe25eee128c8efb41616"
+    },
+    "evidence/stories260k-fit14/replay/variants/ac28ec74e528/native-fetch-selected-data.lisp": {
+      "bytes": 4217,
+      "sha256": "ac28ec74e528676b86b160ebcf61054ac189e968777b2326f485d855efd178fc"
+    },
+    "evidence/stories260k-fit14/replay/variants/b07c6c8ced80/routed-kv-read-observer.lisp": {
+      "bytes": 19563,
+      "sha256": "b07c6c8ced80b7c84e7fe1a029d507411b806ce7311df8c51c958c76e873fccb"
+    },
+    "evidence/stories260k-fit14/replay/variants/b18159115ae6/native-reached-issue-reference.lisp": {
+      "bytes": 2381,
+      "sha256": "b18159115ae68b04e37a373705933ee47ee1fc4acbda0c019b6c7525025cc58d"
+    },
+    "evidence/stories260k-fit14/replay/variants/b2a5ba27e61d/native-reached-issue-b.lisp": {
+      "bytes": 4137,
+      "sha256": "b2a5ba27e61da58e38beefa92c201b8fba2adb02c9f1dd1604a9d310d8a854d9"
+    },
+    "evidence/stories260k-fit14/replay/variants/b382d5b16c0b/native-reached-issue-common.lisp": {
+      "bytes": 7330,
+      "sha256": "b382d5b16c0b7118214bbe41eaf6826c58a03c8929dec54a28f6f9c901c715b3"
+    },
+    "evidence/stories260k-fit14/replay/variants/b3da7f0be927/native-fetch-shared-arguments.lisp": {
+      "bytes": 12978,
+      "sha256": "b3da7f0be9279f0ec699721465373f28ac99a3f944e293e29ad75c196335d9fa"
+    },
+    "evidence/stories260k-fit14/replay/variants/b45dd082a38b/native-reached-rom-clock-rows.lisp": {
+      "bytes": 12375,
+      "sha256": "b45dd082a38bdc417672143b1c26ece4585ee02eb2e426ff057a5013ae1adf9e"
+    },
+    "evidence/stories260k-fit14/replay/variants/b51fc70b646e/routed-kv-response-pins.lisp": {
+      "bytes": 4354,
+      "sha256": "b51fc70b646e2dfe5795bd04376ee2b44ba355e02191df9aa1185963d11f14b1"
+    },
+    "evidence/stories260k-fit14/replay/variants/b522ede79b16/native-joint-fetch-clock.lisp": {
+      "bytes": 3959,
+      "sha256": "b522ede79b168c68f7f22533106ef6241e5698940c82dd144aa0100325c7955e"
+    },
+    "evidence/stories260k-fit14/replay/variants/b62145333dad/native-joint-issue-exceptions.lisp": {
+      "bytes": 11919,
+      "sha256": "b62145333dad3433657cafadd39d4cc94deb24e08633f87833f1c133e62957cf"
+    },
+    "evidence/stories260k-fit14/replay/variants/b62bc7362a9d/native-joint-scratch-reached-widths.lisp": {
+      "bytes": 18755,
+      "sha256": "b62bc7362a9d11e0db6cbc5d3f5d9b41b037a2eda121e8a5134b18e1babec70c"
+    },
+    "evidence/stories260k-fit14/replay/variants/b6546228b65d/routed-command-history.lisp": {
+      "bytes": 2683,
+      "sha256": "b6546228b65d233b556a7cbb0bf64a79a122da84f2f6441fe8b73a99a3bd701b"
+    },
+    "evidence/stories260k-fit14/replay/variants/b767e6689de3/native-joint-slot-issued-inputs.lisp": {
+      "bytes": 5300,
+      "sha256": "b767e6689de322c55f01b80dbcb486cc44d8f9e7cd0b234babd65a8fb27e1e3a"
+    },
+    "evidence/stories260k-fit14/replay/variants/b76e745285ce/native-reached-issue-domains.lisp": {
+      "bytes": 3939,
+      "sha256": "b76e745285ce316763c7c9296f8cb3b62f87ebeb7c0f4b99071febe58aa4a865"
+    },
+    "evidence/stories260k-fit14/replay/variants/b8280faf978b/native-fetch-observer-join.lisp": {
+      "bytes": 16619,
+      "sha256": "b8280faf978be67f2032fbd9e4ba89d1a605d7f022b46e77281d7f95a65303e2"
+    },
+    "evidence/stories260k-fit14/replay/variants/b8913b965b58/native-joint-ordered-issue.lisp": {
+      "bytes": 13158,
+      "sha256": "b8913b965b581f952ce34cea605f8819f3ea82ff3d5f7bc7279b9b23122bb5f1"
+    },
+    "evidence/stories260k-fit14/replay/variants/bb7dd105d18c/native-scratch-post-pins.lisp": {
+      "bytes": 5973,
+      "sha256": "bb7dd105d18c8c2a2f35c3263f494bfbe7ede9f8f316330dc85dbd6eeaec8bdd"
+    },
+    "evidence/stories260k-fit14/replay/variants/be2371641cc5/native-fetch-reached-storage-words.lisp": {
+      "bytes": 5399,
+      "sha256": "be2371641cc5b174b2c7843a153c7d362029ae2d87e6d023468b3ebbff622860"
+    },
+    "evidence/stories260k-fit14/replay/variants/bebb53044d23/reference-fitted-scratch-schedule.lisp": {
+      "bytes": 19310,
+      "sha256": "bebb53044d236ecbbe4f9fa431df452a8bd928e128023ca0193f9f4e6ff7c933"
+    },
+    "evidence/stories260k-fit14/replay/variants/c0ac6791d28d/native-ordinary-fetch-hold-pins.lisp": {
+      "bytes": 16746,
+      "sha256": "c0ac6791d28d133add2bfc4fa2d11ae579519fee45bb1c380ca375107fda4bdf"
+    },
+    "evidence/stories260k-fit14/replay/variants/c1aa8c56d8fc/native-ordinary-fetch-clock-mask.lisp": {
+      "bytes": 12527,
+      "sha256": "c1aa8c56d8fcfa2b93e47b47ec96a369f5c3fdea373d4c61beeda9950f1ad55a"
+    },
+    "evidence/stories260k-fit14/replay/variants/c425df3df31b/native-scratch-packed-numeric.lisp": {
+      "bytes": 2674,
+      "sha256": "c425df3df31b1be48422614d4dfc5162e293330100506950b4bfcd335bbdf3b9"
+    },
+    "evidence/stories260k-fit14/replay/variants/c7d0d0c0c474/native-slow-issue-port-values.lisp": {
+      "bytes": 8887,
+      "sha256": "c7d0d0c0c4747bd45cc5e57b3af8abe036aaeba69ed4f58b25e11b9137e5ae49"
+    },
+    "evidence/stories260k-fit14/replay/variants/ccc4766b5b41/native-joint-store-address.lisp": {
+      "bytes": 6199,
+      "sha256": "ccc4766b5b41e429098c67f28c92222f79534e93692cfbf1248669ae9e6e5da9"
+    },
+    "evidence/stories260k-fit14/replay/variants/ce43457c02c6/reached-score-max-prefix.lisp": {
+      "bytes": 3863,
+      "sha256": "ce43457c02c6f7aba067cff1bee39c4be09922a25a510f2b443966ce5044781c"
+    },
+    "evidence/stories260k-fit14/replay/variants/ce5ff37154c4/native-joint-issue-fetch-history.lisp": {
+      "bytes": 2708,
+      "sha256": "ce5ff37154c44f2342a23234ce4b53f5da05c35465a50a178a4c8f90bca8f076"
+    },
+    "evidence/stories260k-fit14/replay/variants/cf2d332fdb18/native-special-fetch-phases.lisp": {
+      "bytes": 5034,
+      "sha256": "cf2d332fdb18c16b65f84842395860eed3cd77858361bc5799af867f8fbe15ed"
+    },
+    "evidence/stories260k-fit14/replay/variants/d06771137cb9/native-short-issue-contacts.lisp": {
+      "bytes": 22708,
+      "sha256": "d06771137cb95f6c0e47dc2865b43a8fb318f91f715557313555209183f0037b"
+    },
+    "evidence/stories260k-fit14/replay/variants/d1a8b80448ac/native-joint-store-width.lisp": {
+      "bytes": 12215,
+      "sha256": "d1a8b80448acb3c0c3349bff8661791862fe6983de7b5f4661868fedb2446bca"
+    },
+    "evidence/stories260k-fit14/replay/variants/d37ca0fd0c89/native-intake-writeback-service.lisp": {
+      "bytes": 4506,
+      "sha256": "d37ca0fd0c89bdce4f7258915ef6de16777b5282ad73554a57d5293afda4c1e1"
+    },
+    "evidence/stories260k-fit14/replay/variants/d4aa0075441b/native-store-literal-join.lisp": {
+      "bytes": 7236,
+      "sha256": "d4aa0075441b44a9153659a4bfc3b6e890757360ff83791574a424afb913ddd5"
+    },
+    "evidence/stories260k-fit14/replay/variants/d60f1f16e088/native-joint-issue-exception-banks.lisp": {
+      "bytes": 15170,
+      "sha256": "d60f1f16e088e6484be230ba9e7f05893fc83a55424cffb1247d50c313feecf9"
+    },
+    "evidence/stories260k-fit14/replay/variants/d63dcc2e5924/native-short-issue-kv.lisp": {
+      "bytes": 4126,
+      "sha256": "d63dcc2e592472c49741ed16cea9d057e7b3d0317d1f21927a7dd8dd576d9bf7"
+    },
+    "evidence/stories260k-fit14/replay/variants/d6b0d98a1049/native-joint-reached-issue-exceptions.lisp": {
+      "bytes": 11252,
+      "sha256": "d6b0d98a10494f5c63f996089c1a824af44992db6a1ae7e2b3b0a6e443dc8174"
+    },
+    "evidence/stories260k-fit14/replay/variants/dc8ceeab236a/native-slow-issue-pin-cones.lisp": {
+      "bytes": 6658,
+      "sha256": "dc8ceeab236aecaebc99f9ac8cd849d60cb4b78319c15ed85d7cab5302bc224e"
+    },
+    "evidence/stories260k-fit14/replay/variants/dcafa0d72696/native-ordinary-fetch-clock-sources.lisp": {
+      "bytes": 10968,
+      "sha256": "dcafa0d726962046274de32dfd5655be674d8dfcbfa19ed0d8c2b8d63e9bcaae"
+    },
+    "evidence/stories260k-fit14/replay/variants/e15f5927cd55/native-joint-fetched-ordinary-words.lisp": {
+      "bytes": 5211,
+      "sha256": "e15f5927cd55ea04495c945a79fd9736d8d2340d599fc44861db2d0c3aa420dc"
+    },
+    "evidence/stories260k-fit14/replay/variants/e2f20994d76f/native-joint-retirement-guarded.lisp": {
+      "bytes": 4848,
+      "sha256": "e2f20994d76f6b45223fb6afbddfcad1e8e3a17b30c05bfcc05fe909801e7da9"
+    },
+    "evidence/stories260k-fit14/replay/variants/e3dcfe2b2bb3/native-joint-retirement-fast.lisp": {
+      "bytes": 3256,
+      "sha256": "e3dcfe2b2bb3bda23ff738c55893f18c99b199eca5551739bd9d14e3a89f1105"
+    },
+    "evidence/stories260k-fit14/replay/variants/e4346934a805/native-scratch-observer-enable.lisp": {
+      "bytes": 2259,
+      "sha256": "e4346934a805a84cfdf22d8173a5e4aee3074db0d9e12ca7c3922dba414534d3"
+    },
+    "evidence/stories260k-fit14/replay/variants/e4673435519e/native-joint-winner-intake.lisp": {
+      "bytes": 19062,
+      "sha256": "e4673435519ee0741662b2f38edcf1b323287fa0efbcd54217e245c9b0de55f3"
+    },
+    "evidence/stories260k-fit14/replay/variants/e4c583dc2294/native-joint-retirement-inputs.lisp": {
+      "bytes": 7012,
+      "sha256": "e4c583dc2294fe691f2ee4ba0c335129303e77c0e690e18fba9d1b0799b01166"
+    },
+    "evidence/stories260k-fit14/replay/variants/e4d147b97ec2/native-intake-immediates.lisp": {
+      "bytes": 3609,
+      "sha256": "e4d147b97ec2e3e13d1a28cd9444022007b8b7ee9e67c9b88df979496032499b"
+    },
+    "evidence/stories260k-fit14/replay/variants/e569c9c6b4c2/native-special-fetch-kv.lisp": {
+      "bytes": 6401,
+      "sha256": "e569c9c6b4c2a8fd1bc1a06436edcafba2ec55456d1df239fe7580258ea80501"
+    },
+    "evidence/stories260k-fit14/replay/variants/e6b63d8a5dba/native-joint-token-fetch-strobe.lisp": {
+      "bytes": 5550,
+      "sha256": "e6b63d8a5dba17afcdbc3cb84f5314ae227bac5f8ec19a5627d85c1a6f86c82b"
+    },
+    "evidence/stories260k-fit14/replay/variants/eb14922c9f6f/native-fetch-tape-pins.lisp": {
+      "bytes": 12150,
+      "sha256": "eb14922c9f6fc2a9d4df3ef9a14db5f9c3a58b32364cc0bb36b98558aaa0ef25"
+    },
+    "evidence/stories260k-fit14/replay/variants/eb14e3897e69/native-intake-kv-fetch.lisp": {
+      "bytes": 12236,
+      "sha256": "eb14e3897e695ef0f5d8ee57ee50b2173ddaf5bfcd1ccabacf2a118fe3361f8a"
+    },
+    "evidence/stories260k-fit14/replay/variants/edba983d2013/native-intake-writeback-observer.lisp": {
+      "bytes": 8393,
+      "sha256": "edba983d20132e1edc6f5a46dcce95bf7dff720f0068ab54815f65a0ed9b942c"
+    },
+    "evidence/stories260k-fit14/replay/variants/f3c5ba0974c7/native-joint-scratch-observer-value.lisp": {
+      "bytes": 4270,
+      "sha256": "f3c5ba0974c73441eae258e7d0ac3d890459b4eb223b7076ae9f4a378f9a88e5"
+    },
+    "evidence/stories260k-fit14/replay/variants/f562c4845189/native-reached-issue-slow.lisp": {
+      "bytes": 12084,
+      "sha256": "f562c4845189d7c9e485976c3548f3dd74c140c80950ddc9c6e2c2ccb4cae970"
+    },
+    "evidence/stories260k-fit14/replay/variants/f8189229667b/reference-fitted-scratch-simple-writes.lisp": {
+      "bytes": 6933,
+      "sha256": "f8189229667bb24ab923bd9f0ab316bfc30ebedc5e29414c3449b9e265a28e99"
+    },
+    "evidence/stories260k-fit14/replay/variants/f972b8614414/native-ordinary-fetch-clock-inputs.lisp": {
+      "bytes": 14002,
+      "sha256": "f972b8614414b913c8d0fa7c835ebd20ee2a01b9836fa804bc522b76e5501ed5"
+    },
+    "evidence/stories260k-fit14/replay/variants/fa87a0c0759f/native-special-fetch-rom.lisp": {
+      "bytes": 14481,
+      "sha256": "fa87a0c0759f4c5e82fe53094606b8652bab5b06e53d329beb299289b7bec40d"
+    },
+    "evidence/stories260k-fit14/replay/variants/fada400b22bb/native-reached-rom-clock-masks.lisp": {
+      "bytes": 10947,
+      "sha256": "fada400b22bb13511deed6d1d7c3a0ea371e4d7e6bfc2334583c924ddb37032f"
+    },
+    "evidence/stories260k-fit14/replay/variants/fc20641cfdcf/native-slow-issue-pin-sample.lisp": {
+      "bytes": 6467,
+      "sha256": "fc20641cfdcf4b89d624bf9afd30fda61ec26fe101dbbbef883170283caf6e08"
+    },
+    "evidence/stories260k-fit14/replay/variants/fd88b81361b8/reference-fitted-scratch-logit.lisp": {
+      "bytes": 6089,
+      "sha256": "fd88b81361b89784402b7ed4990b368794de91db7f3090114c257b71b0fffc56"
+    },
+    "evidence/stories260k-fit14/replay/variants/fe69f2e07110/reference-fitted-scratch-observer-widths.lisp": {
+      "bytes": 2632,
+      "sha256": "fe69f2e071104569823e579e52185f58e1dbb9b1a0ed896e435c43a77a1a18d7"
+    },
+    "evidence/stories260k-fit14/replay/variants/ff991c8918ea/native-reached-issue-fast.lisp": {
+      "bytes": 9307,
+      "sha256": "ff991c8918ea980f1da5a3b3da7c57fd9bae16aec7f076cc9ad018402766fa66"
+    },
+    "evidence/stories260k-fit14/sources/accesses.lisp": {
+      "bytes": 4855,
+      "sha256": "61528d37608b29637242963dd6b4f8960905329b725a75203fd4366e7094da8f"
+    },
+    "evidence/stories260k-fit14/sources/addresses.lisp": {
+      "bytes": 5100,
+      "sha256": "4d06f412959658152d88d51448766d2a6656330d61b4472d7642782a7d6fe053"
+    },
+    "evidence/stories260k-fit14/sources/attention-heads.lisp": {
+      "bytes": 8564,
+      "sha256": "879ecd376eefa78a7cc8059d3ccc932b1d8d07528c4101ce70164bb96c907714"
+    },
+    "evidence/stories260k-fit14/sources/attention-initial.lisp": {
+      "bytes": 7120,
+      "sha256": "3a501406b9de0f94c6a2c98e2d3de2cf358d5192e0d692c4893fe21c1cd983fc"
+    },
+    "evidence/stories260k-fit14/sources/attention-normalize.lisp": {
+      "bytes": 10154,
+      "sha256": "d10c3d87fa5e953c250ce06f4f8669a9cb13d9fb241b5ad692f4d841fbf20d0b"
+    },
+    "evidence/stories260k-fit14/sources/attention-ranges.lisp": {
+      "bytes": 6291,
+      "sha256": "6c4910df2a341f49623e14ee472644cce1298057810dc5bbf41d081ac8c1e8ef"
+    },
+    "evidence/stories260k-fit14/sources/attention-sum.lisp": {
+      "bytes": 6424,
+      "sha256": "db967936cf1bffcc164153950f128558234499674fa4e88e048990fa68191131"
+    },
+    "evidence/stories260k-fit14/sources/attention-transactions.lisp": {
+      "bytes": 5097,
+      "sha256": "fa27cb10629bd72a62a2c58a720bf35e847ba8b40107ac9a6ad7169692289031"
+    },
+    "evidence/stories260k-fit14/sources/attention-value.lisp": {
+      "bytes": 8014,
+      "sha256": "e2f94554b6373d3bd3ec947506dc041924377a95202106eeacb1a1a804a825c4"
+    },
+    "evidence/stories260k-fit14/sources/board-pins.lisp": {
+      "bytes": 27781,
+      "sha256": "29fcfdf85415f11b47cc3e817283004606a8f91035419113ef1d0d5ce2b3b3de"
+    },
+    "evidence/stories260k-fit14/sources/cache-disjoint.lisp": {
+      "bytes": 5938,
+      "sha256": "594f600346709a1372a79ac35692fad43ddce78a0324028f0a90ecfbc967553d"
+    },
+    "evidence/stories260k-fit14/sources/cache-extension.lisp": {
+      "bytes": 8531,
+      "sha256": "3cd89ca90561831a200e5a19761c74615c3d4b0e514c6c4060f9e3b0c0dd9aef"
+    },
+    "evidence/stories260k-fit14/sources/cache-footprint.lisp": {
+      "bytes": 7735,
+      "sha256": "bc4c3df0ba6a2341fe001fca104d9e729962746e5ca2e30096d59b6f8135f59f"
+    },
+    "evidence/stories260k-fit14/sources/cache-history.lisp": {
+      "bytes": 7056,
+      "sha256": "b4ed248d3a5100c651264749b7a84ceaa0df0c1c8868f428c4471296aac021b3"
+    },
+    "evidence/stories260k-fit14/sources/cache-plan-range.lisp": {
+      "bytes": 7104,
+      "sha256": "6c87be2e54963a219ef6dcf312627b26615b8b7ae8137c113b949773fc8127a8"
+    },
+    "evidence/stories260k-fit14/sources/cache-prefix.lisp": {
+      "bytes": 6351,
+      "sha256": "8ed366ce60e5ea3e488db72681466bf8c39393ee0d479d468c7642df2cf9d5e3"
+    },
+    "evidence/stories260k-fit14/sources/cache-ram.lisp": {
+      "bytes": 6752,
+      "sha256": "4019e3da5c5855bd669a5f1830fc71f57fda2c4f3d66fe4b8521f7292b9f1ca1"
+    },
+    "evidence/stories260k-fit14/sources/cache-slot-range.lisp": {
+      "bytes": 7806,
+      "sha256": "7bf2a3a143d0557ab76967968c5f978b4ec6a5d304df8f4a16dcaba693a0f7c6"
+    },
+    "evidence/stories260k-fit14/sources/cache-source-range.lisp": {
+      "bytes": 4842,
+      "sha256": "f38e52c23e27d2fa5bcc4e15f5a1a3eb46194a5df8bf812ec153b780c3eed6f8"
+    },
+    "evidence/stories260k-fit14/sources/check-startup-event.lisp": {
+      "bytes": 1046,
+      "sha256": "d820fcdc480b54637dea00cd1328c8f6c2608f6f860cff259f66511200a1bb8f"
+    },
+    "evidence/stories260k-fit14/sources/cold-scratch.lisp": {
+      "bytes": 4587,
+      "sha256": "ae30b135ecb30e39ff51cffa997b8e438eac5b7c0140e993c5b95bf3270dbfaf"
+    },
+    "evidence/stories260k-fit14/sources/controller.lisp": {
+      "bytes": 9623,
+      "sha256": "92e9510b967a8777e1dab1480a11565067f1ce6bab2e7c0a34aeccbb19dbd0de"
+    },
+    "evidence/stories260k-fit14/sources/controls.lisp": {
+      "bytes": 5016,
+      "sha256": "8229a45ac69cd57759a5b09579815b49e542d8a155f6999f64f71008e06fd0f6"
+    },
+    "evidence/stories260k-fit14/sources/cursor-arguments.lisp": {
+      "bytes": 6273,
+      "sha256": "2732dcf30adba15dec38580518836e67d28843d54e404a7a01941ef4786a85c2"
+    },
+    "evidence/stories260k-fit14/sources/cursor-budget.lisp": {
+      "bytes": 3322,
+      "sha256": "83117a0ef5fc3f5815bed20cafc6dcdf55416950853e5bf1f52ca05c410f1a94"
+    },
+    "evidence/stories260k-fit14/sources/cursor-cost.lisp": {
+      "bytes": 6807,
+      "sha256": "5a870dfd66b7207e9654858c46875fe329ef219822e95e306233bf6c418309a7"
+    },
+    "evidence/stories260k-fit14/sources/cursor-engine.lisp": {
+      "bytes": 6176,
+      "sha256": "eced58ef1cb0f5d390cdb85c0509532f52e4ab3abbbc703c104c6acf7cd4d0c5"
+    },
+    "evidence/stories260k-fit14/sources/cursor-frontier.lisp": {
+      "bytes": 3574,
+      "sha256": "60b614f6dd159175cd838218eb1120dd32101deb09a7a5f6da2e079c17d99c24"
+    },
+    "evidence/stories260k-fit14/sources/cursor-history.lisp": {
+      "bytes": 9797,
+      "sha256": "903ca96580f786aeb00cf555718d7a1e666e12f32824e5ea7ab8dc19f1a4c893"
+    },
+    "evidence/stories260k-fit14/sources/cursor-index.lisp": {
+      "bytes": 2770,
+      "sha256": "f01059b6a7c576466ca1e8de2d895e22ace9041a63011a9db3430b935b227605"
+    },
+    "evidence/stories260k-fit14/sources/cursor-layout.lisp": {
+      "bytes": 7130,
+      "sha256": "e58107ba26c9574206723300ade983b32f6fee50771cdd28ddb199c5062abd1b"
+    },
+    "evidence/stories260k-fit14/sources/cursor-native.lisp": {
+      "bytes": 10461,
+      "sha256": "27546121a407ec372424fd0e775d342b46f5639128a80ba4ed1f7464ce470fd3"
+    },
+    "evidence/stories260k-fit14/sources/cursor-positive.lisp": {
+      "bytes": 3130,
+      "sha256": "105ddf600462b2883328720ca60f27bc9b7f00570699c3b8c556d8a0f56b9857"
+    },
+    "evidence/stories260k-fit14/sources/cursor-progress.lisp": {
+      "bytes": 3810,
+      "sha256": "57ba4bc0c1ed4f09f9bec3d409dec150661f97cb6f025627922fee4b23376e83"
+    },
+    "evidence/stories260k-fit14/sources/cursor-refinement.lisp": {
+      "bytes": 7989,
+      "sha256": "43257eb03ada5f00acbc3f36ddd9b4d1e756d46412f851c7ebe6a96d9e954079"
+    },
+    "evidence/stories260k-fit14/sources/cursor-suffix.lisp": {
+      "bytes": 9982,
+      "sha256": "740e850dc72729d332906102a0bfaf56fd5111001cf6b30b5bb3790d2b23dca6"
+    },
+    "evidence/stories260k-fit14/sources/cursor-transition.lisp": {
+      "bytes": 6162,
+      "sha256": "855bec04fc287bbd4f1d31e1c8b46296fe6e31aaecccb7f3f39250cd7792d85b"
+    },
+    "evidence/stories260k-fit14/sources/divider-digit.lisp": {
+      "bytes": 2641,
+      "sha256": "2af3acd44c9409b17560a1ea82b16a82dbae9db76125058f9666b7d763faac36"
+    },
+    "evidence/stories260k-fit14/sources/divider-edge.lisp": {
+      "bytes": 4051,
+      "sha256": "259a92a71b3b1ab8ef692adc4e8b0329422f0f9e7ab7b27f0a1b9ca0a1892249"
+    },
+    "evidence/stories260k-fit14/sources/divider-history.lisp": {
+      "bytes": 15004,
+      "sha256": "3c0e594ec123adb2a3001c3662f30e896c386ebea21165d40d360124f1e88233"
+    },
+    "evidence/stories260k-fit14/sources/divider-math.lisp": {
+      "bytes": 6925,
+      "sha256": "a56ccde08d8ca759fc3e225ed32dca8b8cb9e1a36046d4082ba44b96ddd60b33"
+    },
+    "evidence/stories260k-fit14/sources/effect-inputs.lisp": {
+      "bytes": 17808,
+      "sha256": "0e42fc97e932f495f336a1c62d554a8346d179b85c1a41768a6a2a4dbbe5e6dd"
+    },
+    "evidence/stories260k-fit14/sources/effect-ports.lisp": {
+      "bytes": 2861,
+      "sha256": "ccf2fd8a8e721c3ef7e8bcf0df39d67174a1bedc4d9b6e425af754985a7c5aa7"
+    },
+    "evidence/stories260k-fit14/sources/engine-history.lisp": {
+      "bytes": 10287,
+      "sha256": "c09a459c5858adec7aef1ab8cf30a8e4e2279c2dc8023692c0c27476be20683c"
+    },
+    "evidence/stories260k-fit14/sources/engine-math/first-v-from-token-parallel/rms/rmq-model.lisp": {
+      "bytes": 21398,
+      "sha256": "1648a3c665297fbaaef7c75b96379afbec2735bd8a0f2775af9388eab95f449a"
+    },
+    "evidence/stories260k-fit14/sources/engine-math/first-value-numeric/ssv-spec-properties.lisp": {
+      "bytes": 5729,
+      "sha256": "c0c1c98127b3977dda0dc1fd0258b9ec1ca52f83fbb9939a244859e2fdc259f2"
+    },
+    "evidence/stories260k-fit14/sources/engine-math/first-value-numeric/ssv-spec.lisp": {
+      "bytes": 17771,
+      "sha256": "9a937c3bfa2f21aaa8ab24f77f665edc95e76f9ef9ab352c38394cf0ba9ac1bb"
+    },
+    "evidence/stories260k-fit14/sources/engine-numerical.lisp": {
+      "bytes": 8475,
+      "sha256": "2b21c19db77d745b745b5679850dce32526a1c2919a65cd620bdd33d9df884b5"
+    },
+    "evidence/stories260k-fit14/sources/engine-ports.lisp": {
+      "bytes": 3230,
+      "sha256": "c2fb08821afd62ce7a541f37702ca9676657548d2101a9ac9aa2795645a444b5"
+    },
+    "evidence/stories260k-fit14/sources/event-inputs.lisp": {
+      "bytes": 108142,
+      "sha256": "b9bb9fca9ea8a76e7f19e3709c46e1e9d8688ea4e280107feb47d6a0950a1399"
+    },
+    "evidence/stories260k-fit14/sources/exp-binding.lisp": {
+      "bytes": 9479,
+      "sha256": "843b36c2544b53f6260b810ffa89a1e5c1090d70363869c323d19afba2b267ed"
+    },
+    "evidence/stories260k-fit14/sources/exp-native-inputs.lisp": {
+      "bytes": 199768,
+      "sha256": "c16886a1aeaa401bbab916e08f16f4c8fbbdd5758f99a5e1f04d5bfd68191bdd"
+    },
+    "evidence/stories260k-fit14/sources/exp-native.lisp": {
+      "bytes": 4040,
+      "sha256": "09e98d41f759ed39733709aeaf14d12a941e1aec648bd75fecb08bfaef302429"
+    },
+    "evidence/stories260k-fit14/sources/exp-runtime.lisp": {
+      "bytes": 9891,
+      "sha256": "e96187a84dc7488a870dbd8df86fe6879c63f7b1265aaf43785c245c22549a65"
+    },
+    "evidence/stories260k-fit14/sources/fast-payload-inputs.lisp": {
+      "bytes": 215413,
+      "sha256": "0e124898a607b99cbe69a9407b7e17a42aea4d1e3622ee4bc846739f5f848eae"
+    },
+    "evidence/stories260k-fit14/sources/fast-payload.lisp": {
+      "bytes": 7451,
+      "sha256": "b8e571e5254625f0788ad65f42f051158336155eb76868d16e6b6b8ccac9576a"
+    },
+    "evidence/stories260k-fit14/sources/ff-inputs.lisp": {
+      "bytes": 4685,
+      "sha256": "c8c5ae7f8b3341e3b8dc9fb41592761741578496465304e0ee3909819591e18d"
+    },
     "evidence/stories260k-fit14/sources/fit14-inference-from-powerup.lisp": {
       "bytes": 8081,
       "sha256": "63647fe1ddb2fbd6fd160bf33d9b1e885d9d6efd2b3c592e05d9b86e045a9c7e"
@@ -76768,21 +77696,2229 @@
       "bytes": 663,
       "sha256": "2b58e990f053bb681d1f15404a17a75ec4d83ed88c76c62f12e2eef32d9e8497"
     },
+    "evidence/stories260k-fit14/sources/fitted-attention-score-site-layout.lisp": {
+      "bytes": 2421,
+      "sha256": "0b5a6430df9549f2b7bc3321f313a4fb29d817c16a11242e30ed83c393490900"
+    },
+    "evidence/stories260k-fit14/sources/fixed-native-inputs.lisp": {
+      "bytes": 26786,
+      "sha256": "abaa23829edffa4e9cd8d1b5057bd1ac76b0e7fd5870bcb470d560ba26c171c0"
+    },
+    "evidence/stories260k-fit14/sources/fixed-ports.lisp": {
+      "bytes": 3654,
+      "sha256": "320472688376d7e05db09a12a3ef9c21baed7e5c4ee9ac3397e313a1333e5ef4"
+    },
+    "evidence/stories260k-fit14/sources/fixed-storage.lisp": {
+      "bytes": 4605,
+      "sha256": "1b8d87389d700b535852ada292a5f4095879911ea863c80d4084122b43f68e36"
+    },
+    "evidence/stories260k-fit14/sources/frame-history.lisp": {
+      "bytes": 9111,
+      "sha256": "ba64199c0fc84bf8617e7b2145b0b835a6c1db27fd877bce60c390f2487f0ef1"
+    },
+    "evidence/stories260k-fit14/sources/immutable-address-inputs.lisp": {
+      "bytes": 16661,
+      "sha256": "9959d139a30a8cdcefae6ef59c96eabd1648e07b3465706c82abe87e73d744c6"
+    },
+    "evidence/stories260k-fit14/sources/immutable-addresses.lisp": {
+      "bytes": 4675,
+      "sha256": "57e043453eef63548a51ef5832f501a8e87b3ebce242de56671f49fd2ace5aa4"
+    },
+    "evidence/stories260k-fit14/sources/immutable-model.lisp": {
+      "bytes": 1465,
+      "sha256": "523fae21e8409a8de264af18c76308377f2712a407dba8cdbad9799535354262"
+    },
+    "evidence/stories260k-fit14/sources/immutable-return.lisp": {
+      "bytes": 11669,
+      "sha256": "451f0fd2f5944df8f432c6f875c012c218fefce2048ba6fa316a20ea297d037d"
+    },
+    "evidence/stories260k-fit14/sources/issue-contacts.lisp": {
+      "bytes": 112089,
+      "sha256": "876327c91099be88101de2191d57fd1cf6facd40b7d68392221274c5b9703643"
+    },
+    "evidence/stories260k-fit14/sources/issue-polarity.lisp": {
+      "bytes": 3950,
+      "sha256": "4223118b9b777821618420cfd3cbb1d8b33204b19ee5a929f7924cc16286749e"
+    },
+    "evidence/stories260k-fit14/sources/issue-port-transfer.lisp": {
+      "bytes": 5962,
+      "sha256": "dc52f9cf03596556cc263c6c7b24955ff7855c0a18b4f081010da057ab9fac48"
+    },
+    "evidence/stories260k-fit14/sources/kv-clock-source.lisp": {
+      "bytes": 7572,
+      "sha256": "947e35cd5b1dede16c7d53b236af5d505df0bbce1618ed2c4af7d52034abb75f"
+    },
+    "evidence/stories260k-fit14/sources/kv-depth.lisp": {
+      "bytes": 12722,
+      "sha256": "0cbcdfcc52229c6a9e47c7bd72b721973286855af03ddee4375936292d5b85e5"
+    },
+    "evidence/stories260k-fit14/sources/kv-mac-inputs.lisp": {
+      "bytes": 71573,
+      "sha256": "a303b39fdfda44454d8a7cfba5c02acaa2f7d428733c6ffc773dcbbf64590b62"
+    },
+    "evidence/stories260k-fit14/sources/kv-mac.lisp": {
+      "bytes": 3187,
+      "sha256": "9ae4effc8ce4df79a7e97939bb68053a5cb7700cd78c4c5e36bb101ac6a2e33a"
+    },
+    "evidence/stories260k-fit14/sources/kv-native-inputs.lisp": {
+      "bytes": 16106,
+      "sha256": "012d7d6e0262973ca09d2b19de169072fc03f18b2c45cd77c46a06128d2bbed3"
+    },
+    "evidence/stories260k-fit14/sources/kv-native.lisp": {
+      "bytes": 3651,
+      "sha256": "c28f0475e92624e621518b24ec1488d5786a72190503419d4cc1b60e9a64ca52"
+    },
+    "evidence/stories260k-fit14/sources/kv-pipeline.lisp": {
+      "bytes": 7528,
+      "sha256": "0a2b0dda5b71de94b2e4f2bd734165ed6f5c855f898ed23e6d7aa595f44cfdbd"
+    },
+    "evidence/stories260k-fit14/sources/kv-plane.lisp": {
+      "bytes": 7771,
+      "sha256": "79c039284afc260e1d94f0fab50a4923f46737a2597d3844a67e2385954bcb71"
+    },
+    "evidence/stories260k-fit14/sources/kv-program.lisp": {
+      "bytes": 3257,
+      "sha256": "4bf40f34bdf91ae292ca58539fdebf5e180f914c51a500db30c98b9e89c1dfcd"
+    },
+    "evidence/stories260k-fit14/sources/lane-enable-inputs.lisp": {
+      "bytes": 79572,
+      "sha256": "fe3ee4e1a520a87215b230317c7dd88943ce1dbabf25516fe808db4ebf839978"
+    },
+    "evidence/stories260k-fit14/sources/layer-phases.lisp": {
+      "bytes": 5128,
+      "sha256": "6bf9152e130f505f06aa5db086710c4d16460e62deb1b2fd7cbf4e76476ab3d1"
+    },
+    "evidence/stories260k-fit14/sources/logical-bank-frame.lisp": {
+      "bytes": 3751,
+      "sha256": "a8ce28c9e44fed763edfdaaed321a86e5caa55067de5508a33d592ef3968ea9c"
+    },
+    "evidence/stories260k-fit14/sources/lut-entry-operand.lisp": {
+      "bytes": 2943,
+      "sha256": "3c4cd2414d4c2d7bc1f5020a9595328d4805862ff9359dce71da5891ccea5af1"
+    },
+    "evidence/stories260k-fit14/sources/model-ranges.lisp": {
+      "bytes": 7384,
+      "sha256": "ace85ea0bada48b361403c71867dd3fa8bcc6fb53ef52fe9d8392fd3f2aa9ccb"
+    },
+    "evidence/stories260k-fit14/sources/native-aligned-running-contacts.lisp": {
+      "bytes": 3681,
+      "sha256": "359f36bdbf8c3c52e20247e21b14309f55721b0cee39551ddff1328edeceae82"
+    },
+    "evidence/stories260k-fit14/sources/native-aligned-scratch-domain.lisp": {
+      "bytes": 1936,
+      "sha256": "55602f6b0b0682054a67740c93fbdd241079d793f746e41d1b5d5ecc2b324526"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-exp-successor.lisp": {
+      "bytes": 17215,
+      "sha256": "4c77e1e3619e004506220e91d38dfa1b734c58767cf26642105206dc4b1eac02"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-history.lisp": {
+      "bytes": 744,
+      "sha256": "74ece09979995d4dfcbb26e943bc09b974651aa54af6359a933521f43f67e251"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-issue-health.lisp": {
+      "bytes": 8656,
+      "sha256": "992f66e3179a366a5cb926fc992fb4d32db4fc1f1d2f8c04cbe3727db3425425"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-issue-inputs.lisp": {
+      "bytes": 2445,
+      "sha256": "7dc4629c6a458b6d6ae032a0863c29531157b401ee2e3b6adf79e95ada803d4e"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-registers.lisp": {
+      "bytes": 3580,
+      "sha256": "feb735b63bccd5e2dc00ced24d2c4924a378d310c1113b1776959e4ed0922b11"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-source-inputs.lisp": {
+      "bytes": 102235,
+      "sha256": "623e4304c543dfc07a0b851f993d77bba1c2c64902b5154bea521ecf3f5504b1"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-sources.lisp": {
+      "bytes": 7814,
+      "sha256": "7eb0c21dc63d90d9d1a465504a7aaef584b93ba98210660d58df2e28453232c8"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-status-successor.lisp": {
+      "bytes": 4830,
+      "sha256": "d86f3cfcfab6bf7e53f72cbb73d4854f558c2e18d4a3956a85946b50edd7e37a"
+    },
+    "evidence/stories260k-fit14/sources/native-arithmetic-writeback-bus.lisp": {
+      "bytes": 982,
+      "sha256": "f315afb3df29269ad0d656a8774a2bcdc0a7043986b819505592a47eac957011"
+    },
+    "evidence/stories260k-fit14/sources/native-asserted-reset.lisp": {
+      "bytes": 5548,
+      "sha256": "9733efcd2a8dc97ed1faaf037c52c10daa91a56b6a1d7b486a2bf5cdf888085d"
+    },
+    "evidence/stories260k-fit14/sources/native-busy-clock-equations.lisp": {
+      "bytes": 2417,
+      "sha256": "59720d0ea87a8ce90834bd9543e693baf766d7a21fffe0080c8a0dad11a76bef"
+    },
+    "evidence/stories260k-fit14/sources/native-busy-clock-readback.lisp": {
+      "bytes": 7658,
+      "sha256": "12e0d35792d4fadd743b164df3fe512c4443f4256aa84773f63432f8fdd9ace1"
+    },
+    "evidence/stories260k-fit14/sources/native-clear-permit.lisp": {
+      "bytes": 3694,
+      "sha256": "5acc3f2f6c132c16a36a0cb9cfdb62bd67937599e8da22e8c1316ac4c71f8f6b"
+    },
+    "evidence/stories260k-fit14/sources/native-control-reset-entry.lisp": {
+      "bytes": 2532,
+      "sha256": "4f4f1d15ab50b9b9160cd68b85397dc152f76e79837f865b93290e0176720226"
+    },
+    "evidence/stories260k-fit14/sources/native-control-typed-next.lisp": {
+      "bytes": 3545,
+      "sha256": "0e13d6dfd3513345add677315869529ef320cf58cd2bd1f9cb2a79e783fb2d8e"
+    },
+    "evidence/stories260k-fit14/sources/native-core-fault.lisp": {
+      "bytes": 6121,
+      "sha256": "68751eb64b41603826d90898a42f677dd1055dc79704588bd947d1dadb335847"
+    },
+    "evidence/stories260k-fit14/sources/native-core-known-cells.lisp": {
+      "bytes": 1405,
+      "sha256": "593534db4b6bdb00734256d1f5e9db5c68faf51789c65968ce8653dc8d95cb2f"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-advance.lisp": {
+      "bytes": 14211,
+      "sha256": "3c1dae3b2ff47426f02cc2933b21acc28e2a905681dde598d3e8d1482809d326"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-control-join.lisp": {
+      "bytes": 3055,
+      "sha256": "b3420bc44864aa403f311dd4e26ea2dc7524d29b29d34c90c1ba3662bf621db3"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-endpoint-reset.lisp": {
+      "bytes": 7763,
+      "sha256": "e3040c88d87db39179bf967e3e5a933b0e3adc9cffb8d95e9696d5fd3318ac5d"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-engine-health.lisp": {
+      "bytes": 7453,
+      "sha256": "f60a0422b86a19ef3a1d93de8e749c875b2f3c82bc8e0dc8d1391c52df270c22"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-exp-scope.lisp": {
+      "bytes": 5615,
+      "sha256": "82ff945d078182d3315a084565ebc7e9130f10c80ae91784af268c7cddb41b12"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-forms.lisp": {
+      "bytes": 6571,
+      "sha256": "85b203d303f1007707125b52d7dca5388a2f8e328012dc005eafee4e70b179d2"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-health-quiet.lisp": {
+      "bytes": 3442,
+      "sha256": "cd152722ac241763a3d8660a643cacbc0164dc945290496d60c42be1f90bbedc"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-known-step.lisp": {
+      "bytes": 5681,
+      "sha256": "1b6159ef68d62de07d368d55f888f067feffbfb937719782cd16ca4c7d9fb93e"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-observed.lisp": {
+      "bytes": 16853,
+      "sha256": "4fe8b71207319f1e9299bfcfb44df4c2826ebf9f913edf63c29a64bbdaaa0c8a"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-parked-branch.lisp": {
+      "bytes": 4963,
+      "sha256": "797f8e44504e858f348e8e3a5f33b6a7361664c7ffbcaaaae1e4417c6436183c"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-parked-known.lisp": {
+      "bytes": 6177,
+      "sha256": "5c1a44057f04b573fe1880abee9b15f200abd82cdd1f0697b2b66b253dfecbcc"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-parked-winner.lisp": {
+      "bytes": 4430,
+      "sha256": "bd2ca80f379230757abfb6a9ad144d8189476817e8b723236a4fdf0c9386d09d"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-parked.lisp": {
+      "bytes": 4312,
+      "sha256": "52d1111a1fd835c6901fa25c64df2ff7e17e7900c0db221d17ff59cc7b3c70bd"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-reduced-masks.lisp": {
+      "bytes": 4900,
+      "sha256": "b3106290daeda2b544937089a81c944e834d5ae7f747b4a47f3556e09ab0cbef"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-scoped-sample.lisp": {
+      "bytes": 5761,
+      "sha256": "9d76b085f10e2e806e679d71a527ce3ec138d8cee562db89ed6cf1cc1caf4e64"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-slow-status.lisp": {
+      "bytes": 6543,
+      "sha256": "8cb0bb8be8d4e0dfe4511bf4d4de89e0f00c7d47e65cbd80037e3758dd3258b8"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-status-reset.lisp": {
+      "bytes": 2371,
+      "sha256": "ccd1aee8d8576e277b72f05d05579d709ac9e8e3b47c83962f665e105b46a929"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-status-sample.lisp": {
+      "bytes": 5578,
+      "sha256": "59b7a728ac879f10d6c4a93c0e9a364667a66a10a119e22904b5c6d6a4aa8c7c"
+    },
+    "evidence/stories260k-fit14/sources/native-cursor-words.lisp": {
+      "bytes": 2764,
+      "sha256": "dfa589ed6676b17c915840447c471e5577d0b77a38731c041d0ccaecbedec2cc"
+    },
+    "evidence/stories260k-fit14/sources/native-divider-fault-control.lisp": {
+      "bytes": 3314,
+      "sha256": "e16b78fbeffb74a8cd94e2d8eed712f599f628e6802520cb6204e468322ce446"
+    },
+    "evidence/stories260k-fit14/sources/native-divider-zero-frame.lisp": {
+      "bytes": 2875,
+      "sha256": "0b8f1fbfe7d6b2259b12fc79234adb493d293942dcf71b4c522bbcc1ae9cecb1"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-active-coordinates.lisp": {
+      "bytes": 6821,
+      "sha256": "8f09587ce8df20141e497d8df3d44097fa4afacd99570eb4df32a2edba987b89"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-append-word.lisp": {
+      "bytes": 6537,
+      "sha256": "31b78001312c0ef506d2a687548cc849f5992bd8f6a772be23256f3c4047ffa5"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-command-pins.lisp": {
+      "bytes": 3271,
+      "sha256": "17efe8df25a8e62e2b95626b2e12f2e72b53f5698e343f92d418f982ba02928b"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-command-sample.lisp": {
+      "bytes": 3916,
+      "sha256": "dbb5a7f359c9c08fdfef5239e8add29c622f8f45e585b3e3a29ce3b5f148b95a"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-decoded-clock.lisp": {
+      "bytes": 4062,
+      "sha256": "a22a011a75eb97654ce4712f3a2732142785deaed093ea11f38e86c91cde6bc4"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-engine-neutral.lisp": {
+      "bytes": 5453,
+      "sha256": "5a19e0351d96ddd114f2ac6f237f41d7c6ab4b971985c0a3b0d633b273c0cbe6"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-bank-value.lisp": {
+      "bytes": 2891,
+      "sha256": "f8c03c3963b451b40a86ee189f4ba040c7cfea1cf60ceef242751b0ff483ad41"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-board.lisp": {
+      "bytes": 8119,
+      "sha256": "83ebf5b8186e13478c27a70c2ef66e1167a78c09a242c9518bfd55badf5674a1"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-coverage.lisp": {
+      "bytes": 7348,
+      "sha256": "bbef62e1105cf20e3ac346be72bfb2bcd474c5dd082636ea0e8a6bd4562a652c"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-families.lisp": {
+      "bytes": 7075,
+      "sha256": "75741f1764d154969cfdb8f678823f0718f65d4833456c00d39f8ab80ffbf0e4"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-record.lisp": {
+      "bytes": 4594,
+      "sha256": "9d18a9a0d5d0c1abe8bd601cad12703307ea3bd53cf0aa2d4252cdcfa65c851e"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-sample.lisp": {
+      "bytes": 5649,
+      "sha256": "5f65006206ea528221aa24ff111008bfb4b3ba0c2fe2547cbc78554ea96f1353"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-sites.lisp": {
+      "bytes": 5982,
+      "sha256": "d7f68eb1638d5b38e702c4a7fa806027f18586f1254b5eb8dbf68773e510a1d4"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-total.lisp": {
+      "bytes": 4177,
+      "sha256": "b552765e8405f1e3245145760ecde7a0979ed9c53f7f2381b060c139e3705ba3"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-fetch-values.lisp": {
+      "bytes": 3675,
+      "sha256": "209dea4b10c48f26e762a44b19204d658e52f2c109739a3c052f11671300a278"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-history-phases.lisp": {
+      "bytes": 16221,
+      "sha256": "52a73d568b463280999d7f71f8d0413ec4d3cba0701a8aa514fd73a9fd0c15c9"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-history-reset.lisp": {
+      "bytes": 1710,
+      "sha256": "969a801b6c14f36240d40d99a90bc3189d5c3bfbdf99e5c56317d2ea6ad02367"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-history.lisp": {
+      "bytes": 6538,
+      "sha256": "1fc4bd841c7d7682675ccafa177648c9bb9d3c1c2118d6872d597273b575e469"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-idle-issue-gates.lisp": {
+      "bytes": 6271,
+      "sha256": "483beaf3200f4881fe138422c3e5d573f02b3edf66ebd295190f20b47b9dde68"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-issue-alias.lisp": {
+      "bytes": 3750,
+      "sha256": "8a7a1a1c9ddab283492cd37fcb03b6a9ee81732680ab861ae2d8142a6dc3f89e"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-issue-board.lisp": {
+      "bytes": 4742,
+      "sha256": "0d9a05f6c81c1dce76a7e23cca18f484dde3d59e05cf6b2be8311167e4dbdb3b"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-issue-classes.lisp": {
+      "bytes": 4694,
+      "sha256": "95bb1b7a69a529b83c56b65785f9e72c90b22fa0caa834bdd3bb188fe802e3c9"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-issue-controls.lisp": {
+      "bytes": 3486,
+      "sha256": "f7967b21600e40a8b48645d38374ae13b66ab3d0f741b08537f545fe593fadba"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-issue-record.lisp": {
+      "bytes": 7075,
+      "sha256": "0184cd8c2c80e02ad4baac4ce63132eb65f57e6d14e799b75fb3c78259b5cb1c"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-issue-sample.lisp": {
+      "bytes": 5013,
+      "sha256": "3f5cb9e5816b61d7bfaa05516642090b319a954be7c318b816b22aa12ae15bd0"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-issue-sites.lisp": {
+      "bytes": 5076,
+      "sha256": "de635a99135a383a1a457220e4ecba954742924de4a08d38cd9bcef0426b1d9f"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-launch-owner.lisp": {
+      "bytes": 7903,
+      "sha256": "9e8a3860c3611357d77e7c163421d4149ed04f438335a0457ef5d282c66c7ee9"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-launch-request.lisp": {
+      "bytes": 5538,
+      "sha256": "7503d610319e8fb40b809bdf64c308476112d4b4d3b0a74add812430edbf5888"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-launch-strobe.lisp": {
+      "bytes": 3183,
+      "sha256": "ac192b81ee33da6b028448ac5cecfc9c29502c2c890f1f90d1adc953c795731b"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-commands.lisp": {
+      "bytes": 2950,
+      "sha256": "ceefeef50e429b7c358fbbb93888c056c24dfe0f3828d025734a2f27fbd5a4ee"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-demand.lisp": {
+      "bytes": 3471,
+      "sha256": "148be7433000d8dbc8fcf7472732d99c6d0a020a67f89ca968bddef33c61c8fb"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-fetch.lisp": {
+      "bytes": 2604,
+      "sha256": "a7379b68afd4e489c609dadc035873a5d4a5c4b6bed9a3e848aa9e4f0c996bb0"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-hold.lisp": {
+      "bytes": 2283,
+      "sha256": "35f50b102b3cf6b8f97ac92cd8525ee257e82128c8c78b8d6fded36ef8ef6d1a"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-interior.lisp": {
+      "bytes": 2528,
+      "sha256": "011561bbdbad5bd2e11a928cb3acdd40a8625d48de2355c7d6759dfd32aff43e"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-issue.lisp": {
+      "bytes": 5627,
+      "sha256": "5c26e40841e2ba46351053b8baccb8b36ff439e89ee2b76f66754ab3fa972b17"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-offslot.lisp": {
+      "bytes": 4959,
+      "sha256": "6b8340ffbd11543786cb06731553874591ae176cba8931fcf72b7d291c978d8e"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-parked.lisp": {
+      "bytes": 4770,
+      "sha256": "ccb38e8d0335964c243280da0e2d88a3eda29fa895cd4a67ce1a215d7a1ebfa1"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-phases.lisp": {
+      "bytes": 4580,
+      "sha256": "a724b1e267580236c1a61d6a5ae90d94730ad3f07baf032bba0dcff3702f512b"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-retire.lisp": {
+      "bytes": 4194,
+      "sha256": "328ecc59d4dce608b5213a79edc5116af609d59771a6ee97962f512929bad06d"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-retirement.lisp": {
+      "bytes": 5052,
+      "sha256": "e98e2f722c9d84ba087600ccde9237053c1dd404c23e6b2eb313c91af520d850"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-selected-fetch.lisp": {
+      "bytes": 3593,
+      "sha256": "689b801e676e48d30f1145de85ebfec0fb53865bcee6f887be52d4cc638a0307"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-m1-store.lisp": {
+      "bytes": 3439,
+      "sha256": "1681b93b997b5ef81459bec989ac3ab027d4cd291dff8db1e3d45cae6d4ed148"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-offslot-strobes.lisp": {
+      "bytes": 4999,
+      "sha256": "6482ede4a2128533f70eac49f70b2472e4ad288a99229afe41f70df0980592a2"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-ordinary-board.lisp": {
+      "bytes": 4752,
+      "sha256": "ac2de5b0f17ad0f6140d82ec87975d15b3a0e3c2ecbb0e2334076d5dcd87fa48"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-ordinary-strobes.lisp": {
+      "bytes": 6381,
+      "sha256": "3b7a2aa325ec48b1279d98809e8abdcd27fe42fa61aef2def410c419c00ec22b"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-outside-issue-gates.lisp": {
+      "bytes": 3538,
+      "sha256": "99c340fdc7d1775680f60d93ac87cb4914069a06264f935479930777da457fee"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-outside-issue-pins.lisp": {
+      "bytes": 6826,
+      "sha256": "12a07eda22a30ee46a93a419b3f888da833e9852d03618aa0fe6dcec292d9cd0"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-outside-issue.lisp": {
+      "bytes": 4156,
+      "sha256": "12c50e4db09ae921149787d67ae9f0df82f7f65bbcb5b517adc69e3677a5709e"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-owner-ghost.lisp": {
+      "bytes": 4169,
+      "sha256": "16f86dbdc179582c51b8208c1c89623ae4e7efaf3326b154c290e892d62e79e8"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-owner-inputs.lisp": {
+      "bytes": 5843,
+      "sha256": "63929cfa5decdf4236bbe0f94864fc6ab2624320fb7140ef2ac6d0619f333263"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-parked-board.lisp": {
+      "bytes": 2816,
+      "sha256": "0ebc685b5761c5d15d998777984434c96b85d0dca531b7b4952f1e7002cccb03"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-phase-eval.lisp": {
+      "bytes": 3531,
+      "sha256": "7e7d40276d1ed3261327836044e919aa5dd34e117da5dab1333285b7e952fed3"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-quiet-pins.lisp": {
+      "bytes": 7049,
+      "sha256": "228d8b8d5a6f799eb93d4cd0edcf14fee841c7af623c44aaaa4a1db372b4c744"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-quiet-record.lisp": {
+      "bytes": 13185,
+      "sha256": "03b4a1dc1f0b2aea4c478f36d82420c13a97b9321e7ab5f20c4aa1a364d2fb41"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-quiet-storage.lisp": {
+      "bytes": 4366,
+      "sha256": "e7487047d344d50f58262bf89c7b137be8b886105ddfc3d3fb255975ceaadd39"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-retire-board.lisp": {
+      "bytes": 2923,
+      "sha256": "4734c191595e765a1756ebf5068de0551aa57f30d0b4117a2e8e534a8c72a45a"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-retire-gates.lisp": {
+      "bytes": 4084,
+      "sha256": "cedeb727ea7c0653ae919c0db7c287b9e6a8c00e819545c3532ae1566bcf4959"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-retire-issue.lisp": {
+      "bytes": 4171,
+      "sha256": "c37aca72674a85ce0fed60d77ca80998c8dec6998b0ddffce2e3254c75f1f33a"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-retire-pins.lisp": {
+      "bytes": 6891,
+      "sha256": "c33328b1b0bb0163d09fa7314763c9bd6acd080d982d32e2bcf72cc79d956c92"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-retire-record.lisp": {
+      "bytes": 6825,
+      "sha256": "29841ee662ebe1d88d8cab9bbdd9e55714e334537885abf3d04245da266fe6e8"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-retire-sample.lisp": {
+      "bytes": 7207,
+      "sha256": "b402b07a103b1ca2c5e91ed7f26ce2d166a54ebb7c62f999f55692af8eacbc93"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-retire-values.lisp": {
+      "bytes": 2314,
+      "sha256": "0aacb9ef641f33d13f1d2476ad79e4f5472e214a49bcafac8c16c326d7fd90e5"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-slot-controls.lisp": {
+      "bytes": 6696,
+      "sha256": "f15dc5996a9f0622fec3b655d13b257e59fb5f4de0eee007124ddd8bce3bf50e"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-slow-state.lisp": {
+      "bytes": 3248,
+      "sha256": "e5eb3b9bfdf2308c9a5692fc4c4c39d1f140f3616cc1eabf96d6117c41d875af"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-store-board.lisp": {
+      "bytes": 4729,
+      "sha256": "9b27f3510a2ab691c880d08df5130525ec3b9552c23cb99ba87557aca16ea3ca"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-store-record.lisp": {
+      "bytes": 6868,
+      "sha256": "7430ced88b2c3c962f484bb601a13de89ec96bd228a941a6ff4f89d2b2d8efcb"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-store-sample.lisp": {
+      "bytes": 8388,
+      "sha256": "fd77e83e584d047e6c5a6716ec35ea7b63e62767d388f3197ee07c4404146981"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-store-sites.lisp": {
+      "bytes": 5668,
+      "sha256": "1f17cfde89b639a40e1a1a419a7ac7957aab5733b8654b68e57637fcb932d792"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-tape-direct.lisp": {
+      "bytes": 3555,
+      "sha256": "e8616fe86c6d246f140b420dae02984abaa5d84fb2ae90e5664061d6c3f5f4ed"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-tape-pins.lisp": {
+      "bytes": 2623,
+      "sha256": "981121c1e0e068bfefa994d2c85bd14e9dc2b9d512762a91f512ef338cea1942"
+    },
+    "evidence/stories260k-fit14/sources/native-effect-token-value.lisp": {
+      "bytes": 3480,
+      "sha256": "b1bb31c52c6a92312ff0530a3b9a292e480da06b8fd5ff762735f5ec64b45e75"
+    },
+    "evidence/stories260k-fit14/sources/native-engine-argument-view.lisp": {
+      "bytes": 5197,
+      "sha256": "58a688b73604df3dca57f9e17fb5e10ab8e2e711e667b5e15d9a20d92cff66e7"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-actual-latch-types.lisp": {
+      "bytes": 4416,
+      "sha256": "ad50efdac7bf0ef0b3195d63fdc9c531b7fb91493b42c934b68e4f786a76e709"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-actual-request-shadows.lisp": {
+      "bytes": 4693,
+      "sha256": "58d66f3c72ca4b96b25a1a6440172b807be6d2e1fc73e5570a13de4efe88eae5"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-constant-status.lisp": {
+      "bytes": 848,
+      "sha256": "0c04dbec15495b04847d56377bff81bb51a22c9adc27f6128d00f0ef1012ee78"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-cursor-known-step.lisp": {
+      "bytes": 13111,
+      "sha256": "84a5830364af53fac178b1be56fc18a9ee1b47806ba4691481186b9a979b1995"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-cursor-mask-bridge.lisp": {
+      "bytes": 9997,
+      "sha256": "49da964e29ea0b67294c0d82b3494de630fc13822351d19a04d6edb673a792f2"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-endpoint-disable.lisp": {
+      "bytes": 2098,
+      "sha256": "4d701e8048c7623e07ad8f874585f5caf16448b150b5a289e5577d07e5183e42"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-idle-status.lisp": {
+      "bytes": 8928,
+      "sha256": "1ef9831f164f76cddb0033556968c0f15c04cf612a47248564fb543f5a3e4d1c"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-latch-invariant.lisp": {
+      "bytes": 3351,
+      "sha256": "f4c43f4e2a81db9c4e5f3fa3be34958f97346c0d27d515aa064cd972a141279f"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-latch-request-clock.lisp": {
+      "bytes": 4237,
+      "sha256": "da217565d10236c9ef5a2c0d8b053f5fd790d1ab0dc6d61999a8eed077d36e5f"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-legal-response-state.lisp": {
+      "bytes": 5806,
+      "sha256": "6ac4a4b33e574e731b4279163e52bf5f83badf41a0a30dc50d345b115ff71d80"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-operand-only-route.lisp": {
+      "bytes": 3391,
+      "sha256": "be3f6a8e2fd35b0db508ff20d513aacde518b6a90c3acbd0a43c92f999bdeda7"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-operand-request-meaning.lisp": {
+      "bytes": 5542,
+      "sha256": "aa7285b2b56d9aa2fb2b12cf13f0793ad95d4c3ddd1f14d4a8ca82a75883ba6c"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-operand-response.lisp": {
+      "bytes": 4217,
+      "sha256": "ad5c099409df16b604e8160c7c55c8dbf8e035c68062baad892457a92ec3028a"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-operand-safety.lisp": {
+      "bytes": 1677,
+      "sha256": "f6030a9486a19b1beeecab73544cb81ddffe89ff4c68379009f2247d3c8cbae2"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-range-control.lisp": {
+      "bytes": 3195,
+      "sha256": "ef9005b653b75198c0a251a789eb88f7169ee679a52cb5a272d18f5f2742c16d"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-request-clock.lisp": {
+      "bytes": 4688,
+      "sha256": "4cdd081366a8849c64b31bef4aa1414e0a4c57f9b37431211f42c15393dba869"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-request-equations.lisp": {
+      "bytes": 2069,
+      "sha256": "44c8acada103b6af61d8f765ffe29f80b4c84cc40af0000a2c7ad9f5fffd91f3"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-request-meaning.lisp": {
+      "bytes": 6561,
+      "sha256": "2467a40eea9efc6b996ec3b9575b6e3c8c602f5db50846ad3a06c33e6d0d68bc"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-request-route.lisp": {
+      "bytes": 4701,
+      "sha256": "d798860f50e3f1e113021229bd2aa0cffabb9e940888bb5d7d33c6df6b3ccd2b"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-request-shadow-masks.lisp": {
+      "bytes": 2908,
+      "sha256": "28e6aa6e9847b2f47fb6adb224f959a8cd006c77a5b85a17638f2c4c7be0c170"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-reset-safety.lisp": {
+      "bytes": 2701,
+      "sha256": "6e189e5f581d1da0ba98583d80a37817f083b6ffd208d664c887834b0a4b80b3"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-response-hold-complete.lisp": {
+      "bytes": 11091,
+      "sha256": "855e270fb60b96febca29d5a05464baa54c6838ab1397284f875965dfabec09d"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-response-next-sample.lisp": {
+      "bytes": 4926,
+      "sha256": "b7356cd8d29a3fa0cac3a6aa371a4585c19dea2adbdc5b9e441eca19e97be80a"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-response-projection.lisp": {
+      "bytes": 2349,
+      "sha256": "d6c987f35141a982d2403b6b825e212e87c2fd720ae5b2761f970c70dbb9ae77"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-response-route-history.lisp": {
+      "bytes": 4130,
+      "sha256": "79cba97bf5a820e8fb6aa40d7cf8093d3e2d0307fcbac74a949003c720ba15a5"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-response-value.lisp": {
+      "bytes": 6136,
+      "sha256": "a6bbfdf4ecccb16a8f2a244f29a7226b8ae71781684b1ed085a6f23464172c72"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-response-word.lisp": {
+      "bytes": 3612,
+      "sha256": "f067335f19e8f2e5727081520a2e01d6b56de84dd8036c12248edd218102dde5"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-board-port.lisp": {
+      "bytes": 4022,
+      "sha256": "a6f32fbf9a4a3008c30fd4b391f5ecd48c5a19b11f99972e8cd3cab6f689aad0"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-captured-known.lisp": {
+      "bytes": 4049,
+      "sha256": "ce4fca82c6f8166fb0b9953edc89fcaeb59511d88902086db047e6a467c862e4"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-clock-bit.lisp": {
+      "bytes": 1990,
+      "sha256": "1d228a13f3e4c8e89f4bb3dc7c99acee7b88833964e1296595f43d644cb7d1e7"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-cold-known.lisp": {
+      "bytes": 2114,
+      "sha256": "cd1be6b948fd62a6fb3ccb6c073ffd649e29a89c10ad2ab4f0c7877da4baa0f4"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-cut.lisp": {
+      "bytes": 4491,
+      "sha256": "be7f31132127aa02bdda180751f27fa2fd1fdf1d25d976875cd5aa51d6ad6266"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-disabled-rise.lisp": {
+      "bytes": 4053,
+      "sha256": "11c3bde29924be4d3f7ea820fef94ddabe0b4edb3559a1f4d8e9a5ba98cc52f6"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-disabled-step.lisp": {
+      "bytes": 5895,
+      "sha256": "84dcf5f501dc76e502084a8726399747e948198dd9d84be959da70a66a44b612"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-full-hold.lisp": {
+      "bytes": 5266,
+      "sha256": "c5e3a5b9b653a3cb3a5c2a5aed364a213aba6c03ead919b87fba086131ca341c"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-idle-constants.lisp": {
+      "bytes": 2846,
+      "sha256": "bcb3e44e68c352b3e6bb2f84de913162cc3712a0236395c1abbfb0b372131084"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-latch.lisp": {
+      "bytes": 4920,
+      "sha256": "15a14bc4faf1124778ca06253bcf61ae7d7e81173a0d4f74af11694e21f72f82"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-low-frame.lisp": {
+      "bytes": 3077,
+      "sha256": "c12b90c6445558cee7dbf058795262ab4f80f059df832ce6f07d3437655193bd"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-physical-edge.lisp": {
+      "bytes": 5981,
+      "sha256": "f55713d08fe5eece9022c3d99ca14cce65947b354ed8bb12df0e33d0a1e1fbba"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-sample.lisp": {
+      "bytes": 4561,
+      "sha256": "154213e19e52bed7e563a59cc6c616c59c301f1f7d284311fab7ccc0ccd4a679"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-selected-word.lisp": {
+      "bytes": 4316,
+      "sha256": "ca741aecc09fd6f203d5ea44f7d97d5d24868d5651b00c9aafc1063ec46e09e8"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-rom-words.lisp": {
+      "bytes": 2177,
+      "sha256": "d2fdc48cc195332973eef7aab90683775097bc72985031497acc9ebf4c3f4c76"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-selected-operand-mask.lisp": {
+      "bytes": 4625,
+      "sha256": "fe8468c1c1f3593f8f4eb1289e9e6a970d44c10c4087fa0e46833fb74250bf34"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-unrequested-hold.lisp": {
+      "bytes": 3857,
+      "sha256": "fb9fd921e83e21979efebb668c86a9ca478ae287f8d9253b942e191c517e3dca"
+    },
+    "evidence/stories260k-fit14/sources/native-exp-valid-control.lisp": {
+      "bytes": 2935,
+      "sha256": "24eba1be9fb89d352a0f92b8134cfe3b8d33d4df4487bec73153ce21d2cc87c8"
+    },
+    "evidence/stories260k-fit14/sources/native-fast-enable-refutations.lisp": {
+      "bytes": 3096,
+      "sha256": "b3449899a5920a23bcd1f311fddba3b9b5265c8d07dd37ba6c4e71c06e819265"
+    },
+    "evidence/stories260k-fit14/sources/native-fast-enable.lisp": {
+      "bytes": 3374,
+      "sha256": "2975820af4de7c2fc6e75b840850e71aa1b69739870bd257482c357d0834b724"
+    },
+    "evidence/stories260k-fit14/sources/native-fast-issue-data.lisp": {
+      "bytes": 4118,
+      "sha256": "0ebdd9b75bcc2dba724f57829c88324b3f85c263f55db996c1001298d2e72090"
+    },
+    "evidence/stories260k-fit14/sources/native-fast-register-clock.lisp": {
+      "bytes": 6963,
+      "sha256": "85bce1520e005a38449f45300a82f87a7041f99777e9931914f056d6fc587a19"
+    },
+    "evidence/stories260k-fit14/sources/native-fast-rotary-ready.lisp": {
+      "bytes": 18438,
+      "sha256": "c353565ea103add70d35e7915b8bd8e9a042b03154ffa4b74b94efb2e376f640"
+    },
+    "evidence/stories260k-fit14/sources/native-fast-selected-operands.lisp": {
+      "bytes": 7262,
+      "sha256": "16d524617a00c4ac047b1108b9fd77a9a16e12c120966bd4a45bfc3451c7a214"
+    },
+    "evidence/stories260k-fit14/sources/native-fast-writeback.lisp": {
+      "bytes": 17202,
+      "sha256": "125ee838e0180b0502e061ce0636b3cbf4cf7f02b30e47bc6af9ae9b3ec8892c"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-controls.lisp": {
+      "bytes": 5658,
+      "sha256": "dd86f2131522fb650c3b8b0734a74f15c74fc9b40a74676fe4de486e27a10725"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-dependent-operands.lisp": {
+      "bytes": 12496,
+      "sha256": "965e43ab9c2a9fe496fcd9ff86e72eeac1b4cfaf5deb34b83faf7703a471329f"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-exp-literal-rows.lisp": {
+      "bytes": 12371,
+      "sha256": "7fde59f2389b88642b0392e840c29a4154326c267fa8e308865bbcc3152ce83d"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-exp-literal-source.lisp": {
+      "bytes": 5264,
+      "sha256": "389d5936d83d91f2423728dc1d319b73965a2d761405323f9b6103feef7601b7"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-exp-observer-cones.lisp": {
+      "bytes": 7591,
+      "sha256": "97fbb7ec28f22a65507746b363658a786b5f744fe135d5124312fd1529beb2b9"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-exp-observer-meaning.lisp": {
+      "bytes": 7806,
+      "sha256": "312ccf422a71ba57529f7a9bc8ae1df158592df8ae5fa674945179d5b249c3ef"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-immutable-address-pins.lisp": {
+      "bytes": 6321,
+      "sha256": "4f8ba3b51a12308033cea39f0d3d3d3bb1e1f45134a0698df8ff1de636ed7df4"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-immutable-clock-rows.lisp": {
+      "bytes": 9130,
+      "sha256": "bfdd0fe994e2ecf4b57cc961f7edd8a0275b8072ee523a641178bb04eca71d50"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-literal-rom-rows.lisp": {
+      "bytes": 11366,
+      "sha256": "0df450e65cb6892b564574960731aae750e9385988f3623f24797ef28e4df2ab"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-literal-rom-source.lisp": {
+      "bytes": 9582,
+      "sha256": "7ab3e2e11710a31141d8f5f2ef9c4c4c0d7fc1e12b56f8eef9af5dbd77f3e44e"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-observer-pins.lisp": {
+      "bytes": 9343,
+      "sha256": "066f0b33709b4e6065f51a016eb0412bba0df4f4383344ac82d21d57f9473b6b"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-observer-prefix.lisp": {
+      "bytes": 11451,
+      "sha256": "454c44e4c1a2169aab97c19191785516124e4ab047a3a34beed0167214005455"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-observer-routing.lisp": {
+      "bytes": 4961,
+      "sha256": "6209480da468b8d092145924c2b42e3cbb7e4d1d5244e81faa9fbb9d0a6a3f1d"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-observer-rows.lisp": {
+      "bytes": 4863,
+      "sha256": "5940622f97a01698da8a69c6a7d4cd656e218bb46c9990aa7acf78928e3355f2"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-observer-schedule.lisp": {
+      "bytes": 8687,
+      "sha256": "8abeca6f9f1c73770c25ea8513d32ab86ef9fdfb3025ddb2f6c8005b3f189094"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-original-address-cones.lisp": {
+      "bytes": 4899,
+      "sha256": "57ce3af8fc9d83c889923428efc0ef547c346753e4b3a1785aa572c5a8b06c51"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-original-address-meaning.lisp": {
+      "bytes": 14031,
+      "sha256": "0e409c581c22e4da0bc7db52a00598676cede5b7a31658d834fb8eb1730bc9c9"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-original-immutable-rows.lisp": {
+      "bytes": 10464,
+      "sha256": "a0b5279b9760e541ae75a2fcf54421b80775a894b5fd856e3b8ddd63dd6e3732"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-original-rom-arguments.lisp": {
+      "bytes": 6902,
+      "sha256": "5f97af1c9c8558a65f7e2191c2575ee23af8ed9d0fd2c5eaa3da9adea59eeda6"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-reached-scalars.lisp": {
+      "bytes": 6350,
+      "sha256": "a742579689fb53633a387b0ef4a62732e2966352e3f7802d8973421faf372575"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-reached-storage.lisp": {
+      "bytes": 2892,
+      "sha256": "3568f94902cf321f78478413649e47abe988ab198de40483f5efd837e3bdbb4a"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-rotary-cone.lisp": {
+      "bytes": 3296,
+      "sha256": "39ef09cc1015097d3d27243cef60f378de0c3cde634874e8b4186441d2d8ec1e"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-rotary-cursor-address.lisp": {
+      "bytes": 4217,
+      "sha256": "10f522457445ca4080e5f3efbb75773fe8033225e3ca4422d824d3ecc560efe7"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-rotary-pins.lisp": {
+      "bytes": 3518,
+      "sha256": "127f913db4210045fc82da03ce9fa5c7c1103c01cf9d2b19c8a38a1c1d6de7b4"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-rotary-response.lisp": {
+      "bytes": 7434,
+      "sha256": "4d36b46f787a6d983c48d3d7c05b837cd5fe1334e3d7e433b6b12a0c2924d532"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-rotary-row.lisp": {
+      "bytes": 3747,
+      "sha256": "67f9171b519645297a658fb6644add8cf481d82f2ba5437ec2b22e0cd3ddbd50"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-selected-fields.lisp": {
+      "bytes": 10271,
+      "sha256": "c36ce28e36c6aeb4fbb82d80bcc23da79f39afb5a47634cd6dcbfe78708d0014"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-weight-cones.lisp": {
+      "bytes": 5185,
+      "sha256": "bf63187ec3b18a3933639771e25faf98e00a4d8e74e08bfed56d0a5f459834e7"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-weight-response.lisp": {
+      "bytes": 9024,
+      "sha256": "da5976f918fe071a3c97f88c5fe9eac9be763550e086efeb5a3f6fcc003ffd41"
+    },
+    "evidence/stories260k-fit14/sources/native-fetch-weight-row.lisp": {
+      "bytes": 5172,
+      "sha256": "8c5530e434c73a45530b066cc1a0a0ca6637018f8baeb6c4308c4f76af434038"
+    },
+    "evidence/stories260k-fit14/sources/native-fitted-fetch-payload.lisp": {
+      "bytes": 963,
+      "sha256": "33fb4bea174e254b7bdc9e706b1befa6c2b51007e09cb489dff9ac3dca031cb3"
+    },
+    "evidence/stories260k-fit14/sources/native-front-known.lisp": {
+      "bytes": 4355,
+      "sha256": "cce272011df182959bce53e2ce57c73a41ac267184917e75573215fe6a6ec7a3"
+    },
+    "evidence/stories260k-fit14/sources/native-front-owner-sample.lisp": {
+      "bytes": 6509,
+      "sha256": "435a1a4fa244a65428a9ba0d050b9f3c64684993b07f5df233fc6bb601a6bbeb"
+    },
+    "evidence/stories260k-fit14/sources/native-front-owner-step.lisp": {
+      "bytes": 1623,
+      "sha256": "21048369dc3301fec67bc800a2d25d36a1f4f21ea71f94d193f2903b68d8de7a"
+    },
+    "evidence/stories260k-fit14/sources/native-front-reset.lisp": {
+      "bytes": 2059,
+      "sha256": "3dbd027424d4ba850062db0962dd6848274a9391620701130ba82f1b7c8d218c"
+    },
+    "evidence/stories260k-fit14/sources/native-front-serial-refinement.lisp": {
+      "bytes": 11681,
+      "sha256": "06fa0059af705e9156ba57c7799d57ee34fd135a355296911cdc8aea6c1448a5"
+    },
+    "evidence/stories260k-fit14/sources/native-front-step.lisp": {
+      "bytes": 3695,
+      "sha256": "6235f697a9f83e634087913299c178207380d4c76206bc1bffd6e70a6c806092"
+    },
     "evidence/stories260k-fit14/sources/native-history.lisp": {
       "bytes": 1799,
       "sha256": "b1f78ac303ba1971446fcebedac2d03ec16f0e950c6eafab8b5195955f368cd0"
+    },
+    "evidence/stories260k-fit14/sources/native-intake-fetch-prefix.lisp": {
+      "bytes": 7265,
+      "sha256": "ee11f891a5915ed8363171a0228664e31ad3048638bf59ddbe04debd7582557c"
+    },
+    "evidence/stories260k-fit14/sources/native-intake-iterative-contacts.lisp": {
+      "bytes": 6683,
+      "sha256": "2c784c458da9d4e62bd986fb9345a395379ff9abb0f0be1a36d0fd7063481f55"
+    },
+    "evidence/stories260k-fit14/sources/native-intake-iterative-pins.lisp": {
+      "bytes": 11605,
+      "sha256": "2b75628406f676e4758f58a10e7c5d472b0ea122575b1f29b2ac14586d9599d4"
+    },
+    "evidence/stories260k-fit14/sources/native-intake-ordinary-q.lisp": {
+      "bytes": 12660,
+      "sha256": "64ac56a0b85116dba84d12207f4fb6f2a23e1166ed64441726b687993defe792"
+    },
+    "evidence/stories260k-fit14/sources/native-intake-transaction-prefix.lisp": {
+      "bytes": 23833,
+      "sha256": "32fff68e7e502cd90874c4f4fb2aafad70773d0fe15e3de7ec0091cc89384cc6"
+    },
+    "evidence/stories260k-fit14/sources/native-intake-writeback-slots.lisp": {
+      "bytes": 15742,
+      "sha256": "9fd4a6f251113030322533d91cfbc4d47a8036d09cc7703126c841e190207c8b"
+    },
+    "evidence/stories260k-fit14/sources/native-intake-writeback-transaction.lisp": {
+      "bytes": 12518,
+      "sha256": "c985cd2a0ef1f5598f4ae01addecaeb7d6d368579f229f78bec937e7af2b2dde"
+    },
+    "evidence/stories260k-fit14/sources/native-issue-ordered-intake.lisp": {
+      "bytes": 840,
+      "sha256": "48501b4a09f5db7631b6375509a1f4acdf23f5d622b0ac9316ae53c503ba0cab"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-divider-status.lisp": {
+      "bytes": 9138,
+      "sha256": "40d135f04539d894ca85a6828c8fa2ce4d00dfc8ae96cc698ac6daf1e8201df2"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-model-readiness.lisp": {
+      "bytes": 4367,
+      "sha256": "1e38363faf50f4ca3e579986b2a8afafbc85f25aa15a3c318d5bfa7d682172b0"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-operand-binding.lisp": {
+      "bytes": 605,
+      "sha256": "dfc488e9bcf0dbdcc41cc213651126e8f23b2623fcd8885463c975e40ea4fd5c"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-readiness.lisp": {
+      "bytes": 34657,
+      "sha256": "f1adc1b759f1bdb931916359c8e9a1fd5e030b7e8108ea8676b2c356afd68680"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-status-successor.lisp": {
+      "bytes": 10261,
+      "sha256": "4a4edaa6c831541bd5efc01784ed8a65d5ff70cbd5bbdb9dd7e600b742549a4d"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-view.lisp": {
+      "bytes": 1354,
+      "sha256": "a1ad68a104235522714d6d02c56c8f22f77c06ac91927064ac395547af81f8f8"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-writeback-clock.lisp": {
+      "bytes": 9598,
+      "sha256": "a7e9c91eba9af4f0a6b88cdc0fb22e417ef9503d6d31b3ddb384fa76f89a22fb"
+    },
+    "evidence/stories260k-fit14/sources/native-iterative-writeback-history.lisp": {
+      "bytes": 53007,
+      "sha256": "dc8fbd7b66907924899e007e0c1943b2c78c89016a7cf10a22c7893d2926bd99"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-alignment-history.lisp": {
+      "bytes": 6901,
+      "sha256": "ac5af57b1858e4d9fc6907d8508b8b7753ba74600d9f7ca964830977e71fa69d"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-arithmetic-effect-clock.lisp": {
+      "bytes": 5957,
+      "sha256": "f626afab22de432f7650c72958bcd2f1561add24f89d0a9943e54c4f96183eba"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-arithmetic-readiness.lisp": {
+      "bytes": 40020,
+      "sha256": "ac05092494b1515195870d88fe0ee8cec908893c6fb127bcb8b2f64dd72c4919"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-busy-clock.lisp": {
+      "bytes": 5365,
+      "sha256": "56dcb672769fbffedfedcc4ddd32128f20113b26c8923517ea3ab423dbbf1afd"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-busy-source.lisp": {
+      "bytes": 4560,
+      "sha256": "4379a8544f1e1a9bef13e42528b791f316591ea1f8caec81c5c257941b4e8339"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-cache-ports.lisp": {
+      "bytes": 1972,
+      "sha256": "e42930e020021e8aa2d6a56bfb8476074fe034f21be76992bbfd24a9c82944e4"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-cache-store-value.lisp": {
+      "bytes": 2567,
+      "sha256": "204d3e791d57fc1ea5f3ff2d75647985fc66ce1f1fee63849ccb3e35fce34a2b"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-command-contacts.lisp": {
+      "bytes": 3347,
+      "sha256": "cb0c03dbe260619a07bc077c23e60c845027e1f5977bcea588f61432b551063a"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-core-fault.lisp": {
+      "bytes": 15285,
+      "sha256": "852082577d7cef9213aa967a5ce67bfc41b3ac98a726d1fc996da711960081e9"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-defined-scratch.lisp": {
+      "bytes": 4701,
+      "sha256": "e563b71d25a2c956f73d2bc4e0a6d9ca00a422026caf36d41dab7f6aa3f83541"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-effect-coordinates.lisp": {
+      "bytes": 4270,
+      "sha256": "572f92a36a2eca1f76ef58730b95f7b846cb00653eb01255f7ad8d0c4dea02de"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-effect-parked.lisp": {
+      "bytes": 3197,
+      "sha256": "08a1e7a42326f9575937a271ff6aab030341a655393086d8c35de6abcb7455fc"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-effect-prefix.lisp": {
+      "bytes": 4173,
+      "sha256": "6e8b39c51628ead84170e897afc8c3a70d85cf55cd2919e3f4f12efd95d611f0"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-effect-readiness.lisp": {
+      "bytes": 7070,
+      "sha256": "9acfec3cd565a66db5edb8519a6b31daac7efa7a13d60cff47b36a6124f202f8"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-fetch.lisp": {
+      "bytes": 4098,
+      "sha256": "4d14cb121becc2f5b392b115bb497abf5b29c2ecfdc63414fd1e0f8644ce3490"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-issue-health.lisp": {
+      "bytes": 2921,
+      "sha256": "ac899a46d91252d779dce3cfa5b46267dc279d2a16d0e5837377c0cb31ac5945"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-issue-valid.lisp": {
+      "bytes": 8211,
+      "sha256": "e4a9a4ad11837f6d32cd2cc3c0ad0eedac8b721d100a61387bfdd4752ead5420"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-literal-bindings.lisp": {
+      "bytes": 3207,
+      "sha256": "1f2897fdbb8ef8faf7dfd535876ab732b611a0aa577beda419336febee89b70b"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-prefetch.lisp": {
+      "bytes": 5474,
+      "sha256": "2a76ea1cd8387874b4242660c1e4fb4873472b0652c1ba68571291032d103b41"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-request.lisp": {
+      "bytes": 5853,
+      "sha256": "168db44526deb3d1744aa3e6c2376e9f78300d760754c44f82dbfcac5b75e4ae"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-retirement-ready.lisp": {
+      "bytes": 2805,
+      "sha256": "e09562a2c6c1c9303c8bdc5ada27b50f9d61a32e61f2e6cc4d3c5a8b87ec2580"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-exp-scalar-input.lisp": {
+      "bytes": 10799,
+      "sha256": "9941cbaf26824a8ba3a96f53dcc281c041c3a0798d1b2d9e8927a9834ec351a2"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-fault-effect-prefix.lisp": {
+      "bytes": 4682,
+      "sha256": "1abb9a294b033b73a58eef0f6cc08334a3a5c32a45ff128d17cf5685d6564c50"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-fault-readiness.lisp": {
+      "bytes": 4424,
+      "sha256": "dbf26f5f36749522b1eff4918d21001e5cf8df4760c4683055a6fb561b039fe1"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-fetch-clock-evidence.lisp": {
+      "bytes": 3038,
+      "sha256": "838e6a339b3b5bfeaa530068fefd6d627af6a1b50da01b4de669696c5e01ffd1"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-fetch-cursor.lisp": {
+      "bytes": 2959,
+      "sha256": "4833cb2c2ecd06ea860968ab8a88ed8b2e948085f94a39fc7d7daec7dd68f841"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-fetch-qualified.lisp": {
+      "bytes": 1904,
+      "sha256": "ede764e233764b3df1f92a9d79f012c5e7105daa8a278d8a0ef80ec402a6f652"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-fetch-reference-cut.lisp": {
+      "bytes": 1549,
+      "sha256": "2e2c34362257b33f8b0ce6166721e609dc8fe066504d1e65402a87f234948974"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-fetch-slot-history.lisp": {
+      "bytes": 7438,
+      "sha256": "9250e1d76ea880f72366bb4c724b639447e61204768851626be99ceded20fa26"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-intake-window.lisp": {
+      "bytes": 3891,
+      "sha256": "7d36e7e7abed62e14e1f1739f67275b92260b68615d13d5baf6949b4507b5b45"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-issue-from-intake.lisp": {
+      "bytes": 5070,
+      "sha256": "a66da3bd38848673f7649b573a993f3fb1768cc59643108c43b03075b54f6080"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-issue-ready-terms.lisp": {
+      "bytes": 5968,
+      "sha256": "7b389f86df0ea0a5661b3648d304759f45020a98c844dfec578dd011a3c40343"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-literal-decode.lisp": {
+      "bytes": 3102,
+      "sha256": "51c691aafb72ab526a289b99a7ab928780a379c6f2a8b296e5ea54402625ce24"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-observer-owner.lisp": {
+      "bytes": 5708,
+      "sha256": "0652c63578ae0be5b9243116590a70da03dfb3657faeb28003974563d31a6e6c"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-ordinary-write-step.lisp": {
+      "bytes": 3841,
+      "sha256": "03b30615abbc6344bdafe9aa8c03e53e9b7ea25237fd7ef83b3571bc1e6cfbc1"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-owner-source.lisp": {
+      "bytes": 2649,
+      "sha256": "c694eb422d064dbe4ffa0989cc541d3ef001737d542d9047ac41ef882bde105e"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-parked-arithmetic.lisp": {
+      "bytes": 3202,
+      "sha256": "5f8dd7d83afecebf2647d639de4eb3786599c08e4d2a444845a648083d5ac639"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-parked-numerical.lisp": {
+      "bytes": 6253,
+      "sha256": "d0f04e0656419a9afce801292b988eba0d5c64ae917997bd65d9c37a89ea661c"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-permit.lisp": {
+      "bytes": 2885,
+      "sha256": "21d59df1fe011a822d5d114a8ce4f40eb78a86792b76afa95fe2cb1216cc8410"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-public-busy.lisp": {
+      "bytes": 2120,
+      "sha256": "c6be1ff5bd665298d1fb9229a3035397dfb0e48cb5431d5db08de2278a6e6616"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-quiet-arithmetic.lisp": {
+      "bytes": 2616,
+      "sha256": "6538654c5ca0f3f75ac9d6fbf0426b3845c6ffc573212a37c813c9921840ef0c"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-reached-interval.lisp": {
+      "bytes": 2007,
+      "sha256": "738dccd5fab0a447926282730687b416f58d6d1e5f44100951dc3e1eb3285c4e"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-reference-append.lisp": {
+      "bytes": 2524,
+      "sha256": "ae8373d05f32871978b5ab6c9d9ce12b90e384d18ef2bffae84c7c0167553368"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-reference-prefix.lisp": {
+      "bytes": 2159,
+      "sha256": "4581a8a770e4b186f041e203f231107a18ca8480bbd29f4c2126b45921a9d57e"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-retained-b-history.lisp": {
+      "bytes": 5506,
+      "sha256": "73b21b822e9f8b8119a8377b545c4c1b1e19d5def6178395436d53a4aa319f68"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-running-cache-input.lisp": {
+      "bytes": 2512,
+      "sha256": "e7812d72300ea1a0870d1a9f567c061415c62a3326f2ced35bbc8ffdeaadb22e"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-running-numerical.lisp": {
+      "bytes": 5190,
+      "sha256": "c14e8a2c53fbe4bf1d6a717d7410c5dc0363084cbc71b688077c923d96091746"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-running-storage-case.lisp": {
+      "bytes": 5760,
+      "sha256": "14b1e10bff7e14611e1103f50968efc53da1b418c82ee8403b10defe8e76df0f"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-fetch-row.lisp": {
+      "bytes": 3567,
+      "sha256": "040e50d6424b917c056ae2036ce34232579eefc32e50a8c574cd06a1b5011934"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-observer-word.lisp": {
+      "bytes": 5119,
+      "sha256": "c47ccc2b1d90414d3d906dd1cecbb9b1b1b36f3d0a310a7cd3fa8db3700d0f15"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-observer.lisp": {
+      "bytes": 5434,
+      "sha256": "f1253f3a53b1cd7543d50cc9475ccd745e2007fc9d5a0736fe96163c46e89a0a"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-result.lisp": {
+      "bytes": 4421,
+      "sha256": "82343d76c46a9f525f5159d32e6560987aa7127f9b34ce87add2dd86791a562c"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-storage.lisp": {
+      "bytes": 3740,
+      "sha256": "292f38aaba2961e6db02e3625f4eebcf82d0dffaa90022200990f49574346e3b"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-store-destination.lisp": {
+      "bytes": 6110,
+      "sha256": "bc9f17b40bcac99ad06566bd2cc44f8b3b80ce04d7646ca337501f25fe0f6060"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-store-mask.lisp": {
+      "bytes": 5738,
+      "sha256": "92aeb604887fa17beda0bcdc7e1e37541837ff5d1dc66e93996da8725bd4fe4b"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scalar-strobes.lisp": {
+      "bytes": 4889,
+      "sha256": "31da3a9eb3851e76138543996d57e157c00b3a3e51893c610af5621152c95d3f"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scheduled-port-mask.lisp": {
+      "bytes": 5323,
+      "sha256": "356a65d0ed693127462842bccf7cb35264b7ae55cb789f64b16b09ad813b039f"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-actual-key.lisp": {
+      "bytes": 3663,
+      "sha256": "fbbecb09c3e45ea6ef49add5d5028be13aa9b8b8717f2ae6375b4c2b5c9aaa5a"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-clock.lisp": {
+      "bytes": 7231,
+      "sha256": "d068aaa6c13473acb96c1db061e1311687ce4ed221c430175c36007ef5bb5f01"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-coordinates.lisp": {
+      "bytes": 4602,
+      "sha256": "f7894d232e975d606558806dd4ee1fdc8af1efb67a79f12711b7fd47d942dca3"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-decode.lisp": {
+      "bytes": 1881,
+      "sha256": "ab1b672acc4ca92e82e02b65d9f11b72664e5f445247abbb57dad5d9408f66d8"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-from-reset.lisp": {
+      "bytes": 4134,
+      "sha256": "ca266a0a8820ca0480d3583cda4584562d3b1e0f9eb4647ddcb7d03f5d07e937"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-operand.lisp": {
+      "bytes": 5007,
+      "sha256": "8c74c5de670a2db3ec68c40da0d96b52906addb3b994d56e5ab4bb876f8f86a0"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-quiet.lisp": {
+      "bytes": 4227,
+      "sha256": "0bce466a8daca992c8eb79e07ba137c50d6a3550bc6f3cc1c097bee559112820"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-service-history.lisp": {
+      "bytes": 5625,
+      "sha256": "7f9e92b9fa777341f9b384958db46f3c2637bfe364e05db17983e3a28d7dd1f6"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-scratch-source-rows.lisp": {
+      "bytes": 2757,
+      "sha256": "0f5da1677e6473753aea995d2d4275f8096c49d300e47795e11d59f5867810d4"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-service-history.lisp": {
+      "bytes": 6732,
+      "sha256": "554a43f3643fc199f0f6b44c0020a5aa77816ef5d4dcae5eac56c34924a06ad8"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-service-invariant.lisp": {
+      "bytes": 11822,
+      "sha256": "6b129419ac756bb8ab3556c257ccd9ac7f86b5677592587caff6349ed9d65656"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-service-v2.lisp": {
+      "bytes": 4652,
+      "sha256": "75c43f1b462eeb965526be6a396df5af848aa00b5dadc0e8318ea3d9f2c374c3"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-slot-entry-cursor.lisp": {
+      "bytes": 5337,
+      "sha256": "2b8b4d109a7f1b410e5820c6de63681933e65969e9834342df87443d0b474eb0"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-slot-fetch-agreement.lisp": {
+      "bytes": 2307,
+      "sha256": "5fa563fab4a43ec8a50a5c3fd18b906be9a620fb658685373443a25b2c99683c"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-slot-history.lisp": {
+      "bytes": 3837,
+      "sha256": "edfcc49a40d78db2f007468f9163f7a266257ba1091b3ecdb0a938d8d740d409"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-slot-source-history.lisp": {
+      "bytes": 4789,
+      "sha256": "8791256c2581323b1ce418f37d82eb9ad785f0fa37ce37d647cdeebacd7f1a9e"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-slot-transaction.lisp": {
+      "bytes": 3476,
+      "sha256": "dd9123ac0be2486cb198e2cbb16c3ac70f37dcd4fdb6ed5ce67d40cdcf06037f"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-source-cold.lisp": {
+      "bytes": 7581,
+      "sha256": "930748a91d9e99f718c02260eec6ec5220cb8b535b700e67df79ab4f774b7565"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-source-ready.lisp": {
+      "bytes": 3422,
+      "sha256": "8263b4d2dd8fb8f6eb65eb4f103f21c0e1588a7f80bca28a9f8c06dd227f94f5"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-storage-observer-prefix.lisp": {
+      "bytes": 4547,
+      "sha256": "7ea87b2179ead23299885dcaffb5046fad605d88da3c081aa8975128d1923188"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-store-cursor.lisp": {
+      "bytes": 4168,
+      "sha256": "cd1288df1b4b62a9b791799f1894dc570b399f595f83de157ec2c0b823722816"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-tape-count.lisp": {
+      "bytes": 6533,
+      "sha256": "e15815a5e19d9cf284d84aaf547fe4bf7a975b6b6a7ad8d4a248e713ecba7967"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-tape-port.lisp": {
+      "bytes": 3908,
+      "sha256": "a972ae4c1a0d9b63a7d7f7e0e2a8b485065ee1fc98ff482ff35fa8f093cd2491"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-tape-reference.lisp": {
+      "bytes": 2562,
+      "sha256": "b066a28001689c80cb1ff08534019ff855595fa627680b9a42bd502eaf137d8a"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-terminal-effect-data.lisp": {
+      "bytes": 5027,
+      "sha256": "011c49cda7b4383ae08d4f982c0ce622554b768b563f1ce981d2dc821cb22253"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-terminal-effect-prefix.lisp": {
+      "bytes": 9060,
+      "sha256": "aad815a4b5baae1b04521cf73631030e244241a4d26ceb16369d0ae625e186d4"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-terminal-readiness.lisp": {
+      "bytes": 6386,
+      "sha256": "4abea3898cb2cbaa8f31819e3d3fb0fd96b51dd810b93cd8ade1d046a76fffc2"
     },
     "evidence/stories260k-fit14/sources/native-joint-v2-all-pin-history.lisp": {
       "bytes": 3294,
       "sha256": "e28083bba1dd949a7e7339b49ac2215d92e23647b682acfe957c7772f115a7af"
     },
+    "evidence/stories260k-fit14/sources/native-joint-v2-b-nonrunning.lisp": {
+      "bytes": 1571,
+      "sha256": "b3d5316e7e184cd89a0ec8f85b60c442e1a25a4fbfe88dd7990b19831fcfa292"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-b-running.lisp": {
+      "bytes": 12421,
+      "sha256": "8c65d2ddb3c453e1322763eb70fb8a296d65fabb66dcb061496b00ac0bc6fb85"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-complete-issue-clock.lisp": {
+      "bytes": 5540,
+      "sha256": "2e974a2af1766b9d1cb83538538408d5feacdc019fe791907a3642b88689e729"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-complete-prefix.lisp": {
+      "bytes": 7753,
+      "sha256": "effdc140eec0837696ceef623bb9276d0b2c9ac165c84d4ad355ab862e897e6a"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-current-clock.lisp": {
+      "bytes": 3338,
+      "sha256": "5da291162f5063b57e1616d8f67664db8bf42d8811e341d298f0b69721ce49ae"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-fetch-chronology.lisp": {
+      "bytes": 5223,
+      "sha256": "0eecdafc222c947fb5c487840cfe1296ca21b29d42239794814da452a34a45f5"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-fetch-from-prefix.lisp": {
+      "bytes": 4432,
+      "sha256": "ae5e8eb50cf3a04cc6c58273844df0855486f9d86d21338f37cd0e12ec7df4b7"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-fetch-running-step.lisp": {
+      "bytes": 2963,
+      "sha256": "cad77e837bd772eaee76f883e2af099e40393baee72f23e84d14013e845cbf49"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-fetch-sample.lisp": {
+      "bytes": 1945,
+      "sha256": "f60afcb3fc5a42107c059432261ee83cf96b2bb544a36a0acc96e3d22ba05ee5"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issue-clock-words.lisp": {
+      "bytes": 5266,
+      "sha256": "1d7f3f6de7005cd870c80fd24e5d1f6b2d496d697e2e854376fa870fc15e063b"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issue-clock.lisp": {
+      "bytes": 8974,
+      "sha256": "bf0653743f89b91b5430f6585389e78ccc56d10ceecf5ed2bb41fcfd63a8b3d5"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issue-entry.lisp": {
+      "bytes": 3327,
+      "sha256": "56229ada603bdf947340486fa65784e91cee5ec69ed5e4293f9b6f5955f7f86a"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issue-providers.lisp": {
+      "bytes": 16235,
+      "sha256": "0c2feb42cf8c5f934be3221b7a55c3a8e6ef12940506e5aa6fefbd3a616cebdb"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issue-ready-guard.lisp": {
+      "bytes": 1580,
+      "sha256": "08d78b10a738d9e05777d38d70caae1113ebaf46317d9f039502f0157ffa74be"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issue-reference.lisp": {
+      "bytes": 2041,
+      "sha256": "543625c58534e236e1ce3616950aa65c706655853131895fcd8e9011aa43fd44"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issue-saved-inputs.lisp": {
+      "bytes": 7964,
+      "sha256": "e7697ab02842ef96f791040c37255ff3bcbef6334c13a0df404add49ff7a5180"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-issued-exception-contacts.lisp": {
+      "bytes": 4203,
+      "sha256": "b2f3475942597eeb96d81426b4f922ea31eebc4c99ba87080801e184804e4d6c"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-iterative-idle.lisp": {
+      "bytes": 2826,
+      "sha256": "3db96b3f13ffdce1a630da6e35a6078af879b897918eff8a7cc48487fcdb3d64"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-legal-clock.lisp": {
+      "bytes": 1451,
+      "sha256": "325ecf7fd3477b1c6deb166f960fd13fd4d8cdce4c13364fdf0961412ee3adfa"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-nonrunning.lisp": {
+      "bytes": 2426,
+      "sha256": "9f01d837196465ae74555d6c40077082378eef811a8b8435958c8a371a8374d2"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-ordinary-fetch-history.lisp": {
+      "bytes": 3122,
+      "sha256": "a723382168208e4efe45d4b23562e709647b08f6221e612d847b3c5522ab6522"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-prefix-induction.lisp": {
+      "bytes": 6131,
+      "sha256": "3a5253e3a2c556bcb53e28ab9292e8047cd427246b4c41cdd0f5c3cf8f84da2f"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-prefix-state.lisp": {
+      "bytes": 5133,
+      "sha256": "0c9becaa7f523af75fe8013864410da20694c7aa8a5fcd029d684a4da3405f83"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-prefix-storage.lisp": {
+      "bytes": 4222,
+      "sha256": "fc413d27972b63e867d3f6186c6050779d504e5839de99da2b4090e5c8cea84f"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-qualified-issue-contacts.lisp": {
+      "bytes": 5390,
+      "sha256": "6e7720430940b0f81c56a2f288b9588edf5d11f4e40691fa908af72b8c0689d2"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-reduction.lisp": {
+      "bytes": 1453,
+      "sha256": "bc2b456ea752d7ebe9db191734d0b313ea7f964a4c261d6355199db382da66f2"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-retirement-clock.lisp": {
+      "bytes": 8580,
+      "sha256": "80a8aca1922a727f9eeafdb405b7b30c1124ef20b16404da37d5c947c0286014"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-retirement-providers.lisp": {
+      "bytes": 3399,
+      "sha256": "c7eff02bc304c7227e2dd10556e8f7c38300b57a41d75ca312d1a2620ecb8700"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-running-data.lisp": {
+      "bytes": 4249,
+      "sha256": "2342672228a108b1de05afc5fbe0f8090c2ac1deeeb53b1a5258482470742bf8"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-running-interior.lisp": {
+      "bytes": 2860,
+      "sha256": "fff12aed7139fd6741b25f2011a85bfe647efeeb42df3a27ef530f8ecb4442fd"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-saved-fetch-bank-inputs.lisp": {
+      "bytes": 4304,
+      "sha256": "69815fd31bc58af93abebd6be0be4405e0908e8a10410c717150a0758b0e2452"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-scalar-clock.lisp": {
+      "bytes": 5268,
+      "sha256": "7379ef15ccce5965870dcacf2ac63997c83da08fd93448c901bb400aff3da859"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-scalar-history.lisp": {
+      "bytes": 3328,
+      "sha256": "ef8b72ec9dbba754cca0c43c6122fd2524008df035ba725ff49ec842171343be"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-scalar-origin.lisp": {
+      "bytes": 2016,
+      "sha256": "a38f52937edd281c85890d4c5490717180021d2648a25e90a1d37012adc10080"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-slot-retained-data.lisp": {
+      "bytes": 4450,
+      "sha256": "909ce5dc235e48ea6473220f90223c2839ac0b46a6aa15af1efab3e3bb1a20ef"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-token-cursor.lisp": {
+      "bytes": 4776,
+      "sha256": "1ade12d02e7658ec5aa63ffafc2ee3b239ab09053913d9361912e98dff5736b8"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-token-history.lisp": {
+      "bytes": 9613,
+      "sha256": "bff7a8c4de4baf2bb0bb5018708bd4a298867850e622d9595d71c294356f7564"
+    },
+    "evidence/stories260k-fit14/sources/native-joint-v2-token-running-control.lisp": {
+      "bytes": 4945,
+      "sha256": "2f57270f67a0f9590fc8c88a852f1ee1acc4414426ac50719eab99a421906f66"
+    },
+    "evidence/stories260k-fit14/sources/native-known-controls-sample.lisp": {
+      "bytes": 2273,
+      "sha256": "9b574f80120f5079fd9f9a1a4d4aaf7ff37102ae01b42115f1ae48aecb6dd00e"
+    },
+    "evidence/stories260k-fit14/sources/native-known.lisp": {
+      "bytes": 1272,
+      "sha256": "fd3ebe63713bd89cf8399bbed401d5dc94db5678405bf118787bd5b4c33843ea"
+    },
+    "evidence/stories260k-fit14/sources/native-lower.lisp": {
+      "bytes": 1228,
+      "sha256": "29e9dd2a8c2ec5e61839f68c4a1bae08fd4d2f6612b932c492221233afc175a7"
+    },
+    "evidence/stories260k-fit14/sources/native-m1-uart-commands.lisp": {
+      "bytes": 14148,
+      "sha256": "46594b20cff19a2b34a29981b40071f0db2215c18334ce1171831516f373d3b9"
+    },
+    "evidence/stories260k-fit14/sources/native-m1-uart-step.lisp": {
+      "bytes": 5589,
+      "sha256": "e4afe32ec48a1ef7f386551e298aa549eda7b6bc2bc8970ecfe5aff7a0f00d51"
+    },
+    "evidence/stories260k-fit14/sources/native-machine-inputs.lisp": {
+      "bytes": 1105859,
+      "sha256": "dc9f3ddb712f693ff3d31d6c5dca32b7e9447fdebc21b5623e9c4b79eca99c89"
+    },
     "evidence/stories260k-fit14/sources/native-machine.lisp": {
       "bytes": 8395,
       "sha256": "2cd2689ead6166b70328ec6cf233a049fcc82dcd644502d188bbed9fd1460789"
     },
+    "evidence/stories260k-fit14/sources/native-observer-owner-history.lisp": {
+      "bytes": 8938,
+      "sha256": "a5efabea80016c6d11b33910bee3f2f0a71463c828b148dc7b24ea591b12053d"
+    },
+    "evidence/stories260k-fit14/sources/native-original-decode-coordinates.lisp": {
+      "bytes": 5634,
+      "sha256": "4758c470128065ee31c2532947218ec1fccc586a7c7a53760b23ffe4cabed598"
+    },
+    "evidence/stories260k-fit14/sources/native-owner-inputs.lisp": {
+      "bytes": 3170,
+      "sha256": "1b01a35a1bfc315054c5a2886e96ac189628949c76db33eb42bb1f954bb75684"
+    },
+    "evidence/stories260k-fit14/sources/native-owner-prior.lisp": {
+      "bytes": 4888,
+      "sha256": "a640759e764fb8bc87b42c4141d49f64b2dad578d6a5e9a94347350bbe57d5e8"
+    },
+    "evidence/stories260k-fit14/sources/native-owner-reset-masks.lisp": {
+      "bytes": 4224,
+      "sha256": "7e050ad2a68b81887de6a03394fad7bba1ab639a831ebc5bcb9c72b14716056e"
+    },
+    "evidence/stories260k-fit14/sources/native-owner-reset.lisp": {
+      "bytes": 4007,
+      "sha256": "b40f139f607c03c1a19d45feee8b7cb30abf6229e3160d3cc43649b01dba0561"
+    },
+    "evidence/stories260k-fit14/sources/native-owner-step.lisp": {
+      "bytes": 5162,
+      "sha256": "5795db73460e0be7f445a31ebba6173fba38bba01cb971facd9b2c94f4e782d6"
+    },
+    "evidence/stories260k-fit14/sources/native-parser-prior.lisp": {
+      "bytes": 1391,
+      "sha256": "187d935f8d9606c2944c9b36b5f3c5cf7b3f168d8b3af2bd1b64db755f6dfa7d"
+    },
+    "evidence/stories260k-fit14/sources/native-parser-reset.lisp": {
+      "bytes": 2556,
+      "sha256": "8ddba2f7e4b9c3e10740004b6851dd1ed1b169a535e979cc5a7b948b7a22c0a8"
+    },
+    "evidence/stories260k-fit14/sources/native-parser-view.lisp": {
+      "bytes": 5326,
+      "sha256": "543496bacacfe6883716baf07d8aa8238b187e9a263a8ced4e5b8751980fbdf6"
+    },
+    "evidence/stories260k-fit14/sources/native-product-clock-refutations.lisp": {
+      "bytes": 8862,
+      "sha256": "33d8548ce362a3ef74a6bdbebf3501aecee97d1cb26abeed5c50b6705c63e7a5"
+    },
+    "evidence/stories260k-fit14/sources/native-product-clock.lisp": {
+      "bytes": 1450,
+      "sha256": "a711bfbb57bf5510fde8c503422d85fa08179f5a046099c195c96bb9942305dc"
+    },
+    "evidence/stories260k-fit14/sources/native-product-writeback.lisp": {
+      "bytes": 34114,
+      "sha256": "fb54487de2bebd8f0395492f07ccdf28059a00d2a6a865434abbf87e8962daa9"
+    },
+    "evidence/stories260k-fit14/sources/native-public-cache-view.lisp": {
+      "bytes": 1918,
+      "sha256": "d7c1db7a2c5101774a8d6a1d0a8111dfca4b60106df1bde000437f7d795ba7f9"
+    },
+    "evidence/stories260k-fit14/sources/native-public-compact-serializer.lisp": {
+      "bytes": 1569,
+      "sha256": "eb7b0573d989e4f9a59a1d570fc06f008a41793ab400f0d037dfd372356e08f1"
+    },
+    "evidence/stories260k-fit14/sources/native-public-composition.lisp": {
+      "bytes": 1720,
+      "sha256": "7da570ee24c534ae8b6d5496acf4253cfe118ff748d06e4899fab546cb259bba"
+    },
+    "evidence/stories260k-fit14/sources/native-public-crc-model.lisp": {
+      "bytes": 1413,
+      "sha256": "6072707c34bd666ff43cecaecedfad47a09d93fa478a6ea4bc6a8eecea59450d"
+    },
+    "evidence/stories260k-fit14/sources/native-public-fields.lisp": {
+      "bytes": 3963,
+      "sha256": "0e231cc9629469fcf3450930ee35bd4bec07e1b75e9eb5a7da2a7c6587698fb3"
+    },
+    "evidence/stories260k-fit14/sources/native-public-known-cells.lisp": {
+      "bytes": 5723,
+      "sha256": "ddcfede37cde51faa28bacae96d4a233147f851f1cf872ee10e29d5943fc66db"
+    },
+    "evidence/stories260k-fit14/sources/native-public-known-kind.lisp": {
+      "bytes": 5269,
+      "sha256": "b3fd38d92bc6757c571e33ffd0ac85b546e73895c47e410cff54a233f2c8ff4b"
+    },
+    "evidence/stories260k-fit14/sources/native-public-mode-clock.lisp": {
+      "bytes": 13787,
+      "sha256": "9120746226e04d6986d2ec2831acd65cf0dd6472677edee863e3eededb9ad12d"
+    },
+    "evidence/stories260k-fit14/sources/native-public-mode-known.lisp": {
+      "bytes": 7656,
+      "sha256": "5a2f6544df726a4f4df015b1c1d3c964b07d357b3969038b01e134d7a4658b1f"
+    },
+    "evidence/stories260k-fit14/sources/native-public-mode-packing.lisp": {
+      "bytes": 3850,
+      "sha256": "5c73a42398200ce65a183984c082c249a1d118ae658ce47cd9dc94a0f9fce963"
+    },
+    "evidence/stories260k-fit14/sources/native-public-mode-row.lisp": {
+      "bytes": 5408,
+      "sha256": "26a3ea4e02e4f2079c4300c6942aa27ee9a2011393734dd83f347bdf2c40a1ba"
+    },
+    "evidence/stories260k-fit14/sources/native-public-mode-successor.lisp": {
+      "bytes": 4985,
+      "sha256": "a0c706cadbbeb7e349ec2d02833570da9d70b3420572e2e9ceca65589f1b6a11"
+    },
+    "evidence/stories260k-fit14/sources/native-public-mode.lisp": {
+      "bytes": 4709,
+      "sha256": "b082c8fec8f04ffa9a206e9a6ee5095ffc24d81181ebf7165d1369fb67b595da"
+    },
+    "evidence/stories260k-fit14/sources/native-public-owner-cuts.lisp": {
+      "bytes": 4820,
+      "sha256": "b376bdd4def515d58f8f4656b8d196438a78547cdeee97a0746b05f60d2a0c53"
+    },
+    "evidence/stories260k-fit14/sources/native-public-parser.lisp": {
+      "bytes": 2189,
+      "sha256": "1042eb793a6757498fe0f91fb578483ee49a606e2814f4e4c873ce23637ceb72"
+    },
+    "evidence/stories260k-fit14/sources/native-public-preedge.lisp": {
+      "bytes": 2722,
+      "sha256": "6a8474a4af27bf158fafd3240222a17a821dcb6b86b31bfde232acbf8bcab202"
+    },
+    "evidence/stories260k-fit14/sources/native-public-receiver.lisp": {
+      "bytes": 8323,
+      "sha256": "49a54c7f6bc698d08042a2b52648486871a91fb849ae72feb336968e25f13e47"
+    },
+    "evidence/stories260k-fit14/sources/native-public-reply-crc-step.lisp": {
+      "bytes": 999,
+      "sha256": "adaac5d6741f4b17636ee5495dde3a31b06f558a3a70ff4c0eaa76dd531e2651"
+    },
+    "evidence/stories260k-fit14/sources/native-public-reply-front.lisp": {
+      "bytes": 3794,
+      "sha256": "833b390f341322cd5ccd0672716349eb15b287fc52e2c5968b104159d503778b"
+    },
+    "evidence/stories260k-fit14/sources/native-public-reply-meta.lisp": {
+      "bytes": 4760,
+      "sha256": "9fd43d1b6da7d15c20cc1da657dc74669be20327e5cd1c60a25b1c54e0f518e1"
+    },
+    "evidence/stories260k-fit14/sources/native-public-reply-payload.lisp": {
+      "bytes": 3126,
+      "sha256": "8eb42b8861ce88a1250338f06900a5b6d23bb86aa57acb8190af421a4571ed34"
+    },
+    "evidence/stories260k-fit14/sources/native-public-reply-pulse.lisp": {
+      "bytes": 2054,
+      "sha256": "12ecd2889751f0b9a4ec9848c5289e3632206d9b78e1448939b97ec03be30b9a"
+    },
+    "evidence/stories260k-fit14/sources/native-public-reply-stream.lisp": {
+      "bytes": 6218,
+      "sha256": "8d86b958ddf06094e85f17152753599a1696ed1c425264c1cab94ebb4dc80f2e"
+    },
+    "evidence/stories260k-fit14/sources/native-public-reply-types.lisp": {
+      "bytes": 5009,
+      "sha256": "d416e5ecf12400c7e5110a5827dcc21dddc48778416282fece63047b48de466b"
+    },
+    "evidence/stories260k-fit14/sources/native-public-response-start.lisp": {
+      "bytes": 4796,
+      "sha256": "c0f67f41767cf7e43f941871d9c4c598ea627d620941dcf4370a56a6db4c427d"
+    },
+    "evidence/stories260k-fit14/sources/native-public-rx.lisp": {
+      "bytes": 3856,
+      "sha256": "043569daedeaf5a1b744c56d1ea313c62760223972fe9e6c04f97012d51a1d30"
+    },
+    "evidence/stories260k-fit14/sources/native-public-service-forms.lisp": {
+      "bytes": 4245,
+      "sha256": "f0e7d6a9e7a65a4dec6fe18c6c7f462ea3893006b4e94912511fe8759f154600"
+    },
+    "evidence/stories260k-fit14/sources/native-public-service-replies.lisp": {
+      "bytes": 4948,
+      "sha256": "aff5588cca1a1033591de06e8ba99765216a2691ca63ad2cd3c303b1f91c8917"
+    },
+    "evidence/stories260k-fit14/sources/native-public-transmit-clock.lisp": {
+      "bytes": 12893,
+      "sha256": "c23d27938c982e7eea3d4ef01149a92b75843af6dc6795fa5239415d0e56d96b"
+    },
+    "evidence/stories260k-fit14/sources/native-public-transmit-inputs.lisp": {
+      "bytes": 8979,
+      "sha256": "b6fbdae827017f59f88d986d35d799cc383a9f8406a934c21e62729e889690e5"
+    },
+    "evidence/stories260k-fit14/sources/native-public-transmit-step.lisp": {
+      "bytes": 8242,
+      "sha256": "0c33e9de8a72df7cecd9b0e8a49b6ab96e3c1727a057e3e6a6575cea4a2c546e"
+    },
+    "evidence/stories260k-fit14/sources/native-public-transmitter.lisp": {
+      "bytes": 2288,
+      "sha256": "8f26cdff56cd22cf8a70bb59fa62d547afd84e8a74c6faaf8d4f03f12ccf4f72"
+    },
+    "evidence/stories260k-fit14/sources/native-public-tx-arguments.lisp": {
+      "bytes": 9722,
+      "sha256": "edcf465951b3cf1a34d357926c1f6ff369758441ccff3b65e6bc8f3feac2ca78"
+    },
+    "evidence/stories260k-fit14/sources/native-public-tx-dispatch.lisp": {
+      "bytes": 6265,
+      "sha256": "b2ec48e2ace8d25c09f8ebea4a9f58941cf90bcc2efdbe77328d096aff647a25"
+    },
+    "evidence/stories260k-fit14/sources/native-public-tx-history.lisp": {
+      "bytes": 6341,
+      "sha256": "2537611c215ff8e746dc85a40c813239413cb9d742ad3e99ca213af444cdb9c2"
+    },
+    "evidence/stories260k-fit14/sources/native-public-tx-ordered.lisp": {
+      "bytes": 3950,
+      "sha256": "01de027db5080b869432c0c2d8650e264415546731988c5e6fb9043cfcd31c6c"
+    },
+    "evidence/stories260k-fit14/sources/native-public-tx-prior.lisp": {
+      "bytes": 2972,
+      "sha256": "46774349940da4f189ea9f8529b618e57c44d84fa6e7569d4a1c36fc3551f7d4"
+    },
+    "evidence/stories260k-fit14/sources/native-public-tx-trace.lisp": {
+      "bytes": 4604,
+      "sha256": "b7c49d470e8ffe34d429321bb48ed6bad3ac4694dc11caa01e044e57fba038f1"
+    },
+    "evidence/stories260k-fit14/sources/native-public-uart-quiet.lisp": {
+      "bytes": 2106,
+      "sha256": "7244767a6586255b22db81d0ad222a4f4debceba23fba396483f76c48d11d8ef"
+    },
+    "evidence/stories260k-fit14/sources/native-public-uart-reset-pin.lisp": {
+      "bytes": 1625,
+      "sha256": "b4df74f4384ec59fa4b97963a4734a80028087a36e72d34e7edd4133bc96cb75"
+    },
+    "evidence/stories260k-fit14/sources/native-public-uart-reset.lisp": {
+      "bytes": 5882,
+      "sha256": "7b03f7a431e85495f597858361915832c5eaac212c5f1e80560c877fd042d9db"
+    },
+    "evidence/stories260k-fit14/sources/native-public-wire-view.lisp": {
+      "bytes": 6740,
+      "sha256": "203256c5de83d5221268ee4871311d888fab1e985213dc6da7ad87e1d7f73211"
+    },
+    "evidence/stories260k-fit14/sources/native-public-wire.lisp": {
+      "bytes": 2833,
+      "sha256": "2968118096976422c4bb2d21445567bea9ae635469ad9ef6fa4dcd66bbf960c2"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-arithmetic-controls.lisp": {
+      "bytes": 10326,
+      "sha256": "dc27991ab044459ea9ebcb59c84e230c15577e98c40d926d86766b0e72e93e94"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-divider-request.lisp": {
+      "bytes": 27092,
+      "sha256": "003fc3b62f6bfb319d88f29203d25503fbeb3772a22527d9a459ac0c51b2add4"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-iterative-windows.lisp": {
+      "bytes": 50613,
+      "sha256": "87d11a97eb3a44fd2abdeaa4567ef462997978fa9a2e2f9791b9047c5772c33a"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-product-windows.lisp": {
+      "bytes": 18620,
+      "sha256": "68661b543011f9cd09ab79c2270986f848a971c7b7c5738aaea23940b0e828ef"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-scalar-widths.lisp": {
+      "bytes": 3738,
+      "sha256": "d2a619524aa3a4bcf7bcd42b8b923dff45822354348f0ce3de78d7e69f049376"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-short-windows.lisp": {
+      "bytes": 21155,
+      "sha256": "fa55d5dd44e4dc7cf955a2eea00b77188b7f499804bc20e95afab5efcd2b99bb"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-variable-divisor-cursor.lisp": {
+      "bytes": 3709,
+      "sha256": "9b590dd626267ac28b5348abab5a32dea0c4d7b6f1aec7d5ac158d12b965df27"
+    },
+    "evidence/stories260k-fit14/sources/native-reached-variable-divisor-ranges.lisp": {
+      "bytes": 6697,
+      "sha256": "07eeed53301a27fe0736932d8cca445610eaabb2725969e3c4557dffc5a82dcb"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-controls.lisp": {
+      "bytes": 4202,
+      "sha256": "463af3d5955216e0ecd87473bd4a8ec4d3453011a14af5e751610403f880c3a5"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-cursor.lisp": {
+      "bytes": 2190,
+      "sha256": "e0e34b014f2fc361d9c5ef9b6ac43e1f76ddd78029ea52e25a31f8c33756382a"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-known-control.lisp": {
+      "bytes": 2626,
+      "sha256": "c7fcc36c8113f4ff7ba47dfff00d5c84b69c94c8c17416a38f69917860d74f53"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-ranges.lisp": {
+      "bytes": 2984,
+      "sha256": "bc948b759c742aabdd182e87ef0f9e0addb3f06b0e4216db716a88eb7d33bc1f"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-snapshot.lisp": {
+      "bytes": 1756,
+      "sha256": "a76e919e0ef01790138817ee47d81c228a67885ed88c3fd747613d556aaeb64c"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-state.lisp": {
+      "bytes": 6463,
+      "sha256": "9351530a0ac20ca848ff0a705892548ee6bc9d19e1f5e9d28ddcfcaebbf9b9d6"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-trace.lisp": {
+      "bytes": 1281,
+      "sha256": "67282f892fa86d5d779d02558307183cbf6ae28c5bf74e0d8bb3bf75d0b06c17"
+    },
+    "evidence/stories260k-fit14/sources/native-reset-winner.lisp": {
+      "bytes": 4540,
+      "sha256": "22c0f2eaa05edbe55d7842f23af781f24d6f1b92c5877e498e60354563227ecc"
+    },
+    "evidence/stories260k-fit14/sources/native-rom-transfer.lisp": {
+      "bytes": 5028,
+      "sha256": "f0fb6292f3664eba3b21e99fb205d32882962780ad34c2884cea038464eec8e6"
+    },
     "evidence/stories260k-fit14/sources/native-rom.lisp": {
       "bytes": 2894,
       "sha256": "7e8508cfb0b042927c987a075bed3da6d16c3071985b6364502832d8c33b17f8"
+    },
+    "evidence/stories260k-fit14/sources/native-rx-history.lisp": {
+      "bytes": 10772,
+      "sha256": "d9f70b022e0e78df44e10e1f018fecc7bebfee5154af259e5423b03dcf253dea"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-embedding-token.lisp": {
+      "bytes": 6597,
+      "sha256": "6e9f9df72a4a477f3b00656ced8cf0e9ded1f235c606f41d2d3b62ad0eca990b"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-joined-clock.lisp": {
+      "bytes": 2711,
+      "sha256": "ea84fae768cc41ddb04eefb6f28ae397e8d16a786e87f847ccbe7252d9f9ef6a"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-m1-frame.lisp": {
+      "bytes": 5440,
+      "sha256": "9d1e11ebc83ef31211c45309c73f60a1796da847f89d4837ea2f6ada41835f17"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-m1-history.lisp": {
+      "bytes": 6669,
+      "sha256": "e81739f5c3142599cab5c02e429632e4f8a25b894e00c37cc7d3a6e27fea0a2e"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-original-transaction.lisp": {
+      "bytes": 7069,
+      "sha256": "36645dd8a3f0f7c8d4b73c2eab20ca8cb14b1c94e7dbb8fc29bd5b0dd152c570"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-port-frame.lisp": {
+      "bytes": 13068,
+      "sha256": "fbed67fbe1e16ac74f4efcac2f36db5e1c9696887784674591800cfcf20a2f9d"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-prefix-append.lisp": {
+      "bytes": 7013,
+      "sha256": "a12f1ce062760a6455f9dd8b53e2c4bef55137a23982f9ccb099dbf281c4755a"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-prefix-endpoint.lisp": {
+      "bytes": 9711,
+      "sha256": "57b253bcbff753243bb9accec11dc1a4fc95e55f033d1941175408655f1b69be"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-reached-fetch.lisp": {
+      "bytes": 6377,
+      "sha256": "207d70a4ebab215a241499689238a07b7868b68275361fdbd225cb72f14e8e14"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-service-cases.lisp": {
+      "bytes": 3673,
+      "sha256": "ccf39aaf54d4b1c5fa742a708ecca72e8728119a8a3ec2794b4c5c6d70d4affe"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-service-history.lisp": {
+      "bytes": 5301,
+      "sha256": "f94160c6ae6f39383d75a79aa65e9fff81c88dd6affd762a09a437c7f6e6682f"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-service-qualifier.lisp": {
+      "bytes": 15959,
+      "sha256": "604fd7f58256284c5079410b94bea00eb04a06dc6d1b197a9781d9beb7795342"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-service-world.lisp": {
+      "bytes": 6304,
+      "sha256": "52753fcedcd7c374e7a3dd2db425370675c4ebfed85c7f43953fc1558ed5cc71"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-state.lisp": {
+      "bytes": 17512,
+      "sha256": "f2d03c0ce5746084d258c01e377426048effe6e991e26db05a54b1c932acac6a"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-winner-cursor.lisp": {
+      "bytes": 6443,
+      "sha256": "9279fd2197282b74701efec1c6135b22fb1004b29fd906834acd3113e6e5880e"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-winner-frame.lisp": {
+      "bytes": 6329,
+      "sha256": "fc571f316a10eea9ffed01730c251c7d3c981ed42af2e7734c8692d1f727a409"
+    },
+    "evidence/stories260k-fit14/sources/native-scalar-winner-service.lisp": {
+      "bytes": 7527,
+      "sha256": "309f1656fe44e56d39d4ac2179dcb3b9dd546d5ddb9b360087ed9dacf17095f7"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-addressed-frame.lisp": {
+      "bytes": 27271,
+      "sha256": "e1aa79586c8764cd2faae8fffd2423dc91744be7c3d171b7136003869d62f7d6"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-cold-cursor.lisp": {
+      "bytes": 11206,
+      "sha256": "29e503efe65ec0ffa00e29d538500619637b7900aeb1f09218159c60ff2c42e2"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-cold-fetch.lisp": {
+      "bytes": 15321,
+      "sha256": "dadcd1cee81b179b08056e44b7dc241373ae907c1697d8d1d9cca9a28a06e225"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-cold-plans.lisp": {
+      "bytes": 11820,
+      "sha256": "c55fe04dbec876cba6477c7b6b017b8c97bc913972a67af3d28956d349ad195e"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-cold-transaction.lisp": {
+      "bytes": 3233,
+      "sha256": "08678e8b2ed999698cb543289ce0035cfe96a0dd6943bd55e7a8ca035223a4d6"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-cold-word-prefix.lisp": {
+      "bytes": 8596,
+      "sha256": "08ca1bd012c4e154676400226cb9db0a9bc87390b72a3a72fdfef95e04976029"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-cursor-domain.lisp": {
+      "bytes": 3094,
+      "sha256": "01ba7b713a7d6077247726e238e61ff6547628e7023b349601e31e12c522a36a"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-defined-m1.lisp": {
+      "bytes": 15905,
+      "sha256": "8012a9c8a46da381374a43dbb7bc062a3f4a6d2c8bb401084be2a1bdc2e148ee"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-enabled-port-contract.lisp": {
+      "bytes": 6046,
+      "sha256": "1d7df70904294107fd4e9ce86c8b063b5888c86ac4647edf5f5319295121758a"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-m1-operand.lisp": {
+      "bytes": 11787,
+      "sha256": "ca982d4355085cd62621985cb0077c65e2e0dad300588a895fede664a9ff8909"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-measured-port-cases.lisp": {
+      "bytes": 6547,
+      "sha256": "18181137b5a48a31e583dbb424abe6b60cd0cad292c7e0bdfbdb9af0b69f4347"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-port-history.lisp": {
+      "bytes": 14966,
+      "sha256": "fbc0774aad38d2f8348798411303e9f6d9dc0cf9ce43e9a18a06dfc2f76aa5d9"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-read-port.lisp": {
+      "bytes": 20778,
+      "sha256": "32562fc41b931996eade035b76fd0f02d937237a16b783cb21569c71c9ec45f9"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-response-word.lisp": {
+      "bytes": 13313,
+      "sha256": "ab0d12e7ec07230d53c3eb2c2c945de74853d95d58b21c58904d47736c932b36"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-scheduled-port-masks.lisp": {
+      "bytes": 7308,
+      "sha256": "ee943c7debde66917e1d51655f7476812718a6f227d1346d2f4f998ea6f76fb2"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-site-geometry.lisp": {
+      "bytes": 3550,
+      "sha256": "6f4b6e1df6609330a377f99e7d6eafc2054e43b004d9e415a1a7e2362e66930a"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-store-mux-gates.lisp": {
+      "bytes": 4059,
+      "sha256": "0a717af166a843f3eef8c08f29d75e9b2855a1ad32c673acd9b4951e413a8ba4"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-store-mux-value.lisp": {
+      "bytes": 17969,
+      "sha256": "bbbe9cf46ab6ed2526a7beaca9f4208ac7c3e3a30d500e1a956302b808809986"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-strobe-projection.lisp": {
+      "bytes": 6055,
+      "sha256": "447434c3ad1a482a826e10ab5868ea9e2a3b949bf838fe405689edba68ea9659"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-word-contacts.lisp": {
+      "bytes": 8493,
+      "sha256": "ac0cbeba78228b0f32524e7821d0120d8b54b9d55c4828de7ee1feafc039a80f"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-word-history.lisp": {
+      "bytes": 13765,
+      "sha256": "f7697f27b8e1bd3aaea82107eaa6cb4c72b23cdae66887f0f57c5dc69aa31346"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-write-port.lisp": {
+      "bytes": 18348,
+      "sha256": "cf441272c37ad35931fe9a132101edc63fe32709d22e85d316c84d630ccd5667"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-write-result.lisp": {
+      "bytes": 10399,
+      "sha256": "ee5013c7394446b928de5ad412db4a17605cfb48c54fa5913113ac1b2044fdce"
+    },
+    "evidence/stories260k-fit14/sources/native-scratch-write-state.lisp": {
+      "bytes": 14939,
+      "sha256": "8081aebbea5c18ff4ab7be8bd53fabd49fbc4342afe76f5b7fea32c3be5cd4d4"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-age-edge.lisp": {
+      "bytes": 3742,
+      "sha256": "3ed627bad141012657c984c5c91a899707d117b32fbb003d3b720d71ffe3da6e"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-age-progress.lisp": {
+      "bytes": 4511,
+      "sha256": "1e9b83c01314be67aef5c565582c19efab22a56201ae7ba1aa4b840363026825"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-arguments.lisp": {
+      "bytes": 4683,
+      "sha256": "28b8db4639a48c0f0e827a38938673a4c90d3e3319ff79abc7bf3a870880c553"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-execution.lisp": {
+      "bytes": 7129,
+      "sha256": "de7cbddfca5aac6d01bdc00cc349ad9b50964ce7d543110a6f021bba56d7d4d2"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-fields.lisp": {
+      "bytes": 3781,
+      "sha256": "3bbd23fe356fc62a88689b902b95af8ad03ee6935f6c889da383e388d9b1137a"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-meaning.lisp": {
+      "bytes": 11639,
+      "sha256": "7cbb9b048d482c1b88cd41a4715ea46a0df77c0b5c5cb45c872fd4461c255e57"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-project.lisp": {
+      "bytes": 2974,
+      "sha256": "2b53682a72f1fbb2fd4f2782ee226001439b4b32259c461c207dcc8144b48ad0"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-public-controls.lisp": {
+      "bytes": 5260,
+      "sha256": "21e8eb01b8e60d0b1268508493878cd885084edd37674aef6a4e6e260118ff9a"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-record.lisp": {
+      "bytes": 4223,
+      "sha256": "89e3ac32de2bf306c16a08eac9a7b597361a31b7ec2112302cffeed15a1d7293"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-clock-reset-view.lisp": {
+      "bytes": 2398,
+      "sha256": "4da72f48c3391b6b814441222aa9d485129606e0a7d93a57b4ecc7e6dd540e40"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-direct.lisp": {
+      "bytes": 9098,
+      "sha256": "db04f1451dd9f45040c92f8ff770cc3f9dc42dafa1c0ffca0335dfdf7cb12e89"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-mask-successor.lisp": {
+      "bytes": 4112,
+      "sha256": "846f2c7091f5ad31bd11db9b9bc859d9493bf2d9ac900ffbe595a1301b027c44"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-model-controls.lisp": {
+      "bytes": 4566,
+      "sha256": "d793c511d0d0ff5321bcdf8d0cd5b92427261edc28ffb29895dd367a5cbfed51"
+    },
+    "evidence/stories260k-fit14/sources/native-slow-observed-mask.lisp": {
+      "bytes": 3919,
+      "sha256": "2218faab349e8015f80d7c707cbbf5f722272bb9d33ba0e7fb375ef693421d5b"
+    },
+    "evidence/stories260k-fit14/sources/native-tape-counter-actual.lisp": {
+      "bytes": 2829,
+      "sha256": "11fae7c38ba2fbf14aeb6be7d65e2c9b9a17c5d0089dc2d94f13b72fdd6fe4ce"
+    },
+    "evidence/stories260k-fit14/sources/native-tape-counter-numerical.lisp": {
+      "bytes": 6749,
+      "sha256": "a5dc92e5d5de8337d085c1d6f3a06a8106aaf3a27a2185f9a8935237e2a274c0"
+    },
+    "evidence/stories260k-fit14/sources/native-tape-counter-readback.lisp": {
+      "bytes": 8154,
+      "sha256": "a1ec9fddcd9de00bff9d459607b5d4134c5fddccf38ed2dfa3e63ee6d17d0a87"
+    },
+    "evidence/stories260k-fit14/sources/native-terminal-best.lisp": {
+      "bytes": 11599,
+      "sha256": "6dc4f4f0b7d732c76332373ebab36b686b365f8541c9124afa6e22bd13e445d2"
+    },
+    "evidence/stories260k-fit14/sources/native-terminal-effects.lisp": {
+      "bytes": 13689,
+      "sha256": "4de5b020b60adbe48b93ee1770e32141a810cb398e089461889e734038fc3380"
+    },
+    "evidence/stories260k-fit14/sources/native-terminal-source.lisp": {
+      "bytes": 10370,
+      "sha256": "c82af1a2e16f32643f507f2caa0081d6764f37ce230dc522d14865471346dc50"
+    },
+    "evidence/stories260k-fit14/sources/native-terminal-window-cursor.lisp": {
+      "bytes": 16186,
+      "sha256": "962e7b134f47101d1b2f2cbf11ad4000b145cd2e16a6b1c63518a53046f1c3a8"
+    },
+    "evidence/stories260k-fit14/sources/native-terminal-window-history.lisp": {
+      "bytes": 34264,
+      "sha256": "73543d1837ebd1df9ad7f393732cdf627749119a0ea21438522a90638630724b"
+    },
+    "evidence/stories260k-fit14/sources/native-terminal-winner.lisp": {
+      "bytes": 10654,
+      "sha256": "c4ba0f75d65c8e669997850fe5d376a9d57c03af8d49d939538f79ca203b1805"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-board-trace.lisp": {
+      "bytes": 3819,
+      "sha256": "fa73e9f53a4b6bf90e229dbca0d55d7dce943f8b15c66592fc08d25b9a0d79fa"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-clock-join.lisp": {
+      "bytes": 4707,
+      "sha256": "bd906ab3449dbfc794dab97c75c25bc8570fb7ae4b5db04977bd8e99c19f536c"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-done-metadata.lisp": {
+      "bytes": 3045,
+      "sha256": "510cae1dcaf87539c80825512b1628051002bb0bae1a6a2ea961ca79a4a9a808"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-front-sync.lisp": {
+      "bytes": 6166,
+      "sha256": "0642f88273728b0adf75b4b7dad3566432ec009320899a7e1a3f7f43c56e53a0"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-live-owner.lisp": {
+      "bytes": 3597,
+      "sha256": "9924f15aa04e2f7b9ab260abd52727294cebb228e58341090cd761160e560108"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-m1-board.lisp": {
+      "bytes": 5649,
+      "sha256": "b1437928fa71ee6adc35b392b6c1d23d134cbfd30d78a4d412a90ffcfe929445"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-m1-greedy.lisp": {
+      "bytes": 2385,
+      "sha256": "ea9a198d2c49acf55cf8d960d92f826f1017f0063ccf59d299c944986e39736a"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-m1-record.lisp": {
+      "bytes": 3921,
+      "sha256": "0b7adb221d5ccb7f5d517d60c7b1bc9ea067b891bd332235e964bcbb1f7d7bbf"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-m1-top.lisp": {
+      "bytes": 2380,
+      "sha256": "7aab4b225899200339912720f514e74a37117e0a542cbbf6871de3a536eb7a19"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-model-completion.lisp": {
+      "bytes": 3700,
+      "sha256": "9b87fee5ea36f01f54212f4abcdf58a03e9f0c1dea05e81200ab6b1b57c3c734"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-original-front.lisp": {
+      "bytes": 6253,
+      "sha256": "923ec3e57e59023f3c1a110e0c0eaf9ce24c745acb9373443dcccd58d8138b28"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-owner-fields.lisp": {
+      "bytes": 6230,
+      "sha256": "a7b027f2a6058e5b7d5b9711220ccbbd83862587a12ca85691483989c0cb3229"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-physical-completion.lisp": {
+      "bytes": 5084,
+      "sha256": "ecd06c382a42216c26c46f95180153650b82a1d3ff47015fb3fa1ce02a03d8b2"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-record.lisp": {
+      "bytes": 3992,
+      "sha256": "f71904fdbf7e32520c243481304723565a80e20e2019e4f88c6826ad58f2e3f9"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-routed-owner-clock.lisp": {
+      "bytes": 5072,
+      "sha256": "b681c658e1e95cc5a4a8a72b2162611bcd5db2c5e98b90b887352949c3d82c86"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-routed-winner.lisp": {
+      "bytes": 3644,
+      "sha256": "3206120d9962d7cc39358bdf78bfa2c9f781ecc72e9f88e5cc54350c3079521d"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-storage-clock.lisp": {
+      "bytes": 5008,
+      "sha256": "87bb031a676dcc0ba4851a093f1f0959e08964f1b45e69feaa2bf1d0f1bfc280"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-to-m1.lisp": {
+      "bytes": 8356,
+      "sha256": "539f16bb682d79687f9c483c0e8d2479b154a38bc9aaf8c298273f775111cd99"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-unowned-done.lisp": {
+      "bytes": 2369,
+      "sha256": "a0de1afe071c060388854284c1535a5be792f1e26dd81bedf0a19a97f35975e8"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-winner-contacts.lisp": {
+      "bytes": 2559,
+      "sha256": "2b34d02d097de86f270c8e2813385285e587353aabf95c77f7edcd9d8e0f089f"
+    },
+    "evidence/stories260k-fit14/sources/native-uart-winner-delay.lisp": {
+      "bytes": 3256,
+      "sha256": "dcf101c6923b62747f565418047ee258380f1c92b96095aa992e1ed0227f4b16"
+    },
+    "evidence/stories260k-fit14/sources/native-v2-token-cursor-cut.lisp": {
+      "bytes": 971,
+      "sha256": "23a7b0c05b000a5ab5d4a8ffe77c659d6fd5256b93675d1c19c038f82ae17c84"
+    },
+    "evidence/stories260k-fit14/sources/native-winner-command.lisp": {
+      "bytes": 14386,
+      "sha256": "53ea696affe542932df6c9a9f9e3c468507b6eed635d50e4be8c31bec2503a7e"
+    },
+    "evidence/stories260k-fit14/sources/native-winner-data.lisp": {
+      "bytes": 9468,
+      "sha256": "dbfef4b2554eac130a9e76d86ab1af55984a6a0463a1b7ac58a819c7d45bd9bd"
+    },
+    "evidence/stories260k-fit14/sources/native-winner-known.lisp": {
+      "bytes": 2815,
+      "sha256": "6f4dccb7f33799aebac8b9217f172a9327cf07a77ef65065ee49ff3f08268615"
+    },
+    "evidence/stories260k-fit14/sources/native-winner-selection.lisp": {
+      "bytes": 25190,
+      "sha256": "9a0ab39c7be52414576dc55c73652e58c58777ac686fce44794ea7e80b02a633"
+    },
+    "evidence/stories260k-fit14/sources/native-writeback-coverage.lisp": {
+      "bytes": 1083,
+      "sha256": "78809054382a3910dc3cb45a1312fa03be9717f1d11931000442d04e5499f86a"
+    },
+    "evidence/stories260k-fit14/sources/observer-address-identities.lisp": {
+      "bytes": 5333,
+      "sha256": "e2bd4ca5895a011e570695fec23641f9df7a7ed70507ae859131eed01f941eed"
+    },
+    "evidence/stories260k-fit14/sources/observer-all-enables.lisp": {
+      "bytes": 3101,
+      "sha256": "ff922eccaeeaad12416b6ac4dc35f321c10dfe9264ff2eb9d2259028c1d66e27"
+    },
+    "evidence/stories260k-fit14/sources/observer-controls.lisp": {
+      "bytes": 6429,
+      "sha256": "262f5f357f3d1c6b0274eadf629212dd28dac145b5e57b6e1c720e4a6bfb5426"
+    },
+    "evidence/stories260k-fit14/sources/observer-core-enables.lisp": {
+      "bytes": 5805,
+      "sha256": "661ff62317c15ab97b62197d9106709c6ed545082c39d8f3fe829707d4b67f3d"
+    },
+    "evidence/stories260k-fit14/sources/observer-fetch-schedule.lisp": {
+      "bytes": 6448,
+      "sha256": "28a945c7879cbefa215f37594c5c6de98d58fee08865e8c5f70d31919240eede"
+    },
+    "evidence/stories260k-fit14/sources/observer-fetch-values.lisp": {
+      "bytes": 24960,
+      "sha256": "85b9e2d23cf372e7cd327c42895dbe1241f722b86267fab8c1316a0467af3d45"
+    },
+    "evidence/stories260k-fit14/sources/observer-inputs.lisp": {
+      "bytes": 514796,
+      "sha256": "ee2b48fc6ce89cd7ba1d550f00eb6208d3dbb17a7c5d92e6fb4625e48274ab14"
+    },
+    "evidence/stories260k-fit14/sources/observer-lanes.lisp": {
+      "bytes": 6212,
+      "sha256": "e39333c1e2b8a1e6d37fe45a5b8f924af0e50e2f2a04cd9555efb9f932a941b1"
+    },
+    "evidence/stories260k-fit14/sources/observer-primitives.lisp": {
+      "bytes": 1800,
+      "sha256": "62be7ebb312ebb19a8438578912ec7f37fcce8784dd28ac1716213de5f9d5aa6"
+    },
+    "evidence/stories260k-fit14/sources/observer-read-order.lisp": {
+      "bytes": 6815,
+      "sha256": "376f13c83c0585ef60bdb5b11d82c6195747d9b8ab815b766ae78995b6628f0f"
+    },
+    "evidence/stories260k-fit14/sources/operands.lisp": {
+      "bytes": 2993,
+      "sha256": "eadf8165902897a725e69d65f07d0f766c7a84937f1f0891d44ee6aeff6ee1a4"
+    },
+    "evidence/stories260k-fit14/sources/ordered-observer.lisp": {
+      "bytes": 15194,
+      "sha256": "ced13bf9ca9343dae699ed59147bfd4714e8e3448ac2ae69391daac25388f1a2"
+    },
+    "evidence/stories260k-fit14/sources/ordinary-entry-fetch.lisp": {
+      "bytes": 8250,
+      "sha256": "6c2e8bc4750c49986fae1b22bf05e3e5723939ff8290b4a64c47052d9361038a"
+    },
+    "evidence/stories260k-fit14/sources/payload-observer.lisp": {
+      "bytes": 17784,
+      "sha256": "c10953b15828936eee03d7b8d572c8bd2ae994a491a83d312251e9bd097a8787"
+    },
+    "evidence/stories260k-fit14/sources/phase-env-shape.lisp": {
+      "bytes": 952,
+      "sha256": "fcb40193d845d1e1a1afd64a169410ee9e340ed203e74f6a8146f6bf92feefe1"
+    },
+    "evidence/stories260k-fit14/sources/polarity-inputs.lisp": {
+      "bytes": 2854,
+      "sha256": "e00bcb6f181f504977c38c48c047a9a67b0ca9820d39f48e47172520bb01ae79"
     },
     "evidence/stories260k-fit14/sources/powerup-boundary.lisp": {
       "bytes": 9324,
@@ -76800,6 +79936,606 @@
       "bytes": 9741,
       "sha256": "d3debfc12d620f714ecb47e120a93abdfb49341183707b1fd226a7d7d266b80a"
     },
+    "evidence/stories260k-fit14/sources/projection-output.lisp": {
+      "bytes": 9673,
+      "sha256": "8e38ac04b8d56a4e5298ff84dc279067a8a50197131f42962419d4a5a9425388"
+    },
+    "evidence/stories260k-fit14/sources/projection-row.lisp": {
+      "bytes": 7671,
+      "sha256": "8793e3c78749c3a76065d74ed15d7df7b98f995bea167dab120d005acec8433b"
+    },
+    "evidence/stories260k-fit14/sources/projection-saturation.lisp": {
+      "bytes": 7052,
+      "sha256": "8f921669e44c190638ddc316bcd0a6a556367c9757913fd66bea0eb3041a88cc"
+    },
+    "evidence/stories260k-fit14/sources/prom-runtime.lisp": {
+      "bytes": 7595,
+      "sha256": "42241f579129ec7e1c8673f76504b40276c8f8226eae10c2321e90e6c565d8a8"
+    },
+    "evidence/stories260k-fit14/sources/qualified-rom-operand.lisp": {
+      "bytes": 5486,
+      "sha256": "7c6a15ce4205a1b1deb3114d933ba6bebbd54132f3203fc6a9ddbeb005b54e24"
+    },
+    "evidence/stories260k-fit14/sources/reached-attention.lisp": {
+      "bytes": 9317,
+      "sha256": "4926fad9121aa87fedd8959bfbdc14a69536d844a3b23165da55fff5a324e098"
+    },
+    "evidence/stories260k-fit14/sources/reached-embedding-token-entry.lisp": {
+      "bytes": 5743,
+      "sha256": "527116214245bb1f12b5463e8d41568fa3ad168bd36b9f640525183999274844"
+    },
+    "evidence/stories260k-fit14/sources/reached-embedding-token-history.lisp": {
+      "bytes": 6686,
+      "sha256": "9d0fc8ca8bb38ca3e627f29d9dcf30153d46b96096d37511ab60a19cf880e2df"
+    },
+    "evidence/stories260k-fit14/sources/reached-product-projection.lisp": {
+      "bytes": 4034,
+      "sha256": "6a3ca4398febf85f8e84748ea99f9b8f4f12da8c2c80097653f07fed268622fe"
+    },
+    "evidence/stories260k-fit14/sources/reached-product-radicand.lisp": {
+      "bytes": 4988,
+      "sha256": "e4f7c7c0b2fb7576a28cf946c08e9023663d769605cb12e775bbf1c34cffdbb9"
+    },
+    "evidence/stories260k-fit14/sources/reached-product-rms-gain.lisp": {
+      "bytes": 5556,
+      "sha256": "6b0afa9a1d10501fc70d1197567ac8ad5994625ddbbd3bf6ae12bb65a67486f4"
+    },
+    "evidence/stories260k-fit14/sources/reached-product-source-widths.lisp": {
+      "bytes": 3543,
+      "sha256": "4abb2e4c5233f8830845d2814c5983f2f7afa16bfbbb2b16affe9c150890b1f5"
+    },
+    "evidence/stories260k-fit14/sources/reached-product-swiglu.lisp": {
+      "bytes": 7275,
+      "sha256": "4ec7a748255048442e5a3f179a8026cefd86079a3a196b74c120520ded80105f"
+    },
+    "evidence/stories260k-fit14/sources/reached-products.lisp": {
+      "bytes": 6155,
+      "sha256": "57c655aa5b66b3be145575d3875d541aeb3d87328ded69128666e586e7d5999b"
+    },
+    "evidence/stories260k-fit14/sources/reached-projections.lisp": {
+      "bytes": 6201,
+      "sha256": "469047ed365704e22d93c8aaf08cd8aa71600265915525d9e0999fa9fed7df1c"
+    },
+    "evidence/stories260k-fit14/sources/reached-rms-prefix.lisp": {
+      "bytes": 3298,
+      "sha256": "f49c819a643d4cfeb380d34a749318153218557521d4917ae8c94fb918fd1a01"
+    },
+    "evidence/stories260k-fit14/sources/reached-rms.lisp": {
+      "bytes": 5848,
+      "sha256": "fc1da7068cf31fdca396a472d3cce42bc29c9e3376fba25617fc584dcb683d74"
+    },
+    "evidence/stories260k-fit14/sources/reached-score-maximum.lisp": {
+      "bytes": 7385,
+      "sha256": "9fcebe4fedad82535b17e8ba7642ad45cd4206a41b6b75b1967818e438a1e001"
+    },
+    "evidence/stories260k-fit14/sources/reached-score-operand-widths.lisp": {
+      "bytes": 5709,
+      "sha256": "9d53935c362cb2e5641194bcb1bfbf0f6896f7e799ab895fe4094db9c1109a29"
+    },
+    "evidence/stories260k-fit14/sources/reached-score-prefix.lisp": {
+      "bytes": 4614,
+      "sha256": "68affa83df82dd1dfd14f68b6880e16d336736cf025f037c348257f1a86bf2db"
+    },
+    "evidence/stories260k-fit14/sources/reached-swiglu.lisp": {
+      "bytes": 1408,
+      "sha256": "058e164fe6dbaad788751c2293b7ace0e6f3e4b57316f98fa5b5a6850c341ae6"
+    },
+    "evidence/stories260k-fit14/sources/reference-cache-entry.lisp": {
+      "bytes": 8722,
+      "sha256": "67c93d9610e638ca956244bb2dd8d97b369d8a378996711886b4ac6e2eb4cf57"
+    },
+    "evidence/stories260k-fit14/sources/reference-cache-history.lisp": {
+      "bytes": 8905,
+      "sha256": "da2d30692bb5628e70ec450f84b8be84f43851a0dc7536f0b7e88d9ef7271522"
+    },
+    "evidence/stories260k-fit14/sources/reference-cache-live.lisp": {
+      "bytes": 8111,
+      "sha256": "feb8d163153539e71e696439465496e9f740e056cc6d147374e72eb95ef6d209"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-attention-divisor.lisp": {
+      "bytes": 5173,
+      "sha256": "3f4789dfc132596a7871ecaf8cbfcfa3029ff2a1de863aa612d71f8897fbcf70"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-attention-score-widths.lisp": {
+      "bytes": 4646,
+      "sha256": "0978aed4e894741b0428ee74b94cb7d3a686479cde0514a7493c1598a620de44"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-prefix.lisp": {
+      "bytes": 6048,
+      "sha256": "05c55edecc4da14214ae268b5923a156fc21f2cb5f6e66ebc45df7b64278c45b"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-region-prefix.lisp": {
+      "bytes": 3211,
+      "sha256": "f8d07d775d4d5959e59bfa5600d4affcefa3592de379516b81c6032169921d33"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-rms-divisor.lisp": {
+      "bytes": 7550,
+      "sha256": "0fe293bf440a7486141fcd373a9f0068a9021a9e71da258f9bbd28b695c4b491"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-rms-engine.lisp": {
+      "bytes": 5560,
+      "sha256": "144c9a96e468f8d45dab3156b649cc266eeb0ac93f1a4e9741f4dbf4863ffbef"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-rms-widths.lisp": {
+      "bytes": 3696,
+      "sha256": "09c5d682e10621a43fbae11fbb5600388f6e5b0274279bfea863a07a55c62aa2"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-attention.lisp": {
+      "bytes": 10782,
+      "sha256": "f226645bc2eb3b79fe8ba53600cd5a1d8cb4b1367ccfbe02f0c8922039c55c4d"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-contract.lisp": {
+      "bytes": 7914,
+      "sha256": "eb19ef6914cc64716799b679ab25ff932da87ecb1cf0e33a6c0d4b7c97d5ea74"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-fetch-widths.lisp": {
+      "bytes": 16343,
+      "sha256": "8d5ead7a1f0d2152f5fc3ea24263d0644dd9b0b9503f383588ac16150ba23977"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-footprint.lisp": {
+      "bytes": 6702,
+      "sha256": "047ef8ffe600e2f52e55f79c798bcaa6ccf1b71374e93a74c3d6fdc4ac3920f0"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-projection.lisp": {
+      "bytes": 9811,
+      "sha256": "bdb03d3e0a052fed7f8098ab4b20badde1d832bac7fa24ab66c12037ce01d5d5"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-residual.lisp": {
+      "bytes": 8903,
+      "sha256": "84a84d5de5983a768286cb2c12a8a2773c366347e256b60bae61e54f7ec6a888"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-rms-gain.lisp": {
+      "bytes": 11120,
+      "sha256": "8ef0747aa1d622ccd736a0724521c4f3f31700a2af83c9063ba2d13fd2989004"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-rms-setup.lisp": {
+      "bytes": 16376,
+      "sha256": "3dc3090b72782c6ee3700f31d4d2f11664c95f7af388f05bc5da72ca9635ab81"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-rotary.lisp": {
+      "bytes": 10160,
+      "sha256": "d34c0463d79462e2da68b927b201c192b4e40d24c17b4e45e19aa7d8b18db0e2"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-swiglu.lisp": {
+      "bytes": 8864,
+      "sha256": "319e328bea47edd889db18e53d7856dadfb79e969e42ec16a9ba6a8099e6c280"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-token-winner.lisp": {
+      "bytes": 13264,
+      "sha256": "de2d50d932ee641d1738124d7dd6197c0df9572a3662c55811df357fd3102a16"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-scalar-widths.lisp": {
+      "bytes": 8292,
+      "sha256": "b989467565dd310b65600ecff08e2e222ea49ae77ee26a3ad0c96ffb7da240c2"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-swiglu-divisor.lisp": {
+      "bytes": 2354,
+      "sha256": "87a2360e94eaa7c8a23c0c9e79c996db27b70fb350a5efb02fa740adc78ec9d0"
+    },
+    "evidence/stories260k-fit14/sources/reference-fitted-transaction.lisp": {
+      "bytes": 4860,
+      "sha256": "6a3b78dbc4283f78c8daf5ca81044f99ace497d026bfbfe9d8b0513f980e6610"
+    },
+    "evidence/stories260k-fit14/sources/reference-fresh-block-prefix.lisp": {
+      "bytes": 3343,
+      "sha256": "2d2ca2f851b231e24e4823417ef114f94722e38976097f8fa90c354b95e12c5b"
+    },
+    "evidence/stories260k-fit14/sources/reference-fresh-cache-history.lisp": {
+      "bytes": 9368,
+      "sha256": "a090ea556f4be39465ad309284e2882324a30ea947b137e4ea08088438e21f12"
+    },
+    "evidence/stories260k-fit14/sources/reference-fresh-cache-path.lisp": {
+      "bytes": 10870,
+      "sha256": "f28da6a2494014f73f527c2fcaab76b47d4854c9f83d897760a94d446aa5ec0e"
+    },
+    "evidence/stories260k-fit14/sources/reference-service-owner-exclusive.lisp": {
+      "bytes": 3881,
+      "sha256": "61be1493aeaecc8f3f93fd5d0f2df7c9dd8017be9a372fffc279217c44861ff5"
+    },
+    "evidence/stories260k-fit14/sources/registered-rom-operand.lisp": {
+      "bytes": 6969,
+      "sha256": "3bca98c1e2666adaa5ab8b2bcf2ee369c7f6dcbfed90f261e5d82c77c0298d76"
+    },
+    "evidence/stories260k-fit14/sources/reset-contact-bridge.lisp": {
+      "bytes": 7784,
+      "sha256": "bf1c899cb67275acb2605dea9a02bfa0bcf45522936408b6948dd573c7c183bc"
+    },
+    "evidence/stories260k-fit14/sources/reset-observer.lisp": {
+      "bytes": 4175,
+      "sha256": "4d7c0bd3a5303da3f52b0f33c867546529c31c916b45d0a30d92ce1152da1aee"
+    },
+    "evidence/stories260k-fit14/sources/residual-rows.lisp": {
+      "bytes": 5171,
+      "sha256": "7cfc508548dd1d518e75ccbcd91bb4aaf098c44cf5bda24cfdde2a07ba393d85"
+    },
+    "evidence/stories260k-fit14/sources/retained-digit-history.lisp": {
+      "bytes": 4881,
+      "sha256": "b59b38759b0c494f79a94af9cde13648619f4c3219fa9920a1b677fbea5499e4"
+    },
+    "evidence/stories260k-fit14/sources/retained-routed-history.lisp": {
+      "bytes": 9217,
+      "sha256": "ad97d638ddaab431c98ed66ea293426dfc8c2d45048dc774646a0ef799a2fd44"
+    },
+    "evidence/stories260k-fit14/sources/rms-complete.lisp": {
+      "bytes": 5785,
+      "sha256": "4cdbc79c0bae774897eaa3097f6f8d1a91220a772eaa6e953ad78e32d1f1bf3f"
+    },
+    "evidence/stories260k-fit14/sources/rms-normalize.lisp": {
+      "bytes": 6997,
+      "sha256": "51b7ef41837c6a0f975f9bc6351a4c5f107b1e6946e4c2178695667f993bcfe1"
+    },
+    "evidence/stories260k-fit14/sources/rms-rows.lisp": {
+      "bytes": 6384,
+      "sha256": "ad05850bb32d6eb8aff6ddce831f1af217242f34a5b2c82a4a872958c32f2f17"
+    },
+    "evidence/stories260k-fit14/sources/rom-fetch-entry.lisp": {
+      "bytes": 7357,
+      "sha256": "4fedc5920e7c82d5386f263057f773bd775dffc63186f8cf626331037104b500"
+    },
+    "evidence/stories260k-fit14/sources/rom-inputs.lisp": {
+      "bytes": 1768674,
+      "sha256": "a025099f5f72e9c917c0b00e8275ea78a091ae4fa0481f0de31ebe4e74d887e2"
+    },
+    "evidence/stories260k-fit14/sources/root-digit.lisp": {
+      "bytes": 2595,
+      "sha256": "7c86abc87b5b964f240580919f53181a7a35ee873a6e812ea0095f1264505eb3"
+    },
+    "evidence/stories260k-fit14/sources/root-domain.lisp": {
+      "bytes": 1700,
+      "sha256": "94faab196e7beb3e9ba1294e12e87eb04a374544cc321c9c99d44fc76bd35a73"
+    },
+    "evidence/stories260k-fit14/sources/root-edge.lisp": {
+      "bytes": 4126,
+      "sha256": "645071890bc6554fb563d52ae80de54c380bc6d82edd531041ee3f847ad387f6"
+    },
+    "evidence/stories260k-fit14/sources/root-history.lisp": {
+      "bytes": 10302,
+      "sha256": "471ffbbbaa4261f80e0ecea038afca1d05aafe7ccf07439b171b58d4e0f511fd"
+    },
+    "evidence/stories260k-fit14/sources/root-math.lisp": {
+      "bytes": 5189,
+      "sha256": "82bb9fbdbcb9fce28f7ebf66b756e4f076ddb2cc8e6fbadde633f072eb031175"
+    },
+    "evidence/stories260k-fit14/sources/rope-layer.lisp": {
+      "bytes": 5079,
+      "sha256": "a9e661727501cc472f91c4cbbd4d35c7900ab994f7751af3dd95953ed35a6129"
+    },
+    "evidence/stories260k-fit14/sources/rope-row.lisp": {
+      "bytes": 5254,
+      "sha256": "8aaa2f2908e451c556f41bcecb5e1a606c026aad7146621565bfff2b5421af9b"
+    },
+    "evidence/stories260k-fit14/sources/rotary-inputs.lisp": {
+      "bytes": 5568,
+      "sha256": "3acf6396154552f6a04be9e996de240855f395d89d4d763ce5899a543a6f59ef"
+    },
+    "evidence/stories260k-fit14/sources/round-remainder.lisp": {
+      "bytes": 2530,
+      "sha256": "ff3b0d91a810cb02f2799e50c7fd211423f39ffcd3f2f3ca0813eaaf8517986f"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-append.lisp": {
+      "bytes": 4011,
+      "sha256": "ccd8e9c6ad3990d9af21023f9d9f5b7653aaf0f1108558a194e0d4d7e18e9477"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-cache-range.lisp": {
+      "bytes": 3630,
+      "sha256": "a8af28ba0ddd0dc9ea72bc29bf3a3e484fe59cb442d097fa8d28b6cf9e956951"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-cycle.lisp": {
+      "bytes": 8117,
+      "sha256": "3de4d0ee0d075c60f0b69b823f719615ec667aedadaf096a3a4b4b3970979841"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-launch.lisp": {
+      "bytes": 4560,
+      "sha256": "53c126379fa04f901940f3c30420efddfba3e453c31f2f277733bbfc742cf61c"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-masks.lisp": {
+      "bytes": 9265,
+      "sha256": "b9fc18c04d6296bc13cab53c31e37a550c3550e486dd2aff503db9813004df27"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-owner.lisp": {
+      "bytes": 4394,
+      "sha256": "52e70f1aac615f7de51b3b948318d3e55f48e1a8f7b6c8eda86e75acbfb1db9f"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-parser.lisp": {
+      "bytes": 4787,
+      "sha256": "796af22925f2911c4f00d3f87a61c361b1b688fd1809cfb2d5d99ca34f59177f"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-step-decoder.lisp": {
+      "bytes": 9141,
+      "sha256": "491672a36b55d888c290f5eba7db61ec6857b2701a8334fd7cd5381b7d634391"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-step-edge.lisp": {
+      "bytes": 10210,
+      "sha256": "07d58e60add5be2071842ab6bdf96fb02854ce03270378a642077145fc471bd3"
+    },
+    "evidence/stories260k-fit14/sources/routed-command-step-registers.lisp": {
+      "bytes": 2579,
+      "sha256": "efa00483f8d49663ba6c0b3e005951c3a044b4ab8a8de9ae138f7e90b723f49c"
+    },
+    "evidence/stories260k-fit14/sources/routed-completion-history.lisp": {
+      "bytes": 4683,
+      "sha256": "800dcb4ca83d7b82bdaf558bcf4c1cb7422b690d80fdde77b826aad248673705"
+    },
+    "evidence/stories260k-fit14/sources/routed-fast-entry.lisp": {
+      "bytes": 30919,
+      "sha256": "f15f2a6932f46030b419886954d2098360e516f31bbc131e0f157894a95ba360"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-addresses.lisp": {
+      "bytes": 17538,
+      "sha256": "92b387a8b22907767a39a8cdbda10a231f56a8da82a354effc3768e05742bd2c"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-cached-entry.lisp": {
+      "bytes": 14569,
+      "sha256": "c4190b1a1a273892061cd6d70d478e953a7af4be98ca919ffa7c7a0a03a8f0a7"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-cold-history.lisp": {
+      "bytes": 15943,
+      "sha256": "33352015f32b9feb0b68826cbe96930290db5354b935095940c47f0b26f11d65"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-cold-idle.lisp": {
+      "bytes": 8335,
+      "sha256": "9808015dcf58ee51b566f1dd63a05a85009e242798c2aa1ed56942c3a75a506a"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-cold-word.lisp": {
+      "bytes": 6968,
+      "sha256": "2ea22f1fe8169ade67fcbbe550f0d63acbd18e8712b8e0ac261125e68d81db70"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-entry-ports.lisp": {
+      "bytes": 5424,
+      "sha256": "6bc36dd1ae0bf7bb99d14578dc6927878c9c47da3142b8ad9af20794d5eb257b"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-frame.lisp": {
+      "bytes": 7169,
+      "sha256": "dd5e5c2798a570202b089cc4420dd89678c4c7514ba4a62549c7899cf76f5061"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-ports.lisp": {
+      "bytes": 5553,
+      "sha256": "f0731c007760881106dab5d738acf14ebfcfc3ed483216fee7a986d44cf2bdbc"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-read-cycles.lisp": {
+      "bytes": 7152,
+      "sha256": "a94f43cbfcce6622c47031be5f5bacef0e1f94e57cc1d1103a25506c67c8405a"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-read-ports.lisp": {
+      "bytes": 6457,
+      "sha256": "3f1343a383fb52c6bd897345fa24a8c253f5e6a53dfd55718f7812134d665cea"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-read-schedule.lisp": {
+      "bytes": 25970,
+      "sha256": "b4643086887ac1a455dd41075e83753299e1b75184e1e8b5c7eb32c487e6ba21"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-read-state.lisp": {
+      "bytes": 9372,
+      "sha256": "4afe9367bc6a79a5a3e3a4c57b1f00ba32d309b97868757ab65bf6306820ae1e"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-read-typing.lisp": {
+      "bytes": 9155,
+      "sha256": "bb69b955663dccba0abdaa3c3dcb0ebc45be8e39c6ea444e3c056a67a500ae39"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-selector-invariant.lisp": {
+      "bytes": 6612,
+      "sha256": "7b4b6dcda6485483f0dbc9d853c39e5dc5503cedc9715749d908398f2a24fe9a"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-selector-reset.lisp": {
+      "bytes": 7532,
+      "sha256": "1cff1283bbea568f5ebcc5991345a3059b55f8e742c871f3ad0aa3a41f00ee65"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-state-forms.lisp": {
+      "bytes": 6357,
+      "sha256": "7e951f9778b7ecc8d1a569f35641366affa56402cdcb701fb501902728633a9b"
+    },
+    "evidence/stories260k-fit14/sources/routed-kv-state.lisp": {
+      "bytes": 4490,
+      "sha256": "6cac5909c7ff70ac612bf32bf9ac94401318b9c8e4f892528b9228cff40c6b75"
+    },
+    "evidence/stories260k-fit14/sources/routed-native-operand-pack.lisp": {
+      "bytes": 13246,
+      "sha256": "8eb6a410ba82241d2f1ffc8ce083268a33b361e6c02c655ce4ea8e916599367d"
+    },
+    "evidence/stories260k-fit14/sources/routed-original-cycle-commit.lisp": {
+      "bytes": 911,
+      "sha256": "b2e4bfc206b67ae01634e172cceedc8fceac8f928079eb0576455cce3ff52dc1"
+    },
+    "evidence/stories260k-fit14/sources/routed-original-selected-operands.lisp": {
+      "bytes": 5773,
+      "sha256": "aee74dbf23a3fe567d255dcdaf507222b7cc2275687f25ad5ed815c941dc52eb"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-clock.lisp": {
+      "bytes": 9002,
+      "sha256": "5e602cdb0dffbeaea887bfa652b6cdbba74cfcd66c1b659fc44178190e6d8c31"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-entry-widths.lisp": {
+      "bytes": 4547,
+      "sha256": "a6fc831b8bf9bad126861a20689625dfb5b311ab34c260631aab97e28b297d2b"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-entry.lisp": {
+      "bytes": 25957,
+      "sha256": "966afcfa0c185205a8a6fca3acfde0d02e03fcf48b75bd6b902b260ca7f65b5d"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-inputs.lisp": {
+      "bytes": 37871,
+      "sha256": "36888f7317ef9730b85cfb180e73d692357afdb394988862a11f2668d3cf336b"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-m1.lisp": {
+      "bytes": 4129,
+      "sha256": "0a2fae0357c41c57b1c79c2db0429afb330637cd71c28f1425488104fb9d7269"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-math.lisp": {
+      "bytes": 6205,
+      "sha256": "7ec98583f8620a72270c417954d5428778719ea171cfdb734d11c33dde7497c9"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-pins.lisp": {
+      "bytes": 6682,
+      "sha256": "ef8c9baea3dc38d6749f205157b211d471dab81c0966d8e7dcf8d60da66d25cf"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-transfer.lisp": {
+      "bytes": 13923,
+      "sha256": "934e0e1b36af3070d1bdb7c39a74140154d9a4b25180362827fb315ba8223b09"
+    },
+    "evidence/stories260k-fit14/sources/routed-product-vendor.lisp": {
+      "bytes": 8319,
+      "sha256": "e498b733460349197bfcd2f106d87399ae853205165325cd96d8f38418eb2f54"
+    },
+    "evidence/stories260k-fit14/sources/routed-reached-product-widths.lisp": {
+      "bytes": 2617,
+      "sha256": "8ed2d14c31ea5c909b879e9bdbba14524fe9e85e55722fb1ff7aa2a3c2c58bdd"
+    },
+    "evidence/stories260k-fit14/sources/routed-result-inputs.lisp": {
+      "bytes": 28948,
+      "sha256": "50944845cc4fe382ed6e003f3f346d1df172a85c203f287288fc666a28aa1e49"
+    },
+    "evidence/stories260k-fit14/sources/routed-result.lisp": {
+      "bytes": 5621,
+      "sha256": "745f8d80451af1042266aa3522e5f4236f17eca9818a2404d1606432d8061616"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-active.lisp": {
+      "bytes": 4671,
+      "sha256": "45370abc5c64e9b2dbf99e9419ca8a20ab9c81c737a0026ccc9d0920d582dde8"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-commit.lisp": {
+      "bytes": 4799,
+      "sha256": "38dba47f941a9bd1345a9985a02cc220f74cf83d75dc5d64e7445e20bfe43373"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-completion.lisp": {
+      "bytes": 3920,
+      "sha256": "cf0342ac8a03ae17c59fdaaa204790f3b4f09c990c934cc49c9a5f8e13895714"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-history.lisp": {
+      "bytes": 8712,
+      "sha256": "2c58b3be7606eab73c089fb96e26f889ed0a33ab6977df58b767231086859e0f"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-model.lisp": {
+      "bytes": 5703,
+      "sha256": "2c6f1e44bbec1a116d0526f97638d7c980f9df9642d3519530f3a8192a7ffcdd"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-phases.lisp": {
+      "bytes": 7974,
+      "sha256": "73c4257b56dd043f43086ade2a525ab312770f4686bfc6861674dc97b3e88984"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-running.lisp": {
+      "bytes": 6317,
+      "sha256": "dfe1f9212b9a021d53aab0f5fb8cc5fed499dd6ef11a60fefb7eb7c55cb6b8be"
+    },
+    "evidence/stories260k-fit14/sources/routed-service-tape-model.lisp": {
+      "bytes": 3814,
+      "sha256": "8e905926fd44c8ba8b9f2ffce5e838bf955afa99319fb5b4cfc6cfd8d2e7cdab"
+    },
+    "evidence/stories260k-fit14/sources/routed-simple-clock.lisp": {
+      "bytes": 4918,
+      "sha256": "4f5301a426c8deac60d7c7afee073e0d47858aabd99cb70334a283db58c982a4"
+    },
+    "evidence/stories260k-fit14/sources/routed-simple-inputs.lisp": {
+      "bytes": 11640,
+      "sha256": "30936bbfbf426a6a45bbcefba4abc1c57aeba5071ffe39d89cae495ad4ffb775"
+    },
+    "evidence/stories260k-fit14/sources/routed-simple-m1.lisp": {
+      "bytes": 4014,
+      "sha256": "0530dc506f6e69d4323973e231da17dd2a7575d6ca040272f469d7369341b43b"
+    },
+    "evidence/stories260k-fit14/sources/routed-simple-transfer.lisp": {
+      "bytes": 6095,
+      "sha256": "d377efd8eae28600386084d2c754e379ceee5832c5da15121c6c551a4dc6212d"
+    },
+    "evidence/stories260k-fit14/sources/routed-slow-inputs.lisp": {
+      "bytes": 487890,
+      "sha256": "948ad26fda358456250aed444258026bfe61d285be1f436ec7aabc3cbe611cd4"
+    },
+    "evidence/stories260k-fit14/sources/routed-slow-tick.lisp": {
+      "bytes": 3942,
+      "sha256": "db1192188d6de5cf6d252a86bdccb9919e7c1341545c5c9d4bfc5d62d2f703dc"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-active.lisp": {
+      "bytes": 12884,
+      "sha256": "838969365072e143f91799d9ae129711472da042d64e00ad615bebd45dd6c011"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-cold-history.lisp": {
+      "bytes": 4683,
+      "sha256": "9d2bc8e9744acf927a55bee55061bc225883811dd9f69d0e04c465a0677b40c8"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-cold-word.lisp": {
+      "bytes": 9323,
+      "sha256": "a62970e10c6ff0850e38c08505f68427cbb4ac41073f513e1105431f310fa95e"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-fetch-model.lisp": {
+      "bytes": 4488,
+      "sha256": "74f70f1ee8fdd14bfd5f2371b331d66c3233ae5142ceac1f67c2ba8ad35ac78f"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-native-addresses.lisp": {
+      "bytes": 22623,
+      "sha256": "24328db1527e85a972dc41fa2686568086f1ac8e7380131c30aa0f89d92ae02e"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-native-ports.lisp": {
+      "bytes": 9993,
+      "sha256": "778a70977ee3e9bdc93f1ef818b04a71ab9694f94bed64c96cce113e094735ac"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-native-state.lisp": {
+      "bytes": 11716,
+      "sha256": "03ed224f5b11779881788628864aca5f417d79defea6da1b0d5373ebd2d06db7"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-pc0-read.lisp": {
+      "bytes": 5301,
+      "sha256": "bd462a78391445e2d61d75dc5211b7d466545db43eed8c5c5eda1ba2a513ae69"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-public-word.lisp": {
+      "bytes": 10098,
+      "sha256": "7acbfa09df97b838fa84ba5328d7dd90cc898c6e0c02372399fb35e4514f6074"
+    },
+    "evidence/stories260k-fit14/sources/routed-tape-session.lisp": {
+      "bytes": 3554,
+      "sha256": "394bd23462b4eb754cd2b75e8f201d89970cdc5e9ffa36177f84744dab2bd889"
+    },
+    "evidence/stories260k-fit14/sources/scalar-banks.lisp": {
+      "bytes": 4808,
+      "sha256": "036b552c24cd67788048dedd728b11b33d0dca9e69968028330632cf7e820514"
+    },
+    "evidence/stories260k-fit14/sources/scalar-ranges.lisp": {
+      "bytes": 4087,
+      "sha256": "27128ff4cd0881c47255714fbb842c74b6fad1ac665720b039b75f7877a5b9ee"
+    },
+    "evidence/stories260k-fit14/sources/score-blocks.lisp": {
+      "bytes": 10487,
+      "sha256": "8d3fd20d4fa3d0e511075a246e3973fbd2c567561e992acd8af7068394c5ebd4"
+    },
+    "evidence/stories260k-fit14/sources/score-max-fold.lisp": {
+      "bytes": 7964,
+      "sha256": "9bf41af0d8ae0096852d01c91eb0fa1c5696c42f4570b8df399334505f8c6b95"
+    },
+    "evidence/stories260k-fit14/sources/score-row.lisp": {
+      "bytes": 5967,
+      "sha256": "a473c656aad51f0b1d31b16f0aa63a5767e537cf7f2b098d8aa585a9bca66654"
+    },
+    "evidence/stories260k-fit14/sources/scratch-address-inputs.lisp": {
+      "bytes": 20911,
+      "sha256": "4c6cb1dca0b9b4b0345d5e07081de95596ecc24ad619b5a2ba82fb970a0a82ef"
+    },
+    "evidence/stories260k-fit14/sources/scratch-addresses.lisp": {
+      "bytes": 4094,
+      "sha256": "17bd68dbbc8b0bc30270b8eec336fa31e021897445d377db74dd6f77c3cd756f"
+    },
+    "evidence/stories260k-fit14/sources/scratch-binding.lisp": {
+      "bytes": 11271,
+      "sha256": "d5e469a506229eb048ff017a4f12e2a70e4e75f5a4575b82018708721ba2371c"
+    },
+    "evidence/stories260k-fit14/sources/scratch-layout-inputs.lisp": {
+      "bytes": 262,
+      "sha256": "44aaf28204ddb9263d8f84b3562e90c6e75bfac4462d5b2eb26cb2f557547831"
+    },
+    "evidence/stories260k-fit14/sources/scratch-storage.lisp": {
+      "bytes": 14881,
+      "sha256": "c624b20645512c5c13802fa43c12953dddfd8a52665a99ff90ca0e87a4883333"
+    },
+    "evidence/stories260k-fit14/sources/serial-output.lisp": {
+      "bytes": 7666,
+      "sha256": "db24b44e57ee6b3f96554c2c904fded3abb1bdab85dffd38c0673f8afcc98ac8"
+    },
+    "evidence/stories260k-fit14/sources/service-io.lisp": {
+      "bytes": 4058,
+      "sha256": "7d721847af035a0404ce2e0d06ed073be174793f87d75b5e0c70579bbedbcee5"
+    },
+    "evidence/stories260k-fit14/sources/service-mode.lisp": {
+      "bytes": 7602,
+      "sha256": "af2fb5072f0f0f4ff3fc4b1122e9c122f7122f0bb0beadceb0c2b5c45189147c"
+    },
     "evidence/stories260k-fit14/sources/service-v2.lisp": {
       "bytes": 3173,
       "sha256": "300149a7c4fcc42c390fd52befa43e2ca200e8c9988a73721a715d7155fc3feb"
@@ -76807,6 +80543,138 @@
     "evidence/stories260k-fit14/sources/service.lisp": {
       "bytes": 8199,
       "sha256": "1a084bf130fafd2ac8203da01c2037ca0e693ad5606e270542b8014c9ef6cadc"
+    },
+    "evidence/stories260k-fit14/sources/slow-clock-cursor-schedule.lisp": {
+      "bytes": 2926,
+      "sha256": "0df299c8649622c5d3710c5fd6fc133e3755135ade4f02f7d2c9faec4a34f3d9"
+    },
+    "evidence/stories260k-fit14/sources/slow-clock-schedule.lisp": {
+      "bytes": 2868,
+      "sha256": "38bd2469b8a1cb8319aaf7c093279e12d639f5e167d0790f00aaf248c0c177f8"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-address-bits.lisp": {
+      "bytes": 12070,
+      "sha256": "3411f9d6e97982aea80cbd3d376bc31d111a63bdfcdb69996b27bde46185ac1e"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-check.lisp": {
+      "bytes": 6898,
+      "sha256": "1f1d015a33b99f159dc921f237c2af04be444c49035c01ee91dc785c1a0f54ac"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-cones.lisp": {
+      "bytes": 3274,
+      "sha256": "2f1f57c2e8688db360edb72f0644ac370570a7e5af15d00c6b770553ddfb71f5"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-extra-inputs.lisp": {
+      "bytes": 76900,
+      "sha256": "aba5ec3358637c40f975d771252a2d2549735c2b2dff6ca2b38a4d10eca4230a"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-fields.lisp": {
+      "bytes": 7976,
+      "sha256": "c215d446fe0c762d1a0373a05d61871ba29b40e97137aa574e80f62fb6708985"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-half-clock.lisp": {
+      "bytes": 4506,
+      "sha256": "60e77047b0964bf3d2c6d67cda06610d4ec1c17ebf50629586f6ccf60d10e70d"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-m1-addresses.lisp": {
+      "bytes": 8215,
+      "sha256": "d24b29d92ca726cff99622a49ba721621dde632f6234083b45c5732ffb8cf319"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-m1-strobes.lisp": {
+      "bytes": 14636,
+      "sha256": "3c0c0465e41570c31a20e9ae9367757cdd3cda40fa7d6a6ee936387d6750b680"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-region-logic.lisp": {
+      "bytes": 5172,
+      "sha256": "b31ed3026d9cf09483848905eb7b011498f646d2ae2bdbb2bebba4c8acaba59c"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-requested-offsets.lisp": {
+      "bytes": 10755,
+      "sha256": "86ccdc3d27e50f1485e7a2a33dfc3a3ff92ba5400063526860374bd0247d43c8"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-sampled-mask.lisp": {
+      "bytes": 9976,
+      "sha256": "0434cf80c8b1369c3221c5cfb3135cd6c12a938bef94125cbc82540ebc2a729f"
+    },
+    "evidence/stories260k-fit14/sources/snapshot-scratch-m1.lisp": {
+      "bytes": 29610,
+      "sha256": "d2ea679db1fb0449b2f9dd030933c047795ee3735ac1d819bbeacb5cbadd3d45"
+    },
+    "evidence/stories260k-fit14/sources/square-slot.lisp": {
+      "bytes": 13622,
+      "sha256": "feea8e945f62c791974160f17c4a2f8c2aa01e4d2e3a1d20ed1a6e4211a95cc9"
+    },
+    "evidence/stories260k-fit14/sources/storage-fetch-transfer.lisp": {
+      "bytes": 3093,
+      "sha256": "5318f9f83778135736da5fdbc97bb41da52d880c1c0a43ff37367133b76a94f7"
+    },
+    "evidence/stories260k-fit14/sources/swiglu-layer.lisp": {
+      "bytes": 4658,
+      "sha256": "8c59bf118912a003a8746a59f84026e1aa06a8c0d93b4a314ad24ec9738a2263"
+    },
+    "evidence/stories260k-fit14/sources/swiglu-row.lisp": {
+      "bytes": 5138,
+      "sha256": "e3a52c7cdc0aa4c3b80961b99a06a59623889d5ada8395dfac3cc452008fa24b"
+    },
+    "evidence/stories260k-fit14/sources/tape-native-inputs.lisp": {
+      "bytes": 16218,
+      "sha256": "86897fa4db90c4285085f8f0f5467f82f3e362b25eb6d23625fe0d3ee5a71a80"
+    },
+    "evidence/stories260k-fit14/sources/tape-pc0-source.lisp": {
+      "bytes": 1414,
+      "sha256": "fa4568773b69e853ff30ca68035473b93e126f3a6761a1d046a7c091be06a733"
+    },
+    "evidence/stories260k-fit14/sources/tape-port.lisp": {
+      "bytes": 6270,
+      "sha256": "7134802ecb32d8a3f91ad50233aed28020d36e36bbdae31e54fc7e0617b5de97"
+    },
+    "evidence/stories260k-fit14/sources/tape-storage.lisp": {
+      "bytes": 14699,
+      "sha256": "27973efb5d4ad4994a4c36725b9bbc737f3965b968d17441208efd425e4e181a"
+    },
+    "evidence/stories260k-fit14/sources/trained-attention.lisp": {
+      "bytes": 3841,
+      "sha256": "d9f99f8b3c02c5da05edfddc7cc12157b8e07c8710c194acbbcfdc6f52834ef8"
+    },
+    "evidence/stories260k-fit14/sources/trained-embedding.lisp": {
+      "bytes": 3690,
+      "sha256": "c9bd23e7a4f365442f83b9d1b44385f86c220ec8aaa837bdeeacc5cca714bdd1"
+    },
+    "evidence/stories260k-fit14/sources/trained-flat-index.lisp": {
+      "bytes": 9784,
+      "sha256": "fa3106b8a85700bcddb9d3823ac7ecda5aa1b6c2ec9f994ef24b97b553e2dea3"
+    },
+    "evidence/stories260k-fit14/sources/trained-logits.lisp": {
+      "bytes": 5575,
+      "sha256": "c7ea0788774ee4f6fbf81b4bd40cff79ed90ffd7743bc125b7c2175374586bfb"
+    },
+    "evidence/stories260k-fit14/sources/trained-projection.lisp": {
+      "bytes": 2489,
+      "sha256": "c95433d49cc9e6a8f5277d4459a5f89d5a33e878716f8bb89ce3f5e16193600d"
+    },
+    "evidence/stories260k-fit14/sources/trained-read-ranges.lisp": {
+      "bytes": 5003,
+      "sha256": "af5a68263fee51dd8ac4e439c7d6f07d0b359d0957e099c6da97c51a97d2a1ae"
+    },
+    "evidence/stories260k-fit14/sources/trained-swiglu.lisp": {
+      "bytes": 3927,
+      "sha256": "b55db2d5e04bd36652142653c928cdbf08c50e559f65aae0dbd3e0da3d3c1d71"
+    },
+    "evidence/stories260k-fit14/sources/trained-winner.lisp": {
+      "bytes": 8643,
+      "sha256": "b55c5b6b560a36a5bfbee51a72de71daa77411285d584826219a3f90e9f309f3"
+    },
+    "evidence/stories260k-fit14/sources/tx-history.lisp": {
+      "bytes": 6314,
+      "sha256": "9da67d918eaffabebd4afd8f33dfb30ecdba960398f87ff1e53c6a32629582b7"
+    },
+    "evidence/stories260k-fit14/sources/tx-phase.lisp": {
+      "bytes": 5814,
+      "sha256": "e376222c094709e9741284ec420fd536be6e5d133a008e9e260674b807db3697"
+    },
+    "evidence/stories260k-fit14/sources/winner-rows.lisp": {
+      "bytes": 8237,
+      "sha256": "471f3c3cf24b256fd123134ef46d8a45168d4e655f24aeee98b04b86e9f1c652"
     },
     "evidence/stories260k-fit14/startup-readback.txt": {
       "bytes": 558,

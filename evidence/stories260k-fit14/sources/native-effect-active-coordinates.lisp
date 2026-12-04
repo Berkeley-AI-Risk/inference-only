@@ -1,0 +1,78 @@
+(in-package "SV")
+(include-book "native-effect-outside-issue" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "native-cursor-parked-branch" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (value-triple (acl2::tshell-ensure)))
+(local (acl2::set-slow-alist-action nil))
+(defconst *s14-effect-clock-coordinate-fields*
+ '((:busy 0) (:pc 2) (:age 3) (:i 4) (:j 5) (:k 6) (:ell 7) (:pos 8)))
+(defun s14-effect-coordinate-wires (key) (cadr (assoc-equal key acl2::*s14-native-event-control*)))
+(defun s14-effect-coordinate-index (key) (cadr (assoc-equal key *s14-effect-clock-coordinate-fields*)))
+(defund s14-effect-coordinate-pair (key)
+ (let ((lhs (s14-effect-word-expression (s14-effect-coordinate-wires key)))
+       (rhs (s14-public-previous-term (nth (s14-effect-coordinate-index key) *m5d-vg-cursor-fields*))))
+  (list (s14-effect-when-equal (s14-public-limit-term 1 (svex-var "service_rst_n")) 1 lhs 0)
+        (s14-effect-when-equal (s14-public-limit-term 1 (svex-var "service_rst_n")) 1 rhs 0))))
+(defun s14-effect-coordinate-certs (rows)
+ (declare (xargs :mode :program))
+ (if (endp rows) nil
+   (let* ((key (caar rows)) (pair (s14-effect-coordinate-pair key)) (diff (s14-public-bit-difference (car pair) (cadr pair)))
+          (receipt (s14-public-proof-for-difference diff *s14-fitted-completion-inputs*)))
+     (acons key receipt (s14-effect-coordinate-certs (cdr rows))))))
+(make-event (value `(defconst *s14-effect-coordinate-proofs* ',(s14-effect-coordinate-certs *s14-effect-clock-coordinate-fields*))))
+(defun s14-effect-all-coordinates-checked (rows)
+ (if (endp rows) t
+    (let* ((pair (s14-effect-coordinate-pair (caar rows))) (diff (s14-public-bit-difference (car pair) (cadr pair))))
+     (and (s14-effect-word-contacts-listed (s14-effect-coordinate-wires (caar rows)))
+          (s14-snapshot-verified-proof diff *s14-fitted-completion-inputs* (cdar rows))
+          (s14-effect-all-coordinates-checked (cdr rows))))))
+(assert-event (and (equal (strip-cars *s14-effect-coordinate-proofs*) (strip-cars *s14-effect-clock-coordinate-fields*))
+             (s14-effect-all-coordinates-checked *s14-effect-coordinate-proofs*)))
+(local (defthmd s14-effect-listed-coordinate-certificate
+ (implies (and (s14-effect-all-coordinates-checked rows) (member-equal key (strip-cars rows)))
+   (let ((p (s14-effect-coordinate-pair key)))
+     (and (s14-effect-word-contacts-listed (s14-effect-coordinate-wires key))
+          (s14-snapshot-verified-proof (s14-public-bit-difference (car p) (cadr p)) *s14-fitted-completion-inputs*
+                         (cdr (assoc-equal key rows))))))
+ :hints (("Goal" :induct (len rows) :in-theory (union-theories '((:induction len) s14-effect-all-coordinates-checked
+     strip-cars assoc-equal member-equal endp car-cons cdr-cons) (theory 'minimal-theory))))))
+(local (defthmd s14-effect-one-coordinate-verified-miter
+ (implies (and (member-equal key (strip-cars *s14-effect-clock-coordinate-fields*)) (svex-env-boolmasks-ok env *s14-fitted-completion-inputs*))
+   (let ((p (s14-effect-coordinate-pair key))) (equal (svex-eval (car p) env) (svex-eval (cadr p) env))))
+ :hints (("Goal" :use ((:instance s14-effect-listed-coordinate-certificate (rows *s14-effect-coordinate-proofs*))
+      (:instance s14-public-verified-outputs-agree (lhs (car (s14-effect-coordinate-pair key)))
+        (rhs (cadr (s14-effect-coordinate-pair key))) (masks *s14-fitted-completion-inputs*)
+        (proof (cdr (assoc-equal key *s14-effect-coordinate-proofs*)))))
+     :in-theory (union-theories '((:e s14-effect-all-coordinates-checked) (:e strip-cars) (:e svar-boolmasks-p))
+         (theory 'minimal-theory)) :do-not-induct t))))
+(local (defthmd s14-effect-indexed-prior-view-measures-the-literal-field
+ (implies (and (natp i) (< i (len fields)))
+   (equal (nth i (s14-public-read-fields fields env)) (svex-eval (s14-public-previous-term (nth i fields)) env)))
+ :hints (("Goal" :induct (nth i fields) :in-theory (e/d (nth s14-public-read-fields len natp) (s14-public-previous-term svex-eval))))))
+(local (defthmd s14-coordinate-reset-limit-is-the-input-when-known
+ (implies (bitp (svex-env-lookup "service_rst_n" env))
+   (equal (svex-eval (s14-public-limit-term 1 (svex-var "service_rst_n")) env) (svex-env-lookup "service_rst_n" env)))
+ :hints (("Goal" :in-theory (enable bitp s14-public-limit-term svex-eval svexlist-eval svex-apply 4vec-concat)))))
+(local (defthmd s14-effect-released-env-actually-is-one
+ (equal (svex-eval (s14-public-limit-term 1 (svex-var "service_rst_n")) (s14-public-native-base 1 rx prior)) 1)
+ :hints (("Goal" :use ((:instance s14-uart-base-and-command-cut-share-the-sampled-reset (rst 1))
+        (:instance s14-coordinate-reset-limit-is-the-input-when-known (env (s14-public-native-base 1 rx prior))))
+    :in-theory (union-theories '((:e bitp)) (theory 'minimal-theory)) :do-not-induct t))))
+(local (defthmd s14-effect-each-coordinate-has-a-cursor-index
+ (implies (member-equal key (strip-cars *s14-effect-clock-coordinate-fields*))
+   (and (natp (s14-effect-coordinate-index key)) (< (s14-effect-coordinate-index key) (len *m5d-vg-cursor-fields*))))
+ :hints (("Goal" :in-theory (enable s14-effect-coordinate-index member-equal)))))
+(defthmd s14-effect-every-released-event-coordinate-is-its-original-prior-native-cursor-field
+ (implies (and (member-equal key (strip-cars *s14-effect-clock-coordinate-fields*)) (s14-fitted-owner-inputs-known prior 1 rx))
+   (equal (s14-control-sample key (s14-public-native-pre prior 1 rx))
+          (s14-snapshot-classify-strobes (nth (s14-effect-coordinate-index key) (m5d-vg-cursor-view prior)))))
+ :hints (("Goal" :use ((:instance s14-effect-one-coordinate-verified-miter (env (s14-public-native-base 1 rx prior)))
+       (:instance s14-effect-listed-coordinate-certificate (rows *s14-effect-coordinate-proofs*))
+       (:instance s14-effect-compiled-data-and-address-contacts-preserve-every-observer-digit (wires (s14-effect-coordinate-wires key)) (rst 1))
+       (:instance s14-effect-indexed-prior-view-measures-the-literal-field (fields *m5d-vg-cursor-fields*)
+         (env (s14-public-native-base 1 rx prior)) (i (s14-effect-coordinate-index key)))
+       (:instance m5d-vg-view-reads-the-actual-prior-registers (rst 1))
+       s14-effect-each-coordinate-has-a-cursor-index s14-effect-released-env-actually-is-one)
+    :in-theory (union-theories '(s14-effect-coordinate-pair s14-effect-coordinate-wires s14-control-sample m5d-vg-cursor-view
+        s14-fitted-owner-inputs-known s14-effect-fit-selects-on-real-four-valued-equality
+        (:e strip-cars) (:e s14-effect-all-coordinates-checked) svex-eval-of-quoted (:e svex-kind) (:e svex-quote->val)
+        car-cons cdr-cons) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))

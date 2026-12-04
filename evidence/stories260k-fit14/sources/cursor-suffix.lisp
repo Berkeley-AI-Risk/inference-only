@@ -1,0 +1,136 @@
+(in-package "ACL2")
+(include-book "cursor-layout" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (include-book "std/lists/append" :dir :system))
+(local (in-theory (disable tp-position tp-head tp-layer tp-layers tp-plan m5d-source-region m5d-local-blocks
+                  m5d-layout m5d-prefix-blocks m5d-phase m5d-region-end-p m5d-region-start-p m5d-after-position
+                  m5d-after-region m5d-region-blocks m5d-remaining-plan (:definition m5d-row-law))))
+(defun m5d-hardware-coordinate-p (pc ell pos limit)
+ (and (natp pc) (< pc 104) (natp ell) (< ell 5) (natp pos) (< pos 128) (natp limit)
+      (< limit 128) (<= pos limit) (implies (or (< pc 2) (<= 90 pc)) (equal ell 0))
+      (implies (<= 90 pc) (equal pos limit))))
+(local (defthm m5d-same-region-tail
+ (implies (equal (m5d-phase pc1) (m5d-phase pc))
+          (equal (m5d-after-region pc1 ell pos limit) (m5d-after-region pc ell pos limit)))
+ :hints (("Goal" :in-theory (enable m5d-phase m5d-after-region))) :rule-classes nil))
+(local (defthm m5d-row-available
+ (implies (m5d-hardware-coordinate-p pc ell pos limit)
+          (m5d-row-law pc (m5d-prefix-blocks pos) (tp-layer ell pos) (tp-head pos)))
+ :hints (("Goal" :use (m5d-source-row-identifies-current-and-following-blocks)))))
+(defun m5d-current-suffix (pc ell pos) (m5d-local-blocks pc (m5d-region-blocks pc ell pos)))
+(defun m5d-first-pc (pc) (nth 1 (m5d-layout pc)))
+(defun m5d-body-width (pc) (nth 2 (m5d-layout pc)))
+(defun m5d-within-block (pc) (nth 3 (m5d-layout pc)))
+(local (defthm m5d-current-row-shape
+ (implies (m5d-hardware-coordinate-p pc ell pos limit)
+     (let* ((b (m5d-source-block pc ell pos)) (d (car b))
+            (ni (or (car d) 1)) (nj (or (cadr d) 1)) (nk (or (caddr d) 1)))
+       (and (consp (m5d-current-suffix pc ell pos)) (posp (m5d-body-width pc))
+            (natp (m5d-within-block pc)) (< (m5d-within-block pc) (m5d-body-width pc))
+            (equal (len (cadr b)) (m5d-body-width pc)) (posp ni) (posp nj) (posp nk)
+            (equal (tp-count b) (* (m5d-body-width pc) ni nj nk)))))
+ :hints (("Goal" :use (m5d-row-available)
+          :in-theory (union-theories '(m5d-row-law m5d-region-blocks m5d-source-block m5d-current-suffix
+           m5d-body-width m5d-within-block) (theory 'minimal-theory)))) :rule-classes nil))
+(defthm m5d-source-current-block-and-extents
+ (implies (m5d-hardware-coordinate-p pc ell pos limit)
+     (let* ((b (m5d-source-block pc ell pos)) (d (car b)) (ni (or (car d) 1)) (nj (or (cadr d) 1)) (nk (or (caddr d) 1)))
+       (and (equal (car (m5d-remaining-plan pc ell pos limit)) b) (consp (m5d-remaining-plan pc ell pos limit))
+            (posp (m5d-body-width pc)) (natp (m5d-within-block pc)) (< (m5d-within-block pc) (m5d-body-width pc))
+            (equal (len (cadr b)) (m5d-body-width pc)) (posp ni) (posp nj) (posp nk)
+            (equal (tp-count b) (* (m5d-body-width pc) ni nj nk)))))
+ :hints (("Goal" :use (m5d-current-row-shape)
+          :in-theory (e/d (m5d-remaining-plan m5d-current-suffix m5d-source-block)
+                        (tp-count m5d-hardware-coordinate-p m5d-body-width m5d-within-block)))) :rule-classes nil)
+(defun m5d-static-width-one (pc)
+ (and (equal (m5d-body-width (m5d-first-pc pc)) (m5d-body-width pc))
+      (implies (< (1+ (m5d-within-block pc)) (m5d-body-width pc))
+               (equal (m5d-body-width (1+ pc)) (m5d-body-width pc)))))
+(defun m5d-static-widths (n)
+ (or (zp n) (and (m5d-static-width-one (1- n)) (m5d-static-widths (1- n)))))
+(assert-event (m5d-static-widths 104))
+(local (defthm m5d-static-width-lookup
+ (implies (and (natp n) (natp pc) (< pc n) (m5d-static-widths n)) (m5d-static-width-one pc))
+ :hints (("Goal" :induct (m5d-static-widths n) :in-theory (disable m5d-static-width-one)))))
+(local (defthm m5d-legal-row-width
+ (implies (m5d-hardware-coordinate-p pc ell pos limit) (m5d-static-width-one pc))
+ :hints (("Goal" :use ((:instance m5d-static-width-lookup (n 104)))
+          :in-theory (e/d (m5d-hardware-coordinate-p (:e m5d-static-widths)) (m5d-static-width-one m5d-static-width-lookup m5d-static-widths))))))
+(defthm m5d-go-back-to-first-pc-of-current-block
+ (implies (m5d-hardware-coordinate-p pc ell pos limit)
+  (let ((first (m5d-first-pc pc)))
+   (and (equal (m5d-remaining-plan first ell pos limit) (m5d-remaining-plan pc ell pos limit))
+        (equal (m5d-source-block first ell pos) (m5d-source-block pc ell pos))
+        (equal (m5d-body-width first) (m5d-body-width pc)) (equal (m5d-within-block first) 0))))
+ :hints (("Goal" :use (m5d-row-available m5d-legal-row-width
+         (:instance m5d-same-region-tail (pc1 (m5d-first-pc pc))))
+           :in-theory (union-theories '(m5d-static-width-one m5d-row-law m5d-first-pc m5d-within-block m5d-body-width
+             m5d-region-blocks m5d-source-block m5d-remaining-plan) (theory 'minimal-theory)))) :rule-classes nil)
+(defthm m5d-advance-within-current-block
+ (implies (and (m5d-hardware-coordinate-p pc ell pos limit) (< (1+ (m5d-within-block pc)) (m5d-body-width pc)))
+  (and (equal (m5d-remaining-plan (1+ pc) ell pos limit) (m5d-remaining-plan pc ell pos limit))
+       (equal (m5d-source-block (1+ pc) ell pos) (m5d-source-block pc ell pos))
+       (equal (m5d-body-width (1+ pc)) (m5d-body-width pc))
+       (equal (m5d-within-block (1+ pc)) (1+ (m5d-within-block pc)))))
+ :hints (("Goal" :use (m5d-row-available m5d-legal-row-width (:instance m5d-same-region-tail (pc1 (1+ pc))))
+          :in-theory (e/d (m5d-static-width-one m5d-row-law m5d-first-pc m5d-within-block m5d-body-width m5d-region-blocks
+                           m5d-source-block m5d-remaining-plan)
+                          (m5d-hardware-coordinate-p tp-product tp-count len nth m5d-row-available m5d-legal-row-width))
+          :do-not-induct t)) :rule-classes nil)
+(defun m5d-next-block-site (pc ell pos limit)
+ (cond ((equal pc 103) (list 0 pc ell pos)) ((not (equal pc 89)) (list 1 (1+ pc) ell pos))
+       ((< ell 4) (list 1 2 (1+ ell) pos)) ((< pos limit) (list 1 0 0 (1+ pos)))
+       (t (list 1 90 0 pos))))
+(local (defthm m5d-source-starts-at-beginning-of-phase
+ (implies (or (equal pc 0) (equal pc 2) (equal pc 90))
+  (and (equal (m5d-current-suffix pc ell pos) (m5d-region-blocks pc ell pos)) (equal (m5d-within-block pc) 0)))
+ :hints (("Goal" :in-theory (enable m5d-current-suffix m5d-local-blocks m5d-within-block (:e m5d-layout))))))
+(local (defthm m5d-ordinary-block-next
+ (implies (and (m5d-hardware-coordinate-p pc ell pos limit) (equal (1+ (m5d-within-block pc)) (m5d-body-width pc))
+               (not (m5d-region-end-p pc)))
+ (and (equal (m5d-remaining-plan (1+ pc) ell pos limit) (cdr (m5d-remaining-plan pc ell pos limit)))
+      (equal (m5d-within-block (1+ pc)) 0)))
+ :hints (("Goal" :use (m5d-row-available m5d-legal-row-width (:instance m5d-same-region-tail (pc1 (1+ pc))))
+           :in-theory (e/d (m5d-row-law m5d-within-block m5d-body-width m5d-remaining-plan m5d-region-blocks)
+                    (m5d-hardware-coordinate-p tp-count tp-product nth m5d-row-available m5d-legal-row-width))
+           :do-not-induct t))))
+(local (defthm m5d-end-of-region-tail
+ (implies (and (m5d-hardware-coordinate-p pc ell pos limit) (m5d-region-end-p pc))
+  (equal (cdr (m5d-remaining-plan pc ell pos limit)) (m5d-after-region pc ell pos limit)))
+ :hints (("Goal" :use (m5d-row-available)
+          :in-theory (e/d (m5d-row-law m5d-remaining-plan m5d-region-blocks)
+                        (m5d-row-available m5d-hardware-coordinate-p tp-product tp-count nth))
+          :do-not-induct t))))
+(local (defthm m5d-unroll-layers
+ (implies (and (natp ell) (< ell 4))
+  (equal (tp-layers (- 4 ell) pos) (append (tp-layer (1+ ell) pos) (tp-layers (- 3 ell) pos))))
+ :hints (("Goal" :expand ((tp-layers (- 4 ell) pos))))))
+(local (defthm m5d-source-restarts-head
+ (equal (m5d-remaining-plan 90 0 pos limit) (tp-head pos))
+ :hints (("Goal" :in-theory (enable m5d-region-blocks m5d-source-region m5d-local-blocks m5d-remaining-plan
+                             m5d-after-region (:e m5d-layout) tp-head)))))
+(local (defthm m5d-source-restarts-layer
+ (equal (m5d-remaining-plan 2 ell pos limit) (append (tp-layer ell pos) (tp-layers (- 4 ell) pos) (m5d-after-position pos limit)))
+ :hints (("Goal" :in-theory (enable m5d-region-blocks m5d-source-region m5d-local-blocks m5d-remaining-plan m5d-after-region (:e m5d-layout))))))
+(local (defthm m5d-source-restarts-position
+ (implies (and (natp pos) (natp limit) (<= pos limit))
+          (equal (m5d-remaining-plan 0 0 pos limit) (tp-plan pos (1+ (- limit pos)))))
+ :hints (("Goal" :use (m5d-entry-is-precisely-the-requested-tp-plan)
+        :in-theory (e/d (m5d-logical-cursor) (m5d-entry-is-precisely-the-requested-tp-plan))))))
+(local (defthm m5d-layers-zero (equal (tp-layers 0 pos) nil) :hints (("Goal" :expand ((tp-layers 0 pos))))))
+(local (defthm m5d-layers-five (equal (tp-layers 5 pos) (append (tp-layer 0 pos) (tp-layers 4 pos))) :hints (("Goal" :expand ((tp-layers 5 pos))))))
+(defthm m5d-block-retirement-is-cdr-of-the-actual-plan
+ (implies (and (m5d-hardware-coordinate-p pc ell pos limit) (equal (1+ (m5d-within-block pc)) (m5d-body-width pc)))
+  (let ((next (m5d-next-block-site pc ell pos limit)))
+   (and (equal (if (equal (nth 0 next) 1) (m5d-remaining-plan (nth 1 next) (nth 2 next) (nth 3 next) limit) nil)
+               (cdr (m5d-remaining-plan pc ell pos limit)))
+        (implies (equal (nth 0 next) 1) (equal (m5d-within-block (nth 1 next)) 0)))))
+ :hints (("Goal" :cases ((m5d-region-end-p pc))
+          :use (m5d-ordinary-block-next m5d-end-of-region-tail)
+          :expand ((tp-layers 5 pos) (tp-layers 0 pos))
+          :in-theory (e/d (m5d-next-block-site m5d-region-end-p m5d-hardware-coordinate-p m5d-after-region m5d-after-position)
+                          (m5d-ordinary-block-next m5d-end-of-region-tail m5d-within-block m5d-body-width))
+          :do-not-induct t)) :rule-classes nil)
+
+
+

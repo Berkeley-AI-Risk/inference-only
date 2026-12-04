@@ -1,0 +1,40 @@
+(in-package "SV")
+(include-book "native-cursor-parked-branch" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "native-effect-m1-parked" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (value-triple (acl2::tshell-ensure)))
+(local (acl2::set-slow-alist-action nil))
+(defund s14-effect-old-slow-status-pair (wire)
+ (let ((lhs (s14-public-pre-contact wire))) (list lhs (s14-effect-when-equal lhs 1 1 0))))
+(defun s14-effect-slow-contact-type-check (wire name)
+ (declare (xargs :mode :program))
+ (b* ((pair (s14-effect-old-slow-status-pair wire))
+      (raw (acl2::packn-pos (list name '-raw) name))
+      (cert (s14-public-proof-for-difference (s14-public-bit-difference (car pair) (cadr pair)) *s14-native-cursor-non-exp-mask*)))
+  `(progn
+   (defthmd ,raw
+    (implies (svex-env-boolmasks-ok base *s14-native-cursor-non-exp-mask*)
+      (equal (svex-eval (car (s14-effect-old-slow-status-pair ,wire)) base)
+                (svex-eval (cadr (s14-effect-old-slow-status-pair ,wire)) base)))
+    :hints (("Goal" :use ((:instance s14-public-verified-outputs-agree (lhs (car (s14-effect-old-slow-status-pair ,wire)))
+          (rhs (cadr (s14-effect-old-slow-status-pair ,wire))) (env base)
+          (proof ',cert) (masks *s14-native-cursor-non-exp-mask*)))
+         :in-theory (union-theories '((:e s14-effect-old-slow-status-pair) (:e car) (:e cdr) (:e svar-boolmasks-p)
+           (:e s14-public-bit-difference) (:e s14-snapshot-verified-proof)) (theory 'minimal-theory)) :do-not-induct t)))
+   (defthmd ,name
+    (implies (and (bitp rst) (bitp rx) (s14-native-legal-control-statep prior) (s14-native-non-exp-cursor-status-state-known prior))
+       (bitp (svex-env-lookup ,wire (s14-public-native-pre prior rst rx))))
+    :hints (("Goal" :cases ((equal (svex-eval (s14-public-pre-contact ,wire) (s14-public-native-base rst rx prior)) 1))
+    :use (s14-non-exp-cursor-mask-follows-from-fitted-prior-state
+          (:instance ,raw (base (s14-public-native-base rst rx prior)))
+          (:instance s14-public-native-preedge-snapshot-is-driven-by-the-fitted-equation (wire ,wire)))
+     :in-theory (union-theories '(s14-native-non-exp-cursor-mask-known s14-effect-fit-selects-on-real-four-valued-equality
+          s14-effect-old-slow-status-pair svex-eval-of-quoted (:e svex-kind) (:e svex-quote->val) bitp
+          (:e s14-machine-tables) (:e svex-lookup) (:e car) (:e cdr) car-cons cdr-cons)
+         (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))))
+(make-event (value (s14-effect-slow-contact-type-check "chip/service/core/busy_q" 's14-effect-typed-old-divider-busy)))
+(make-event (value (s14-effect-slow-contact-type-check "chip/service/core/busy_q_0" 's14-effect-typed-old-root-busy)))
+(defthmd s14-effect-numerical-cursor-state-knows-the-old-slow-issue-bits
+ (implies (and (bitp rst) (bitp rx) (s14-native-legal-control-statep prior) (s14-native-non-exp-cursor-status-state-known prior))
+     (s14-effect-old-slow-controls-known prior rst rx))
+ :hints (("Goal" :use (s14-effect-typed-old-divider-busy s14-effect-typed-old-root-busy)
+     :in-theory (union-theories '(s14-effect-old-slow-controls-known) (theory 'minimal-theory)) :do-not-induct t)))

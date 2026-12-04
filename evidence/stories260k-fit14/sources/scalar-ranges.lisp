@@ -1,0 +1,67 @@
+(in-package "ACL2")
+(include-book "attention-ranges" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+
+; This result applies at the DIV writeback, before a later SAT.
+(defthm s14-positive-divisor-preserves-signed64
+  (implies (and (signed-byte-p 64 numerator) (posp divisor))
+           (signed-byte-p 64 (s14-m1-op :div numerator divisor 0)))
+  :hints (("Goal" :use ((:instance s14-rounded-ratio-preserves-integer-endpoints
+                               (lo -9223372036854775808) (hi 9223372036854775807)
+                               (x numerator) (d divisor)))
+           :in-theory (e/d (s14-integer-between signed-byte-p integer-range-p posp)
+                           (s14-m1-op))
+           :nonlinearp t :do-not-induct t))
+  :rule-classes nil)
+(defthm s14-residual-abs-and-tied-argmax-fit
+ (implies (and (signed-byte-p 16 x) (signed-byte-p 16 projected)
+               (signed-byte-p 40 logit) (signed-byte-p 40 best)
+               (unsigned-byte-p 9 index) (unsigned-byte-p 9 winner))
+  (let ((residual (s14-m1-op :add x projected 0))
+        (magnitude (s14-m1-op :abs x 0 0))
+        (record (s14-m1-op :max best logit 0))
+        (new-winner (tp-value :winner (list (list nil logit) (list nil best)
+                                             (list nil index) (list nil winner)))))
+  (and (signed-byte-p 17 residual) (signed-byte-p 16 (s14-m1-op :sat residual 0 0))
+       (unsigned-byte-p 16 magnitude) (signed-byte-p 17 magnitude)
+       (signed-byte-p 40 record) (signed-byte-p 48 record)
+       (unsigned-byte-p 9 new-winner) (signed-byte-p 10 new-winner)
+       (implies (equal best logit) (equal new-winner winner)))))
+ :hints (("Goal" :in-theory (enable s14-m1-op tp-value signed-byte-p unsigned-byte-p integer-range-p)))
+ :rule-classes nil)
+(defun s14-bounded-score-listp (scores)
+  (if (endp scores) t
+    (and (s14-mag-at-most (car scores) 11863040) (s14-bounded-score-listp (cdr scores)))))
+(defun s14-score-max-scan (scores maximum)
+  (if (endp scores) maximum
+    (s14-score-max-scan (cdr scores) (s14-m1-op :max maximum (car scores) 0))))
+(local (defthmd s14-bounded-maximum-suffix
+ (implies (and (s14-bounded-score-listp scores) (s14-mag-at-most maximum 11863040))
+          (and (s14-mag-at-most (s14-score-max-scan scores maximum) 11863040)
+               (<= maximum (s14-score-max-scan scores maximum))
+               (implies (member-equal score scores) (<= score (s14-score-max-scan scores maximum)))))
+ :hints (("Goal" :induct (s14-score-max-scan scores maximum)
+          :in-theory (enable s14-bounded-score-listp s14-mag-at-most s14-m1-op tp-value
+                             s14-integer-between s14-score-max-scan member-equal)))))
+(local (defthm s14-member-of-bounded-score-list
+ (implies (and (s14-bounded-score-listp scores) (member-equal score scores))
+          (s14-mag-at-most score 11863040))
+ :hints (("Goal" :induct (s14-bounded-score-listp scores) :in-theory (enable s14-bounded-score-listp member-equal)))
+ :rule-classes nil))
+(defthm s14-nonempty-attention-max-and-selected-exp-index-fit
+ (implies (and (consp scores) (s14-bounded-score-listp scores) (member-equal score scores))
+  (let* ((maximum (s14-score-max-scan scores -1099511627776))
+         (delta (s14-m1-op :sub maximum score 0))
+         (index (max 0 (min 4096 delta))))
+    (and (signed-byte-p 48 maximum) (s14-mag-at-most maximum 11863040)
+         (s14-integer-between delta 0 23726080)
+         (unsigned-byte-p 13 index) (<= index 4096))))
+ :hints (("Goal" :expand ((s14-score-max-scan scores -1099511627776)
+                          (s14-bounded-score-listp scores))
+  :use ((:instance s14-bounded-maximum-suffix (scores (cdr scores)) (maximum (car scores)))
+        (:instance s14-member-of-bounded-score-list))
+  :in-theory (e/d (s14-mag-at-most s14-m1-op tp-value s14-integer-between signed-byte-p
+                    unsigned-byte-p integer-range-p member-equal)
+                  (s14-score-max-scan s14-bounded-score-listp))
+  :do-not-induct t))
+ :rule-classes nil)
