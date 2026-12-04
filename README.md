@@ -21,7 +21,7 @@ chooses tensor addresses, schedules the arithmetic and checks weights fetched
 from external memory. The [preliminary HWIC research](#experimental-hwic-research)
 implements SimpleStories with fixed weights in RTL. A separate Tang Mega pilot runs
 stories260K with its weights fixed in on-chip ROM. ACL2 proved a clock-by-clock
-inference theorem for the digital circuit described by the fit14 Verilog netlist. [Formal verification of the stories260K design](#formal-verification-of-the-inference-only-design)
+inference theorem for the digital circuit described by the fit14 post-synthesis Verilog netlist. [Formal verification of the stories260K design](#formal-verification-of-the-inference-only-design)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
 identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
@@ -122,9 +122,9 @@ The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 
 #### Formal verification of the inference-only design
 
-ACL2 proves a property of the **fit14 Verilog netlist**. The netlist describes
-how Gowin’s FPGA tools connected the logic, registers and memories for this
-design. In the digital model derived from that netlist, the serial output
+ACL2 proves a property of the **fit14 post-synthesis Verilog netlist**.
+GowinSynthesis mapped the RTL onto FPGA logic, registers and memories.
+The netlist records how those components are connected, before place and route. In the digital model derived from that netlist, the serial output
 matches the bit specified by the fixed inference program on every rising
 core-clock edge. This holds for every finite sequence of digital inputs,
 including malformed or interrupted requests. Whenever the circuit commits a token, it chooses the same token
@@ -135,12 +135,14 @@ the program’s schedule. These lanes report operand reads, arithmetic issues
 and writes. The program permits one physical read to serve repeated uses
 of the same operand in the same group on one clock.
 
-The model starts with the fitted startup registers at their configured values
+The model starts with the modeled startup registers at their configured values
 and assumes settled digital inputs and clean clock edges. Its serial output is
 idle before the first rising edge, and its internal reset is asserted on the
 first two rising edges even if the reset-button input stays inactive.
 Applying the theorem to a physical board assumes that the loaded bitstream
 implements this netlist and that the hardware meets its timing requirements.
+The clean rebuild certified all 1,190 project book instances and checked
+both top-level theorems in fresh ACL2 processes.
 [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved) ·
 [Proof sources and replay](evidence/stories260k-fit14/replay/README.md)
 
