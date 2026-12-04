@@ -91,8 +91,7 @@ the separate reader contains no vendor DDR controller. GOWIN and Sipeed
 retain their respective third-party rights. See [LICENSING.md](LICENSING.md)
 for the output-distribution judgment and its scope.
 
-GOWIN software, vendor libraries, encrypted source IP and flattened netlists
-are not bundled. [VENDOR-DEPENDENCIES.json](demos/simplestories-v2-5m/VENDOR-DEPENDENCIES.json) identifies
+The SimpleStories releases omit flattened netlists. The stories260K proof includes its [fit14 synthesis netlist](evidence/stories260k-fit14/netlist/stories260k.vg), with the original tool header, primitive instances and model-derived ROM values. Its [proof notices](evidence/stories260k-fit14/replay/NOTICES.md) identify the separate components. The GOWIN tool installation, simulation library and source IP are obtained from their respective publishers. [VENDOR-DEPENDENCIES.json](demos/simplestories-v2-5m/VENDOR-DEPENDENCIES.json) identifies
 the four separately fetched source files. Their original notices must be
 retained when obtaining them. The downloader checks identity, not permission.
 Python packages, numerical libraries and verification tools are likewise
