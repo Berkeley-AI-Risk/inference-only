@@ -1,0 +1,53 @@
+(in-package "SV")
+(include-book "native-effect-m1-parked" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (value-triple (acl2::tshell-ensure)))
+(local (acl2::set-slow-alist-action nil))
+(defconst *s14-effect-retire-mask* (+ (ash 1 15) (ash 1 93)))
+(assert-event (and (equal (car (nth 7 acl2::*s14-native-event-lanes*)) :best)
+             (equal (car (nth 46 acl2::*s14-native-event-lanes*)) :tape)))
+(defund s14-effect-native-retire-p (prior rst rx)
+ (eql (svex-env-lookup "chip/service/done_Z" (s14-public-native-pre prior rst rx)) 1))
+(defund s14-effect-retiring-term (term off)
+ (s14-effect-when-equal (s14-public-pre-contact "chip/service/done_Z") 1 term off))
+(defthmd s14-effect-retire-term-follows-the-fitted-done-edge
+ (equal (svex-eval (s14-effect-retiring-term term off) (s14-public-native-base rst rx prior))
+        (if (s14-effect-native-retire-p prior rst rx) (svex-eval term (s14-public-native-base rst rx prior))
+           (svex-eval off (s14-public-native-base rst rx prior))))
+ :hints (("Goal" :use ((:instance s14-public-native-preedge-snapshot-is-driven-by-the-fitted-equation (wire "chip/service/done_Z")))
+   :in-theory (union-theories '(s14-effect-native-retire-p s14-effect-retiring-term s14-effect-fit-selects-on-real-four-valued-equality
+        (:e s14-machine-tables) (:e svex-lookup) (:e car) (:e cdr) svex-eval-of-quoted (:e svex-kind) (:e svex-quote->val))
+      (theory 'minimal-theory)) :do-not-induct t)))
+(defun s14-effect-retire-probe-term (wire slow)
+ (s14-effect-retiring-term (if slow (s14-effect-when-equal (s14-public-pre-contact wire) 0 (s14-effect-post-contact wire) 0)
+                           (s14-public-pre-contact wire)) 0))
+(defun s14-effect-retire-all-checked (pairs slow)
+ (if (endp pairs) t
+    (and (s14-snapshot-verified-proof (s14-public-bit-difference (s14-effect-retire-probe-term (caar pairs) slow) 0)
+               *s14-fitted-completion-inputs* (cdar pairs)) (s14-effect-retire-all-checked (cdr pairs) slow))))
+(defun s14-effect-retire-collect (wires slow)
+ (declare (xargs :mode :program))
+ (if (endp wires) nil
+  (let* ((wire (car wires)) (term (s14-effect-retire-probe-term wire slow))
+         (p (s14-public-proof-for-difference (s14-public-bit-difference term 0) *s14-fitted-completion-inputs*)))
+    (acons wire p (s14-effect-retire-collect (cdr wires) slow)))))
+(make-event (value `(defconst *s14-effect-retire-pre-proofs*
+        ',(s14-effect-retire-collect *s14-effect-engine-pre-probes* nil))))
+(make-event (value `(defconst *s14-effect-retire-slow-proofs*
+        ',(s14-effect-retire-collect *s14-effect-engine-slow-probes* t))))
+(assert-event (and (equal (strip-cars *s14-effect-retire-pre-proofs*) *s14-effect-engine-pre-probes*)
+                   (equal (strip-cars *s14-effect-retire-slow-proofs*) *s14-effect-engine-slow-probes*)
+                   (s14-effect-retire-all-checked *s14-effect-retire-pre-proofs* nil)
+                   (s14-effect-retire-all-checked *s14-effect-retire-slow-proofs* t)))
+(defund s14-effect-retiring-storage-mask ()
+ (s14-effect-retiring-term (s14-snapshot-fitted-strobe-expression) *s14-effect-retire-mask*))
+(make-event
+ (let ((cert (s14-public-proof-for-difference (s14-public-bit-difference
+          (s14-effect-retiring-storage-mask) *s14-effect-retire-mask*) *s14-fitted-completion-inputs*)))
+  (value `(defthmd s14-effect-terminal-strobe-mask-selects-only-best-and-tape-writes
+    (implies (svex-env-boolmasks-ok env *s14-fitted-completion-inputs*)
+      (equal (svex-eval (s14-effect-retiring-storage-mask) env) *s14-effect-retire-mask*))
+    :hints (("Goal" :use ((:instance s14-public-verified-outputs-agree (lhs (s14-effect-retiring-storage-mask))
+       (rhs *s14-effect-retire-mask*) (masks *s14-fitted-completion-inputs*) (proof ',cert)))
+      :in-theory (union-theories '((:e s14-effect-retiring-storage-mask) (:e s14-public-bit-difference)
+         (:e s14-snapshot-verified-proof) (:e svar-boolmasks-p) svex-eval-of-quoted (:e svex-kind) (:e svex-quote->val))
+       (theory 'minimal-theory)) :do-not-induct t))))))

@@ -1,0 +1,47 @@
+(in-package "ACL2")
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (include-book "ihs/quotient-remainder-lemmas" :dir :system))
+(defun s14-rounded-magnitude (q r d)
+  (if (or (< d (* 2 r)) (and (equal d (* 2 r)) (oddp q))) (+ 1 q) q))
+(local (defthm s14-round-fraction-bounds
+ (implies (and (natp r) (posp d) (< r d))
+          (and (<= 0 (* r (/ d))) (< (* r (/ d)) 1)))
+ :hints (("Goal" :nonlinearp t)) :rule-classes nil))
+(local (defthm s14-round-integral-fraction
+ (implies (and (rationalp f) (<= 0 f) (< f 1) (integerp f)) (equal f 0))
+ :rule-classes nil))
+(local (defthm s14-round-floor-in-a-unit-interval
+ (implies (and (integerp q) (rationalp f) (<= 0 f) (< f 1))
+          (equal (floor (+ q f) 1) q))
+ :hints (("Goal" :use ((:instance floor-bounded-by-/ (x (+ q f)) (y 1)))
+          :in-theory (disable floor floor-bounded-by-/))) :rule-classes nil))
+(local (defthm s14-round-ceiling-negative-floor
+ (implies (rationalp x) (equal (ceiling (- x) 1) (- (floor x 1))))
+ :hints (("Goal" :in-theory (enable ceiling floor)))))
+(local (defthm s14-round-in-a-unit-interval
+ (implies (and (natp q) (rationalp f) (<= 0 f) (< f 1))
+  (let* ((x (+ q f)) (v (if (or (< 1/2 f) (and (equal f 1/2) (oddp q))) (+ 1 q) q)))
+    (equal (round (if neg (- x) x) 1) (if neg (- v) v))))
+ :hints (("Goal" :cases (neg (equal f 0) (equal f 1/2))
+          :use (s14-round-floor-in-a-unit-interval s14-round-integral-fraction
+                (:instance s14-round-ceiling-negative-floor (x (+ q f))))
+          :in-theory (e/d (round oddp evenp) (floor ceiling))
+          :do-not-induct t))
+ :rule-classes nil))
+(local (defthm s14-round-ratio
+ (implies (and (rationalp x) (posp d))
+          (equal (round x d) (round (* x (/ d)) 1)))
+ :hints (("Goal" :in-theory (e/d (round) (floor ceiling)))) :rule-classes nil))
+(defthm s14-reference-round-on-quotient-and-remainder
+ (implies (and (natp q) (natp r) (posp d) (< r d))
+   (let* ((m (+ (* d q) r))
+          (n (if neg (- m) m))
+          (v (s14-rounded-magnitude q r d)))
+     (equal (round n d) (if neg (- v) v))))
+ :hints (("Goal" :cases (neg) :use ((:instance s14-round-in-a-unit-interval (f (* r (/ d))))
+                                    (:instance s14-round-ratio (x (+ (* d q) r)))
+                                    (:instance s14-round-ratio (x (- (+ (* d q) r))))
+                                    s14-round-fraction-bounds)
+     :in-theory (e/d (s14-rounded-magnitude) (round floor ceiling oddp))
+     :nonlinearp t :do-not-induct t))
+ :rule-classes nil)

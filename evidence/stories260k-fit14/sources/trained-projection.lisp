@@ -1,0 +1,33 @@
+(in-package "ACL2")
+(include-book "trained-read-ranges" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(include-book "projection-saturation" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (in-theory (disable stories260k-fixed-rom (:e stories260k-fixed-rom))))
+(defun s14-a16-source-span-p (n j src ram rom tape)
+ (if (zp n) t
+   (and (signed-byte-p 16 (tp-read (list src j) ram rom tape))
+        (s14-a16-source-span-p (1- n) (1+ j) src ram rom tape))))
+(defthmd s14-fixed-w10-row-needs-only-the-activation-bound
+ (implies (and (member-equal w *s14-trained-layout*)
+               (s14-a16-source-span-p n j src ram (stories260k-fixed-rom) tape))
+  (s14-dot-inputsp (s14-project-terms n j w src ell r ram (stories260k-fixed-rom) tape) 10 16))
+ :hints (("Goal" :induct (s14-project-terms n j w src ell r ram (stories260k-fixed-rom) tape)
+    :in-theory (e/d (s14-a16-source-span-p s14-project-terms s14-dot-inputsp)
+                     (stories260k-fixed-rom (:e stories260k-fixed-rom) tp-read signed-byte-p member-equal)))
+         ("Subgoal *1/2" :use s14-m1-fixed-weight-and-rotary-read-have-their-signed-widths
+           :in-theory (e/d (s14-a16-source-span-p s14-project-terms s14-dot-inputsp)
+                          (stories260k-fixed-rom (:e stories260k-fixed-rom) tp-read signed-byte-p member-equal))
+           :do-not-induct t)))
+(defthm s14-trained-project-every-row-equals-its-saturated-fixed-dot
+ (implies (and (member-equal w *s14-trained-layout*) (natp q) (natp ell) (natp rows)
+    (< q rows) (posp cols) (<= cols 172) (integerp div)
+    (not (eq src dst)) (not (eq src :rom)) (not (member-eq dst '(:rom :tape)))
+    (s14-a16-source-span-p cols 0 src ram (stories260k-fixed-rom) tape))
+  (let* ((rom (stories260k-fixed-rom)) (project (tp-project w src dst rows cols div ell pos))
+         (res (tp-read (list dst q) (tp-run-plan project ram rom tape) rom tape))
+         (dot (s14-dot-scan (s14-project-terms cols 0 w src ell q ram rom tape) 0)))
+    (and (equal res (s14-saturated-ratio dot div)) (signed-byte-p 16 res)
+         (signed-byte-p 33 dot) (signed-byte-p 40 dot))))
+ :hints (("Goal" :use ((:instance s14-fixed-w10-row-needs-only-the-activation-bound
+                           (n cols) (j 0) (r q))
+                       (:instance s14-complete-real-m1-projection-produces-saturated-dot (rom (stories260k-fixed-rom))))
+  :in-theory (theory 'minimal-theory) :do-not-induct t)) :rule-classes nil)

@@ -1,0 +1,31 @@
+(in-package "SV")
+(include-book "centaur/sv/svex/rewrite" :dir :system)
+(include-book "centaur/sv/svex/rewrite-rules" :dir :system)
+(include-book "centaur/sv/svex/env-ops" :dir :system)
+(defun s14-public-quote-env (env)
+ (if (atom env) nil
+  (acons (caar env) (svex-quote (cdar env))
+         (s14-public-quote-env (cdr env)))))
+(defthm s14-eval-quoted-public-params
+ (implies (svex-env-p env) (equal (svex-alist-eval (s14-public-quote-env env) local) env))
+ :hints (("Goal" :induct (s14-public-quote-env env)
+          :in-theory (enable s14-public-quote-env svex-alist-eval svex-env-p))))
+(defun s14-public-base-env (rst rx params prior)
+ (list* (cons "service_rst_n" rst) (cons "uart_rx_d" rx) (append params prior)))
+(defun s14-public-high-subst (seq params)
+ (list* '("core_clk" . 1)
+        (cons "service_rst_n" (svex-var "service_rst_n"))
+        (cons "uart_rx_d" (svex-var "uart_rx_d"))
+        (append (s14-public-quote-env params) seq)))
+(defun s14-public-rising-form (rhs seq params)
+ (let ((replacement (s14-public-high-subst seq params))) (with-fast-alist replacement
+  (svex-rewrite-top (svex-compose (svex-subst rhs replacement) '(("core_clk" . 0)))))))
+(defthmd s14-public-rising-form-meaning
+ (implies (and (bitp rst) (bitp rx) (svex-env-p params))
+  (b* ((base (s14-public-base-env rst rx params prior))
+       (low (svex-alist-eval seq (cons '("core_clk" . 0) base))))
+   (equal (svex-eval (s14-public-rising-form rhs seq params) base)
+     (svex-eval rhs (cons '("core_clk" . 1) (s14-public-base-env rst rx params low))))))
+ :hints (("Goal" :in-theory (enable s14-public-rising-form s14-public-high-subst
+     s14-public-base-env svex-alist-eval svex-env-lookup svex-eval)
+     :do-not-induct t)))

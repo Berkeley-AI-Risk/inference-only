@@ -1,0 +1,27 @@
+(in-package "SV")
+(include-book "native-effect-fetch-board" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "native-effect-fetch-values" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (acl2::set-slow-alist-action nil))
+(defthmd s14-fetch-both-original-m1-phases-accept-the-actual-clock-from-the-individual-positive-operand-relations
+ (b* ((pins (list 1 rx)) (pre (s14-public-native-pre prior 1 rx)) (post (s14-public-native-post prior 1 rx))
+      (view (m5d-vg-cursor-view prior)) (roles (s14-fetch-table-roles site))
+      (rows (s14-effect-sample-port-locations (s14-fetch-table-ports site (s14-fetch-site-layer view)) nil pre post))
+      (ordered (s14-order-physical-reads roles rows))
+      ((mv rec gh) (s14-physical-record pre post edge ghost)) ((mv & effects commit) (acl2::tp-cycle pins edge rom s)))
+  (implies (and (bitp rx) (s14-native-legal-control-statep prior) (s14-native-non-exp-cursor-status-state-known prior)
+       (s14-effect-old-service-fields-agree prior s) (acl2::tp-get :plan s) (not (acl2::tp-get :tx s))
+       (not (s14-effect-m1-clear-p (s14-m1-received-frame s))) (s14-fetch-pinned-site-p site prior rx)
+       (equal (nth 1 site) (nfix (acl2::tp-get :age s))) (equal (car ghost) (acl2::tp-get :owner s))
+       (s14-fetch-each-argument-routed-p roles rows (s14-fetch-m1-phase-arguments s rom)))
+    (and (acl2::tp-v2-effects-okp effects (cadr rec)) (equal commit nil)
+         (equal (cadr rec) (s14-lane-events :read (car ghost) ordered))
+         (equal gh (list (car ghost) (append (if (equal (nth 1 site) 0) nil (cadr ghost)) (s14-address-history ordered)))))))
+ :hints (("Goal" :use (s14-fetch-every-original-addressed-phase-reports-only-its-ordered-real-reads-and-captures-their-addresses
+    s14-fetch-site-index-identifies-the-original-physical-decoder-and-two-fetch-clocks
+    (:instance s14-fetch-original-zero-and-one-clocks-read-only-their-own-addresses-and-values (pins (list 1 rx)))
+    (:instance s14-fetch-measured-banks-matching-each-original-operand-give-the-original-read-sequence
+       (owner (car ghost)) (roles (s14-fetch-table-roles site)) (args (s14-fetch-m1-phase-arguments s rom))
+       (rows (s14-effect-sample-port-locations (s14-fetch-table-ports site (s14-fetch-site-layer (m5d-vg-cursor-view prior)))
+               nil (s14-public-native-pre prior 1 rx) (s14-public-native-post prior 1 rx)))))
+   :in-theory (union-theories '(mv-nth (:e mv-nth) (:e zp) (:e binary-+) car-cons cdr-cons)
+         (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))

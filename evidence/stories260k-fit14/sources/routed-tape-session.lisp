@@ -1,0 +1,46 @@
+(in-package "SV")
+(include-book "routed-tape-public-word" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "routed-tape-pc0-read" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+; The released physical board has two logical invalidation events: its
+; active-low reset and its original, active-low qualified CLEAR contact.
+(defun m5d-tap-board-clear-n (prior rx)
+ (svex-env-lookup "chip/service/n216_7" (m5d-kv-board-low prior rx)))
+(defun m5d-tap-forgets-prefix (rst rx physical)
+ (or (equal rst 0) (equal (m5d-tap-board-clear-n physical rx) 0)))
+(defun m5d-tap-history-update (rst rx physical tape)
+ (if (m5d-tap-forgets-prefix rst rx physical) nil (m5d-tap-next-logical-tape tape physical rx)))
+(defun m5d-tap-clock-related (rst rx physical tape)
+ (and (bitp rst) (bitp rx) (or (equal rst 0) (bitp (m5d-tap-board-clear-n physical rx)))
+  (or (m5d-tap-forgets-prefix rst rx physical)
+      (and (m5d-tap-service-write-typed physical rx) (equal (len tape) (m5d-kv-entry-length physical)) (< (len tape) 2048)))))
+(local (defthmd m5d-tap-pin-clock-preserves-the-service-prefix
+ (implies (and (m5d-tap-valid-prefix tape physical) (m5d-tap-clock-related rst rx physical tape))
+   (m5d-tap-valid-prefix (m5d-tap-history-update rst rx physical tape) (s14-public-native-high physical rst rx)))
+ :hints (("Goal" :use ((:instance m5d-native-token-tape-retains-its-valid-prefix-on-append-completion-and-frame (prior physical))
+      (:instance m5d-empty-token-tape-is-valid-from-every-four-valued-powerup-or-clear (physical (s14-public-native-high physical rst rx))))
+    :in-theory (union-theories '(m5d-tap-clock-related m5d-tap-history-update m5d-tap-forgets-prefix bitp) (theory 'minimal-theory))
+    :do-not-induct t))))
+(defun m5d-tap-typed-history-p (pins physical tape)
+ (if (atom pins) t
+   (let* ((rst (caar pins)) (rx (cadar pins)) (high (s14-public-native-high physical rst rx)))
+    (and (m5d-tap-clock-related rst rx physical tape)
+          (m5d-tap-typed-history-p (cdr pins) high (m5d-tap-history-update rst rx physical tape))))))
+(defun m5d-tap-run-pin-history (pins physical tape)
+ (if (atom pins) (list physical tape)
+   (let ((rst (caar pins)) (rx (cadar pins)))
+    (m5d-tap-run-pin-history (cdr pins) (s14-public-native-high physical rst rx) (m5d-tap-history-update rst rx physical tape)))))
+(defthmd m5d-all-related-pin-histories-preserve-the-four-valued-physical-token-tape
+ (let* ((result (m5d-tap-run-pin-history pins physical tape)) (final-physical (car result)) (final-tape (cadr result)))
+  (implies (and (m5d-tap-valid-prefix tape physical) (m5d-tap-typed-history-p pins physical tape))
+    (m5d-tap-valid-prefix final-tape final-physical)))
+ :hints (("Goal" :induct (m5d-tap-run-pin-history pins physical tape)
+   :in-theory (e/d (m5d-tap-run-pin-history m5d-tap-typed-history-p m5d-tap-pin-clock-preserves-the-service-prefix)
+        (m5d-tap-clock-related m5d-tap-valid-prefix s14-public-native-high m5d-tap-history-update)))))
+(defthmd m5d-any-cold-powerup-supports-reset-clear-append-step-and-reuse-token-histories
+ (let ((result (m5d-tap-run-pin-history pins cold nil)))
+  (implies (m5d-tap-typed-history-p pins cold nil) (m5d-tap-valid-prefix (cadr result) (car result))))
+ :hints (("Goal" :use ((:instance m5d-all-related-pin-histories-preserve-the-four-valued-physical-token-tape (tape nil) (physical cold))
+       (:instance m5d-empty-token-tape-is-valid-from-every-four-valued-powerup-or-clear (physical cold)))
+    :in-theory (theory 'minimal-theory))))
+

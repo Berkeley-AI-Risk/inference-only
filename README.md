@@ -135,7 +135,7 @@ signals have settled. The serial output is idle before the first rising edge.
 The circuit supplies its own reset on the first two rising edges, even if
 the reset button is never pressed. We used ACL2’s hardware libraries to
 translate the fitted Verilog into clocked logic and prove these properties
-about the signals in the circuit. [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved)
+about the signals in the circuit. [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved) · [ACL2 proof sources](evidence/stories260k-fit14/replay/README.md)
 
 <a id="simplestories-v2-5m-on-tang-mega-138k"></a>
 <a id="simplestories-v2-5m-on-aws-f2"></a>

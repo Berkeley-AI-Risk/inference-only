@@ -1,0 +1,100 @@
+(in-package "ACL2")
+(include-book "model-ranges" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (defthm s14-row-lookup-after-write
+ (equal (tp-get key (put-assoc-equal old value ram))
+        (if (equal key old) value (tp-get key ram)))
+ :hints (("Goal" :in-theory (enable tp-get)))))
+(local (defthm s14-every-store-read-is-integral (integerp (tp-read addr ram rom tape))
+ :hints (("Goal" :in-theory (enable tp-read))) :rule-classes :type-prescription))
+(local (defthm s14-integral-mac-result (implies (and (integerp a) (integerp b) (integerp c))
+   (integerp (s14-m1-op :mac a b c)))
+ :hints (("Goal" :in-theory (enable s14-m1-op tp-value))) :rule-classes :type-prescription))
+(defthm s14-rms-scalar-reads-last-store
+ (equal (tp-read '(:ss) (tp-write '(:ss) value ram) rom tape) (ifix value))
+ :hints (("Goal" :in-theory (enable tp-read tp-write))))
+(defthm s14-input-reads-independent-of-square-stores
+ (equal (tp-read (list :x i) (tp-write '(:ss) value ram) rom tape)
+        (tp-read (list :x i) ram rom tape))
+ :hints (("Goal" :in-theory (enable tp-read tp-write))))
+(defun s14-rms-input-sequence (i n ram rom tape)
+ (if (zp n) nil
+   (cons (tp-read (list :x i) ram rom tape)
+         (s14-rms-input-sequence (1+ i) (1- n) ram rom tape))))
+(defthm s14-rms-input-sequence-ignores-square-writes
+ (equal (s14-rms-input-sequence i n (tp-write '(:ss) value ram) rom tape)
+        (s14-rms-input-sequence i n ram rom tape))
+ :hints (("Goal" :induct (s14-rms-input-sequence i n ram rom tape)
+          :in-theory (e/d (s14-rms-input-sequence) (tp-read tp-write)))))
+(defthm s14-rms-sequence-length
+ (equal (len (s14-rms-input-sequence i n ram rom tape)) (nfix n))
+ :hints (("Goal" :induct (s14-rms-input-sequence i n ram rom tape)
+          :in-theory (e/d (s14-rms-input-sequence) (tp-read)))))
+(defthmd s14-rms-square-transaction-at-every-lane
+ (implies (and (natp i) (< i 64))
+  (let* ((row (cadr (tp-rms gain :x 64 ell pos)))
+         (ss (tp-read '(:ss) ram rom tape))
+         (x (tp-read (list :x i) ram rom tape)))
+   (equal (tp-transaction (tp-decode row i) ram rom tape)
+     (list :mac (list (list '(:ss) ss) (list (list :x i) x) (list (list :x i) x))
+           '(:ss) (s14-m1-op :mac ss x x)))))
+ :hints (("Goal" :in-theory (e/d (tp-rms tp-block tp-decode tp-transaction tp-index
+                  tp-args tp-loop-env tp-product tp-address tp-indices tp-value s14-m1-op)
+                     (tp-read))
+          :do-not-induct t)))
+(defthm s14-rms-row-count
+ (equal (tp-count (cadr (tp-rms gain :x 64 ell pos))) 64)
+ :hints (("Goal" :in-theory (enable tp-rms tp-block tp-count tp-product))))
+(local (defun s14-rms-rows-induction (n ram rom tape)
+ (declare (xargs :measure (nfix n))) (if (zp n) ram
+   (let* ((ss (tp-read '(:ss) ram rom tape)) (x (tp-read (list :x (- 64 n)) ram rom tape)))
+    (s14-rms-rows-induction (1- n) (tp-write '(:ss) (s14-m1-op :mac ss x x) ram) rom tape)))))
+(defthmd s14-real-rms-square-row-equals-mathematical-scan
+ (implies (and (natp n) (<= n 64))
+  (let ((row (cadr (tp-rms gain :x 64 ell pos))))
+   (equal (tp-read '(:ss) (tp-run-block n row ram rom tape) rom tape)
+          (s14-rms-scan (s14-rms-input-sequence (- 64 n) n ram rom tape)
+                        (tp-read '(:ss) ram rom tape)))))
+ :hints (("Goal" :induct (s14-rms-rows-induction n ram rom tape)
+          :in-theory (e/d (s14-rms-input-sequence s14-rms-scan tp-run-block s14-rms-square-transaction-at-every-lane)
+             (s14-m1-op tp-rms tp-transaction tp-decode tp-read tp-write tp-count)))
+         ("Subgoal *1/2" :expand ((tp-run-block n (cadr (tp-rms gain :x 64 ell pos)) ram rom tape)
+                                 (s14-rms-input-sequence (- 64 n) n ram rom tape))
+          :in-theory (e/d (s14-rms-scan s14-rms-square-transaction-at-every-lane)
+                  (s14-m1-op s14-rms-input-sequence tp-rms tp-transaction tp-decode tp-read tp-write tp-count)))))
+(defthm s14-den-scalar-reads-last-store
+ (equal (tp-read '(:den) (tp-write '(:den) value ram) rom tape) (ifix value))
+ :hints (("Goal" :in-theory (enable tp-read tp-write))))
+(defthmd s14-real-rms-initial-clear
+ (equal (tp-run-block (tp-count (car (tp-rms gain :x 64 ell pos)))
+                      (car (tp-rms gain :x 64 ell pos)) ram rom tape)
+        (tp-write '(:ss) 0 ram))
+ :hints (("Goal" :in-theory (e/d (tp-rms tp-run-block tp-count tp-block tp-product tp-transaction
+                         tp-decode tp-loop-env tp-address tp-args tp-index tp-value)
+                                  (tp-write tp-read)))))
+(defthmd s14-real-rms-radicand-and-root-block
+ (let* ((block (caddr (tp-rms gain :x 64 ell pos))) (ss (tp-read '(:ss) ram rom tape))
+        (rad (s14-m1-op :mac 10737 ss 256)))
+   (equal (tp-run-block (tp-count block) block ram rom tape)
+          (tp-write '(:den) (s14-m1-op :isqrt rad 0 0) (tp-write '(:den) rad ram))))
+ :hints (("Goal" :expand ((:free (bl r) (tp-run-block 2 bl r rom tape))
+                           (:free (bl r) (tp-run-block 1 bl r rom tape))
+                           (:free (bl r) (tp-run-block 0 bl r rom tape)))
+              :in-theory (e/d (tp-rms tp-run-block tp-count tp-block tp-product tp-transaction
+                         tp-decode tp-loop-env tp-address tp-args tp-index tp-value s14-m1-op)
+                                  (tp-write tp-read tp-root-iter)))))
+(defthmd s14-real-rms-den-after-the-first-three-blocks
+ (let* ((row (cadr (tp-rms gain :x 64 ell pos)))
+        (squared (tp-run-block 64 row (tp-write '(:ss) 0 ram) rom tape))
+        (ss (s14-rms-scan (s14-rms-input-sequence 0 64 ram rom tape) 0))
+        (rad (s14-m1-op :mac 10737 ss 256)))
+  (equal (tp-run-plan (take 3 (tp-rms gain :x 64 ell pos)) ram rom tape)
+         (tp-write '(:den) (s14-m1-op :isqrt rad 0 0) (tp-write '(:den) rad squared))))
+ :hints (("Goal"
+  :expand ((take 3 (tp-rms gain :x 64 ell pos))
+           (take 2 (cdr (tp-rms gain :x 64 ell pos))) (take 1 (cddr (tp-rms gain :x 64 ell pos))))
+  :use ((:instance s14-real-rms-square-row-equals-mathematical-scan
+                  (n 64) (ram (tp-write '(:ss) 0 ram))))
+  :in-theory (e/d (tp-run-plan s14-real-rms-initial-clear s14-real-rms-radicand-and-root-block)
+                  (tp-run-block tp-rms tp-count tp-write tp-read s14-m1-op s14-rms-scan s14-rms-input-sequence))
+  :do-not-induct t)))

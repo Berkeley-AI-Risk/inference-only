@@ -1,0 +1,41 @@
+(in-package "ACL2")
+(include-book "reached-product-radicand" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(include-book "reached-product-rms-gain" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(include-book "reached-product-swiglu" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(include-book "reached-product-projection" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (in-theory (disable stories260k-fixed-rom (:e stories260k-fixed-rom) tp-read m5d-pc-index
+             m5d-computational-prefix-at-site m5d-pc-dim m5d-live-coordinate-p (tau-system))))
+(defund m5dp-product-source-cells-fit-p (pc i j ram rom tape)
+ (cond ((member-equal pc '(4 61 92)) (signed-byte-p 47 (tp-read '(:ss) ram rom tape)))
+       ((member-equal pc '(7 64 81 95)) (signed-byte-p 47 (tp-read '(:a) ram rom tape)))
+       ((equal pc 54) (signed-byte-p 16 (tp-read (list :att j) ram rom tape)))
+       ((equal pc 85) (signed-byte-p 16 (tp-read (list :gate j) ram rom tape)))
+       ((equal pc 78) (signed-byte-p 33 (tp-read (list :up i) ram rom tape)))
+       ((equal pc 79) (and (signed-byte-p 47 (tp-read '(:b) ram rom tape))
+                           (signed-byte-p 33 (tp-read '(:a) ram rom tape))))
+       (t t)))
+(local (defthm m5dp-coordinates-of-the-real-eleven-product-sites
+ (implies (m5d-live-coordinate-p pc age i j k ell pos limit)
+   (and (natp ell) (< ell 5) (natp pos) (< pos 128) (implies (<= 90 pc) (equal ell 0))
+        (natp i) (natp j) (natp k)
+        (implies (member-equal pc '(4 61 92)) (and (equal i 0) (equal j 0) (equal k 0)))
+        (implies (member-equal pc '(7 64 95)) (and (< i 64) (equal j 0) (equal k 0)))
+        (implies (member-equal pc '(78 79 81)) (and (< i 172) (equal j 0) (equal k 0)))
+        (implies (equal pc 54) (< j 64)) (implies (equal pc 85) (< j 172))))
+ :hints (("Goal" :cases ((equal pc 4) (equal pc 61) (equal pc 92) (equal pc 7) (equal pc 64) (equal pc 95) (equal pc 54) (equal pc 85) (equal pc 78) (equal pc 79) (equal pc 81))
+    :in-theory (e/d (m5d-live-coordinate-p m5d-hardware-coordinate-p m5d-pc-dim m5d-source-block m5d-local-blocks m5d-region-blocks
+                   m5d-source-region m5d-layout tp-layer tp-head tp-rms tp-project tp-rope tp-attend tp-block)
+                  (m5d-pc-slot)) :do-not-induct t)) :rule-classes nil))
+(defthmd m5dp-the-original-computational-prefix-satisfies-all-eleven-product-source-widths
+ (implies (m5d-live-coordinate-p pc age i j k ell pos limit)
+  (let* ((rom (stories260k-fixed-rom)) (index (m5d-pc-index pc ell pos i j k))
+         (ram (m5d-computational-prefix-at-site pc index ell pos rom tape)))
+     (m5dp-product-source-cells-fit-p pc i j ram rom tape)))
+ :hints (("Goal" :cases ((equal pc 4) (equal pc 61) (equal pc 92) (equal pc 7) (equal pc 64) (equal pc 95) (equal pc 54) (equal pc 85) (equal pc 78) (equal pc 79) (equal pc 81))
+  :use (m5dp-coordinates-of-the-real-eleven-product-sites m5dp-all-original-radicand-macs-receive-a-signed47-square-sum
+        m5dp-reached-rms-product-widths-at-native-pcs-7-64-and-95 m5dp-reached-swiglu-product-widths-at-native-pcs-78-79-and-81
+        (:instance m5dp-reached-output-projection-and-down-projection-mac-read-an-a16-input (index (m5d-pc-index pc ell pos i j k))))
+  :in-theory (e/d (m5dp-product-source-cells-fit-p) (signed-byte-p m5d-live-coordinate-p m5d-computational-prefix-at-site m5d-pc-index))
+  :do-not-induct t)))
+

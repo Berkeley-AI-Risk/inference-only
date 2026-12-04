@@ -1,0 +1,67 @@
+(in-package "ACL2")
+(include-book "swiglu-row" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(defun s14-swiglu-exp-from-rom (g rom) (s14-swiglu-exp g nil rom nil))
+(defthm s14-swiglu-exp-is-independent-of-scratch
+ (equal (s14-swiglu-exp g ram rom tape) (s14-swiglu-exp-from-rom g rom))
+ :hints (("Goal" :in-theory (enable s14-swiglu-exp-from-rom s14-swiglu-exp tp-read))))
+(local (in-theory (disable s14-swiglu-exp-from-rom)))
+(defthmd s14-one-swiglu-row-leaves-other-elements-unchanged
+ (implies (natp i)
+  (let ((out (s14-reference-span 9 (* 9 i) (s14-swiglu-block ell pos) ram rom tape)))
+   (and (equal (tp-read (list :up q) out rom tape) (tp-read (list :up q) ram rom tape))
+        (implies (not (equal i q))
+                 (equal (tp-read (list :gate q) out rom tape) (tp-read (list :gate q) ram rom tape))))))
+ :hints (("Goal" :use ((:instance s14-real-swiglu-span-equals-its-clock-ordered-operations (n 9)))
+        :expand ((:free (n) (s14-swiglu-prefix n i ram rom tape)))
+        :in-theory (e/d (s14-swiglu-cell-step) (s14-m1-op s14-reference-span s14-swiglu-block tp-read tp-write))
+        :do-not-induct t)))
+(defun s14-run-swiglu-rows (n i ell pos ram rom tape)
+ (if (zp n) ram
+  (s14-run-swiglu-rows (1- n) (1+ i) ell pos
+      (s14-reference-span 9 (* 9 i) (s14-swiglu-block ell pos) ram rom tape) rom tape)))
+(defthmd s14-complete-swiglu-row-order-refines-real-reference-span
+ (implies (and (natp n) (natp i))
+   (equal (s14-reference-span (* 9 n) (* 9 i) (s14-swiglu-block ell pos) ram rom tape)
+          (s14-run-swiglu-rows n i ell pos ram rom tape)))
+ :hints (("Goal" :induct (s14-run-swiglu-rows n i ell pos ram rom tape)
+          :in-theory (e/d (s14-run-swiglu-rows) (s14-reference-span s14-swiglu-block)))
+         ("Subgoal *1/2" :use ((:instance s14-reference-span-split (n 9) (m (* 9 (1- n))) (i (* 9 i))
+                                           (block (s14-swiglu-block ell pos))))
+          :do-not-induct t)))
+(defthmd s14-complete-swiglu-rows-update-exactly-their-own-gates
+ (implies (and (natp n) (natp i) (natp q))
+ (let* ((g (tp-read (list :gate q) ram rom tape)) (u (tp-read (list :up q) ram rom tape))
+        (e (s14-swiglu-exp g ram rom tape)) (out (s14-run-swiglu-rows n i ell pos ram rom tape)))
+   (and (equal (tp-read (list :up q) out rom tape) u)
+        (equal (tp-read (list :gate q) out rom tape)
+               (if (and (<= i q) (< q (+ i n))) (s14-complete-swiglu-value g u e) g)))))
+ :hints (("Goal" :induct (s14-run-swiglu-rows n i ell pos ram rom tape)
+   :in-theory (e/d (s14-run-swiglu-rows) (s14-reference-span s14-swiglu-block tp-read s14-complete-swiglu-value s14-swiglu-exp)))
+         ("Subgoal *1/2" :cases ((equal i q))
+          :use (s14-one-swiglu-row-leaves-other-elements-unchanged
+                s14-real-swiglu-row-carries-exact-numerator-and-denominator)
+          :do-not-induct t)))
+(defthmd s14-swiglu-saturated-value-is-a16
+ (implies (and (integerp g) (integerp u) (integerp e))
+    (signed-byte-p 16 (s14-complete-swiglu-value g u e)))
+ :hints (("Goal" :use ((:instance s14-m1-sat-producing-an-a16-value
+       (value (s14-m1-op :div (s14-swiglu-num g u e) (s14-swiglu-den e) 0))))
+    :in-theory (e/d (s14-complete-swiglu-value s14-swiglu-num s14-swiglu-den s14-m1-op tp-value) (floor round))
+    :do-not-induct t)))
+(defthm s14-real-swiglu-layer-returns-all-172-saturated-activations
+ (implies (and (natp q) (< q 172))
+  (let* ((bl (s14-swiglu-block ell pos)) (out (tp-run-block (tp-count bl) bl ram rom tape))
+         (g (tp-read (list :gate q) ram rom tape)) (u (tp-read (list :up q) ram rom tape)) (e (s14-swiglu-exp g ram rom tape))
+         (v (tp-read (list :gate q) out rom tape)))
+    (and (equal v (s14-complete-swiglu-value g u e)) (signed-byte-p 16 v)
+         (equal (tp-read (list :up q) out rom tape) u))))
+ :hints (("Goal" :use ((:instance s14-complete-swiglu-row-order-refines-real-reference-span (n 172) (i 0))
+                  (:instance s14-complete-swiglu-rows-update-exactly-their-own-gates (n 172) (i 0))
+                  (:instance s14-swiglu-saturated-value-is-a16
+                    (g (tp-read (list :gate q) ram rom tape)) (u (tp-read (list :up q) ram rom tape))
+                    (e (s14-swiglu-exp (tp-read (list :gate q) ram rom tape) ram rom tape))))
+   :in-theory (e/d (s14-reference-span-is-the-m1-block-suffix s14-swiglu-exp)
+                (s14-reference-span tp-count tp-run-block s14-swiglu-block s14-run-swiglu-rows
+                    s14-complete-swiglu-value s14-m1-op signed-byte-p tp-read))
+   :do-not-induct t)) :rule-classes nil)

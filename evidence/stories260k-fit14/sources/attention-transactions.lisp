@@ -1,0 +1,75 @@
+(in-package "ACL2")
+(include-book "projection-saturation" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(include-book "attention-ranges" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (defthm s14-attention-get-put
+ (equal (tp-get k (put-assoc-equal j v ram)) (if (equal k j) v (tp-get k ram)))
+ :hints (("Goal" :in-theory (enable tp-get)))))
+(defthm s14-scratch-read-after-real-m1-write
+ (implies (not (member-eq (car addr) '(:rom :tape)))
+    (equal (tp-read addr (tp-write dst value ram) rom tape)
+           (if (and (equal (butlast addr 1) (butlast dst 1))
+                    (equal (car (last addr)) (car (last dst))))
+               (ifix value) (tp-read addr ram rom tape))))
+ :hints (("Goal" :in-theory (e/d (tp-read tp-write) (tp-get last butlast)))))
+(defthm s14-rom-read-ignores-any-m1-write
+ (implies (eq (car addr) :rom)
+          (equal (tp-read addr (tp-write dst value ram) rom tape) (tp-read addr ram rom tape)))
+ :hints (("Goal" :in-theory (enable tp-read))))
+(defthm s14-arbitrary-reference-read-is-integral
+ (integerp (tp-read addr ram rom tape)) :hints (("Goal" :in-theory (enable tp-read)))
+ :rule-classes :type-prescription)
+(defun s14-score-difference (h j ram rom tape)
+ (s14-m1-op :sub (tp-read (list :max h) ram rom tape) (tp-read (list :score h j) ram rom tape) 0))
+(defun s14-exp-selected-by-score (h j ram rom tape)
+ (tp-read (list :rom :exp 0 0 (max 0 (min 4096 (s14-score-difference h j ram rom tape)))) ram rom tape))
+(defun s14-probability-three-writes (h j ram rom tape)
+ (let* ((delta (s14-score-difference h j ram rom tape)) (p (s14-exp-selected-by-score h j ram rom tape))
+        (total (s14-m1-op :add (tp-read (list :sum h) ram rom tape) p 0)))
+  (tp-write (list :sum h) total
+            (tp-write (list :prob h j) p (tp-write '(:a) delta ram)))))
+(defun s14-att-prob-cell-index (h j pos) (* 3 (+ (* h (1+ pos)) j)))
+(defthm s14-last-loop-stride-is-one
+ (implies (integerp i) (and (equal (floor i 1) i) (equal (mod i 1) 0)))
+ :hints (("Goal" :in-theory (enable floor mod))))
+(defthmd s14-real-attention-score-lut-and-add-at-every-time
+  (implies (and (natp pos) (natp h) (natp j) (<= j pos))
+   (let ((block (nth 5 (tp-attend ell pos))))
+     (equal (s14-reference-span 3 (s14-att-prob-cell-index h j pos) block ram rom tape)
+            (s14-probability-three-writes h j ram rom tape))))
+  :hints (("Goal" :use ((:instance s14-row-major-digits (r h) (cols (1+ pos)))
+                        (:instance s14-row-major-digits (r (+ j (* h (1+ pos)))) (cols 3) (j 0))
+                        (:instance s14-row-major-digits (r (+ j (* h (1+ pos)))) (cols 3) (j 1))
+                        (:instance s14-row-major-digits (r (+ j (* h (1+ pos)))) (cols 3) (j 2)))
+     :expand ((:free (i b st) (s14-reference-span 3 i b st rom tape))
+              (:free (i b st) (s14-reference-span 2 i b st rom tape))
+              (:free (i b st) (s14-reference-span 1 i b st rom tape)))
+     :in-theory (e/d (s14-score-difference s14-exp-selected-by-score s14-probability-three-writes
+                      s14-att-prob-cell-index tp-attend tp-block tp-transaction tp-decode tp-index tp-args
+                      tp-loop-env tp-address tp-indices tp-product tp-value s14-m1-op)
+                    (tp-read tp-write mod floor))
+     :nonlinearp t :do-not-induct t)))
+(defun s14-attention-pairs (n j h k ell ram rom tape)
+ (if (zp n) nil
+    (cons (list (tp-read (list :prob h j) ram rom tape)
+                (tp-read (list :vc ell j (+ (* 8 (floor h 2)) k)) ram rom tape))
+          (s14-attention-pairs (1- n) (1+ j) h k ell ram rom tape))))
+(defthm s14-attention-pair-length
+ (equal (len (s14-attention-pairs n j h k ell ram rom tape)) (nfix n))
+ :hints (("Goal" :induct (s14-attention-pairs n j h k ell ram rom tape)
+          :in-theory (e/d (s14-attention-pairs) (tp-read floor)))))
+(defun s14-att-mac-index (h j k pos) (+ k (* 8 (+ j (* h (1+ pos))))))
+(defthmd s14-every-real-attention-value-mac-uses-its-own-p-and-v
+  (implies (and (natp pos) (natp ell) (natp h) (natp j) (<= j pos) (natp k) (< k 8))
+   (let* ((block (nth 7 (tp-attend ell pos))) (dst (list :att (+ (* 8 h) k))) (pr (list :prob h j))
+          (vc (list :vc ell j (+ (* 8 (floor h 2)) k)))
+          (acc (tp-read dst ram rom tape)) (p (tp-read pr ram rom tape)) (v (tp-read vc ram rom tape)))
+    (equal (tp-transaction (tp-decode block (s14-att-mac-index h j k pos)) ram rom tape)
+           (list :mac (list (list dst acc) (list pr p) (list vc v)) dst (s14-m1-op :mac acc p v)))))
+  :hints (("Goal" :use ((:instance s14-row-major-digits
+                           (r h) (j (+ (* 8 j) k)) (cols (* 8 (1+ pos))))
+                        (:instance s14-row-major-digits (r j) (j k) (cols 8)))
+     :in-theory (e/d (s14-att-mac-index tp-attend tp-block tp-transaction tp-decode tp-index tp-args
+                      tp-loop-env tp-address tp-indices tp-product tp-value s14-m1-op)
+                    (tp-read tp-write mod floor))
+     :nonlinearp t :do-not-induct t)))
