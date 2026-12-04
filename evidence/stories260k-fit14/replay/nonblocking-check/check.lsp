@@ -1,0 +1,40 @@
+(include-book "centaur/sv/top" :dir :system)
+(include-book "centaur/vl/loader/top" :dir :system)
+(include-book "centaur/sv/vl/top" :dir :system)
+(include-book "oslib/ls" :dir :system)
+(include-book "centaur/sv/mods/compile" :dir :system)
+(in-package "SV")
+(defun nb-result (state moddb aliases)
+ (declare (xargs :mode :program :stobjs (state moddb aliases)))
+ (b* (((mv (vl::vl-loadresult src) state)
+         (vl::vl-load (vl::make-vl-loadconfig :start-files '("nb.sv") :search-path '(".") :include-dirs '("."))))
+      ((mv err design & bad) (vl::vl-design->sv-design "nbtest" src.design (vl::make-vl-simpconfig)))
+      ((when (or err (vl::vl-design->mods bad))) (mv :cannot-elaborate nil state moddb aliases))
+      ((mv err comb seq constraints & & & moddb aliases) (svex-design-compile design :verbosep nil))
+      ((when (or err constraints)) (mv :cannot-compile nil state moddb aliases)))
+   (mv nil (list comb seq) state moddb aliases)))
+(defun nb-local (state)
+ (declare (xargs :mode :program :stobjs state))
+ (with-local-stobj moddb
+  (mv-let (err val state moddb)
+    (with-local-stobj aliases
+      (mv-let (err val state moddb aliases) (nb-result state moddb aliases) (mv err val state moddb)))
+    (mv err val state))))
+(make-event (b* (((mv err val state) (nb-local state))) (value `(defconst *nb* ',(list err val)))))
+
+; On a rising edge, d=1, old a=0, old idx=1, din=2 and old m=0.
+; b must get 0 and bit 1 of m must be set.
+(acl2::set-slow-alist-action nil)
+(defconst *nb-edge*
+  '(("clk" . 1) ((:var "clk" . 1) . 0)
+    ("d" . 1) ((:var "d" . 1) . 1)
+    ("din" . 2) ((:var "din" . 1) . 2)
+    ((:var "a" . 1) . 0) ((:var "b" . 1) . 0)
+    ((:var "idx" . 1) . 1) ((:var "m" . 1) . 0)))
+(defconst *nb-sampled*
+  (let ((seq (cadr (cadr *nb*))))
+    (list (svex-eval (cdr (assoc-equal '(:var "b" . 1) seq)) *nb-edge*)
+          (svex-eval (cdr (assoc-equal '(:var "m" . 1) seq)) *nb-edge*))))
+(value-triple (cw "Sampled b and m: ~x0~%" *nb-sampled*))
+(assert-event (and (not (car *nb*)) (equal *nb-sampled* '(0 2))))
+(good-bye 0)

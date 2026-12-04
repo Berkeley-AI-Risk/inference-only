@@ -122,20 +122,27 @@ The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 
 #### Formal verification of the inference-only design
 
-We proved in ACL2 that the configured stories260K circuit follows its fixed
-inference program clock by clock. For every finite sequence of digital inputs
-on clean clocks, the serial output and the monitored reads, arithmetic
-operations and writes match what the program permits on each rising edge.
-This holds even for malformed or interrupted requests. Whenever the chip
-commits a token, it chooses exactly the token the fixed-point model would
-choose if it ran afresh on the entire current sequence.
+For as long as the Tang Mega runs the fit14 configuration, ACL2 proves that
+the modeled circuit sends exactly the serial bit specified by its fixed
+inference program on every rising core-clock edge. This holds for every
+finite sequence of digital inputs, including malformed or interrupted
+requests. Whenever the circuit commits a token, it chooses the same token
+as a fresh greedy evaluation of the fixed-point model on the entire sequence.
 
-The proof begins once the fit14 FPGA configuration has loaded and its digital
-signals have settled. The serial output is idle before the first rising edge.
-The circuit supplies its own reset on the first two rising edges, even if
-the reset button is never pressed. We used ACL2’s hardware libraries to
-translate the fitted Verilog into clocked logic and prove these properties
-about the signals in the circuit. [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved) · [ACL2 proof sources](evidence/stories260k-fit14/replay/README.md)
+The proof also compares the work visible through 47 observation lanes with
+the program’s schedule. These lanes report operand reads, arithmetic issues
+and writes. The program permits one physical read to serve repeated uses
+of the same operand in the same group on one clock.
+
+The proof begins after the fit14 configuration has loaded and the digital
+signals have settled. The serial output is idle before the first rising edge
+and the circuit supplies its own reset on the first two rising edges, even
+if the reset button is never pressed. The theorem assumes clean digital
+clocks. We used ACL2’s hardware libraries to translate the fitted Verilog
+into clocked logic. The proof guide describes the FPGA, toolchain and
+observation assumptions and the inputs needed to reproduce the proof.
+[Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved) ·
+[Proof sources and replay](evidence/stories260k-fit14/replay/README.md)
 
 <a id="simplestories-v2-5m-on-tang-mega-138k"></a>
 <a id="simplestories-v2-5m-on-aws-f2"></a>

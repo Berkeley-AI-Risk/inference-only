@@ -22,7 +22,7 @@ separate provenance or terms of:
   AWS integration files, under their retained BSD-style and AWS terms.
 - The MIT-licensed BearSSL S-box adapted in the encrypted-memory AES circuits.
 - The adapted Sipeed/GOWIN board constraints and retained third-party notices.
-- Third-party elements embodied in the device-specific FPGA configurations.
+- Third-party elements embodied in the device-specific FPGA configurations and the [stories260K fit14 proof netlist](evidence/stories260k-fit14/replay/NOTICES.md).
 - GOWIN tools, IP and libraries obtained separately for programming or rebuilding.
 - The separately installed openFPGALoader recovery tool and its dependencies.
 - Separately installed Python packages and verification tools.

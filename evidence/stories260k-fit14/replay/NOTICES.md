@@ -6,8 +6,7 @@ tables use the [pinned stories260K checkpoint](https://huggingface.co/karpathy/t
 from Andrej Karpathy's TinyLlamas model repository, which declares the MIT
 license. [TinyLlamas MIT permission and warranty notice](TinyLlamas-MIT.txt).
 
-The Gowin synthesis output and vendor simulation library used as
-external inputs retain their respective terms.
+The included fit14 netlist is the device-specific output of GowinSynthesis for the project design. Its primitive instances reference the separately supplied Gowin simulation library. The netlist embeds model-derived ROM initialization values. The project license applies to the project-owned portions, and upstream terms continue to apply to third-party components. The optional three PLL input files come from the pinned Sipeed board example or the original fit14 project and retain their upstream notices. The hardware manifest records their identities.
 
 The [VL patch](acl2-8.7-vl-nonblocking.patch) modifies
 `centaur/sv/vl/svstmt-compile.lisp` from the ACL2 Community Books.

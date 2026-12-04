@@ -170,7 +170,7 @@ def checked_input(path, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--netlist", type=Path, required=True)
+    parser.add_argument("--netlist", type=Path, default=HERE.parent / "netlist/stories260k.vg")
     parser.add_argument("--primitives", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="a new directory for the two ACL2 inputs")
     args = parser.parse_args()
