@@ -22,6 +22,13 @@ stage directories distinguish those environments. The inventory records
 source hashes, direct project includes, preloaded books, session labels
 and the load-set digest of each accepted top-level certificate. The checker
 verifies the source bytes, the literal include bindings and both closures.
+Both top-level project load sets match the historical certificates exactly.
+For 48 intermediate books the historical record also contains one or two
+copies of a dependency from a different stage with identical source bytes.
+For example, the original `stage-05/native-joint-kv-store-address` also
+records `stage-47/native-scratch-cold-plans`. All 48 intermediate input
+sets match when compared by book name and source digest. The new build
+uses fresh certificates for the dependencies in the published recipes.
 [Additional loaded versions](loaded-versions/)
 
 The [older staging map](source-map.json) preserves the 14,263 source paths
