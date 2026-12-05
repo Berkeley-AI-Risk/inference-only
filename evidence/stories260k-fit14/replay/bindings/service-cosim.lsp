@@ -16,7 +16,10 @@
          (row (append (fit14-cosim-observed-bits pre-names pre)
                       (fit14-cosim-observed-bits post-names post)))
          (state (princ$ (coerce row 'string) channel state))
-         (state (newline channel state)))
+         (state (newline channel state))
+         ; The memo table keys include the evaluation environment. Keeping
+         ; past environments would accumulate entries across the whole trace.
+         (- (clear-memoize-table 'svex-eval)))
       (fit14-cosim-steps (cdr pins) next pre-names post-names channel state))))
 
 (defun fit14-cosim-write (pins pre-names post-names path state)
