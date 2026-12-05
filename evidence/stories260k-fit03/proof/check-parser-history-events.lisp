@@ -1,0 +1,57 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-parser-first-clock-after-reset-has-defined-decoder-inputs
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (bitp first-rx) (bitp rst) (bitp rx))
+           (ts-settings-fields-defined-p (ts-row-edge-env rst rx (ts-row-state-after prior (list 0 first-rx))))))
+  (equal (getpropc 'ts-parser-reset-initializes-the-seven-registers
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (bitp first-rx) (bitp rst) (bitp rx))
+           (ts-parser-registers-defined-p nil (ts-row-edge-env rst rx (ts-row-state-after prior (list 0 first-rx))))))
+  (equal (getpropc 'ts-parser-physical-edge-preserves-all-seven-register-types
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((before (ts-row-edge-env rst rx prior))
+         (after (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx)))))
+    (implies (and (bitp rst) (bitp rx) (ts-parser-interface-defined-p before) (ts-parser-registers-defined-p nil before))
+             (ts-parser-registers-defined-p nil after))))
+  (equal (getpropc 'ts-parser-reset-and-interface-history-determine-the-decoder-types
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((start (ts-row-state-after powerup (list 0 first-rx))))
+    (implies (and (bitp first-rx) (ts-parser-interface-history-p pins start))
+             (ts-settings-typed-pins-p pins start))))
+  (equal (getpropc 'ts-parser-reset-and-inputs-supply-the-seed-history-for-the-tape-token
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((start (ts-row-state-after powerup (list 0 first-rx)))
+         (frame (ts-row-replay before-frame start))
+         (pins (ts-rng-observed-history-to-draw before-frame clears head-pins mass-pins))
+         (head-start (ts-row-replay clears frame))
+         (first (ts-head-arithmetic-slot-env 0 head-pins head-start))
+         (mass-start (ts-head-arithmetic-slot-state 262144 head-pins head-start))
+         (draw-start (ts-cdf-draw-entry clears head-pins frame mass-pins))
+         (draw (ts-row-edge-env rst rx draw-start))
+         (rotate (ts-row-edge-env rotate-rst rotate-rx (ts-row-state-after draw-start (list rst rx))))
+         (product (ts-cdf-product-entry clears head-pins frame mass-pins rst rx rotate-rst rotate-rx))
+         (selection (ts-row-replay product-pins product))
+         (cross (ts-head-arithmetic-slot-env 1023 cdf-pins selection))
+         (scores (ts-head-maximum-reference-score-vector pos ram tape))
+         (table (car (car (acl2::tp-get :exp (acl2::stories260k-fixed-rom))))))
+    (implies (and (bitp first-rx) (ts-parser-interface-history-p pins start)
+                  (ts-head-maximum-qualified-scan-p clears head-pins frame)
+                  (equal (svex-eval (ts-control-phase-form) first) 0)
+                  (ts-head-logit-frame-realizes-reference-normalization-p
+                   frame (ts-head-logit-reference-normalization pos ram tape) tape)
+                  (<= 2048 (len mass-pins)) (ts-head-clock-uncanceled-window-p mass-pins mass-start 0)
+                  (bitp rst) (bitp rx) (bitp rotate-rst) (bitp rotate-rx)
+                  (equal (svex-eval (ts-control-cancel-form) draw) 0)
+                  (equal (svex-eval (ts-control-cancel-form) rotate) 0)
+                  (equal (len product-pins) 64) (ts-head-clock-uncanceled-window-p product-pins product 0)
+                  (<= 1024 (len cdf-pins)) (ts-head-clock-uncanceled-window-p cdf-pins selection 0))
+             (and (equal (svex-eval (ts-cdf-commit-form) cross) 1)
+                  (equal (svex-eval (ts-row-pre-contact-term "tape_write") cross) 1)
+                  (equal (svex-eval (ts-cdf-tape-payload) cross)
+                         (car (acl2::ts-sample scores table (ts-settings-replayed-generator pins start))))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-parser-history-events-match)

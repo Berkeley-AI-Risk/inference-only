@@ -1,0 +1,55 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-wb-bank-clock-captures-authenticated-word-or-holds
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((enable (svex-eval (ts-head-weight-read-enable bank) env))
+        (address (svex-eval (ts-head-weight-read-address) env)))
+    (implies (and (member-equal bank *ts-wb-banks*)
+                  (bitp enable) (implies (equal enable 1) (unsigned-byte-p 14 address)))
+             (equal (svex-eval (ts-head-weight-bank-clock bank) env)
+                    (if (equal enable 1)
+                        (s14-prom-plane-lookup 1 address (nth bank *s14-native-w10*))
+                      (svex-eval (ts-head-weight-bank-word bank) env))))))
+  (equal (getpropc 'ts-wb-next-edge-observes-bank-and-selector-updates
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((before (ts-row-edge-env rst rx prior))
+        (after (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx)))))
+    (implies (and (bitp rst) (bitp rx) (member-equal bank *ts-wb-banks*))
+             (and (equal (svex-eval (ts-head-weight-bank-word bank) after)
+                         (svex-eval (ts-head-weight-bank-clock bank) before))
+                  (equal (svex-eval (ts-head-weight-selector nil) after)
+                         (svex-eval (ts-head-weight-selector t) before))))))
+  (equal (getpropc 'ts-wb-read-updates-the-selected-bank-from-the-authenticated-image
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((index (ts-wr-model-address pc env)) (bank (ts-wb-bank index)))
+ (implies (and (member-equal pc *ts-mw-sites*) (ts-wr-coordinates-p pc env) (ts-factor-clock-p pc 0 env))
+    (and (equal (svex-eval (ts-head-weight-selector t) env) bank)
+         (equal (svex-eval (ts-head-weight-read-enable bank) env) 1)
+         (equal (svex-eval (ts-head-weight-bank-clock bank) env) (ts-wb-model-bits index))))))
+  (equal (getpropc 'ts-wb-the-following-clock-preserves-all-sixteen-registered-words
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (member-equal pc *ts-mw-sites*) (ts-factor-clock-p pc 1 env) (member-equal bank *ts-wb-banks*))
+    (and (equal (svex-eval (ts-head-weight-selector t) env) (svex-eval (ts-head-weight-selector nil) env))
+         (equal (svex-eval (ts-head-weight-read-enable bank) env) 0)
+         (equal (svex-eval (ts-head-weight-bank-clock bank) env) (svex-eval (ts-head-weight-bank-word bank) env)))))
+  (equal (getpropc 'ts-wb-the-selected-rom-word-is-the-original-tensor-read
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((addr (ts-wb-tensor-address pc env)) (index (ts-wr-model-address pc env)))
+ (implies (acl2::s14-model-index-p addr acl2::*s14-learned-dimensions*)
+    (equal (logext 10 (ts-wb-model-bits index)) (acl2::tp-read addr ram (acl2::stories260k-fixed-rom) tape)))))
+  (equal (getpropc 'ts-wb-all-eight-weighted-instructions-deliver-the-original-tensor-coefficient-at-issue
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((read (ts-qn-env p prior)) (held (ts-factor-rising-env p q prior))
+        (issue (ts-factor-rising-env q r (ts-row-state-after prior p))) (addr (ts-wb-tensor-address pc read))
+        (actual (svex-eval (ts-head-arithmetic-field :weight) issue)))
+  (implies (and (member-equal pc *ts-mw-sites*) (ts-qn-bits-p p) (ts-qn-bits-p q)
+          (ts-wr-coordinates-p pc read) (ts-factor-clock-p pc 0 read) (ts-factor-clock-p pc 1 held)
+          (acl2::s14-model-index-p addr acl2::*s14-learned-dimensions*))
+    (and (unsigned-byte-p 10 actual)
+         (equal actual (ts-wb-model-bits (ts-wr-model-address pc read)))
+         (equal (logext 10 actual) (acl2::tp-read addr ram (acl2::stories260k-fixed-rom) tape))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-coefficient-fetch-events-match)

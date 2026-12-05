@@ -1,0 +1,255 @@
+; Follow each initialization and signed A16 store in gate and up RAM.
+(in-package "SV")
+(include-book "fitted-feed-forward-memory-writes" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+
+(defun ts-fc-clip-p (pc) (member-equal pc '(70 74 83)))
+(defun ts-fc-site-p (pc) (member-equal pc '(67 70 71 74 83)))
+(defun ts-fc-scalar (pc operand next)
+ (ts-norm-a (if (equal pc 83) (if operand "b_operand" "b_q") (if operand "a_operand" "a_q")) next))
+(defun ts-fc-source (pc age)
+ (cond ((equal age 0) (ts-fc-scalar pc nil nil)) ((member-equal age '(1 2)) (ts-fc-scalar pc t nil))
+       (t (ts-ps-lane nil))))
+(defun ts-fc-clamp (pc)
+ (s14-public-limit-term 40 (svex-call 'signx (list 16 (ts-norm-clamped (ts-fc-scalar pc t nil))))))
+(defun ts-fc-clip-output (pc age actual)
+ (case age ((0 1) (if actual (ts-fc-scalar pc t t) (ts-fc-source pc age)))
+   (2 (if actual (ts-ps-lane t) (ts-fc-clamp pc)))
+   (7 (if actual (ts-head-score-word-form "head_score" 40) (ts-ps-lane nil)))
+   (otherwise (ts-ps-lane actual))))
+(defun ts-fc-guard (pc age)
+ (m5d-vg-all (list (ts-factor-cursor pc age)
+    (cond ((ts-fc-clip-p pc) (ts-head-clock-sized (if (member-equal age '(0 1 2)) 64 40) (ts-fc-source pc age)))
+        ((equal age 2) 1) (t (ts-head-clock-sized 40 (ts-ps-lane nil)))))))
+(defun ts-fc-output (pc age actual)
+ (if (ts-fc-clip-p pc) (ts-fc-clip-output pc age actual) (ts-ps-clear-output age actual)))
+(defun ts-fc-port (pc age actual) (ts-qd-selected (ts-fc-guard pc age) (ts-fc-output pc age actual)))
+(ts-factor-compare (ts-fc-port 83 0 t) (ts-fc-port 83 0 nil) ts-fc-instruction-83-at-0)
+(ts-factor-compare (ts-fc-port 83 1 t) (ts-fc-port 83 1 nil) ts-fc-instruction-83-at-1)
+(ts-factor-compare (ts-fc-port 83 2 t) (ts-fc-port 83 2 nil) ts-fc-instruction-83-at-2)
+(ts-factor-compare (ts-fc-port 83 3 t) (ts-fc-port 83 3 nil) ts-fc-instruction-83-at-3)
+(ts-factor-compare (ts-fc-port 83 4 t) (ts-fc-port 83 4 nil) ts-fc-instruction-83-at-4)
+(ts-factor-compare (ts-fc-port 83 5 t) (ts-fc-port 83 5 nil) ts-fc-instruction-83-at-5)
+(ts-factor-compare (ts-fc-port 83 6 t) (ts-fc-port 83 6 nil) ts-fc-instruction-83-at-6)
+(ts-factor-compare (ts-fc-port 83 7 t) (ts-fc-port 83 7 nil) ts-fc-instruction-83-at-7)
+(ts-factor-compare (ts-fc-port 70 0 t) (ts-fc-port 70 0 nil) ts-fc-instruction-70-at-0)
+(ts-factor-compare (ts-fc-port 70 1 t) (ts-fc-port 70 1 nil) ts-fc-instruction-70-at-1)
+(ts-factor-compare (ts-fc-port 70 2 t) (ts-fc-port 70 2 nil) ts-fc-instruction-70-at-2)
+(ts-factor-compare (ts-fc-port 70 3 t) (ts-fc-port 70 3 nil) ts-fc-instruction-70-at-3)
+(ts-factor-compare (ts-fc-port 70 4 t) (ts-fc-port 70 4 nil) ts-fc-instruction-70-at-4)
+(ts-factor-compare (ts-fc-port 70 5 t) (ts-fc-port 70 5 nil) ts-fc-instruction-70-at-5)
+(ts-factor-compare (ts-fc-port 70 6 t) (ts-fc-port 70 6 nil) ts-fc-instruction-70-at-6)
+(ts-factor-compare (ts-fc-port 70 7 t) (ts-fc-port 70 7 nil) ts-fc-instruction-70-at-7)
+(ts-factor-compare (ts-fc-port 74 0 t) (ts-fc-port 74 0 nil) ts-fc-instruction-74-at-0)
+(ts-factor-compare (ts-fc-port 74 1 t) (ts-fc-port 74 1 nil) ts-fc-instruction-74-at-1)
+(ts-factor-compare (ts-fc-port 74 2 t) (ts-fc-port 74 2 nil) ts-fc-instruction-74-at-2)
+(ts-factor-compare (ts-fc-port 74 3 t) (ts-fc-port 74 3 nil) ts-fc-instruction-74-at-3)
+(ts-factor-compare (ts-fc-port 74 4 t) (ts-fc-port 74 4 nil) ts-fc-instruction-74-at-4)
+(ts-factor-compare (ts-fc-port 74 5 t) (ts-fc-port 74 5 nil) ts-fc-instruction-74-at-5)
+(ts-factor-compare (ts-fc-port 74 6 t) (ts-fc-port 74 6 nil) ts-fc-instruction-74-at-6)
+(ts-factor-compare (ts-fc-port 74 7 t) (ts-fc-port 74 7 nil) ts-fc-instruction-74-at-7)
+
+
+(ts-factor-compare (ts-fc-port 67 2 t) (ts-fc-port 67 2 nil) ts-fc-instruction-67-at-2)
+(ts-factor-compare (ts-fc-port 67 3 t) (ts-fc-port 67 3 nil) ts-fc-instruction-67-at-3)
+(ts-factor-compare (ts-fc-port 67 4 t) (ts-fc-port 67 4 nil) ts-fc-instruction-67-at-4)
+(ts-factor-compare (ts-fc-port 67 5 t) (ts-fc-port 67 5 nil) ts-fc-instruction-67-at-5)
+(ts-factor-compare (ts-fc-port 67 6 t) (ts-fc-port 67 6 nil) ts-fc-instruction-67-at-6)
+(ts-factor-compare (ts-fc-port 67 7 t) (ts-fc-port 67 7 nil) ts-fc-instruction-67-at-7)
+
+
+(ts-factor-compare (ts-fc-port 71 2 t) (ts-fc-port 71 2 nil) ts-fc-instruction-71-at-2)
+(ts-factor-compare (ts-fc-port 71 3 t) (ts-fc-port 71 3 nil) ts-fc-instruction-71-at-3)
+(ts-factor-compare (ts-fc-port 71 4 t) (ts-fc-port 71 4 nil) ts-fc-instruction-71-at-4)
+(ts-factor-compare (ts-fc-port 71 5 t) (ts-fc-port 71 5 nil) ts-fc-instruction-71-at-5)
+(ts-factor-compare (ts-fc-port 71 6 t) (ts-fc-port 71 6 nil) ts-fc-instruction-71-at-6)
+(ts-factor-compare (ts-fc-port 71 7 t) (ts-fc-port 71 7 nil) ts-fc-instruction-71-at-7)
+
+(defun ts-fc-current (pc age env)
+ (if (or (ts-fc-clip-p pc) (not (member-equal age '(0 1 2)))) (svex-eval (ts-fc-source pc age) env) 0))
+(defun ts-fc-reference (pc word)
+ (if (ts-fc-clip-p pc) (loghead 40 (logext 16 (ts-norm-reference-word word))) 0))
+(defun ts-fc-expected (pc age word)
+ (if (member-equal age '(0 1 2)) (if (ts-fc-clip-p pc) word 0) (ts-fc-reference pc word)))
+(defun ts-fc-ready-p (pc age env) (and (ts-fc-site-p pc) (ts-norm-age-p age) (ts-factor-clock-p pc age env)))
+(local (defthmd ts-fc-reference-is-forty-bits
+ (unsigned-byte-p 40 (ts-fc-reference pc word))
+ :hints (("Goal" :in-theory (union-theories '(ts-fc-reference bitops::unsigned-byte-p-of-loghead
+     (:e nfix) (:e <) (:e integerp) (:e unsigned-byte-p) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-fc-known-equality
+ (equal (svex-eval (m5d-vg-test '=== a b) env) (if (equal (svex-eval a env) (svex-eval b env)) 1 0))
+ :hints (("Goal" :in-theory (enable m5d-vg-test s14-public-limit-term svex-eval svexlist-eval svex-apply 4vec-=== 4vec-equiv 4vec-concat bool->vec)))))
+(local (defthmd ts-fc-eval-bitand
+ (equal (svex-eval (svex-call 'bitand (list a b)) env) (4vec-bitand (svex-eval a env) (svex-eval b env)))
+ :hints (("Goal" :in-theory (e/d (svex-eval svexlist-eval svex-apply) (4vec-bitand))))))
+(local (defthmd ts-fc-cursor-value
+ (implies (and (natp pc) (natp age) (ts-factor-clock-p pc age env)) (equal (svex-eval (ts-factor-cursor pc age) env) 1))
+ :hints (("Goal" :in-theory (union-theories '(ts-factor-cursor ts-factor-clock-p ts-fc-known-equality m5d-vg-all ts-fc-eval-bitand
+     ts-row-eval-of-integer natp (:e integerp) (:e 4vec-bitand) endp car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e endp) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t))))
+
+(local (defthmd ts-fc-expected-source-establishes-the-guard
+ (implies (and (ts-fc-ready-p pc age env) (or (ts-fc-clip-p pc) (not (member-equal age '(0 1))))
+          (unsigned-byte-p 64 word) (equal (ts-fc-current pc age env) (ts-fc-expected pc age word)))
+    (equal (svex-eval (ts-fc-guard pc age) env) 1))
+ :hints (("Goal" :use (ts-fc-reference-is-forty-bits) :in-theory (union-theories '(ts-fc-ready-p ts-fc-clip-p ts-fc-site-p ts-norm-age-p
+   ts-fc-expected ts-fc-current ts-fc-guard ts-fc-source ts-fc-cursor-value
+   ts-product-clock-defined-size-makes-the-test-true m5d-vg-all ts-fc-eval-bitand ts-row-eval-of-integer
+   member-equal endp car-cons cdr-cons (:e car) (:e cdr) (:e integerp) (:e natp) (:e 4vec-bitand) (:e consp) (:e endp) (:e equal))
+   (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-fc-mapped-cones
+ (implies (and (ts-fc-site-p pc) (ts-norm-age-p age) (or (ts-fc-clip-p pc) (not (member-equal age '(0 1)))))
+   (equal (svex-eval (ts-fc-port pc age t) env) (svex-eval (ts-fc-port pc age nil) env)))
+ :hints (("Goal" :use (ts-fc-instruction-70-at-0 ts-fc-instruction-70-at-1 ts-fc-instruction-70-at-2 ts-fc-instruction-70-at-3 ts-fc-instruction-70-at-4 ts-fc-instruction-70-at-5 ts-fc-instruction-70-at-6 ts-fc-instruction-70-at-7 ts-fc-instruction-74-at-0 ts-fc-instruction-74-at-1 ts-fc-instruction-74-at-2 ts-fc-instruction-74-at-3 ts-fc-instruction-74-at-4 ts-fc-instruction-74-at-5 ts-fc-instruction-74-at-6 ts-fc-instruction-74-at-7 ts-fc-instruction-83-at-0 ts-fc-instruction-83-at-1 ts-fc-instruction-83-at-2 ts-fc-instruction-83-at-3 ts-fc-instruction-83-at-4 ts-fc-instruction-83-at-5 ts-fc-instruction-83-at-6 ts-fc-instruction-83-at-7 ts-fc-instruction-67-at-2 ts-fc-instruction-67-at-3 ts-fc-instruction-67-at-4 ts-fc-instruction-67-at-5 ts-fc-instruction-67-at-6 ts-fc-instruction-67-at-7 ts-fc-instruction-71-at-2 ts-fc-instruction-71-at-3 ts-fc-instruction-71-at-4 ts-fc-instruction-71-at-5 ts-fc-instruction-71-at-6 ts-fc-instruction-71-at-7)
+   :in-theory (union-theories '(ts-fc-clip-p ts-fc-site-p ts-norm-age-p member-equal car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e equal))
+        (theory 'minimal-theory))))))
+(defthmd ts-fc-each-feed-forward-clear-or-clip-transfers-its-operand
+ (implies (and (ts-fc-ready-p pc age env) (or (ts-fc-clip-p pc) (not (member-equal age '(0 1))))
+      (unsigned-byte-p 64 word) (equal (ts-fc-current pc age env) (ts-fc-expected pc age word)))
+   (equal (svex-eval (ts-fc-output pc age t) env) (svex-eval (ts-fc-output pc age nil) env)))
+ :hints (("Goal" :use (ts-fc-expected-source-establishes-the-guard ts-fc-mapped-cones
+       (:instance ts-probability-true-guard-selects-the-expression (en (ts-fc-guard pc age)) (rhs (ts-fc-output pc age t)))
+       (:instance ts-probability-true-guard-selects-the-expression (en (ts-fc-guard pc age)) (rhs (ts-fc-output pc age nil))))
+   :in-theory (union-theories '(ts-fc-port ts-fc-ready-p ts-qd-selected) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+(local (defthmd ts-fc-numeric-sign
+ (implies (and (posp width) (integerp (svex-eval form env)))
+   (equal (svex-eval (svex-call 'signx (list width form)) env) (logext width (svex-eval form env))))
+ :hints (("Goal" :in-theory (enable svex-eval svexlist-eval svex-apply 4vec-sign-ext)))))
+(local (defthmd ts-fc-the-clipped-output-is-the-sign-extended-service-result
+ (let ((word (svex-eval (ts-fc-scalar pc t nil) env)))
+   (implies (unsigned-byte-p 64 word)
+     (equal (svex-eval (ts-fc-clamp pc) env) (loghead 40 (logext 16 (ts-norm-reference-word word))))))
+ :hints (("Goal" :use ((:instance ts-norm-clamped-word-is-the-reference-result (form (ts-fc-scalar pc t nil)))
+                       (:instance ts-norm-reference-is-sixteen-bits (word (svex-eval (ts-fc-scalar pc t nil) env))))
+   :in-theory (union-theories '(ts-fc-clamp ts-rng-width-on-an-integer ts-fc-numeric-sign acl2::unsigned-byte-p-forward
+       (:t logext) (:t loghead) (:e posp) (:e natp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-fc-observing-the-data-register-reads-the-preceding-write
+  (implies (and (member-equal name '(("core" . "b_operand") ("core" . "a_operand") ("core" . "simple_value")))
+                (member-equal width '(40 64)) (bitp rst) (bitp rx))
+     (equal (svex-eval (ts-launch-word width name nil) (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx))))
+            (svex-eval (ts-launch-word width name t) (ts-row-edge-env rst rx prior))))
+  :hints (("Goal" :use (ts-row-state-form-denotes-actual-observed-clock)
+           :in-theory (union-theories '(ts-launch-word s14-public-limit-term ts-row-eval-constant-width-concat ts-row-eval-of-integer
+                        ts-probability-variable-is-its-environment-binding ts-row-edge-env s14-public-base-env ts-row-lookup-of-binding
+                        svex-env-lookup-of-append ts-row-state-after (:e ts-machine-tables) (:e s14-public-register-key)
+                        (:e svex-env-boundp) mv-nth member-equal car-cons cdr-cons (:e natp) (:e integerp)
+                        (:e member-equal) (:e mv-nth) (:e equal) (:e svar-p) (:e svar-fix) (:e consp) (:e car) (:e cdr)) (theory 'minimal-theory))
+           :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-fc-the-fitted-storage-pipeline-carries-each-scalar-to-its-write
+ (let ((before (ts-row-edge-env rst rx prior)) (after (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx)))))
+  (implies (and (bitp rst) (bitp rx) (ts-norm-age-p age) (ts-fc-ready-p pc age before) (unsigned-byte-p 64 word)
+            (equal (ts-fc-current pc age before) (ts-fc-expected pc age word)))
+    (if (equal age 7) (equal (svex-eval (ts-head-score-word-form "head_score" 40) before) (ts-fc-reference pc word))
+        (equal (ts-fc-current pc (1+ age) after) (ts-fc-expected pc (1+ age) word)))))
+ :hints (("Goal" :use ((:instance ts-fc-each-feed-forward-clear-or-clip-transfers-its-operand (env (ts-row-edge-env rst rx prior)))
+                      (:instance ts-fc-the-clipped-output-is-the-sign-extended-service-result (env (ts-row-edge-env rst rx prior))))
+   :cases ((ts-fc-clip-p pc) (equal pc 83))
+   :in-theory (union-theories '(ts-fc-output ts-fc-clip-output ts-ps-clear-output ts-fc-expected ts-fc-current ts-fc-source ts-fc-reference ts-ps-lane ts-fc-scalar
+          ts-norm-output ts-norm-kind ts-norm-sides ts-norm-a ts-norm-age-p ts-fc-observing-the-data-register-reads-the-preceding-write
+          ts-row-eval-of-integer member-equal car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e endp) (:e equal) (:e integerp)
+          (:e member-equal) (:e binary-+) (:e zp)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+(defun ts-fc-gate-bank-p (pc) (if (member-equal pc '(67 70 83)) t nil))
+(local (defthmd ts-fc-bank-is-boolean
+ (booleanp (ts-fc-gate-bank-p pc)) :hints (("Goal" :in-theory (enable ts-fc-gate-bank-p member-equal)))))
+(defun ts-fc-window-p (n pc row pins prior)
+ (if (zp n) t
+   (let* ((i (1- n)) (env (ts-mp-env-at i pins prior)))
+     (and (ts-qn-bits-p (nth i pins)) (ts-gw-clock-p (ts-fc-gate-bank-p pc) pc i row env)
+          (ts-fc-ready-p pc i env) (ts-fc-window-p i pc row pins prior)))))
+
+(local (defun ts-fc-count (n) (if (zp n) 0 (1+ (ts-fc-count (1- n))))))
+(local (defthmd ts-fc-age-range
+ (implies (and (posp n) (<= n 7)) (and (natp (1- n)) (<= (1- n) 7) (not (equal (1- n) 7))
+                                            (ts-norm-age-p (1- n)) (equal (+ 1 (1- n)) n)))
+ :hints (("Goal" :in-theory (enable posp natp ts-norm-age-p member-equal)))))
+(local (defthmd ts-fc-index-arithmetic
+ (implies (natp i) (and (equal (+ -1 1 i) i) (not (zp (1+ i))) (equal (+ 1 -1 i) i)))
+ :hints (("Goal" :in-theory (enable natp zp)))))
+(local (fgl::def-fgl-thm ts-fc-physical-width-identity
+ (implies (unsigned-byte-p 40 x) (equal (4vec-concat 40 x 0) x)) :rule-classes nil))
+(local (defthmd ts-fc-reference-survives-the-store-width
+ (equal (4vec-concat 40 (ts-fc-reference pc word) 0) (ts-fc-reference pc word))
+ :hints (("Goal" :use (ts-fc-reference-is-forty-bits (:instance ts-fc-physical-width-identity (x (ts-fc-reference pc word))))
+   :in-theory (union-theories '(ts-rng-concat-on-integers bitops::logapp-of-j-0 acl2::loghead-identity acl2::unsigned-byte-p-forward
+              (:e natp) (:e integerp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-fc-one-indexed-edge
+ (let* ((env (ts-mp-env-at i pins prior)) (after (ts-mp-state-at (1+ i) pins prior))
+        (data (svex-eval (ts-head-score-word-form "head_score" 40) env)))
+  (implies (and (natp i) (ts-gw-clock-p (ts-fc-gate-bank-p pc) pc i row env) (ts-fc-ready-p pc i env)
+                (ts-qn-bits-p (nth i pins)) (unsigned-byte-p 64 word) (unsigned-byte-p 9 probe)
+                (equal (ts-fc-current pc i env) (ts-fc-expected pc i word)))
+    (if (equal i 7)
+       (and (equal data (ts-fc-reference pc word))
+            (equal (ts-gw-word (ts-fc-gate-bank-p pc) probe after)
+               (if (equal row probe) (ts-fc-reference pc word) (ts-gw-word (ts-fc-gate-bank-p pc) probe (ts-mp-state-at i pins prior)))))
+       (and (equal (ts-fc-current pc (1+ i) (ts-mp-env-at (1+ i) pins prior)) (ts-fc-expected pc (1+ i) word))
+            (equal (ts-gw-word (ts-fc-gate-bank-p pc) probe after) (ts-gw-word (ts-fc-gate-bank-p pc) probe (ts-mp-state-at i pins prior)))))))
+ :hints (("Goal" :use ((:instance ts-fc-the-fitted-storage-pipeline-carries-each-scalar-to-its-write (age i)
+           (prior (ts-mp-state-at i pins prior)) (rst (car (nth i pins))) (rx (cadr (nth i pins)))
+           (next-rst (car (nth (1+ i) pins))) (next-rx (cadr (nth (1+ i) pins))))
+       (:instance ts-gw-the-gate-and-up-writers-install-the-full-forty-bit-result-and-preserve-all-other-rows (gatep (ts-fc-gate-bank-p pc)) (age i)
+            (p (nth i pins)) (prior (ts-mp-state-at i pins prior))))
+    :expand ((ts-mp-state-at (1+ i) pins prior) (ts-mp-state-at 8 pins prior))
+    :in-theory (union-theories '(ts-mp-env-at ts-qn-env ts-qn-bits-p ts-gw-clock-p ts-fc-bank-is-boolean ts-fc-reference-survives-the-store-width
+       ts-head-clock-state-after-uses-the-two-pin-bits ts-fc-index-arithmetic natp zp (:e zp) (:e binary-+) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t))))
+
+(local (defthmd ts-fc-the-first-seven-edges-propagate-the-word-and-retain-all-cells
+ (implies (and (natp n) (<= n 7) (ts-fc-window-p n pc row pins prior)
+        (unsigned-byte-p 9 probe) (unsigned-byte-p 64 word)
+        (equal (ts-fc-current pc 0 (ts-mp-env-at 0 pins prior)) (ts-fc-expected pc 0 word)))
+     (and (equal (ts-fc-current pc n (ts-mp-env-at n pins prior)) (ts-fc-expected pc n word))
+          (equal (ts-gw-word (ts-fc-gate-bank-p pc) probe (ts-mp-state-at n pins prior)) (ts-gw-word (ts-fc-gate-bank-p pc) probe prior))))
+ :hints (("Goal" :induct (ts-fc-count n) :in-theory (union-theories '((:induction ts-fc-count) natp zp) (theory 'minimal-theory)))
+   ("Subgoal *1/2" :use (ts-fc-age-range (:instance ts-fc-one-indexed-edge (i (1- n))))
+      :expand ((ts-fc-window-p n pc row pins prior))
+      :in-theory (union-theories '(ts-fc-index-arithmetic natp posp zp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)
+   ("Subgoal *1/1" :in-theory (union-theories '(ts-fc-expected ts-mp-state-at natp zp (:e member-equal) (:e zp) (:e equal))
+          (theory 'minimal-theory))))))
+(defthmd ts-fc-the-gate-and-up-stores-write-the-correct-clear-or-clipped-scalar-and-preserve-other-rows
+ (let* ((at (ts-mp-env-at 0 pins prior))
+        (word (if (ts-fc-clip-p pc) (svex-eval (ts-fc-scalar pc nil nil) at) 0)))
+  (implies (and (ts-fc-window-p 8 pc row pins prior) (unsigned-byte-p 9 probe) (unsigned-byte-p 64 word))
+     (equal (ts-gw-word (ts-fc-gate-bank-p pc) probe (ts-mp-state-at 8 pins prior))
+            (if (equal row probe) (ts-fc-reference pc word) (ts-gw-word (ts-fc-gate-bank-p pc) probe prior)))))
+ :hints (("Goal" :use ((:instance ts-fc-the-first-seven-edges-propagate-the-word-and-retain-all-cells (n 7)
+          (word (if (ts-fc-clip-p pc) (svex-eval (ts-fc-scalar pc nil nil) (ts-mp-env-at 0 pins prior)) 0)))
+      (:instance ts-fc-one-indexed-edge (i 7) (word (if (ts-fc-clip-p pc) (svex-eval (ts-fc-scalar pc nil nil) (ts-mp-env-at 0 pins prior)) 0))))
+    :expand ((ts-fc-window-p 8 pc row pins prior))
+    :in-theory (union-theories '(ts-fc-current ts-fc-source ts-fc-expected (:e member-equal) (:e natp) (:e <) (:e zp) (:e unary--) (:e binary-+) (:e equal))
+            (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+
+(defun ts-fc-clear-rows-p (n pc row chunks prior)
+ (if (zp n) (endp chunks)
+   (and (consp chunks) (equal (len (car chunks)) 8) (ts-fc-window-p 8 pc row (car chunks) prior)
+        (ts-fc-clear-rows-p (1- n) pc (1+ row) (cdr chunks) (ts-mp-state-at 8 (car chunks) prior)))))
+(local (defthmd ts-fc-one-clear-row
+ (implies (and (member-equal pc '(67 71)) (unsigned-byte-p 9 probe) (ts-fc-window-p 8 pc row pins prior))
+      (equal (ts-gw-word (ts-fc-gate-bank-p pc) probe (ts-mp-state-at 8 pins prior)) (if (equal row probe) 0 (ts-gw-word (ts-fc-gate-bank-p pc) probe prior))))
+ :hints (("Goal" :use ts-fc-the-gate-and-up-stores-write-the-correct-clear-or-clipped-scalar-and-preserve-other-rows
+    :in-theory (union-theories '(ts-fc-reference ts-fc-clip-p member-equal car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e endp)
+        (:e unsigned-byte-p) (:e equal) (:e member-equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-fc-a-clear-prefix-zeroes-exactly-its-visited-projection-rows
+ (implies (and (natp n) (natp row) (unsigned-byte-p 9 probe) (member-equal pc '(67 71))
+           (ts-fc-clear-rows-p n pc row chunks prior))
+   (equal (ts-gw-word (ts-fc-gate-bank-p pc) probe (ts-sscan-finish n chunks prior))
+          (if (and (<= row probe) (< probe (+ row n))) 0 (ts-gw-word (ts-fc-gate-bank-p pc) probe prior))))
+ :hints (("Goal" :induct (ts-fc-clear-rows-p n pc row chunks prior)
+    :in-theory (union-theories '((:induction ts-fc-clear-rows-p) ts-sscan-finish ts-fc-clear-rows-p natp zp)
+                               (theory 'minimal-theory)))
+  ("Subgoal *1/2" :use ((:instance ts-fc-one-clear-row (pins (car chunks))))
+   :in-theory (union-theories '(ts-sscan-finish ts-fc-clear-rows-p natp zp unsigned-byte-p integer-range-p (:e expt) (:e integerp)
+        acl2::associativity-of-+ acl2::commutativity-of-+ acl2::commutativity-2-of-+ acl2::unicity-of-0 fix (:e binary-+) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t)
+  ("Subgoal *1/1" :in-theory (union-theories '(ts-sscan-finish ts-fc-clear-rows-p natp zp fix acl2::commutativity-of-+ acl2::unicity-of-0 (:e binary-+) (:e zp)) (theory 'minimal-theory)))))
+(defthmd ts-fc-the-two-clear-passes-initialize-all-172-feed-forward-accumulators
+ (implies (and (member-equal pc '(67 71)) (ts-fc-clear-rows-p 172 pc 0 chunks prior) (unsigned-byte-p 9 probe) (< probe 172))
+  (equal (ts-gw-word (ts-fc-gate-bank-p pc) probe (ts-sscan-finish 172 chunks prior)) 0))
+ :hints (("Goal" :use ((:instance ts-fc-a-clear-prefix-zeroes-exactly-its-visited-projection-rows (n 172) (row 0)))
+   :in-theory (union-theories '(unsigned-byte-p integer-range-p (:e natp) (:e expt) (:e binary-+) (:e <) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t)))

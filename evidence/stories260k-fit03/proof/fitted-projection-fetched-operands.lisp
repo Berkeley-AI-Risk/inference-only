@@ -1,0 +1,157 @@
+; Derive the issued pairs and complete trained output matrices from the scheduled reads of ROM and source RAM.
+(in-package "SV")
+(include-book "fitted-projection-activation-fetch"
+              :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+
+; Read the two original operands using the coordinates at the start of a scheduled MAC.
+(defun ts-pair-gate-p (pc) (equal pc 86))
+(defun ts-pair-coordinates-p (pc ell row column pins prior)
+ (let* ((mac (ts-wd-mac pc)) (read (ts-mp-env-at 0 pins prior))
+        (hold (ts-mp-env-at 1 pins prior)))
+   (and (member-equal pc '(55 86)) (natp ell) (< ell 5) (unsigned-byte-p 6 row)
+        (natp column) (< column (ts-pr-columns pc))
+        (equal (svex-eval (ts-launch-observe :layer) read) ell)
+        (equal (svex-eval (ts-gain-row) read) row)
+        (equal (svex-eval (ts-launch-observe :column) read) column)
+        (equal (svex-eval (ts-launch-observe :column) hold) column)
+        (ts-factor-clock-p mac 0 read) (ts-factor-clock-p mac 1 hold)
+        (ts-qn-bits-p (nth 0 pins)) (ts-qn-bits-p (nth 1 pins)))))
+(defun ts-pair-weight-address (pc ell row column)
+ (list :rom (ts-pr-weights pc) ell row column))
+(defun ts-pair-reference (pc ell row column ram tape)
+ (list (acl2::tp-read (ts-pair-weight-address pc ell row column) ram (acl2::stories260k-fixed-rom) tape)
+       (acl2::tp-read (list (ts-pr-input-bank pc) column) ram (acl2::stories260k-fixed-rom) tape)))
+(local (defthmd ts-pair-indexed-clocks
+ (and (equal (ts-mp-env-at 0 pins prior) (ts-qn-env (nth 0 pins) prior))
+      (equal (ts-mp-env-at 1 pins prior) (ts-factor-rising-env (nth 0 pins) (nth 1 pins) prior))
+      (equal (ts-mp-env-at 2 pins prior) (ts-factor-rising-env (nth 1 pins) (nth 2 pins) (ts-row-state-after prior (nth 0 pins)))))
+ :hints (("Goal" :in-theory (union-theories '(ts-mp-env-at ts-mp-state-at ts-factor-rising-env (:e zp) (:e binary-+) (:e equal))
+    (theory 'minimal-theory))))))
+(local (defthmd ts-pair-legal-coordinate-widths
+ (implies (and (member-equal pc '(55 86)) (natp ell) (< ell 5) (natp column) (< column (ts-pr-columns pc)))
+    (and (unsigned-byte-p 3 ell) (unsigned-byte-p (if (equal pc 86) 8 6) column)))
+ :hints (("Goal" :in-theory (enable ts-pr-columns unsigned-byte-p integer-range-p natp)))))
+(local (defthmd ts-pair-address-legality
+ (implies (and (member-equal pc '(55 86)) (natp ell) (< ell 5) (unsigned-byte-p 6 row)
+               (natp column) (< column (ts-pr-columns pc)))
+   (acl2::s14-model-index-p (ts-pair-weight-address pc ell row column) acl2::*s14-learned-dimensions*))
+ :hints (("Goal" :cases ((equal pc 55)) :in-theory (enable ts-pair-weight-address acl2::s14-model-index-p ts-pr-weights ts-pr-columns
+       unsigned-byte-p integer-range-p natp posp)))))
+(defthmd ts-pair-read-coordinates-select-the-original-matrix-weight
+ (let* ((mac (ts-wd-mac pc)) (read (ts-mp-env-at 0 pins prior)) (hold (ts-mp-env-at 1 pins prior))
+        (gatep (ts-pair-gate-p pc)))
+  (implies (ts-pair-coordinates-p pc ell row column pins prior)
+    (and (member-equal mac *ts-mw-sites*) (equal mac (if gatep 85 54))
+      (ts-wr-coordinates-p mac read) (ts-ac-clock-p gatep 0 column read) (ts-ac-clock-p gatep 1 column hold)
+      (equal (ts-wb-tensor-address mac read) (ts-pair-weight-address pc ell row column))
+      (acl2::s14-model-index-p (ts-pair-weight-address pc ell row column) acl2::*s14-learned-dimensions*))))
+ :hints (("Goal" :use (ts-pair-legal-coordinate-widths ts-pair-address-legality) :cases ((equal pc 55))
+    :in-theory (union-theories '(ts-pair-coordinates-p ts-pair-gate-p ts-pair-weight-address ts-wd-mac ts-pr-weights ts-wb-tensor-address
+      ts-wr-role ts-ac-clock-p ts-ac-width ts-wr-coordinates-p member-equal car-cons cdr-cons (:e member-equal) (:e car)
+      (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+(defun ts-pair-source-agrees-p (pc column prior ram tape)
+ (let ((word (ts-ac-source-word (ts-pair-gate-p pc) column prior)))
+   (and (unsigned-byte-p 16 word)
+        (equal (logext 16 word)
+          (acl2::tp-read (list (ts-pr-input-bank pc) column) ram (acl2::stories260k-fixed-rom) tape)))))
+(defthmd ts-pair-projection-issue-operands-are-the-two-executable-tensor-reads
+ (let* ((mac (ts-wd-mac pc)) (issue (ts-mp-env-at 2 pins prior)))
+   (implies (and (ts-pair-coordinates-p pc ell row column pins prior) (ts-pair-source-agrees-p pc column prior ram tape))
+     (and (unsigned-byte-p 10 (svex-eval (ts-head-arithmetic-field :weight) issue))
+          (unsigned-byte-p 16 (svex-eval (ts-mw-activation mac) issue))
+          (equal (ts-wd-input-pair mac pins prior) (ts-pair-reference pc ell row column ram tape)))))
+ :hints (("Goal" :use (ts-pair-read-coordinates-select-the-original-matrix-weight
+   (:instance ts-ac-both-output-projections-deliver-the-original-addressed-activation-at-issue
+     (high (ts-pair-gate-p pc)) (p (nth 0 pins)) (q (nth 1 pins)) (r (nth 2 pins)))
+   (:instance ts-wb-all-eight-weighted-instructions-deliver-the-original-tensor-coefficient-at-issue
+     (pc (ts-wd-mac pc)) (p (nth 0 pins)) (q (nth 1 pins)) (r (nth 2 pins))))
+ :in-theory (union-theories '(ts-pair-coordinates-p ts-pair-source-agrees-p ts-pair-reference ts-wd-input-pair ts-pair-indexed-clocks
+      ts-pair-gate-p booleanp (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+; Lift successive fitted operand fetches to a complete trained dot product.
+(defun ts-pair-input-windows-p (n pc ell row column chunks prior ram tape)
+ (if (zp n) t
+  (let ((pins (car chunks)))
+   (and (ts-wd-window-p 8 (ts-wd-mac pc) row pins prior)
+        (ts-pair-coordinates-p pc ell row column pins prior)
+        (ts-pair-source-agrees-p pc column prior ram tape)
+        (implies (equal pc 55) (unsigned-byte-p 48 (svex-eval (ts-rms-ss t nil) (ts-mp-env-at 2 pins prior))))
+        (ts-pair-input-windows-p (1- n) pc ell row (1+ column) (cdr chunks) (ts-mp-state-at 8 pins prior) ram tape)))))
+(local (defthmd ts-pair-one-fetched-pair-and-known-operands
+ (implies (and (ts-pair-coordinates-p pc ell row column pins prior)
+       (ts-pair-source-agrees-p pc column prior ram tape)
+       (implies (equal pc 55) (unsigned-byte-p 48 (svex-eval (ts-rms-ss t nil) (ts-mp-env-at 2 pins prior)))))
+   (and (ts-wd-known-operands-p (ts-wd-mac pc) pins prior)
+        (equal (ts-wd-input-pair (ts-wd-mac pc) pins prior) (ts-pair-reference pc ell row column ram tape))))
+ :hints (("Goal" :use (ts-pair-projection-issue-operands-are-the-two-executable-tensor-reads)
+     :in-theory (union-theories '(ts-wd-known-operands-p ts-wd-mac (:e equal)) (theory 'minimal-theory))
+     :do-not '(preprocess) :do-not-induct t))))
+(local (defun ts-pair-induct (n column chunks prior)
+ (if (zp n) (list column chunks prior)
+   (ts-pair-induct (1- n) (1+ column) (cdr chunks) (ts-mp-state-at 8 (car chunks) prior)))))
+(local (defthmd ts-pair-start-and-tail-of-scheduled-reads
+ (implies (and (not (zp n)) (ts-pair-input-windows-p n pc ell row column chunks prior ram tape))
+   (and (ts-wd-window-p 8 (ts-wd-mac pc) row (car chunks) prior)
+        (ts-wd-known-operands-p (ts-wd-mac pc) (car chunks) prior)
+        (equal (ts-wd-input-pair (ts-wd-mac pc) (car chunks) prior) (ts-pair-reference pc ell row column ram tape))
+        (ts-pair-input-windows-p (1- n) pc ell row (1+ column) (cdr chunks) (ts-mp-state-at 8 (car chunks) prior) ram tape)))
+ :hints (("Goal" :use ((:instance ts-pair-one-fetched-pair-and-known-operands (pins (car chunks))))
+  :expand ((:free (pc) (ts-pair-input-windows-p n pc ell row column chunks prior ram tape)))
+  :in-theory (theory 'minimal-theory) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-pair-the-scheduled-fetches-supply-every-operand-of-the-reference-row
+ (implies (ts-pair-input-windows-p n pc ell row column chunks prior ram tape)
+   (ts-wd-run-p
+     (acl2::s14-project-terms n column (ts-pr-weights pc) (ts-pr-input-bank pc) ell row ram (acl2::stories260k-fixed-rom) tape)
+     (ts-wd-mac pc) row chunks prior))
+ :hints (("Goal" :induct (ts-pair-induct n column chunks prior)
+    :in-theory (union-theories '((:induction ts-pair-induct) zp) (theory 'minimal-theory)))
+   ("Subgoal *1/2"
+    :expand ((acl2::s14-project-terms n column (ts-pr-weights pc) (ts-pr-input-bank pc) ell row ram (acl2::stories260k-fixed-rom) tape))
+    :use (ts-pair-start-and-tail-of-scheduled-reads)
+    :in-theory (union-theories '(ts-wd-run-p ts-pair-reference ts-pair-weight-address zp endp car-cons cdr-cons (:e consp) (:e equal))
+       (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)
+   ("Subgoal *1/1" :expand ((acl2::s14-project-terms n column (ts-pr-weights pc) (ts-pr-input-bank pc) ell row ram (acl2::stories260k-fixed-rom) tape))
+    :in-theory (union-theories '(ts-wd-run-p zp endp (:e consp) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t)))
+(defthmd ts-pair-both-projections-compute-the-trained-row-from-source-ram-and-the-immutable-coefficients
+ (let* ((pairs (ts-wd-trained-pairs pc ell row ram tape)) (after (ts-wd-after pairs chunks prior))
+        (dot (ts-pr-dot pc ell row ram tape)))
+  (implies (and (ts-pr-program-input-p pc ell ram tape) (unsigned-byte-p 6 row) (unsigned-byte-p 6 probe)
+       (equal (ts-addr-projection-word row prior) 0)
+       (ts-pair-input-windows-p (ts-pr-columns pc) pc ell row 0 chunks prior ram tape))
+    (and (equal (ts-addr-projection-word probe after)
+                (if (equal probe row) (loghead 40 dot) (ts-addr-projection-word probe prior)))
+         (signed-byte-p 40 dot)
+         (equal (logext 40 (ts-addr-projection-word row after)) dot))))
+ :hints (("Goal" :use (ts-wd-a-complete-trained-output-row-produces-the-dot-used-by-the-divider
+     (:instance ts-pair-the-scheduled-fetches-supply-every-operand-of-the-reference-row (n (ts-pr-columns pc)) (column 0)))
+  :in-theory (union-theories '(ts-wd-trained-pairs) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+(defun ts-pair-rows-p (n row pc ell ram tape rows prior)
+ (if (zp n) (endp rows)
+   (and (consp rows) (unsigned-byte-p 6 row)
+     (ts-pair-input-windows-p (ts-pr-columns pc) pc ell row 0 (car rows) prior ram tape)
+     (ts-pair-rows-p (1- n) (1+ row) pc ell ram tape (cdr rows)
+       (ts-wv-row-after pc ell row ram tape (car rows) prior)))))
+(local (defthmd ts-pair-a-scheduled-row-is-a-model-dot-product
+ (implies (ts-pair-input-windows-p (ts-pr-columns pc) pc ell row 0 chunks prior ram tape)
+    (ts-wv-row-p pc ell row ram tape chunks prior))
+ :hints (("Goal" :use ((:instance ts-pair-the-scheduled-fetches-supply-every-operand-of-the-reference-row (n (ts-pr-columns pc)) (column 0)))
+    :in-theory (union-theories '(ts-wv-row-p ts-wd-trained-pairs) (theory 'minimal-theory))))))
+(defthmd ts-pair-all-scheduled-source-reads-supply-the-trained-matrix
+ (implies (ts-pair-rows-p n row pc ell ram tape rows prior) (ts-wv-rows-p n row pc ell ram tape rows prior))
+ :hints (("Goal" :induct (ts-wv-after n row pc ell ram tape rows prior)
+    :in-theory (union-theories '((:induction ts-wv-after) ts-pair-rows-p ts-wv-rows-p ts-pair-a-scheduled-row-is-a-model-dot-product zp endp)
+      (theory 'minimal-theory)))))
+(defthmd ts-pair-the-complete-output-projections-match-the-program-from-source-ram-and-immutable-weights
+ (let* ((cleared (ts-sscan-finish 64 clears prior)) (products (ts-wv-after 64 0 pc ell ram tape rows cleared))
+        (after (ts-pr-after 64 scales products)))
+  (implies (and (ts-pr-program-input-p pc ell ram tape)
+           (ts-ps-clear-rows-p 64 (ts-wv-clear-pc pc) 0 clears prior)
+           (ts-pair-rows-p 64 0 pc ell ram tape rows cleared) (ts-pr-complete-p 64 0 pc scales products))
+    (ts-pv-output-agrees-p after (ts-pr-program-output pc ell pos ram tape) tape)))
+ :hints (("Goal" :use (ts-wv-both-fitted-projections-produce-the-trained-vector-from-their-issued-weight-and-activation-pairs
+      (:instance ts-pair-all-scheduled-source-reads-supply-the-trained-matrix (n 64) (row 0) (prior (ts-sscan-finish 64 clears prior))))
+     :in-theory (theory 'minimal-theory) :do-not '(preprocess) :do-not-induct t)))

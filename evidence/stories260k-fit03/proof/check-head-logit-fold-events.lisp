@@ -1,0 +1,38 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-head-logit-column-recurrence
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (posp n) (ts-head-logit-live-columns-p n pins prior)
+                         (unsigned-byte-p 40 acc)
+                         (equal (ts-head-logit-captured-accumulator pins prior) acc))
+                    (equal (ts-head-logit-observed-final-store n pins prior)
+                           (ts-head-logit-expected-dot n pins prior acc))))
+  (equal (getpropc 'ts-head-logit-complete-physical-row-stores-the-zero-seeded-dot
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((clear-first (ts-row-edge-env (caar clears) (cadar clears) frame))
+                  (after-clear (ts-row-replay clears frame))
+                  (before (ts-row-replay earlier-mac after-clear))
+                  (read (ts-row-edge-env rst rx before))
+                  (post-read (ts-row-state-after before (list rst rx)))
+                  (hold (ts-row-edge-env hold-rst hold-rx post-read))
+                  (issue-state (ts-row-state-after post-read (list hold-rst hold-rx)))
+                  (issue (ts-row-edge-env (caar pins) (cadar pins) issue-state))
+                  (row (svex-eval (ts-head-clock-field :row) read)))
+             (implies (and (equal (len clears) 4096)
+                           (ts-head-entry-clear-at-position-p clear-first 0)
+                           (ts-head-entry-live-clear-window-p clears frame 0)
+                           (<= (len earlier-mac) (* 512 row))
+                           (ts-head-clock-uncanceled-window-p earlier-mac after-clear 0)
+                           (bitp rst) (bitp rx) (bitp hold-rst) (bitp hold-rx)
+                           (bitp (caar pins)) (bitp (cadar pins))
+                           (ts-head-clock-live-mac-p read)
+                           (equal (svex-eval (ts-head-clock-field :age) read) 0)
+                           (ts-head-clock-live-mac-p hold) (ts-head-clock-live-mac-p issue)
+                           (ts-head-logit-live-columns-p 64 pins issue-state))
+                      (equal (ts-head-logit-observed-final-store 64 pins issue-state)
+                             (loghead 40 (ts-head-logit-integer-dot 64 pins issue-state))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-head-logit-fold-events-match)

@@ -1,0 +1,41 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-tape-the-fitted-commit-carries-next-length-and-cached-prefix-count
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((before (ts-row-edge-env rst rx prior))
+        (length (svex-eval (ts-launch-word 8 "length" nil) before))
+        (after (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx)))))
+  (implies (and (bitp rst) (bitp rx) (unsigned-byte-p 8 length)
+        (equal (svex-eval (ts-cdf-commit-form) before) 1)
+        (equal (svex-eval (ts-control-cancel-form) before) 0))
+    (and (equal (svex-eval (ts-launch-word 8 "length" nil) after) (loghead 8 (1+ length)))
+         (equal (svex-eval (ts-launch-word 7 "cached" nil) after) (loghead 7 length))))))
+  (equal (getpropc 'ts-tape-a-completed-cache-agrees-with-the-appended-tape-at-the-fitted-count
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((count (loghead 7 (len tape))) (extended (append tape (list token)))
+        (ram (ts-lpos-model-prefix (len tape) 0 nil tape)))
+  (implies (and (<= (len tape) 128) (ts-kframe-cache-prefix-agrees-p (len tape) 0 prior ram tape))
+    (ts-kframe-cache-prefix-agrees-p count 0 prior (ts-lpos-model-prefix count 0 nil extended) extended))))
+  (equal (getpropc 'ts-tape-the-accepted-commit-records-the-new-length-and-executable-cache-prefix
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((reset (ts-row-state-after powerup (list 0 first-rx))) (prior (ts-row-replay serial-prefix reset))
+        (limit (ts-lpos-request-limit regs)) (start (ts-lpos-launched-state rst rx prior))
+        (end (ts-lpos-request-commit-clock cached limit))
+        (history (ts-lpos-request-serial-history serial-prefix rst rx cached limit pins))
+        (words (ts-history-words-from-reset history reset))
+        (sample (acl2::ts-fresh-sample (acl2::stories260k-fixed-rom) tape words))
+        (new-tape (append tape (list (car sample))))
+        (count (loghead 7 (len tape))) (out (ts-mp-state-at end pins start)) (env (ts-qn-env q out)))
+  (implies (and (bitp first-rx) (ts-link-core-history-p serial-prefix reset)
+        (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+        (ts-lpos-request-precursor-p rst rx prior regs cached pins) (ts-nc-live-window-p end pins start)
+        (ts-lpos-tape-snapshot-p 0 (1- (len tape)) prior tape))
+   (and (equal (svex-eval (ts-launch-word 8 "length" nil) env) (len new-tape))
+        (equal (svex-eval (ts-launch-word 7 "cached" nil) env) count)
+        (ts-lpos-tape-snapshot-p 0 (1- (len new-tape)) out new-tape)
+        (ts-kframe-cache-prefix-agrees-p count 0 out (ts-lpos-model-prefix count 0 nil new-tape) new-tape)))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-accepted-commit-next-request-events-match)

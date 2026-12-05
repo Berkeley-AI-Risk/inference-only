@@ -5,3 +5,8 @@
 
 # Generated ROM and initialization data, not hand-written source code.
 *.memh linguist-generated=true
+
+# The sampled proof reproduces these source and netlist bytes exactly.
+evidence/stories260k-fit03/netlist/stories260k.vg -text -whitespace linguist-generated=true
+evidence/stories260k-fit03/proof/** -text -whitespace
+evidence/stories260k-fit03/rtl/** -text -whitespace

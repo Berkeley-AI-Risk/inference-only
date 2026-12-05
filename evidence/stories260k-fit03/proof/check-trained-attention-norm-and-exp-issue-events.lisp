@@ -1,0 +1,55 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-issue-a-reached-attention-normalization-row-has-its-original-divisor
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((i (+ 674 (* 152 row))))
+  (implies (and (ts-lpos-entry-p ell pos limit pins prior ram tape) (natp row) (< row 64)
+                (ts-nc-live-window-p (1+ i) pins prior))
+    (and (ts-div-source-ready-p (ts-mp-env-at i pins prior))
+         (ts-exp-source-ready-p (ts-mp-env-at i pins prior))))))
+  (equal (getpropc 'ts-issue-the-completed-positions-tape-entry-supplies-each-reached-layer
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((clock (* ell (ts-lfront-layer-clock pos)))
+        (embedded (ts-qjoin-embedded pos ram tape))
+        (logical (acl2::s14-run-layer-prefix ell 0 pos embedded (acl2::stories260k-fixed-rom) tape)))
+  (implies (and (natp ell) (< ell 5) (natp clock) (ts-lpos-tape-p pos limit pins prior ram tape)
+                (ts-nc-live-window-p (+ 520 clock) pins prior))
+    (ts-lpos-entry-p ell pos limit (nthcdr (+ 520 clock) pins)
+                    (ts-mp-state-at (+ 520 clock) pins prior) logical tape))))
+  (equal (getpropc 'ts-issue-the-first-109456-layer-clocks-establish-the-score-entry
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (ts-lpos-entry-p ell pos limit pins prior ram tape)
+                (ts-nc-live-window-p 109456 pins prior))
+   (ts-lcache-initial-pages-p ell pos limit pins prior ram tape)))
+  (equal (getpropc 'ts-issue-the-attention-score-and-scale-prefix-has-its-executable-entry
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((out (ts-mp-state-at 109456 pins prior))
+       (tail (nthcdr 109456 pins))
+       (entry (ts-lcache-reference-score-entry ell pos ram tape)))
+   (implies (and (ts-lpos-entry-p ell pos limit pins prior ram tape)
+                 (ts-nc-live-window-p (+ 109456 (ts-lprob-scale-span pos)) pins prior))
+     (and (ts-lscale-origin-p ell pos limit tail out entry tape)
+          (ts-lprob-initial-reference-heads-p entry tape)))))
+  (equal (getpropc 'ts-issue-the-reached-score-and-scale-clocks-supply-the-probability-inputs
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((clock (ts-lprob-scale-span pos)) (out (ts-mp-state-at clock pins prior)) (tail (nthcdr clock pins)))
+  (implies (and (ts-lscale-origin-p ell pos limit pins prior ram tape)
+                (ts-cell-coordinates-p head col ell pos limit))
+    (and (ts-issue-probability-start-p ell pos limit tail out)
+         (ts-probs-inputs-through head col pos out)))))
+  (equal (getpropc 'ts-issue-a-reached-attention-exponential-has-its-original-score-difference
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((score-entry 109456)
+        (probability-entry (+ score-entry (ts-lprob-scale-span pos)))
+        (local-clock (+ 9 (ts-probs-time head col pos)))
+        (clock (+ probability-entry local-clock))
+        (env (ts-mp-env-at clock pins prior)))
+  (implies (and (ts-lpos-entry-p ell pos limit pins prior ram tape)
+                (ts-cell-coordinates-p head col ell pos limit)
+                (ts-nc-live-window-p (1+ clock) pins prior))
+    (and (ts-exp-source-ready-p env) (ts-div-source-ready-p env)))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-attention-norm-and-exp-issue-events-match)

@@ -1,0 +1,45 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-service-the-reached-accepted-body-keeps-the-engine-and-exponential-invariants
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((start (ts-lpos-launched-state rst rx prior))
+        (limit (ts-lpos-request-limit regs))
+        (out (ts-mp-state-at n pins start)))
+  (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+                (posp n) (<= n (ts-lpos-request-before-scoring-clock cached limit))
+                (ts-nc-live-window-p n pins start))
+    (and (ts-div-flags-at-p nil out) (ts-iter-engines-match-p nil out) (ts-exp-at-p nil out)))))
+  (equal (getpropc 'ts-service-each-reached-mass-scan-edge-is-active-and-has-defined-serial-controls
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((env (ts-head-arithmetic-slot-env n pins prior))
+        (start (ts-head-arithmetic-slot-env 0 pins prior)))
+  (implies (and (natp n) (<= n 2048) (<= n (len pins))
+                (ts-head-clock-uncanceled-window-p pins prior 0)
+                (ts-mass-scan-contacts-at 0 best start))
+     (and (not (ts-service-core-idle-p (svex-eval (ts-control-core-busy-form) env)
+                                      (svex-eval (ts-control-phase-form) env)))
+          (not (ts-service-core-completion-p (svex-eval (ts-control-phase-form) env)
+                                             (svex-eval (ts-settings-commit-row-field) env)))
+          (ts-link-core-inputs-p env)))))
+  (equal (getpropc 'ts-service-the-cancelled-crossing-edge-has-defined-serial-controls
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (equal (svex-eval (ts-control-cancel-form) env) 1)
+               (equal (svex-eval (ts-control-phase-form) env) 9)
+               (equal (svex-eval (ts-control-core-busy-form) env) 0)
+               (unsigned-byte-p 9 (svex-eval (ts-sampler-current-row-form) env)))
+   (ts-link-core-inputs-p env)))
+  (equal (getpropc 'ts-service-reached-cdf-edges-keep-the-parser-inputs-defined-through-interruption
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((env (ts-head-arithmetic-slot-env n pins prior)) (start (ts-head-arithmetic-slot-env 0 pins prior)))
+  (implies (and (natp n) (<= n 1024) (<= n (len pins))
+                (ts-head-clock-uncanceled-window-p pins prior 0)
+                (ts-cdf-clock-contacts-at 0 target start)
+                (bitp (svex-eval (ts-control-cancel-form) env))
+                (implies (and (equal n 1023) (equal (svex-eval (ts-control-cancel-form) env) 0))
+                  (unsigned-byte-p 9 (svex-eval (ts-cdf-tape-payload) env))))
+     (ts-link-core-inputs-p env))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-service-interrupted-sampler-contacts-events-match)

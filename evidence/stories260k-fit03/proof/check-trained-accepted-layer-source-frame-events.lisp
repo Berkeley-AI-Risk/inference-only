@@ -1,0 +1,36 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-issue-an-accepted-request-reaches-the-executable-layer-before-its-issue-clock
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((limit (ts-lpos-request-limit regs))
+        (start (ts-lpos-launched-state rst rx prior))
+        (clock (ts-issue-layer-start-clock cached ell pos)))
+  (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+                (unsigned-byte-p 7 pos) (<= cached pos) (<= pos limit)
+                (unsigned-byte-p 3 ell) (< ell 5)
+                (natp n) (<= clock n) (<= n (ts-lpos-request-before-scoring-clock cached limit))
+                (ts-exp-contacts-p (ts-fb-ticks n 0 pins) start)
+                (ts-nc-live-window-p n pins start))
+   (ts-lpos-entry-p ell pos limit (nthcdr clock pins) (ts-mp-state-at clock pins start)
+        (ts-issue-layer-start-reference cached ell pos tape) tape))))
+  (equal (getpropc 'ts-issue-the-accepted-live-request-supplies-the-frame-for-an-in-layer-source-clock
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((start (ts-lpos-launched-state rst rx prior))
+        (s (ts-body-state (ts-mp-env-at n pins start)))
+        (pc (nth 2 s)) (ell (nth 7 s)) (pos (nth 8 s)) (limit (nth 9 s))
+        (clock (ts-issue-layer-start-clock cached ell pos))
+        (offset (ts-issue-layer-clock-of-site pc (nth 4 s) (nth 5 s) pos))
+        (tail (nthcdr clock pins)) (layer (ts-mp-state-at clock pins start)))
+   (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+                 (posp n) (< n (ts-lpos-request-before-scoring-clock cached (ts-lpos-request-limit regs)))
+                 (ts-exp-contacts-p (ts-fb-ticks n 0 pins) start) (ts-nc-live-window-p (1+ n) pins start)
+                 (ts-issue-variable-site-p pc (nth 3 s)) (not (equal pc 96)))
+     (and (ts-lpos-entry-p ell pos limit tail layer (ts-issue-layer-start-reference cached ell pos tape) tape)
+          (ts-issue-site-geometry-p pc (nth 4 s) (nth 5 s) (nth 6 s) pos)
+          (ts-nc-live-window-p (1+ offset) tail layer)
+          (equal (ts-mp-env-at offset tail layer) (ts-mp-env-at n pins start))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-accepted-layer-source-frame-events-match)

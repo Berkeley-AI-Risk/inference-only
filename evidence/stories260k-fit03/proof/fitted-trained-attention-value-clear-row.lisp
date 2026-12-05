@@ -1,0 +1,183 @@
+(in-package "SV")
+(include-book "fitted-trained-attention-value-sweep" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (include-book "std/lists/nth" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+
+(defun ts-vclear-simple (next) (ts-launch-word 56 '("core" . "simple_value") next))
+(defun ts-vclear-guard (age)
+ (if (eql age 2) (ts-factor-cursor 50 age)
+   (m5d-vg-all (list (ts-factor-cursor 50 age) (m5d-vg-test '=== (ts-vclear-simple nil) 0)))))
+(defun ts-vclear-port (age plane)
+ (ts-qd-selected (ts-vclear-guard age) (if (eql age 7) (ts-aw-write-word t plane) (ts-vclear-simple t))))
+(defun ts-vclear-zero (age) (ts-qd-selected (ts-vclear-guard age) 0))
+
+(defun ts-vclear-zero-issue-guard ()
+ (m5d-vg-all (list (ts-factor-cursor 50 2) (ts-head-clock-sized 48 (ts-rms-ss t nil)))))
+(defun ts-vclear-zero-issue-port (actual)
+ (ts-qd-selected (ts-vclear-zero-issue-guard) (if actual (ts-vclear-simple t) 0)))
+(ts-factor-compare (ts-vclear-zero-issue-port t) (ts-vclear-zero-issue-port nil) ts-vclear-issue-clears-the-attention-word)
+
+(ts-factor-compare (ts-vclear-port 3 0) (ts-vclear-zero 3) ts-vclear-pipe-3)
+(ts-factor-compare (ts-vclear-port 4 0) (ts-vclear-zero 4) ts-vclear-pipe-4)
+(ts-factor-compare (ts-vclear-port 5 0) (ts-vclear-zero 5) ts-vclear-pipe-5)
+(ts-factor-compare (ts-vclear-port 6 0) (ts-vclear-zero 6) ts-vclear-pipe-6)
+(ts-factor-compare (ts-vclear-port 7 0) (ts-vclear-zero 7) ts-vclear-plane-0)
+(ts-factor-compare (ts-vclear-port 7 1) (ts-vclear-zero 7) ts-vclear-plane-1)
+
+(local (defthmd ts-vclear-known-equality
+ (equal (svex-eval (m5d-vg-test '=== a b) env) (if (equal (svex-eval a env) (svex-eval b env)) 1 0))
+ :hints (("Goal" :in-theory (enable m5d-vg-test s14-public-limit-term svex-eval svexlist-eval svex-apply 4vec-=== 4vec-equiv 4vec-concat bool->vec)))))
+(local (defthmd ts-vclear-eval-bitand
+ (equal (svex-eval (svex-call 'bitand (list a b)) env) (4vec-bitand (svex-eval a env) (svex-eval b env)))
+ :hints (("Goal" :in-theory (e/d (svex-eval svexlist-eval svex-apply) (4vec-bitand))))))
+(local (defthmd ts-vclear-cursor-value
+ (implies (and (natp pc) (natp age) (ts-factor-clock-p pc age env)) (equal (svex-eval (ts-factor-cursor pc age) env) 1))
+ :hints (("Goal" :in-theory (union-theories '(ts-factor-cursor ts-factor-clock-p ts-vclear-known-equality m5d-vg-all ts-vclear-eval-bitand
+     ts-row-eval-of-integer natp (:e integerp) (:e 4vec-bitand) endp car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e endp) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vclear-next-arithmetic
+ (implies (natp i) (and (posp (+ 1 i)) (integerp (+ 1 i)) (equal (+ -1 (+ 1 i)) i)))))
+(local (defthmd ts-vclear-next-state
+ (implies (natp i) (equal (ts-mp-state-at (1+ i) pins prior)
+   (ts-row-state-after (ts-mp-state-at i pins prior) (nth i pins))))
+ :hints (("Goal" :expand ((ts-mp-state-at (1+ i) pins prior))
+  :in-theory (union-theories '(zp natp ts-vclear-next-arithmetic) (theory 'minimal-theory))))))
+(local (defthmd ts-vclear-simple-follows-the-clock
+ (implies (and (natp i) (ts-qn-bits-p (nth i pins)))
+   (equal (svex-eval (ts-vclear-simple nil) (ts-mp-env-at (1+ i) pins prior)) (svex-eval (ts-vclear-simple t) (ts-mp-env-at i pins prior))))
+ :hints (("Goal" :use ((:instance ts-rad-a-physical-state-word-follows-one-clock (width 56) (path '("core" . "simple_value"))
+   (p (nth i pins)) (q (nth (1+ i) pins)) (prior (ts-mp-state-at i pins prior))))
+   :in-theory (union-theories '(ts-vclear-next-state ts-vclear-simple ts-mp-env-at ts-factor-rising-env (:e ts-head-weight-path-compatible-p) (:e natp)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+
+(local (defthmd ts-vclear-guard-on
+ (implies (and (natp age) (ts-factor-clock-p 50 age env)
+         (or (equal age 2) (equal (svex-eval (ts-vclear-simple nil) env) 0))) (equal (svex-eval (ts-vclear-guard age) env) 1))
+ :hints (("Goal" :in-theory (union-theories '(ts-vclear-guard ts-vclear-cursor-value ts-vclear-known-equality ts-vclear-eval-bitand
+    m5d-vg-all ts-row-eval-of-integer endp car-cons cdr-cons (:e natp) (:e integerp) (:e car) (:e cdr) (:e consp)
+    (:e endp) (:e equal) (:e 4vec-bitand)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vclear-all-ports
+ (implies (or (and (member-equal age '(3 4 5 6)) (equal plane 0)) (and (equal age 7) (member-equal plane '(0 1))))
+    (equal (svex-eval (ts-vclear-port age plane) env) (svex-eval (ts-vclear-zero age) env)))
+ :hints (("Goal" :use (ts-vclear-pipe-3 ts-vclear-pipe-4 ts-vclear-pipe-5 ts-vclear-pipe-6 ts-vclear-plane-0 ts-vclear-plane-1)
+   :in-theory (union-theories '(member-equal (:e car) (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-vclear-zero-data
+ (implies (and (or (and (member-equal age '(3 4 5 6)) (equal plane 0)) (and (equal age 7) (member-equal plane '(0 1))))
+            (natp age) (ts-factor-clock-p 50 age env) (or (equal age 2) (equal (svex-eval (ts-vclear-simple nil) env) 0)))
+    (equal (svex-eval (if (equal age 7) (ts-aw-write-word t plane) (ts-vclear-simple t)) env) 0))
+ :hints (("Goal" :use (ts-vclear-all-ports ts-vclear-guard-on
+   (:instance ts-probability-true-guard-selects-the-expression (en (ts-vclear-guard age)) (rhs (if (equal age 7) (ts-aw-write-word t plane) (ts-vclear-simple t))))
+   (:instance ts-probability-true-guard-selects-the-expression (en (ts-vclear-guard age)) (rhs 0)))
+   :in-theory (union-theories '(ts-vclear-port ts-vclear-zero ts-qd-selected ts-row-eval-of-integer (:e integerp)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(defun ts-vclear-clock-p (i head col pins prior)
+ (let ((env (ts-mp-env-at i pins prior)))
+  (and (ts-qn-bits-p (nth i pins)) (ts-factor-clock-p 50 i env) (ts-qa-clock-p env)
+       (if (eql i 2) (unsigned-byte-p 48 (svex-eval (ts-rms-ss t nil) env)) t)
+       (if (eql i 7) (ts-aw-addr-p 50 head col 0 env) t))))
+(defun ts-vclear-window (n head col pins prior)
+ (if (zp n) t (and (ts-vclear-clock-p (1- n) head col pins prior) (ts-vclear-window (1- n) head col pins prior))))
+(local (defthmd ts-vclear-window-at
+ (implies (and (natp i) (natp n) (< i n) (ts-vclear-window n head col pins prior)) (ts-vclear-clock-p i head col pins prior))
+ :hints (("Goal" :induct (ts-vclear-window n head col pins prior) :in-theory (e/d (ts-vclear-window natp zp) (ts-vclear-clock-p)))
+    ("Subgoal *1/2" :cases ((equal i (1- n))) :do-not '(preprocess) :do-not-induct t))))
+
+(local (defthmd ts-vclear-issue-guard-on
+ (implies (and (ts-factor-clock-p 50 2 env) (unsigned-byte-p 48 (svex-eval (ts-rms-ss t nil) env)))
+   (equal (svex-eval (ts-vclear-zero-issue-guard) env) 1))
+ :hints (("Goal" :use ((:instance ts-vclear-cursor-value (pc 50) (age 2))
+        (:instance ts-product-clock-defined-size-makes-the-test-true (size 48) (form (ts-rms-ss t nil))))
+   :in-theory (union-theories '(ts-vclear-zero-issue-guard ts-vclear-eval-bitand m5d-vg-all
+       ts-row-eval-of-integer endp car-cons cdr-cons (:e natp) (:e integerp) (:e 4vec-bitand)
+       (:e car) (:e cdr) (:e consp) (:e endp) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vclear-issue-zero
+ (implies (and (ts-factor-clock-p 50 2 env) (unsigned-byte-p 48 (svex-eval (ts-rms-ss t nil) env)))
+    (equal (svex-eval (ts-vclear-simple t) env) 0))
+ :hints (("Goal" :use (ts-vclear-issue-guard-on ts-vclear-issue-clears-the-attention-word
+    (:instance ts-probability-true-guard-selects-the-expression (en (ts-vclear-zero-issue-guard)) (rhs (ts-vclear-simple t)))
+    (:instance ts-probability-true-guard-selects-the-expression (en (ts-vclear-zero-issue-guard)) (rhs 0)))
+   :in-theory (union-theories '(ts-vclear-zero-issue-port ts-qd-selected ts-row-eval-of-integer (:e integerp))
+      (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vclear-zero-next
+ (let ((env (ts-mp-env-at i pins prior)))
+ (implies (and (ts-vclear-window 8 head col pins prior) (member-equal i '(2 3 4 5 6)) (or (equal i 2) (equal (svex-eval (ts-vclear-simple nil) env) 0)))
+   (equal (svex-eval (ts-vclear-simple nil) (ts-mp-env-at (1+ i) pins prior)) 0)))
+ :hints (("Goal" :use (ts-vclear-simple-follows-the-clock (:instance ts-vclear-issue-zero (env (ts-mp-env-at i pins prior))) (:instance ts-vclear-zero-data (env (ts-mp-env-at i pins prior)) (age i) (plane 0))
+    (:instance ts-vclear-window-at (n 8)))
+   :in-theory (union-theories '(ts-vclear-clock-p member-equal (:e car) (:e cdr) (:e consp) (:e <) (:e natp) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-vclear-issue-captures-zero-and-both-attention-ram-planes-receive-it-at-store
+ (implies (and (ts-vclear-window 8 head col pins prior) (member-equal plane '(0 1)))
+  (equal (svex-eval (ts-row-pack-bits (ts-aw-data :att plane)) (ts-mp-env-at 7 pins prior)) 0))
+ :hints (("Goal" :use ((:instance ts-vclear-zero-next (i 2))
+      (:instance ts-vclear-zero-next (i 3))
+      (:instance ts-vclear-zero-next (i 4))
+      (:instance ts-vclear-zero-next (i 5))
+      (:instance ts-vclear-zero-next (i 6))
+    (:instance ts-vclear-zero-data (age 7) (env (ts-mp-env-at 7 pins prior))) (:instance ts-vclear-window-at (n 8) (i 7)))
+  :in-theory (union-theories '(ts-aw-write-word svex-rewrite-top-correct ts-vclear-clock-p (:e natp) (:e <) (:e binary-+) (:e member-equal) (:e equal)) (theory 'minimal-theory))
+  :do-not '(preprocess) :do-not-induct t)))
+
+(local (fgl::def-fgl-thm ts-vclear-pack-attention
+ (equal (ts-ard-pack :att (4vec-concat 32 a 0) (4vec-concat 32 b 0) 0) (ts-ard-pack :att a b 0))))
+(local (defthmd ts-vclear-whole-word
+ (equal (ts-ard-word :att probe st) (ts-ard-pack :att (ts-awr-word :att 0 probe st) (ts-awr-word :att 1 probe st) 0))
+ :hints (("Goal" :in-theory (union-theories '(ts-ard-word ts-awr-word ts-vclear-pack-attention (:e ts-ard-width) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-vclear-physical-enable
+ (implies (and (member-equal plane '(0 1)) (ts-qa-clock-p env) (ts-factor-clock-p 50 age env))
+  (equal (svex-eval (ts-aw-enable :att plane) env) (if (equal age 7) 1 0)))
+ :hints (("Goal" :use ((:instance ts-aw-only-the-seven-fast-or-slow-attention-stores-write-these-ram-banks (bank :att)))
+   :in-theory (union-theories '(ts-factor-clock-p ts-aw-write-p member-equal (:e ts-ard-planes) (:e ts-aw-fast)
+      (:e ts-aw-slow) (:e car) (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-vclear-nonstore-clocks-preserve-all-attention-words
+ (let ((env (ts-qn-env pin prior)))
+  (implies (and (not (equal age 7)) (ts-qn-bits-p pin) (ts-factor-clock-p 50 age env)
+                (ts-qa-clock-p env) (unsigned-byte-p 9 probe))
+   (equal (ts-ard-word :att probe (ts-row-state-after prior pin)) (ts-ard-word :att probe prior))))
+ :hints (("Goal" :use ((:instance ts-vclear-physical-enable (plane 0) (env (ts-qn-env pin prior)))
+      (:instance ts-awr-a-disabled-score-probability-or-attention-write-preserves-every-word (plane 0) (bank :att))
+      (:instance ts-vclear-physical-enable (plane 1) (env (ts-qn-env pin prior)))
+      (:instance ts-awr-a-disabled-score-probability-or-attention-write-preserves-every-word (plane 1) (bank :att)))
+  :in-theory (union-theories '(ts-vclear-whole-word ts-awr-row-p (:e member-equal) (:e ts-ard-planes) (:e ts-ard-wide) (:e equal))
+    (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+(local (defthmd ts-vclear-held-until-seven
+ (implies (and (natp n) (<= n 7) (ts-vclear-window 8 head col pins prior) (unsigned-byte-p 9 probe))
+    (equal (ts-ard-word :att probe (ts-mp-state-at n pins prior)) (ts-ard-word :att probe prior)))
+ :hints (("Goal" :induct (ts-mp-state-at n pins prior) :in-theory (union-theories '((:induction ts-mp-state-at) natp zp) (theory 'minimal-theory)))
+  ("Subgoal *1/2" :use ((:instance ts-vclear-window-at (i (1- n)) (n 8))
+    (:instance ts-vclear-nonstore-clocks-preserve-all-attention-words (age (1- n)) (pin (nth (1- n) pins)) (prior (ts-mp-state-at (1- n) pins prior))))
+   :expand ((ts-mp-state-at n pins prior)) :in-theory (union-theories '(ts-vclear-clock-p ts-mp-env-at natp zp (:e member-equal) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t)
+  ("Subgoal *1/1" :expand ((ts-mp-state-at 0 pins prior)) :in-theory (union-theories '(natp zp (:e zp)) (theory 'minimal-theory))))))
+(local (defthmd ts-vclear-address-size
+ (implies (ts-aw-addr-p 50 head col 0 env) (unsigned-byte-p 9 (ts-ard-index :normalize head col 0)))
+ :hints (("Goal" :in-theory (e/d (ts-aw-addr-p ts-aw-coord-p ts-ard-coordinates-p ts-ard-index unsigned-byte-p-of-logapp unsigned-byte-p integer-range-p)
+   (logapp ts-factor-clock-p svex-eval))))))
+(local (defthmd ts-vclear-store-plane
+ (let ((row (ts-ard-index :normalize head col 0)) (st (ts-mp-state-at 7 pins prior)))
+ (implies (and (ts-vclear-window 8 head col pins prior) (member-equal plane '(0 1)) (unsigned-byte-p 9 probe))
+  (equal (ts-awr-word :att plane probe (ts-mp-state-at 8 pins prior))
+    (if (equal row probe) 0 (ts-awr-word :att plane probe st)))))
+ :hints (("Goal" :use ((:instance ts-vclear-window-at (i 7) (n 8)) ts-vclear-issue-captures-zero-and-both-attention-ram-planes-receive-it-at-store
+    (:instance ts-vclear-physical-enable (age 7) (env (ts-mp-env-at 7 pins prior)))
+    (:instance ts-vclear-address-size (env (ts-mp-env-at 7 pins prior)))
+    (:instance ts-aw-the-seven-physical-attention-stores-address-the-scheduled-memory-word (pc 50) (inner 0) (env (ts-mp-env-at 7 pins prior)))
+    (:instance ts-awr-an-enabled-write-replaces-only-one-word-of-the-selected-physical-ram-plane (bank :att)
+       (row (ts-ard-index :normalize head col 0)) (pin (nth 7 pins)) (prior (ts-mp-state-at 7 pins prior))))
+   :expand ((ts-mp-state-at 8 pins prior))
+   :in-theory (union-theories '(ts-vclear-clock-p ts-mp-env-at ts-awr-row-p (:e ts-ard-width) (:e ts-aw-site) (:e ts-ard-bank) (:e ts-ard-planes)
+     (:e ts-ard-wide) (:e natp) (:e zp) (:e <) (:e equal) (:e binary-+) (:e member-equal) (:e 4vec-concat)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-vclear-the-eight-clear-clocks-zero-only-the-addressed-attention-word-and-preserve-all-other-initial-words
+ (implies (and (ts-vclear-window 8 head col pins prior) (unsigned-byte-p 9 probe))
+  (equal (ts-ard-word :att probe (ts-mp-state-at 8 pins prior))
+    (if (equal (ts-ard-index :normalize head col 0) probe) 0 (ts-ard-word :att probe prior))))
+ :hints (("Goal" :use ((:instance ts-vclear-store-plane (plane 0)) (:instance ts-vclear-store-plane (plane 1))
+     (:instance ts-vclear-held-until-seven (n 7))) :cases ((equal (ts-ard-index :normalize head col 0) probe))
+   :in-theory (union-theories '(ts-vclear-whole-word (:e ts-ard-pack) (:e member-equal) (:e natp) (:e <) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t)))

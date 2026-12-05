@@ -1,0 +1,46 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-tailbus-every-live-prefix-of-the-vocabulary-scan-supplies-the-serial-protocol-inputs
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((first (ts-head-arithmetic-slot-env 0 pins prior)))
+  (implies (and (natp n) (<= n 262144) (<= n (len pins)) (ts-head-clock-live-mac-p first)
+      (equal (ts-head-clock-position first) 0) (ts-head-clock-uncanceled-window-p pins prior 0)
+      (equal (svex-eval (ts-control-phase-form) first) 0))
+    (ts-link-core-history-p (take n pins) prior))))
+  (equal (getpropc 'ts-tailbus-every-live-prefix-of-the-mass-scan-supplies-the-serial-protocol-inputs
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (natp n) (<= n 2048) (<= n (len pins)) (ts-head-clock-uncanceled-window-p pins prior 0)
+     (ts-mass-scan-contacts-at 0 best (ts-head-arithmetic-slot-env 0 pins prior)))
+   (ts-link-core-history-p (take n pins) prior)))
+  (equal (getpropc 'ts-tailbus-the-264192-vocabulary-and-mass-clocks-supply-the-protocol-inputs-before-the-draw
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((start (ts-mp-state-at 4096 pins prior)))
+  (implies (and (ts-nc-live-window-p 269378 pins prior) (ts-head-entry-clear-at-position-p (ts-mp-env-at 0 pins prior) 0)
+      (ts-head-logit-frame-realizes-reference-normalization-p prior normalized tape)
+      (equal (svex-eval (ts-control-phase-form) (ts-mp-env-at 4096 pins prior)) 0))
+    (ts-link-core-history-p (ts-fb-ticks 264192 4096 pins) start))))
+  (equal (getpropc 'ts-tailbus-an-accepted-step-supplies-all-post-launch-protocol-inputs-for-the-trained-token-and-generator-successor
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((reset (ts-row-state-after powerup (list 0 first-rx))) (launch-prior (ts-row-replay serial-prefix reset))
+        (launched (ts-row-state-after launch-prior (list rst rx))) (start (ts-row-replay body-prefix launched))
+        (prefix (append serial-prefix (cons (list rst rx) body-prefix))) (to-score (append body-prefix (ts-fb-ticks 424864 0 raw)))
+        (before (ts-fj-layer-state 24 4 pos ram tape))
+        (out (acl2::tp-run-plan (acl2::tp-layer 4 pos) ram (acl2::stories260k-fixed-rom) tape))
+        (scores (ts-head-maximum-reference-score-vector pos out tape))
+        (table (car (car (acl2::tp-get :exp (acl2::stories260k-fixed-rom)))))
+        (history (append prefix (ts-fb-ticks 689056 0 raw))) (words (ts-history-words-from-reset history reset))
+        (cross (ts-mp-env-at 690145 raw start)) (after (ts-mp-state-at 690146 raw start)))
+  (implies (and (bitp first-rx) (ts-link-core-history-p serial-prefix reset)
+      (unsigned-byte-p 7 pos)
+      (ts-ref-x-ram-agrees-p start before tape) (ts-src-input-vector-agrees-p 55 start before tape)
+      (ts-resreg-state-p (ts-outwalk-coordinate 55 0 4 pos pos) (nth 0 raw) start) (ts-nc-live-window-p 690146 raw start)
+      (ts-run-accepted-step-p rst rx launch-prior receiver regs transmitter cached) (<= cached (loghead 7 (1- (nth 5 regs))))
+      (ts-run-before-head-p (ts-run-initial cached (loghead 7 (1- (nth 5 regs)))) to-score) (ts-run-contacts-p to-score launched))
+    (and (equal (svex-eval (ts-cdf-commit-form) cross) 1) (equal (svex-eval (ts-row-pre-contact-term "tape_write") cross) 1)
+         (equal (list (svex-eval (ts-cdf-tape-payload) cross) (ts-last-stored-generator after)) (acl2::ts-sample scores table words))
+         (equal (ts-last-stored-seed after) (ts-last-stored-seed (ts-mp-state-at 689056 raw start)))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-request-through-draw-protocol-history-events-match)

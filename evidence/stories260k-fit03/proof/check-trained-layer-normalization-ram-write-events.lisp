@@ -1,0 +1,71 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-midclip-every-age-implements-its-data-transfer
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (ts-norm-age-p age) (ts-midclip-live-p pc age env)
+               (unsigned-byte-p (ts-norm-width (ts-norm-kind age)) (ts-norm-current age env)))
+    (equal (svex-eval (ts-norm-output age t) env) (svex-eval (ts-norm-output age nil) env))))
+  (equal (getpropc 'ts-midclip-fitted-clock-transports-the-reached-word
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((before (ts-row-edge-env rst rx prior)) (after (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx)))))
+   (implies (and (bitp rst) (bitp rx) (ts-norm-age-p age) (ts-midclip-live-p pc age before) (unsigned-byte-p 64 word)
+                 (equal (ts-norm-current age before) (ts-norm-expected age word)))
+            (if (equal age 7)
+                (equal (svex-eval (ts-head-score-word-form "head_score" 16) before) (ts-norm-reference-word word))
+              (equal (ts-norm-current (1+ age) after) (ts-norm-expected (1+ age) word))))))
+  (equal (getpropc 'ts-midclip-remaining-clocks-emit-the-saturated-word
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (consp pins) (ts-midclip-clocks-p pc age pins prior) (unsigned-byte-p 64 word)
+          (equal (ts-norm-current age (ts-row-edge-env (caar pins) (cadar pins) prior)) (ts-norm-expected age word)))
+    (equal (svex-eval (ts-head-score-word-form "head_score" 16) (ts-norm-final-env pins prior))
+           (ts-norm-reference-word word))))
+  (equal (getpropc 'ts-midclip-final-store-bus-from-the-issued-quotient
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((word (svex-eval (ts-norm-a "a_q" nil) (ts-row-edge-env (caar pins) (cadar pins) prior))))
+  (implies (and (ts-midclip-clocks-p pc 0 pins prior) (unsigned-byte-p 64 word))
+     (equal (svex-eval (ts-head-score-word-form "head_score" 16) (ts-norm-final-env pins prior))
+            (ts-norm-reference-word word)))))
+  (equal (getpropc 'ts-midclip-an-enabled-activation-port-writes-its-complete-word-and-preserves-other-rows
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((env (ts-row-edge-env rst rx prior)) (old (ts-head-activation-column-word probe prior))
+        (data (svex-eval (ts-head-score-word-form "head_score" 16) env))
+        (store (and (equal (svex-eval (ts-head-activation-write-enable) env) 1)
+                    (equal probe row)))
+        (new (ts-head-activation-column-word probe (ts-row-state-after prior (list rst rx)))))
+   (implies (and (bitp rst) (bitp rx) (ts-midclip-physical-port-p row env) (unsigned-byte-p 6 probe)
+                 (implies store (unsigned-byte-p 16 data)))
+            (equal new (if store data old)))))
+  (equal (getpropc 'ts-midclip-the-clipping-instruction-writes-only-the-addressed-row-on-clock-seven
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((row (svex-eval (ts-gain-row) env)))
+  (implies (and (ts-midclip-live-p pc age env) (unsigned-byte-p 3 age) (unsigned-byte-p 6 row))
+    (and (equal (svex-eval (ts-head-activation-write-enable) env) (if (equal age 7) 1 0))
+         (ts-midclip-physical-port-p row env)))))
+  (equal (getpropc 'ts-midclip-a-reached-layer-clipping-instruction-updates-only-its-addressed-normalization-word
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (consp pins) (ts-midclip-clocks-p pc age pins prior) (ts-midclip-address-history-p row pins prior)
+               (unsigned-byte-p 6 row) (unsigned-byte-p 6 probe) (unsigned-byte-p 64 word)
+               (equal (ts-norm-current age (ts-row-edge-env (caar pins) (cadar pins) prior)) (ts-norm-expected age word)))
+     (equal (ts-head-activation-column-word probe (ts-row-replay pins prior))
+            (if (equal probe row) (ts-norm-reference-word word) (ts-head-activation-column-word probe prior)))))
+  (equal (getpropc 'ts-midclip-the-normalization-multiplication-and-division-history-preserves-other-activation-words
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (ts-midclip-preparation-history-p pins prior) (unsigned-byte-p 6 probe))
+  (equal (ts-head-activation-column-word probe (ts-row-replay pins prior)) (ts-head-activation-column-word probe prior))))
+  (equal (getpropc 'ts-midclip-one-layer-normalization-row-writes-the-executable-trained-result-to-activation-ram
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((den (ts-mp-at 0 (ts-mp-den t nil))) (di (ts-mp-state-at 18 pins prior))
+        (prep (ts-midclip-preparation-pins pins digits terminal held store)) (before (ts-row-replay prep prior))
+        (after (ts-row-replay (append prep clip) prior)))
+  (implies (and (ts-layer-gain-fetch-p base ell row (nth 0 pins) (nth 1 pins) prior) (ts-ref-x-ram-agrees-p prior ram tape)
+       (ts-midseq-row-prefix-p base pins prior) (posp den) (unsigned-byte-p 47 den)
+       (ts-middiv-window-p (+ 2 base) (nth 18 pins) digits terminal held store di)
+       (ts-midclip-clocks-p (+ 3 base) 0 clip before) (ts-midclip-address-history-p row clip before)
+       (unsigned-byte-p 6 probe) (or (equal probe row) (ts-midclip-preparation-history-p prep prior)))
+    (equal (ts-head-activation-column-word probe after)
+       (if (equal probe row) (ts-midclip-reference-word base ell row ram tape den) (ts-head-activation-column-word probe prior))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-layer-normalization-ram-write-events-match)

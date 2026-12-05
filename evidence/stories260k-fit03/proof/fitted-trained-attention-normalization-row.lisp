@@ -1,0 +1,123 @@
+; Prove the rounded weighted average and memory frame for one live 128-clock row.
+(in-package "SV")
+(include-book "fitted-trained-attention-normalization-controller" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+
+(local (defun ts-vnr-count (n) (if (zp n) 0 (1+ (ts-vnr-count (1- n))))))
+(local (defthmd ts-vnr-next
+ (implies (natp k)
+  (equal (ts-row-state-after (ts-mp-state-at k pins prior) (nth k pins)) (ts-mp-state-at (1+ k) pins prior)))
+ :hints (("Goal" :expand ((ts-mp-state-at (1+ k) pins prior)) :in-theory (e/d (natp) (ts-mp-state-at ts-row-state-after nth))))))
+(local (defthmd ts-vnr-interval
+ (implies (and (natp k) (natp n) (not (zp n)) (<= (+ k n) end) (<= start k) (integerp end) (integerp start))
+  (and (< k end) (natp (1+ k)) (natp (1- n)) (<= start (1+ k)) (<= (+ (1+ k) (1- n)) end)))
+ :hints (("Goal" :in-theory (enable natp zp)))))
+(local (defthmd ts-vnr-digits-at
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior) (natp k) (<= 3 k) (< k 66))
+    (and (ts-qn-bits-p (nth k pins)) (ts-qn-running-p (ts-mp-env-at k pins prior))))
+ :hints (("Goal" :use ((:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i k)))
+   :in-theory (union-theories '(ts-vnc-divider-phase-p natp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vnr-digits-interval
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior) (natp n) (natp k) (<= 3 k) (<= (+ k n) 66))
+   (ts-qn-running-pins-p (ts-fb-ticks n k pins) (ts-mp-state-at k pins prior)))
+ :hints (("Goal" :induct (ts-fb-ticks n k pins)
+    :in-theory (union-theories '((:induction ts-fb-ticks) ts-qn-running-pins-p ts-fb-ticks zp natp endp car-cons cdr-cons (:e consp) (:e endp) (:e equal)) (theory 'minimal-theory)))
+   ("Subgoal *1/2" :use (ts-vnr-digits-at (:instance ts-vnr-interval (start 3) (end 66)))
+    :expand ((ts-fb-ticks n k pins) (:free (a b st) (ts-qn-running-pins-p (cons a b) st)))
+    :in-theory (union-theories '(ts-vnr-next ts-mp-env-at ts-qn-bits-p ts-qn-env car-cons cdr-cons (:e consp) (:e endp) (:e integerp) (:e equal))
+       (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vnr-answer-at
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior) (natp k) (<= 67 k) (< k 127))
+    (and (ts-qn-bits-p (nth k pins)) (ts-qn-hold-p (ts-mp-env-at k pins prior))))
+ :hints (("Goal" :use ((:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i k)))
+   :in-theory (union-theories '(ts-vnc-divider-phase-p natp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vnr-answer-interval
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior) (natp n) (natp k) (<= 67 k) (<= (+ k n) 127))
+   (ts-qn-held-pins-p (ts-fb-ticks n k pins) (ts-mp-state-at k pins prior)))
+ :hints (("Goal" :induct (ts-fb-ticks n k pins)
+    :in-theory (union-theories '((:induction ts-fb-ticks) ts-qn-held-pins-p ts-fb-ticks zp natp endp car-cons cdr-cons (:e consp) (:e endp) (:e equal)) (theory 'minimal-theory)))
+   ("Subgoal *1/2" :use (ts-vnr-answer-at (:instance ts-vnr-interval (start 67) (end 127)))
+    :expand ((ts-fb-ticks n k pins) (:free (a b st) (ts-qn-held-pins-p (cons a b) st)))
+    :in-theory (union-theories '(ts-vnr-next ts-mp-env-at ts-qn-bits-p ts-qn-env car-cons cdr-cons (:e consp) (:e endp) (:e integerp) (:e equal))
+       (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+
+(local (defthmd ts-vnr-base
+ (and (equal (ts-mp-state-at 0 pins prior) prior)
+      (equal (ts-row-state-after prior (nth 0 pins)) (ts-mp-state-at 1 pins prior))
+      (equal (ts-pr-fetch-state (nth 0 pins) (nth 1 pins) prior) (ts-mp-state-at 2 pins prior)))
+ :hints (("Goal" :expand ((ts-mp-state-at 0 pins prior) (ts-mp-state-at 1 pins prior) (ts-mp-state-at 2 pins prior))
+  :in-theory (union-theories '(ts-pr-fetch-state (:e zp) (:e binary-+) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-vnr-window
+ (let ((start (ts-pr-fetch-state (nth 0 pins) (nth 1 pins) prior)))
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior))
+   (ts-vnd-window-p (nth 2 pins) (ts-fb-ticks 63 3 pins) (nth 66 pins) (ts-fb-ticks 60 67 pins) (nth 127 pins) start)))
+ :hints (("Goal" :use ( (:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i 2))
+      (:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i 66))
+      (:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i 127))
+      (:instance ts-vnr-digits-interval (n 63) (k 3)) (:instance ts-vnr-answer-interval (n 60) (k 67)))
+    :in-theory (union-theories '(ts-vnd-window-p ts-vnc-divider-phase-p ts-mp-env-at ts-vnr-base ts-vnr-next ts-range-length
+        ts-fb-replaying-any-interval-reaches-the-same-physical-state (:e natp) (:e <) (:e binary-+) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vnr-retiring
+ (let* ((start (ts-pr-fetch-state (nth 0 pins) (nth 1 pins) prior))
+    (last (ts-vnd-retiring (nth 2 pins) (ts-fb-ticks 63 3 pins) (nth 66 pins) (ts-fb-ticks 60 67 pins) start)))
+  (and (equal last (ts-mp-state-at 127 pins prior)) (equal (ts-row-state-after last (nth 127 pins)) (ts-mp-state-at 128 pins prior))))
+ :hints (("Goal" :in-theory (union-theories '(ts-vnd-retiring ts-vnr-base ts-vnr-next ts-fb-replaying-any-interval-reaches-the-same-physical-state
+          (:e natp) (:e binary-+) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-vnr-fetch
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior))
+   (and (ts-ard-read-p :normalize 52 row 0 0 (nth 0 pins) (nth 1 pins) prior)
+        (ts-hraw-read-p 52 row (nth 0 pins) (nth 1 pins) prior)))
+ :hints (("Goal" :use ((:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i 0))
+      (:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i 1)))
+   :in-theory (union-theories '(ts-ard-read-p ts-hraw-read-p ts-mp-env-at ts-factor-rising-env ts-vnr-base
+      (:e natp) (:e bitp) (:e <) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-vnr-before-store
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior)
+            (natp n) (< n 128) (unsigned-byte-p 9 probe))
+   (equal (ts-ard-word :att probe (ts-mp-state-at n pins prior)) (ts-ard-word :att probe prior)))
+ :hints (("Goal" :induct (ts-vnr-count n) :in-theory (union-theories '((:induction ts-vnr-count) natp zp) (theory 'minimal-theory)))
+  ("Subgoal *1/2" :use ((:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i (1- n)))
+   (:instance ts-vnw-before-the-quotient-store-all-512-attention-words-are-preserved (pc 52) (age (1- n))
+      (pin (nth (1- n) pins)) (prior (ts-mp-state-at (1- n) pins prior))))
+   :expand ((ts-mp-state-at n pins prior))
+   :in-theory (union-theories '(ts-mp-env-at natp zp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)
+  ("Subgoal *1/1" :expand ((ts-mp-state-at 0 pins prior)) :in-theory (union-theories '(natp zp (:e zp)) (theory 'minimal-theory))))))
+(defthmd ts-vnr-one-live-row-writes-the-original-weighted-average-and-preserves-every-other-attention-word
+ (let ((raw (ts-ard-word :att row prior)) (den (ts-ahead-word :sum 40 (logtail 3 row) prior)))
+  (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior)
+      (unsigned-byte-p 56 raw) (unsigned-byte-p 9 probe))
+   (equal (ts-ard-word :att probe (ts-mp-state-at 128 pins prior))
+      (if (equal probe row) (loghead 56 (s14-div-result-word (loghead 64 (logext 56 raw)) den))
+          (ts-ard-word :att probe prior)))))
+ :hints (("Goal" :use (ts-vnr-fetch ts-vnr-window ts-vnr-retiring
+    (:instance ts-vnr-before-store (n 127))
+    (:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i 127))
+    (:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i 2))
+    (:instance ts-vnw-the-original-weighted-value-and-head-sum-determine-the-physical-quotient-store
+       (read (nth 0 pins)) (hold (nth 1 pins)) (issue (nth 2 pins)) (digits (ts-fb-ticks 63 3 pins))
+       (terminal (nth 66 pins)) (held (ts-fb-ticks 60 67 pins)) (store (nth 127 pins))))
+   :in-theory (union-theories '(ts-vnc-row-entry-p ts-vnr-base ts-mp-env-at (:e member-equal) (:e natp) (:e <) (:e equal))
+      (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+(defthmd ts-vnr-all-128-clocks-preserve-the-head-denominators
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior)
+            (natp n) (<= n 128) (unsigned-byte-p 4 head))
+   (equal (ts-ahead-word :sum 40 head (ts-mp-state-at n pins prior))
+          (ts-ahead-word :sum 40 head prior)))
+ :hints (("Goal" :induct (ts-vnr-count n) :in-theory (union-theories '((:induction ts-vnr-count) natp zp) (theory 'minimal-theory)))
+  ("Subgoal *1/2" :use ((:instance ts-vnc-each-of-the-128-row-clocks-supplies-its-memory-and-divider-contacts (i (1- n)))
+   (:instance ts-vnw-a-normalization-clock-preserves-each-original-head-denominator (age (1- n))
+      (pin (nth (1- n) pins)) (prior (ts-mp-state-at (1- n) pins prior))))
+   :expand ((ts-mp-state-at n pins prior))
+   :in-theory (union-theories '(ts-mp-env-at natp zp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)
+  ("Subgoal *1/1" :expand ((ts-mp-state-at 0 pins prior)) :in-theory (union-theories '(natp zp (:e zp)) (theory 'minimal-theory)))))
+(defthmd ts-vnr-at-retirement-the-controller-advances-to-the-next-row-or-output-projection
+ (implies (and (ts-vnc-row-entry-p row ell pos limit pins prior) (ts-nc-live-window-p 128 pins prior))
+    (ts-resreg-state-p (if (< row 63) (ts-vnc-coordinate 0 (1+ row) ell pos limit) (ts-awalk-point 53 0 0 0 0 ell pos limit))
+        (nth 128 pins) (ts-mp-state-at 128 pins prior)))
+ :hints (("Goal" :use ((:instance ts-vnc-a-live-attention-row-and-its-original-head-sum-determine-all-divider-clocks (n 128)))
+   :in-theory (union-theories '(ts-vnc-prefix-p ts-vnc-at ts-vnc-successor (:e natp) (:e <) (:e equal))
+     (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
