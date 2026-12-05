@@ -133,7 +133,10 @@ as a fresh greedy evaluation of the fixed-point model on the entire sequence.
 The proof also compares the work visible through 47 observation lanes with
 the program’s schedule. These lanes report operand reads, arithmetic issues
 and writes. The program permits one physical read to serve repeated uses
-of the same operand in the same group on one clock.
+of the same operand in the same group on one clock. An independent structural
+check matches those signals to the enables of all 279 mapped memories and
+the operand captures of all three clocked DSP multipliers.
+[Binding and coverage checks](evidence/stories260k-fit14/replay/README.md#audit-the-service-bindings-and-primitive-coverage)
 
 The model starts with the modeled startup registers at their configured values
 and assumes settled digital inputs and clean clock edges. Its serial output is

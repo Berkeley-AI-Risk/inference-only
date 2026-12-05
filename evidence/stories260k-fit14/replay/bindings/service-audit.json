@@ -1,0 +1,56 @@
+{
+  "cone": {
+    "dependencies": 3166,
+    "nonstate_dependencies": 606,
+    "other_outside_keys_in_netlist": [
+      "core/att_wa",
+      "core/gate_wa",
+      "core/k_wa",
+      "core/logit_wa",
+      "core/n_wa",
+      "core/out_wa",
+      "core/prob_wa",
+      "core/q_wa",
+      "core/score_wa",
+      "core/up_wa",
+      "core/v_wa",
+      "core/w10/u_direct_signed/GND",
+      "core/x_wa"
+    ],
+    "outside_by_primitive_type": {
+      "MULT12X12": 23,
+      "MULT27X36": 62,
+      "MULTALU27X18": 114,
+      "SDPB": 609,
+      "SDPX9B": 7,
+      "pROM": 845
+    },
+    "state": 4233,
+    "state_in_cone": 2560,
+    "state_outside_cone": 1673
+  },
+  "contacts": {
+    "event-inputs.lisp": 1690,
+    "issue-contacts.lisp": 2233,
+    "polarity-inputs.lisp": 67,
+    "post": 1808,
+    "pre": 3379
+  },
+  "coverage": {
+    "MULT12X12": 1,
+    "MULT27X36": 2,
+    "MULTALU27X18": 1,
+    "RAM16SDP4": 22,
+    "SDPB": 87,
+    "SDPX9B": 1,
+    "pROM": 169
+  },
+  "static": {
+    "bindings": 690,
+    "primitives": {
+      "SDPB": 87,
+      "SDPX9B": 1,
+      "pROM": 169
+    }
+  }
+}

@@ -103,6 +103,38 @@ netlist/stories260k.vg "$GOWIN_PRIMITIVES"` from the evidence directory.
 The unmodified startup slice passes 256 rising/falling edges. Deliberate
 mutations produce simulator failures that the checker requires and records.
 
+## Audit the service bindings and primitive coverage
+
+With Yosys on PATH, run the checker from the evidence directory. It
+elaborates the released netlist independently of VL/SV. Supply the pinned
+Gowin library to check the static bindings as well as the contact and
+primitive inventory.
+
+```sh
+python3 -I -B replay/bindings/audit_service_bindings.py --primitives "$GOWIN_PRIMITIVES"
+```
+
+The checker reconstructs all **690** static inputs from the mapped
+instances and the vendor modes. It compares the 169 ROM images and their
+169 address widths, and the two data and address widths for each of the
+88 block RAMs. It also resolves all 3,379 pre-edge and 1,808 post-edge
+probe bindings against the netlist, verifies that the event, issue and
+polarity contacts resolve to those probes, and checks the ALU polarity
+wiring and LUTs.
+
+| Mapped primitive | Count | Coverage checked |
+| --- | ---: | --- |
+| `pROM` | 169 | Clock, read enable and inactive output clock enable |
+| `SDPB` | 87 | Both clocks and port enables, with output clock enable tied low |
+| `SDPX9B` | 1 | Both clocks and port enables on the token tape, with output clock enable tied low |
+| `RAM16SDP4` | 22 | Write clock and enable, plus the clock and read enables on all 88 output-capture flip-flops |
+| `MULT27X36`, `MULTALU27X18` | 3 | Clock and enable for the two operand capture stages, and all A and B port bits |
+| `MULT12X12` | 1 | Bypassed pipeline stages and hardwired factor 172 |
+
+All of these primitives are inside the service hierarchy. This structural
+check supplies evidence for the link between the 47 proof observation
+lanes and the mapped memory and multiplier hardware.
+
 ## Rebuild the certificates
 
 Use [ACL2 8.7 with its Community Books](https://github.com/acl2/acl2/tree/8.7), SBCL, and [CaDiCaL 3.0.0](https://github.com/arminbiere/cadical/releases/tag/rel-3.0.0) on PATH. The proof host used SBCL 2.6.10.
@@ -140,6 +172,68 @@ python3 -I -B replay/rebuild-loaded.py --acl2 /path/to/saved_acl2 \
 The driver starts each book in a fresh ACL2 process. It reconstructs the
 book’s certification preamble, uses the exact project sources, waits for
 its prerequisites and records each newly issued certificate. Provision the corrected ACL2 system certificates separately. After certification, the driver reloads each top theorem in a new process and checks its exact statement, rule classes, load paths and trust annotations. The result is written to `readback.json`.
+
+## Audit the translated state cone
+
+After certification, point `MACHINE` at
+`$WORK/certification/books/stage-02/native-machine/native-machine` without
+the `.lisp` suffix. From the evidence directory, use the corrected system
+books and the same ACL2 executable as the rebuild.
+
+```sh
+ACL2_CUSTOMIZATION=NONE "$ACL2" > "$WORK/cone.log" <<EOF
+(include-book "centaur/sv/portcullis" :dir :system :uncertified-okp nil :ttags :all)
+(set-slow-alist-action nil)
+(include-book "$MACHINE" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(ld "replay/bindings/state-cone.lsp" :ld-error-action :error)
+(good-bye 0)
+EOF
+python3 -I -B replay/bindings/audit_service_bindings.py \
+  --primitives "$GOWIN_PRIMITIVES" --cone-log "$WORK/cone.log"
+```
+
+Starting at all pre- and post-edge probes, the ACL2 script follows the
+dependencies of the compiled updates and lists the state keys outside
+that cone. The machine has **4,233** state keys. The dependency cone has
+**3,166** keys, of which **2,560** are state keys and **606** are non-state
+dependencies. The set difference therefore contains **1,673** state keys.
+
+| Location of the excluded state keys | Count |
+| --- | ---: |
+| Inside the pROM simulation models | 845 |
+| Inside the SDPB and SDPX9B simulation models | 616 |
+| Inside the four DSP simulation models | 199 |
+| Named nets outside those primitives | 13 |
+
+The last thirteen names are twelve scratchpad write-address nets and
+one ground net. The counts describe the compiled digital model and
+its chosen probes. The [recorded report](bindings/service-audit.json)
+lists the exact remaining paths and the counts by primitive type.
+
+## Compare the full service with Icarus Verilog
+
+With Icarus Verilog and Python 3.10 or later, run the compare script from
+the evidence directory after certification. It drives the exact
+`stories260k_service` module from the released netlist using the
+unmodified Gowin simulation library. A separate ACL2 process drives
+`s14-native-observed-rise` from the same pin history. The comparison
+starts after the first reset edge and checks serial output and selected
+service, tape, arithmetic-issue and scratchpad probes on each clock.
+
+```sh
+python3 -I -B replay/bindings/cosim_service.py \
+  --acl2 "$ACL2" --machine-book "$MACHINE.lisp" \
+  --primitives "$GOWIN_PRIMITIVES" --work "$WORK/service-trace"
+```
+
+Use `--smoke` for a short reset and serial-prefix trace. The default
+84,572-clock workload includes a malformed CRC, a successful APPEND, a
+STEP that reads the tape and issues arithmetic, and a CLEAR while STEP is
+in progress. It checks the three UART replies and saves both raw traces.
+The directed workload stops short of a completed STEP and the 128-token
+tape limit. The comparison is a test of the translation and primitive
+models on these traces. The ACL2 theorem supplies the universal result for
+the translated model.
 
 ## Evidence and limits
 
