@@ -1,0 +1,35 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-head-weight-bank-clock-captures-authenticated-word-or-holds
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((enable (svex-eval (ts-head-weight-read-enable bank) env))
+                (address (svex-eval (ts-head-weight-read-address) env)))
+            (implies (and (member-equal bank '(0 1))
+                          (bitp enable) (implies (equal enable 1) (unsigned-byte-p 14 address)))
+                     (equal (svex-eval (ts-head-weight-bank-clock bank) env)
+                            (if (equal enable 1)
+                                (s14-prom-plane-lookup 1 address (nth bank *s14-native-w10*))
+                              (svex-eval (ts-head-weight-bank-word bank) env))))))
+  (equal (getpropc 'ts-head-weight-model-coefficient-reaches-the-actual-age-two-multiplier
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((post-read (ts-row-state-after prior (list rst0 rx0)))
+                 (post-hold (ts-row-state-after post-read (list rst1 rx1)))
+                 (read (ts-row-edge-env rst0 rx0 prior))
+                 (hold (ts-row-edge-env rst1 rx1 post-read))
+                 (issue (ts-row-edge-env rst2 rx2 post-hold))
+                 (index (ts-head-weight-model-index read)))
+            (implies (and (bitp rst0) (bitp rx0) (bitp rst1) (bitp rx1)
+                          (ts-head-clock-live-mac-p read) (ts-head-clock-live-mac-p hold)
+                          (ts-head-clock-live-mac-p issue)
+                          (equal (svex-eval (ts-head-clock-field :age) read) 0))
+                     (and (equal (svex-eval (ts-head-clock-field :age) issue) 2)
+                          (equal (svex-eval (ts-head-arithmetic-field :weight) issue)
+                                 (ts-head-weight-model-bits index))
+                          (unsigned-byte-p 10 (svex-eval (ts-head-arithmetic-field :weight) issue))
+                          (equal (logext 10 (svex-eval (ts-head-arithmetic-field :weight) issue))
+                                 (nth index (s14-fixed-weight-words)))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-head-weight-latch-events-match)

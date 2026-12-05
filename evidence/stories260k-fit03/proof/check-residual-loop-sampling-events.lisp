@@ -1,0 +1,86 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-pc-all-four-residual-instructions-follow-the-reference-program
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (ts-pc-site-p pc row ell pos limit) (unsigned-byte-p 3 age)) (ts-pc-program-step pc age row ell pos limit)))
+  (equal (getpropc 'ts-pc-one-uncancelled-clock-advances-the-row-and-retains-root-alignment
+                   'acl2::untranslated-theorem nil (w state))
+         '(let ((env (ts-qn-env p prior)) (next (ts-factor-rising-env p q prior)))
+  (implies (and (ts-pc-site-p pc row ell pos limit) (unsigned-byte-p 3 age) (ts-qn-bits-p p)
+     (ts-pc-aligned-p pc age row ell pos limit env) (equal (svex-eval (ts-control-cancel-form) env) 0))
+   (and (ts-factor-clock-p pc age env) (ts-pc-aligned-p pc (1+ age) row ell pos limit next)))))
+  (equal (getpropc 'ts-pc-one-entry-determines-all-eight-clocks
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (natp n) (<= n 8) (ts-pc-site-p pc row ell pos limit) (ts-nc-live-window-p n pins prior)
+               (ts-pc-aligned-p pc 0 row ell pos limit (ts-mp-env-at 0 pins prior)))
+   (and (ts-ssm-window-p n pc pins prior) (ts-pc-aligned-p pc n row ell pos limit (ts-mp-env-at n pins prior)))))
+  (equal (getpropc 'ts-pc-the-eight-clock-end-state-is-aligned-for-any-next-pin
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (ts-pc-site-p pc row ell pos limit) (ts-nc-live-window-p 8 pins prior)
+               (ts-pc-aligned-p pc 0 row ell pos limit (ts-mp-env-at 0 pins prior)))
+   (and (ts-ssm-window-p 8 pc pins prior)
+        (ts-pc-aligned-p pc 8 row ell pos limit (ts-qn-env q (ts-mp-state-at 8 pins prior))))))
+  (equal (getpropc 'ts-pc-addition-entry-enforces-the-physical-read-window
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (member-equal pc '(57 88)) (ts-pc-site-p pc row ell pos limit)
+               (ts-pc-aligned-p pc 0 row ell pos limit (ts-mp-env-at 0 pins prior))
+               (ts-nc-live-window-p 8 pins prior) (ts-pc-issue-defined-p pc pins prior))
+    (ts-ap-window-p pc row pins prior)))
+  (equal (getpropc 'ts-pc-clipping-entry-enforces-the-physical-store-window
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (natp n) (<= n 8) (member-equal pc '(58 89)) (ts-pc-site-p pc row ell pos limit)
+      (ts-nc-live-window-p n pins prior) (ts-pc-issue-defined-p pc pins prior)
+      (ts-pc-aligned-p pc 0 row ell pos limit (ts-mp-env-at 0 pins prior)))
+       (ts-rw-window-p n pc row pins prior)))
+  (equal (getpropc 'ts-pc-one-reached-row-determines-both-instructions-and-the-successor
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (member-equal pc '(57 88)) (ts-pc-site-p pc row ell pos limit)
+   (ts-pc-aligned-p pc 0 row ell pos limit (ts-mp-env-at 0 adds prior)) (ts-pc-pair-live-p pc adds clips prior))
+  (and (ts-ap-row-p pc row adds clips prior)
+       (ts-pc-aligned-p (1+ pc) 8 row ell pos limit (ts-qn-env q (ts-ap-after-row adds clips prior))))))
+  (equal (getpropc 'ts-pc-a-single-reached-entry-controls-every-remaining-residual-update
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (natp n) (<= n 64) (member-equal pc '(57 88)) (ts-pc-site-p pc 0 ell pos limit)
+       (ts-pc-live-rows n pc records prior) (ts-pc-scan-aligned n pc records next ell pos limit prior))
+   (and (ts-pv-rows-p n (- 64 n) pc records prior)
+        (ts-pc-aligned-p (1+ pc) 8 63 ell pos limit (ts-qn-env next (ts-pv-after n records prior))))))
+  (equal (getpropc 'ts-pc-one-entry-executes-the-entire-corresponding-model-residual
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((rom (acl2::stories260k-fixed-rom)) (block (acl2::s14-residual-block ell pos))
+        (out (acl2::tp-run-block (acl2::tp-count block) block ram rom tape)) (after (ts-pv-after 64 records prior)))
+ (implies (and (member-equal pc '(57 88)) (ts-pc-site-p pc 0 ell pos limit)
+   (ts-pc-live-rows 64 pc records prior) (ts-pc-aligned-p pc 0 0 ell pos limit (ts-qn-env (ts-pc-next-pin records q) prior))
+   (ts-ref-x-ram-agrees-p prior ram tape) (ts-pv-output-agrees-p prior ram tape))
+  (and (ts-ref-x-ram-agrees-p after out tape) (ts-pv-output-agrees-p after out tape)
+       (ts-pc-aligned-p (1+ pc) 8 63 ell pos limit (ts-qn-env q after))))))
+  (equal (getpropc 'ts-pc-the-last-fitted-residual-establishes-the-original-layer-output-at-head-entry
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((rom (acl2::stories260k-fixed-rom)) (before (acl2::s14-m1-layer-state 42 4 pos ram rom tape))
+        (out (acl2::tp-run-plan (acl2::tp-layer 4 pos) ram rom tape)) (after (ts-pv-after 64 records prior)))
+  (implies (and (unsigned-byte-p 7 pos) (ts-pc-live-rows 64 88 records prior)
+     (ts-pc-aligned-p 88 0 0 4 pos pos (ts-qn-env (ts-pc-next-pin records q) prior))
+     (ts-ref-x-ram-agrees-p prior before tape) (ts-pv-output-agrees-p prior before tape))
+    (and (ts-ref-x-ram-agrees-p after out tape) (ts-nc-aligned-p 90 0 0 0 pos pos (ts-qn-env q after))))))
+  (equal (getpropc 'ts-pc-the-last-trained-residual-through-sampling-commits-the-reference-token
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((rom (acl2::stories260k-fixed-rom)) (before (acl2::s14-m1-layer-state 42 4 pos ram rom tape))
+        (out (acl2::tp-run-plan (acl2::tp-layer 4 pos) ram rom tape)) (after (ts-pv-after 64 records prior))
+        (root-pins (ts-rad-window-pins read hold issue digits terminal held store))
+        (frame (ts-ret-after 64 gains (ts-join-after-root clear chunks scale root-pins after)))
+        (cross (ts-head-arithmetic-slot-env 1023 cdf-pins
+            (ts-cdf-selection-entry clears head-pins frame mass-pins rst rx rotate-rst rotate-rx product-pins)))
+        (words (ts-cdf-generator-words clears head-pins frame mass-pins rst rx))
+        (scores (ts-head-maximum-reference-score-vector pos out tape)) (table (car (car (acl2::tp-get :exp rom)))))
+ (implies (and (unsigned-byte-p 7 pos) (ts-pc-live-rows 64 88 records prior)
+     (ts-pc-aligned-p 88 0 0 4 pos pos (ts-qn-env (ts-pc-next-pin records (nth 0 clear)) prior))
+     (ts-ref-x-ram-agrees-p prior before tape) (ts-pv-output-agrees-p prior before tape)
+     (ts-pc-head-clock-trace-p clear chunks scale read hold issue digits terminal held store after gains clears head-pins)
+     (ts-join-sampling-clocks-p clears head-pins frame mass-pins rst rx rotate-rst rotate-rx product-pins cdf-pins))
+   (and (equal (svex-eval (ts-cdf-commit-form) cross) 1)
+        (equal (svex-eval (ts-row-pre-contact-term "tape_write") cross) 1)
+        (equal (svex-eval (ts-cdf-tape-payload) cross) (car (acl2::ts-sample scores table words)))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-residual-loop-sampling-events-match)

@@ -1,0 +1,56 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-kfinal-a-qualified-running-prefix-has-qualified-suffixes
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((suffix (nthcdr n pins)) (out (ts-row-replay (take n pins) prior))
+        (coord (ts-body-current suffix out)))
+ (implies (and (natp n) (<= n (len pins)) (equal s (ts-body-current pins prior))
+               (ts-body-canonical-active-p s) (ts-run-before-head-p s pins) (ts-run-contacts-p pins prior))
+  (and (ts-body-canonical-active-p coord)
+       (ts-run-before-head-p coord suffix)
+       (ts-run-contacts-p suffix out)))))
+  (equal (getpropc 'ts-kfinal-accepted-terminal-cache-remains-through-the-vocabulary-entry
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((limit (ts-lpos-request-limit regs)) (start (ts-lpos-launched-state rst rx prior))
+        (score (ts-lpos-request-before-scoring-clock cached limit))
+        (ram (ts-lpos-model-prefix (len tape) 0 nil tape)))
+  (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+       (ts-lpos-request-precursor-p rst rx prior regs cached pins)
+       (ts-nc-live-window-p (ts-lpos-request-commit-clock cached limit) pins start))
+   (ts-kframe-cache-prefix-agrees-p (len tape) 0 (ts-mp-state-at score pins start) ram tape))))
+  (equal (getpropc 'ts-kfinal-request-clearing-clock-cuts
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((limit (ts-lpos-request-limit regs))
+        (clear (ts-kfinal-request-clearing-clock cached limit))
+        (end (ts-kfinal-request-last-layer-clock cached limit)))
+ (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+               (ts-lpos-request-precursor-p rst rx prior regs cached pins)
+               (ts-nc-live-window-p (ts-lpos-request-commit-clock cached limit) pins (ts-lpos-launched-state rst rx prior)))
+  (and (natp clear) (natp end) (unsigned-byte-p 7 limit) (<= cached limit)
+        (equal (+ 4096 clear) (ts-lpos-request-before-scoring-clock cached limit))
+        (equal (+ 269378 clear) (ts-lpos-request-commit-clock cached limit))))))
+  (equal (getpropc 'ts-kfinal-an-accepted-step-attaches-the-final-normalizer-to-the-scoring-frame
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((limit (ts-lpos-request-limit regs)) (start (ts-lpos-launched-state rst rx prior))
+        (clear (ts-kfinal-request-clearing-clock cached limit))
+        (frame (ts-mp-state-at clear pins start)) (ram (ts-lpos-model-prefix (len tape) 0 nil tape)))
+ (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+       (ts-lpos-request-precursor-p rst rx prior regs cached pins)
+       (ts-nc-live-window-p (ts-lpos-request-commit-clock cached limit) pins start))
+   (and (ts-head-entry-clear-at-position-p (ts-mp-env-at clear pins start) 0)
+        (ts-head-logit-frame-realizes-reference-normalization-p
+          frame (ts-head-logit-reference-normalization limit ram tape) tape)
+        (ts-nc-live-window-p 269378 (nthcdr clear pins) frame)))))
+  (equal (getpropc 'ts-kfinal-the-accepted-step-keeps-the-sampler-idle-up-through-scoring-entry
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((limit (ts-lpos-request-limit regs)) (start (ts-lpos-launched-state rst rx prior))
+        (score (ts-lpos-request-before-scoring-clock cached limit)))
+ (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+        (ts-lpos-request-precursor-p rst rx prior regs cached pins)
+        (ts-nc-live-window-p (ts-lpos-request-commit-clock cached limit) pins start))
+   (equal (svex-eval (ts-control-phase-form) (ts-mp-env-at score pins start)) 0))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-accepted-cache-to-scoring-entry-events-match)

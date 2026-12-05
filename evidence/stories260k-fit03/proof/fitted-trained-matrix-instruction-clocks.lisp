@@ -1,0 +1,237 @@
+; Decode the short instructions in the five normalized-input projections and derive their actual physical read and write clocks.
+(in-package "SV")
+(include-book "fitted-trained-gate-up-to-sampled-token" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+
+
+(defconst *ts-matrix-short-sites* '(10 11 13 14 15 17 18 19 21 67 68 70 71 72 74))
+(defun ts-matrix-row-count (pc)
+ (cond ((member-equal pc '(10 11 13)) 64) ((member-equal pc '(14 15 17 18 19 21)) 32) (t 172)))
+(defun ts-matrix-columns (pc) (if (member-equal pc '(11 15 19 68 72)) 64 1))
+(defun ts-matrix-site-p (pc row column ell pos limit)
+ (and (member-equal pc *ts-matrix-short-sites*) (unsigned-byte-p 8 row) (< row (ts-matrix-row-count pc))
+      (unsigned-byte-p 6 column) (< column (ts-matrix-columns pc)) (unsigned-byte-p 3 ell) (< ell 5)
+      (unsigned-byte-p 7 pos) (unsigned-byte-p 7 limit) (<= pos limit)))
+(defun ts-matrix-coordinate (pc age row column ell pos limit)
+ (cond ((not (equal age 8)) (list 1 0 pc age row column 0 ell pos limit))
+       ((< (1+ column) (ts-matrix-columns pc)) (list 1 0 pc 0 row (1+ column) 0 ell pos limit))
+       ((< (1+ row) (ts-matrix-row-count pc))
+        (list 1 0 (if (member-equal pc '(13 17 21 70 74)) (1- pc) pc) 0 (1+ row) 0 0 ell pos limit))
+       (t (list 1 0 (1+ pc) 0 0 0 0 ell pos limit))))
+(defun ts-matrix-model-step (pc age row column ell pos limit)
+ (let ((s (ts-matrix-coordinate pc age row column ell pos limit)) (op (car (s14-progress-decode pc pos))))
+   (and (not (ts-engine-status-clock-p op age)) (ts-body-canonical-active-p s)
+        (equal (ts-body-next-coordinate s) (ts-matrix-coordinate pc (1+ age) row column ell pos limit)))))
+(defmacro ts-matrix-check (site name)
+ `(local (fgl::def-fgl-thm ,name
+  (let ((age (loghead 3 age)) (row (loghead 8 row)) (column (loghead 6 column)) (ell (loghead 3 ell))
+        (pos (loghead 7 pos)) (limit (loghead 7 limit)))
+    (implies (ts-matrix-site-p ,site row column ell pos limit) (ts-matrix-model-step ,site age row column ell pos limit))) :rule-classes nil)))
+(ts-matrix-check 10 ts-matrix-site-10)
+(ts-matrix-check 11 ts-matrix-site-11)
+(ts-matrix-check 13 ts-matrix-site-13)
+(ts-matrix-check 14 ts-matrix-site-14)
+(ts-matrix-check 15 ts-matrix-site-15)
+(ts-matrix-check 17 ts-matrix-site-17)
+(ts-matrix-check 18 ts-matrix-site-18)
+(ts-matrix-check 19 ts-matrix-site-19)
+(ts-matrix-check 21 ts-matrix-site-21)
+(ts-matrix-check 67 ts-matrix-site-67)
+(ts-matrix-check 68 ts-matrix-site-68)
+(ts-matrix-check 70 ts-matrix-site-70)
+(ts-matrix-check 71 ts-matrix-site-71)
+(ts-matrix-check 72 ts-matrix-site-72)
+(ts-matrix-check 74 ts-matrix-site-74)
+(defmacro ts-matrix-coordinate-rule (pc checked name)
+ `(local (defthmd ,name
+   (implies (and (ts-matrix-site-p ,pc row column ell pos limit) (unsigned-byte-p 3 age))
+            (ts-matrix-model-step ,pc age row column ell pos limit))
+   :hints (("Goal" :use ,checked
+      :in-theory (union-theories '(ts-matrix-site-p acl2::loghead-identity (:e equal)) (theory 'minimal-theory))
+      :do-not '(preprocess) :do-not-induct t)))))
+(ts-matrix-coordinate-rule 10 ts-matrix-site-10 ts-matrix-rule-10)
+(ts-matrix-coordinate-rule 11 ts-matrix-site-11 ts-matrix-rule-11)
+(ts-matrix-coordinate-rule 13 ts-matrix-site-13 ts-matrix-rule-13)
+(ts-matrix-coordinate-rule 14 ts-matrix-site-14 ts-matrix-rule-14)
+(ts-matrix-coordinate-rule 15 ts-matrix-site-15 ts-matrix-rule-15)
+(ts-matrix-coordinate-rule 17 ts-matrix-site-17 ts-matrix-rule-17)
+(ts-matrix-coordinate-rule 18 ts-matrix-site-18 ts-matrix-rule-18)
+(ts-matrix-coordinate-rule 19 ts-matrix-site-19 ts-matrix-rule-19)
+(ts-matrix-coordinate-rule 21 ts-matrix-site-21 ts-matrix-rule-21)
+(ts-matrix-coordinate-rule 67 ts-matrix-site-67 ts-matrix-rule-67)
+(ts-matrix-coordinate-rule 68 ts-matrix-site-68 ts-matrix-rule-68)
+(ts-matrix-coordinate-rule 70 ts-matrix-site-70 ts-matrix-rule-70)
+(ts-matrix-coordinate-rule 71 ts-matrix-site-71 ts-matrix-rule-71)
+(ts-matrix-coordinate-rule 72 ts-matrix-site-72 ts-matrix-rule-72)
+(ts-matrix-coordinate-rule 74 ts-matrix-site-74 ts-matrix-rule-74)
+(local (defthmd ts-matrix-legal-sites
+ (implies (ts-matrix-site-p pc row column ell pos limit) (member-equal pc *ts-matrix-short-sites*))
+ :hints (("Goal" :in-theory (union-theories '(ts-matrix-site-p) (theory 'minimal-theory))))))
+(defthmd ts-matrix-the-five-projections-follow-their-original-loop-order
+ (implies (and (ts-matrix-site-p pc row column ell pos limit) (unsigned-byte-p 3 age)) (ts-matrix-model-step pc age row column ell pos limit))
+ :hints (("Goal" :use ts-matrix-legal-sites
+   :in-theory (union-theories '(member-equal car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e equal)
+      ts-matrix-rule-10 ts-matrix-rule-11 ts-matrix-rule-13 ts-matrix-rule-14 ts-matrix-rule-15 ts-matrix-rule-17 ts-matrix-rule-18 ts-matrix-rule-19 ts-matrix-rule-21 ts-matrix-rule-67 ts-matrix-rule-68 ts-matrix-rule-70 ts-matrix-rule-71 ts-matrix-rule-72 ts-matrix-rule-74) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+(local (defthmd ts-matrix-the-four-physical-cursor-fields
+ (and (equal (nth 0 (ts-body-state env)) (svex-eval (ts-launch-observe :busy) env))
+      (equal (nth 1 (ts-body-state env)) (svex-eval (ts-launch-observe :fault) env))
+      (equal (nth 2 (ts-body-state env)) (svex-eval (ts-launch-observe :pc) env))
+      (equal (nth 3 (ts-body-state env)) (svex-eval (ts-launch-observe :age) env)))
+ :hints (("Goal" :in-theory (union-theories '(ts-body-state nth car-cons cdr-cons (:e car) (:e cdr) (:e endp) (:e consp) (:e zp)
+                         (:e binary-+) (:e equal)) (theory 'minimal-theory))))))
+
+(local (defthmd ts-matrix-coordinate-fields
+ (implies (unsigned-byte-p 3 age)
+  (let ((s (ts-matrix-coordinate pc age row column ell pos limit)))
+   (and (equal (nth 0 s) 1) (equal (nth 1 s) 0) (equal (nth 2 s) pc) (equal (nth 3 s) age) (equal (nth 4 s) row) (equal (nth 8 s) pos))))
+ :hints (("Goal" :in-theory (union-theories '(ts-matrix-coordinate unsigned-byte-p integer-range-p
+      nth car-cons cdr-cons (:e car) (:e cdr) (:e endp) (:e consp) (:e zp) (:e binary-+) (:e expt) (:e <) (:e equal))
+     (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-matrix-pc-bounds
+ (implies (ts-matrix-site-p pc row column ell pos limit) (and (natp pc) (< pc 99)))
+ :hints (("Goal" :in-theory (enable ts-matrix-site-p member-equal)))))
+(defun ts-matrix-aligned-p (pc age row column ell pos limit env)
+ (and (equal (ts-body-state env) (ts-matrix-coordinate pc age row column ell pos limit)) (ts-iter-agrees-p t env) (ts-iter-agrees-p nil env)))
+(defthmd ts-matrix-one-uncancelled-clock-advances-the-projection-and-retains-both-engine-schedules
+ (let ((env (ts-qn-env p prior)) (next (ts-factor-rising-env p q prior)))
+  (implies (and (ts-matrix-site-p pc row column ell pos limit) (unsigned-byte-p 3 age) (ts-qn-bits-p p)
+     (ts-matrix-aligned-p pc age row column ell pos limit env) (equal (svex-eval (ts-control-cancel-form) env) 0))
+   (and (ts-factor-clock-p pc age env) (ts-matrix-aligned-p pc (1+ age) row column ell pos limit next))))
+ :hints (("Goal" :use (ts-matrix-the-five-projections-follow-their-original-loop-order ts-matrix-coordinate-fields ts-matrix-pc-bounds
+       (:instance ts-matrix-the-four-physical-cursor-fields (env (ts-qn-env p prior)))
+       (:instance ts-engine-op-is-the-program-opcode (env (ts-qn-env p prior)))
+       (:instance ts-run-a-model-coordinate-establishes-the-whole-fitted-cursor (env (ts-qn-env p prior)))
+       (:instance ts-engine-ordinary-fitted-clocks-advance-without-arithmetic-assumptions
+                (rst (car p)) (rx (cadr p)) (next-rst (car q)) (next-rx (cadr q)))
+       (:instance ts-iter-one-uncancelled-clock-preserves-both-engine-schedules (root nil)
+                (rst (car p)) (rx (cadr p)) (next-rst (car q)) (next-rx (cadr q)))
+       (:instance ts-iter-one-uncancelled-clock-preserves-both-engine-schedules (root t)
+                (rst (car p)) (rx (cadr p)) (next-rst (car q)) (next-rx (cadr q))))
+   :in-theory (union-theories '(ts-matrix-aligned-p ts-matrix-model-step ts-qn-env ts-qn-bits-p ts-factor-clock-p
+                      ts-factor-rising-env ts-row-state-after car-cons cdr-cons (:e booleanp) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t)))
+
+(local (defun ts-matrix-count (n) (if (zp n) 0 (1+ (ts-matrix-count (1- n))))))
+(local (defthmd ts-matrix-index-arithmetic
+ (implies (and (posp n) (<= n 8))
+  (and (equal (+ 1 (+ -1 n)) n) (natp (1- n)) (unsigned-byte-p 3 (1- n)) (<= (1- n) 8)))
+ :hints (("Goal" :in-theory (enable natp posp unsigned-byte-p integer-range-p)))))
+(local (defthmd ts-matrix-following-environment
+ (implies (posp n)
+   (equal (ts-factor-rising-env (nth (1- n) pins) q (ts-mp-state-at (1- n) pins prior))
+          (ts-qn-env q (ts-mp-state-at n pins prior))))
+ :hints (("Goal" :expand ((ts-mp-state-at n pins prior)) :in-theory (union-theories '(ts-factor-rising-env zp posp) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-matrix-advance-index
+ (let ((i (1- n)))
+ (implies (and (posp n) (<= n 8) (ts-matrix-site-p pc row column ell pos limit)
+      (ts-nc-live-window-p n pins prior) (ts-matrix-aligned-p pc i row column ell pos limit (ts-mp-env-at i pins prior)))
+    (and (ts-factor-clock-p pc i (ts-mp-env-at i pins prior))
+         (ts-matrix-aligned-p pc n row column ell pos limit (ts-qn-env q (ts-mp-state-at n pins prior))))))
+ :hints (("Goal" :expand ((ts-nc-live-window-p n pins prior))
+    :use (ts-matrix-index-arithmetic ts-matrix-following-environment
+       (:instance ts-matrix-one-uncancelled-clock-advances-the-projection-and-retains-both-engine-schedules
+             (age (1- n)) (p (nth (1- n) pins)) (prior (ts-mp-state-at (1- n) pins prior))))
+    :in-theory (union-theories '(ts-mp-env-at posp zp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-matrix-one-entry-determines-all-eight-clocks
+ (implies (and (natp n) (<= n 8) (ts-matrix-site-p pc row column ell pos limit) (ts-nc-live-window-p n pins prior)
+               (ts-matrix-aligned-p pc 0 row column ell pos limit (ts-mp-env-at 0 pins prior)))
+   (and (ts-ssm-window-p n pc pins prior) (ts-matrix-aligned-p pc n row column ell pos limit (ts-mp-env-at n pins prior))))
+ :hints (("Goal" :induct (ts-matrix-count n) :in-theory (union-theories '((:induction ts-matrix-count) ts-nc-live-window-p ts-ssm-window-p
+          zp natp) (theory 'minimal-theory)))
+    ("Subgoal *1/2" :use (ts-matrix-index-arithmetic (:instance ts-matrix-advance-index (q (nth n pins))))
+       :in-theory (union-theories '(ts-mp-env-at ts-nc-live-window-p ts-ssm-window-p posp natp zp) (theory 'minimal-theory))
+       :do-not '(preprocess) :do-not-induct t)
+    ("Subgoal *1/1" :in-theory (union-theories '(natp zp ts-ssm-window-p (:e zp) (:e equal)) (theory 'minimal-theory)))))
+(defthmd ts-matrix-the-eight-clock-end-state-is-aligned-for-any-next-pin
+ (implies (and (ts-matrix-site-p pc row column ell pos limit) (ts-nc-live-window-p 8 pins prior)
+               (ts-matrix-aligned-p pc 0 row column ell pos limit (ts-mp-env-at 0 pins prior)))
+   (and (ts-ssm-window-p 8 pc pins prior)
+        (ts-matrix-aligned-p pc 8 row column ell pos limit (ts-qn-env q (ts-mp-state-at 8 pins prior)))))
+ :hints (("Goal" :use ((:instance ts-matrix-one-entry-determines-all-eight-clocks (n 8))
+      (:instance ts-matrix-one-entry-determines-all-eight-clocks (n 7)) (:instance ts-matrix-advance-index (n 8)))
+    :expand ((ts-nc-live-window-p 8 pins prior))
+    :in-theory (union-theories '((:e natp) (:e posp) (:e binary-+) (:e <) (:e zp) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t)))
+(local (defthmd ts-matrix-entry-environment
+ (equal (ts-mp-env-at 0 pins prior) (ts-qn-env (nth 0 pins) prior))
+ :hints (("Goal" :expand ((ts-mp-state-at 0 pins prior)) :in-theory (union-theories '(ts-mp-env-at (:e zp)) (theory 'minimal-theory))))))
+(local (defthmd ts-matrix-fitted-matrix-counters
+ (and (equal (nth 4 (ts-body-state env)) (svex-eval (ts-gain-row) env))
+      (equal (nth 5 (ts-body-state env)) (svex-eval (ts-launch-observe :column) env))
+      (equal (nth 7 (ts-body-state env)) (svex-eval (ts-launch-observe :layer) env)))
+ :hints (("Goal" :in-theory (union-theories '(ts-body-state ts-gain-row nth car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e endp)
+    (:e zp) (:e binary-+) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-matrix-reference-matrix-counters
+ (implies (unsigned-byte-p 3 age)
+ (let ((s (ts-matrix-coordinate pc age row column ell pos limit)))
+    (and (equal (nth 4 s) row) (equal (nth 5 s) column) (equal (nth 7 s) ell))))
+ :hints (("Goal" :in-theory (union-theories '(ts-matrix-coordinate unsigned-byte-p integer-range-p nth car-cons cdr-cons
+     (:e car) (:e cdr) (:e consp) (:e endp) (:e zp) (:e binary-+) (:e expt) (:e <) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-matrix-aligned-projection-observes-original-row-column-and-layer
+ (implies (and (unsigned-byte-p 3 age) (ts-matrix-aligned-p pc age row column ell pos limit env))
+  (and (equal (svex-eval (ts-gain-row) env) row) (equal (svex-eval (ts-launch-observe :column) env) column)
+       (equal (svex-eval (ts-launch-observe :layer) env) ell)))
+ :hints (("Goal" :use (ts-matrix-fitted-matrix-counters ts-matrix-reference-matrix-counters)
+   :in-theory (union-theories '(ts-matrix-aligned-p) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-matrix-short-age-is-a-normal-arithmetic-age
+ (implies (unsigned-byte-p 3 age) (ts-norm-age-p age))
+ :hints (("Goal" :in-theory (enable unsigned-byte-p integer-range-p ts-norm-age-p natp)))))
+
+
+(local (defthmd ts-matrix-first-two-samples-of-eight-live-clocks
+ (implies (ts-nc-live-window-p 8 pins prior)
+   (and (ts-nc-live-window-p 1 pins prior) (ts-nc-live-window-p 2 pins prior)
+        (ts-qn-bits-p (nth 0 pins)) (ts-qn-bits-p (nth 1 pins))))
+ :hints (("Goal" :expand ((ts-nc-live-window-p 8 pins prior) (ts-nc-live-window-p 7 pins prior) (ts-nc-live-window-p 6 pins prior) (ts-nc-live-window-p 5 pins prior) (ts-nc-live-window-p 4 pins prior) (ts-nc-live-window-p 3 pins prior) (ts-nc-live-window-p 2 pins prior) (ts-nc-live-window-p 1 pins prior)) :in-theory (union-theories '(ts-nc-live-window-p (:e binary-+) (:e zp) (:e equal))
+       (theory 'minimal-theory))))))
+(local (defthmd ts-matrix-first-two-factor-clocks
+ (implies (ts-ssm-window-p 2 pc pins prior)
+   (and (ts-factor-clock-p pc 0 (ts-mp-env-at 0 pins prior)) (ts-factor-clock-p pc 1 (ts-mp-env-at 1 pins prior))))
+ :hints (("Goal" :expand ((ts-ssm-window-p 2 pc pins prior) (ts-ssm-window-p 1 pc pins prior)) :in-theory (union-theories '(ts-ssm-window-p (:e binary-+) (:e zp) (:e equal)) (theory 'minimal-theory))))))
+
+(local (defthmd ts-matrix-dimensions
+ (implies (and (member-equal pc '(11 15 19 68 72)) (ts-matrix-site-p pc row column ell pos limit))
+   (ts-fu-domain-p pc ell row column))
+ :hints (("Goal" :in-theory (enable ts-fu-domain-p ts-matrix-site-p ts-matrix-row-count ts-fr-width ts-fr-weight-bank
+             unsigned-byte-p integer-range-p member-equal)))))
+(defthmd ts-matrix-each-of-the-five-multiply-instructions-fetches-its-trained-coefficient-and-normalized-column
+ (implies (and (member-equal pc '(11 15 19 68 72)) (ts-matrix-site-p pc row column ell pos limit)
+      (ts-nc-live-window-p 8 pins prior) (ts-matrix-aligned-p pc 0 row column ell pos limit (ts-mp-env-at 0 pins prior)))
+   (ts-fu-coordinate-p pc ell row column pins prior))
+ :hints (("Goal" :use (ts-matrix-first-two-samples-of-eight-live-clocks ts-matrix-dimensions ts-matrix-first-two-factor-clocks
+      (:instance ts-matrix-one-entry-determines-all-eight-clocks (n 1))
+      (:instance ts-matrix-one-entry-determines-all-eight-clocks (n 2))
+      (:instance ts-matrix-aligned-projection-observes-original-row-column-and-layer (age 0) (env (ts-mp-env-at 0 pins prior)))
+      (:instance ts-matrix-aligned-projection-observes-original-row-column-and-layer (age 1) (env (ts-mp-env-at 1 pins prior))))
+    :in-theory (union-theories '(ts-fu-coordinate-p (:e unsigned-byte-p) (:e natp) (:e <) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+(local (defthmd ts-matrix-port-names
+ (and (implies (member-equal pc '(68 72)) (member-equal pc (ts-gw-writers (equal pc 68))))
+      (implies (member-equal pc '(67 70 71 74)) (and (member-equal pc (ts-gw-writers (ts-fc-gate-bank-p pc))) (ts-fc-site-p pc))))
+ :hints (("Goal" :in-theory (enable ts-gw-writers ts-fc-gate-bank-p ts-fc-site-p member-equal)))))
+(local (defthmd ts-matrix-gate-or-up-clock
+ (implies (and (ts-matrix-site-p pc row column ell pos limit) (unsigned-byte-p 3 age)
+       (ts-matrix-aligned-p pc age row column ell pos limit env) (ts-factor-clock-p pc age env))
+   (and (implies (member-equal pc '(68 72)) (ts-gw-clock-p (equal pc 68) pc age row env))
+        (implies (member-equal pc '(67 70 71 74)) (and (ts-gw-clock-p (ts-fc-gate-bank-p pc) pc age row env)
+                                                       (ts-fc-ready-p pc age env)))))
+ :hints (("Goal" :use (ts-matrix-short-age-is-a-normal-arithmetic-age ts-matrix-aligned-projection-observes-original-row-column-and-layer
+      ts-matrix-port-names)
+   :in-theory (union-theories '(ts-matrix-site-p ts-gw-clock-p ts-fc-ready-p) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-matrix-one-reached-instruction-supplies-all-the-gate-and-up-write-clocks
+ (implies (and (natp n) (<= n 8) (ts-matrix-site-p pc row column ell pos limit) (ts-nc-live-window-p n pins prior)
+       (ts-matrix-aligned-p pc 0 row column ell pos limit (ts-mp-env-at 0 pins prior)))
+   (and (implies (member-equal pc '(68 72)) (ts-fw-slot-p n pc row pins prior))
+        (implies (member-equal pc '(67 70 71 74)) (ts-fc-window-p n pc row pins prior))))
+ :hints (("Goal" :induct (ts-matrix-count n)
+     :in-theory (union-theories '((:induction ts-matrix-count) ts-nc-live-window-p ts-fw-slot-p ts-fc-window-p natp zp) (theory 'minimal-theory)))
+   ("Subgoal *1/2" :use (ts-matrix-index-arithmetic (:instance ts-matrix-one-entry-determines-all-eight-clocks (n (1- n)))
+      (:instance ts-matrix-advance-index (q (nth n pins)))
+      (:instance ts-matrix-gate-or-up-clock (age (1- n)) (env (ts-mp-env-at (1- n) pins prior))))
+    :expand ((ts-fw-slot-p n pc row pins prior) (ts-fc-window-p n pc row pins prior) (ts-nc-live-window-p n pins prior))
+    :in-theory (union-theories '(natp zp posp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)
+   ("Subgoal *1/1" :expand ((ts-fw-slot-p n pc row pins prior) (ts-fc-window-p n pc row pins prior))
+    :in-theory (union-theories '(ts-fw-slot-p ts-fc-window-p natp zp (:e zp) (:e equal)) (theory 'minimal-theory)))))

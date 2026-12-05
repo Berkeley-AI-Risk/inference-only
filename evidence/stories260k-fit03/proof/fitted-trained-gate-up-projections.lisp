@@ -1,0 +1,141 @@
+; Prove the complete gate and up projection results from the normalized input before each physical clear.
+(in-package "SV")
+(include-book "fitted-gate-up-scaling-writes" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+
+(defun ts-ff-bank-value (pc ell pos row ram tape)
+ (acl2::tp-read (list (ts-fq-output-bank pc) row) (ts-fq-model-output pc ell pos ram tape) (acl2::stories260k-fixed-rom) tape))
+(defun ts-ff-scaled-at (done pc ell pos ram tape row prior)
+ (equal (ts-gw-word (equal pc 68) row prior)
+    (loghead 40 (if (< row done) (ts-ff-bank-value pc ell pos row ram tape) (ts-fq-dot pc ell row ram tape)))))
+(defun-sk ts-ff-scaled-p (done pc ell pos ram tape prior)
+ (forall row (implies (and (unsigned-byte-p 9 row) (< row 172)) (ts-ff-scaled-at done pc ell pos ram tape row prior))))
+(local (defthmd ts-ff-scale-names
+ (implies (member-equal pc '(68 72))
+   (and (equal (equal (1+ pc) 69) (equal pc 68))
+        (equal (ts-fc-gate-bank-p (ts-fm-clear-pc pc)) (equal pc 68))
+        (member-equal (ts-fm-clear-pc pc) '(67 71))))
+ :hints (("Goal" :cases ((equal pc 68)) :in-theory (enable ts-fc-gate-bank-p ts-fm-clear-pc member-equal)))))
+(local (defthmd ts-ff-scale-row-range
+ (implies (and (unsigned-byte-p 9 row) (unsigned-byte-p 9 probe))
+    (and (natp row) (not (< probe 0)) (not (< row row))
+         (equal (< probe (1+ row)) (or (< probe row) (equal probe row)))))
+ :hints (("Goal" :in-theory (enable unsigned-byte-p integer-range-p natp)))))
+(local (defthmd ts-ff-scale-of-the-physical-word
+ (equal (ts-pr-reference-result raw) (acl2::s14-saturated-ratio (logext 40 raw) 512))
+ :hints (("Goal" :in-theory (union-theories '(ts-pr-reference-result ts-pd-model-clip ts-pd-model-scale acl2::s14-saturated-ratio)
+                                           (theory 'minimal-theory))))))
+(local (fgl::def-fgl-thm ts-ff-get-signed
+ (implies (signed-byte-p 40 value) (equal (logext 40 (loghead 40 value)) value)) :rule-classes nil))
+(local (defthmd ts-ff-current-row-scales-to-the-executable-bank-value
+ (let ((word (ts-gw-word (equal pc 68) row prior)))
+ (implies (and (member-equal pc '(68 72)) (natp ell) (unsigned-byte-p 9 row) (< row 172)
+    (ts-head-logit-frame-realizes-reference-normalization-p original ram tape)
+    (ts-ff-scaled-p row pc ell pos ram tape prior))
+    (and (unsigned-byte-p 40 word) (equal (ts-pr-reference-result word) (ts-ff-bank-value pc ell pos row ram tape)))))
+ :hints (("Goal" :use ((:instance ts-ff-scaled-p-necc (done row))
+      (:instance ts-ff-scale-row-range (probe row))
+      (:instance ts-fq-the-executable-gate-and-up-projects-scale-their-signed-dot-products (prior original))
+      (:instance ts-ff-get-signed (value (ts-fq-dot pc ell row ram tape))))
+    :in-theory (union-theories '(ts-ff-scaled-at ts-ff-bank-value ts-ff-scale-of-the-physical-word bitops::unsigned-byte-p-of-loghead (:e nfix) (:e equal))
+       (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ff-one-scaling-write-advances-any-coordinate
+ (implies (and (member-equal pc '(68 72)) (natp ell) (unsigned-byte-p 9 row) (< row 172) (unsigned-byte-p 9 probe) (< probe 172)
+       (ts-ff-scale-record-p (1+ pc) row rec prior) (ts-head-logit-frame-realizes-reference-normalization-p original ram tape)
+       (ts-ff-scaled-p row pc ell pos ram tape prior))
+   (ts-ff-scaled-at (1+ row) pc ell pos ram tape probe (ts-pr-run-record rec prior)))
+ :hints (("Goal" :use (ts-ff-scale-names ts-ff-scale-row-range ts-ff-current-row-scales-to-the-executable-bank-value
+       (:instance ts-ff-scaled-p-necc (done row) (row probe))
+       (:instance ts-ff-scale-the-scaling-row-writes-the-rounded-saturated-dot-and-preserves-the-other-cells (pc (1+ pc)) (column 0)))
+   :cases ((equal probe row))
+   :in-theory (union-theories '(ts-ff-scaled-at (:e unsigned-byte-p) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-ff-a-scaling-write-installs-the-next-trained-output-and-preserves-all-unvisited-dots
+ (implies (and (member-equal pc '(68 72)) (natp ell) (unsigned-byte-p 9 row) (< row 172)
+       (ts-ff-scale-record-p (1+ pc) row rec prior) (ts-head-logit-frame-realizes-reference-normalization-p original ram tape)
+       (ts-ff-scaled-p row pc ell pos ram tape prior))
+   (ts-ff-scaled-p (1+ row) pc ell pos ram tape (ts-pr-run-record rec prior)))
+ :hints (("Goal" :use ((:instance ts-ff-one-scaling-write-advances-any-coordinate
+     (probe (ts-ff-scaled-p-witness (1+ row) pc ell pos ram tape (ts-pr-run-record rec prior)))))
+    :expand ((ts-ff-scaled-p (1+ row) pc ell pos ram tape (ts-pr-run-record rec prior)))
+    :in-theory (theory 'minimal-theory) :do-not '(preprocess) :do-not-induct t)))
+
+(defun ts-ff-scaling-p (n row pc records prior)
+ (if (zp n) (endp records)
+   (and (consp records) (ts-ff-scale-record-p (1+ pc) row (car records) prior)
+        (ts-ff-scaling-p (1- n) (1+ row) pc (cdr records) (ts-pr-run-record (car records) prior)))))
+(local (defthmd ts-ff-scaling-indices
+ (implies (and (natp row) (posp n) (<= (+ n row) 172))
+  (and (unsigned-byte-p 9 row) (< row 172) (natp (1+ row)) (natp (1- n))
+       (equal (+ (1- n) (1+ row)) (+ n row)) (<= (+ (1- n) (1+ row)) 172)))
+ :hints (("Goal" :in-theory (enable natp posp unsigned-byte-p integer-range-p)))))
+(defthmd ts-ff-a-scaling-sweep-advances-the-entire-output-prefix-and-retains-the-other-banks
+ (let ((after (ts-pr-after n records prior)) (opposite (not (equal pc 68))))
+ (implies (and (member-equal pc '(68 72)) (natp ell) (natp n) (natp row) (<= (+ n row) 172)
+      (ts-head-logit-frame-realizes-reference-normalization-p original ram tape)
+      (ts-ff-scaling-p n row pc records prior) (ts-ff-scaled-p row pc ell pos ram tape prior)
+      (unsigned-byte-p 9 probe) (unsigned-byte-p 6 column))
+    (and (ts-ff-scaled-p (+ n row) pc ell pos ram tape after)
+         (equal (ts-gw-word opposite probe after) (ts-gw-word opposite probe prior))
+         (equal (ts-x-word column after) (ts-x-word column prior))
+         (equal (ts-head-activation-column-word column after) (ts-head-activation-column-word column prior)))))
+ :hints (("Goal" :induct (ts-ff-scaling-p n row pc records prior)
+      :in-theory (union-theories '((:induction ts-ff-scaling-p) ts-ff-scaling-p ts-pr-after natp zp) (theory 'minimal-theory)))
+  ("Subgoal *1/2" :use (ts-ff-scaling-indices ts-ff-scale-names
+       (:instance ts-ff-a-scaling-write-installs-the-next-trained-output-and-preserves-all-unvisited-dots (rec (car records)))
+       (:instance ts-ff-scale-the-scaling-row-writes-the-rounded-saturated-dot-and-preserves-the-other-cells (pc (1+ pc)) (rec (car records))))
+   :expand ((:free (p) (ts-ff-scaling-p n row p records prior)))
+   :in-theory (union-theories '(ts-ff-scaling-p ts-pr-after natp posp zp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)
+  ("Subgoal *1/1" :in-theory (union-theories '(ts-pr-after natp zp acl2::unicity-of-0 fix (:e zp)) (theory 'minimal-theory)))))
+(local (defthmd ts-ff-clear-keeps-reference-normalization
+ (let ((after (ts-sscan-finish 172 clears prior)))
+ (implies (and (member-equal pc '(68 72)) (ts-fc-clear-rows-p 172 (ts-fm-clear-pc pc) 0 clears prior)
+               (ts-head-logit-frame-realizes-reference-normalization-p prior ram tape))
+    (ts-head-logit-frame-realizes-reference-normalization-p after ram tape)))
+ :hints (("Goal" :use (ts-ff-scale-names
+        (:instance ts-ff-scale-clearing-the-bank-preserves-the-opposite-bank-and-both-original-input-vectors
+          (pc (ts-fm-clear-pc pc)) (n 172) (row 0) (chunks clears) (probe 0)
+          (column (ts-head-logit-frame-realizes-reference-normalization-p-witness (ts-sscan-finish 172 clears prior) ram tape)))
+        (:instance ts-head-logit-frame-realizes-reference-normalization-p-necc (frame prior) (normalized ram)
+          (column (ts-head-logit-frame-realizes-reference-normalization-p-witness (ts-sscan-finish 172 clears prior) ram tape))))
+    :expand ((ts-head-logit-frame-realizes-reference-normalization-p (ts-sscan-finish 172 clears prior) ram tape))
+    :in-theory (union-theories '((:e unsigned-byte-p) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defun ts-ff-products (clears rows prior) (ts-fm-after 172 rows (ts-sscan-finish 172 clears prior)))
+(defun ts-ff-project-after (clears rows scales prior) (ts-pr-after 172 scales (ts-ff-products clears rows prior)))
+(defun ts-ff-project-p (pc ell clears rows scales prior)
+ (and (member-equal pc '(68 72)) (ts-fc-clear-rows-p 172 (ts-fm-clear-pc pc) 0 clears prior)
+      (ts-fm-rows-p 172 0 pc ell rows (ts-sscan-finish 172 clears prior))
+      (ts-ff-scaling-p 172 0 pc scales (ts-ff-products clears rows prior))))
+(local (defthmd ts-ff-matrix-supplies-scaling
+ (implies (and (ts-ff-project-p pc ell clears rows scales prior) (natp ell)
+               (ts-head-logit-frame-realizes-reference-normalization-p prior ram tape))
+    (ts-ff-scaled-p 0 pc ell pos ram tape (ts-ff-products clears rows prior)))
+ :hints (("Goal" :use (ts-ff-clear-keeps-reference-normalization
+      (:instance ts-fm-a-complete-gate-or-up-matrix-holds-all-172-exact-trained-dots
+        (probe (ts-ff-scaled-p-witness 0 pc ell pos ram tape (ts-ff-products clears rows prior))))
+      (:instance ts-ff-scale-row-range (row (ts-ff-scaled-p-witness 0 pc ell pos ram tape (ts-ff-products clears rows prior)))
+        (probe (ts-ff-scaled-p-witness 0 pc ell pos ram tape (ts-ff-products clears rows prior)))))
+   :expand ((:free (p st) (ts-ff-scaled-p 0 p ell pos ram tape st)))
+   :in-theory (union-theories '(ts-ff-scaled-at ts-ff-project-p ts-ff-products (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-ff-each-complete-projection-installs-the-trained-output-and-preserves-its-original-inputs
+ (let ((after (ts-ff-project-after clears rows scales prior)) (opposite (not (equal pc 68))))
+ (implies (and (ts-ff-project-p pc ell clears rows scales prior) (natp ell) (unsigned-byte-p 9 probe) (< probe 172)
+               (unsigned-byte-p 6 column) (ts-head-logit-frame-realizes-reference-normalization-p prior ram tape))
+   (and (equal (ts-gw-word (equal pc 68) probe after) (loghead 40 (ts-ff-bank-value pc ell pos probe ram tape)))
+        (equal (ts-gw-word opposite probe after) (ts-gw-word opposite probe prior))
+        (equal (ts-x-word column after) (ts-x-word column prior))
+        (equal (ts-head-activation-column-word column after) (ts-head-activation-column-word column prior)))))
+ :hints (("Goal" :use (ts-ff-scale-names ts-ff-matrix-supplies-scaling ts-ff-clear-keeps-reference-normalization
+      ts-fm-a-complete-gate-or-up-matrix-holds-all-172-exact-trained-dots
+      (:instance ts-ff-scale-clearing-the-bank-preserves-the-opposite-bank-and-both-original-input-vectors
+         (pc (ts-fm-clear-pc pc)) (n 172) (row 0) (chunks clears))
+      (:instance ts-ff-scale-the-complete-multiply-sweep-preserves-both-physical-input-vectors
+         (n 172) (row 0) (prior (ts-sscan-finish 172 clears prior)))
+      (:instance ts-ff-a-scaling-sweep-advances-the-entire-output-prefix-and-retains-the-other-banks
+         (n 172) (row 0) (records scales) (prior (ts-ff-products clears rows prior)) (original prior))
+      (:instance ts-ff-scaled-p-necc (row probe) (done 172) (prior (ts-ff-project-after clears rows scales prior))))
+   :in-theory (union-theories '(ts-ff-project-p ts-ff-project-after ts-ff-products ts-ff-scaled-at (:e binary-+) (:e natp) (:e <) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t)))

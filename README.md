@@ -20,8 +20,10 @@ instances. The host supplies tokens and requests the next one. The circuit
 chooses tensor addresses, schedules the arithmetic and checks weights fetched
 from external memory. The [preliminary HWIC research](#experimental-hwic-research)
 implements SimpleStories with fixed weights in RTL. A separate Tang Mega pilot runs
-stories260K with its weights fixed in on-chip ROM. ACL2 proved a clock-by-clock
-inference theorem for the digital circuit described by the fit14 post-synthesis Verilog netlist. [Formal verification of the stories260K design](#formal-verification-of-the-inference-only-design)
+stories260K with its weights fixed in on-chip ROM. ACL2 proved clock-by-clock
+inference theorems for the post-synthesis Verilog netlists of the greedy and
+temperature-one designs. [Greedy proof](#formal-verification-of-the-inference-only-design) ·
+[Temperature-one proof](#formal-verification-with-temperature-one-sampling)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
 identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
@@ -108,14 +110,16 @@ core clock in MHz. [Benchmark protocol](docs/benchmarks/FPGA-SPEED-BENCHMARK.md)
 The stories260K RTL implements a **hardwired-weight inference-only chip (HWIC)**.
 On the Tang Mega FPGA, all 260,032 trained weights reside in on-chip read-only
 memory. The host can append a token, request the next token or clear the sequence.
+The temperature-one variant also accepts a public 128-bit seed on an empty tape.
 
 #### Measured generation speed
 
 | Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | Tang Mega 138K | HWIC, greedy | On-chip block RAM | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit14/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit14/board-common-speed.json) |
+| Tang Mega 138K | HWIC, seeded sampling (temperature 1) | On-chip block RAM | 26.923 | — | — | [Board validation and replay](evidence/stories260k-fit03/README.md) |
 
-Both one-token trials returned all 128 expected outputs. The host timed the
+Both greedy one-token trials returned all 128 expected outputs. The host timed the
 validated token replies and pooled the 254 cached outputs across both trials.
 The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 128-token input limit. [Board tests and timing](evidence/stories260k-fit14/README.md#what-the-physical-board-did)
@@ -148,6 +152,22 @@ The clean rebuild certified all 1,190 project book instances and checked
 both top-level theorems in fresh ACL2 processes.
 [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved) ·
 [Proof sources and replay](evidence/stories260k-fit14/replay/README.md)
+
+#### Formal verification with temperature-one sampling
+
+ACL2 proves that the **fit03 post-synthesis Verilog netlist**, from its
+modeled configuration startup, emits the reference program's UART bit
+on every rising core-clock edge for any finite sequence of binary
+serial-input and reset pairs. The model supplies the initial reset and
+covers interrupted and repeated requests. The reference uses the fixed
+trained weights and sampling table, and generates tokens from the public
+seed and the successive pseudorandom states.
+
+The Tang Mega separately passed 53 directed UART reply checks, including
+18 sampled tokens. The paired 128-token speed benchmark above was run
+on the greedy build.
+[Theorem and replay guide](evidence/stories260k-fit03/README.md) ·
+[Exact fit03 netlist](evidence/stories260k-fit03/netlist/stories260k.vg)
 
 <a id="simplestories-v2-5m-on-tang-mega-138k"></a>
 <a id="simplestories-v2-5m-on-aws-f2"></a>
@@ -353,8 +373,10 @@ results](demos/qwen3-1.7b/FORMAL-STATUS.md), whose complete development solver
 bundle is not supplied.
 Work to extend the [existing SimpleStories ACL2 proofs](demos/simplestories-v2-5m/FORMAL-STATUS.md#acl2-results) to a whole-machine theorem is in progress.
 Whole-machine refinement remains open for the Qwen designs discussed here.
-The separate stories260K pilot establishes clock-by-clock agreement with the
-fixed inference program for its configured digital circuit. [Theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved)
+The stories260K proofs establish clock-by-clock agreement with fixed
+inference programs for the configured greedy and temperature-one digital
+circuits. [Greedy theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved) ·
+[Temperature-one theorem and scope](evidence/stories260k-fit03/README.md#what-acl2-proved)
 The [training-capacity assessments](TRAINING-CAPACITY.md) give separate results
 for SimpleStories and Qwen. How much useful training computation someone with
 physical possession of each chip could obtain remains open.
@@ -471,6 +493,7 @@ Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/
 | Model | Run and install | Hardware | Evidence and reproduction |
 | --- | --- | --- | --- |
 | stories260K / Tang Mega | [Board-tested pilot guide](evidence/stories260k-fit14/README.md) | [Fit and timing report](evidence/stories260k-fit14/board-timing.json) | [Board validation](evidence/stories260k-fit14/README.md#what-the-physical-board-did), [formal scope](evidence/stories260k-fit14/README.md#what-was-proved), [public checks](evidence/stories260k-fit14/README.md#checks-you-can-run) |
+| stories260K temperature 1 / Tang Mega | [RTL and replay guide](evidence/stories260k-fit03/README.md) | [Fit and timing report](evidence/stories260k-fit03/board/qualified.json) | [UART capture](evidence/stories260k-fit03/board/wire.json), [formal scope](evidence/stories260k-fit03/README.md#what-acl2-proved), [public replay](evidence/stories260k-fit03/README.md#check-the-acl2-proof) |
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |

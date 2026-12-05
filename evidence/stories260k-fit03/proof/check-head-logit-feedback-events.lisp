@@ -1,0 +1,43 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-head-logit-next-column-captures-the-preceding-store
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((store (ts-row-edge-env store-rst store-rx prior))
+                  (post-store (ts-row-state-after prior (list store-rst store-rx)))
+                  (read (ts-row-edge-env rst rx post-store))
+                  (post-read (ts-row-state-after post-store (list rst rx)))
+                  (hold (ts-row-edge-env hold-rst hold-rx post-read))
+                  (post-hold (ts-row-state-after post-read (list hold-rst hold-rx)))
+                  (issue (ts-row-edge-env issue-rst issue-rx post-hold))
+                  (capture (ts-row-edge-env capture-rst capture-rx
+                               (ts-row-state-after post-hold (list issue-rst issue-rx))))
+                  (word (ts-head-logit-store-word store))
+                  (column (svex-eval (ts-head-clock-field :column) store)))
+             (implies (and (bitp store-rst) (bitp store-rx) (bitp rst) (bitp rx)
+                           (bitp hold-rst) (bitp hold-rx) (bitp issue-rst) (bitp issue-rx)
+                           (unsigned-byte-p 40 word)
+                           (ts-head-clock-live-mac-p store)
+                           (equal (svex-eval (ts-head-clock-field :age) store) 7)
+                           (< column 63)
+                           (ts-head-clock-live-mac-p read) (ts-head-clock-live-mac-p hold)
+                           (ts-head-clock-live-mac-p issue))
+                      (and (equal (svex-eval (ts-head-clock-field :age) issue) 2)
+                           (equal (svex-eval (ts-head-arithmetic-field :acc) capture) word)))))
+  (equal (getpropc 'ts-head-logit-complete-slot-stores-a-defined-dot-step
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((issue (ts-head-arithmetic-slot-env 0 pins prior))
+                  (capture (ts-head-arithmetic-slot-env 1 pins prior))
+                  (store (ts-head-arithmetic-slot-env 5 pins prior))
+                  (w (svex-eval (ts-head-arithmetic-field :weight) issue))
+                  (a (svex-eval (ts-head-arithmetic-field :norm) issue))
+                  (acc (svex-eval (ts-head-arithmetic-field :acc) capture))
+                  (sum (loghead 40 (+ acc (* (logext 10 w) (logext 16 a))))))
+             (implies (and (ts-head-arithmetic-live-slot-p pins prior)
+                           (unsigned-byte-p 10 w) (unsigned-byte-p 16 a) (unsigned-byte-p 40 acc))
+                      (and (unsigned-byte-p 40 (ts-head-logit-store-word store))
+                           (equal (ts-head-logit-store-word store) sum)))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-head-logit-feedback-events-match)

@@ -1,0 +1,58 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-clearing-entry-is-4096-clocks-before-scoring
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (unsigned-byte-p 7 limit) (equal (ts-deadline-count (ts-clearing-entry limit)) 4096)))
+  (equal (getpropc 'ts-clearing-program-is-at-the-first-clear-on-its-clock
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (ts-body-canonical-active-p s)
+               (or (< (nth 2 s) 98) (equal s (ts-clearing-entry (nth 9 s))))
+               (equal (+ 4096 (len pins)) (ts-deadline-count s)))
+          (equal (ts-deadline-model-end s pins) (ts-clearing-entry (nth 9 s)))))
+  (equal (getpropc 'ts-clearing-the-first-clear-is-at-the-explicit-model-clock
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((limit (loghead 7 (1- (nth 5 regs)))) (after (ts-row-state-after prior (list rst rx))))
+  (implies (and (ts-run-accepted-step-p rst rx prior receiver regs transmitter cached) (<= cached limit)
+                (equal (+ 4096 (len pins)) (ts-deadline-clocks cached limit)) (ts-run-contacts-p pins after))
+     (and (consp pins)
+          (equal (ts-body-current nil (ts-deadline-state-after pins after)) (ts-clearing-entry limit))))))
+  (equal (getpropc 'ts-clearing-the-accepted-service-request-supplies-the-vocabulary-schedule
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((frame (ts-clearing-frame rst rx prior prefix))
+        (start (ts-row-replay clears frame)) (first (ts-head-arithmetic-slot-env 0 scan start)))
+  (implies (ts-clearing-request-p rst rx prior receiver regs transmitter cached prefix clears scan)
+     (and (ts-head-entry-clear-at-position-p (ts-row-edge-env (caar clears) (cadar clears) frame) 0)
+          (ts-head-entry-live-clear-window-p clears frame 0)
+          (equal (svex-eval (ts-control-cancel-form) first) 0)
+          (ts-head-clock-uncanceled-window-p scan start 0)))))
+  (equal (getpropc 'ts-clearing-accepted-step-writes-each-original-model-score
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((frame (ts-clearing-frame rst rx prior prefix)) (start (ts-row-replay clears frame))
+        (pos (loghead 7 (1- (nth 5 regs)))) (store (ts-head-arithmetic-slot-env (+ (* 512 row) 511) scan start))
+        (score (ts-head-logit-reference-row-score row pos ram tape)) (word (loghead 40 score)))
+  (implies (and (ts-clearing-request-p rst rx prior receiver regs transmitter cached prefix clears scan)
+                (ts-head-logit-frame-realizes-reference-normalization-p frame (ts-head-logit-reference-normalization pos ram tape) tape)
+                (unsigned-byte-p 9 row) (member-equal plane '(0 1)))
+     (and (equal (svex-eval (ts-sampler-store-score-form) store) 1)
+          (equal (logext 40 (svex-eval (ts-head-score-word-form "head_score" 40) store)) score)
+          (equal (svex-eval (ts-row-port-enable-form plane t) store) 1)
+          (equal (svex-eval (ts-row-port-base-form plane t) store) (* 32 row))
+          (equal (svex-eval (ts-sampler-write-data-form plane) store)
+                 (if (equal plane 0) (4vec-part-select 0 32 word) (4vec-part-select 32 8 word)))))))
+  (equal (getpropc 'ts-clearing-accepted-step-starts-sampling-at-the-maximum-original-model-score
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((frame (ts-clearing-frame rst rx prior prefix)) (start (ts-row-replay clears frame))
+        (first (ts-head-arithmetic-slot-env 0 scan start)) (pos (loghead 7 (1- (nth 5 regs))))
+        (next (ts-row-edge-env next-rst next-rx (ts-head-arithmetic-slot-state 262144 scan start))))
+  (implies (and (ts-clearing-request-p rst rx prior receiver regs transmitter cached prefix clears scan)
+                (equal (svex-eval (ts-control-phase-form) first) 0)
+                (ts-head-logit-frame-realizes-reference-normalization-p frame (ts-head-logit-reference-normalization pos ram tape) tape))
+     (and (equal (svex-eval (ts-control-phase-form) next) 1)
+          (unsigned-byte-p 40 (svex-eval (ts-score-path-best-form) next))
+          (equal (logext 40 (svex-eval (ts-score-path-best-form) next))
+                 (acl2::ts-maximum (ts-head-maximum-reference-score-vector pos ram tape)))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-request-scores-events-match)

@@ -1,0 +1,272 @@
+; Connect the full query, key and value instruction schedules to the same 83,968 live physical clocks.
+(in-package "SV")
+(include-book "fitted-trained-query-key-value-rounded-projection-rows" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+
+(defconst *ts-qwalk-pcs* '(10 11 12 13 14 15 16 17 18 19 20 21))
+(defun ts-qwalk-sum-guard ()
+ (m5d-vg-all (list (ts-gm-sites *ts-qwalk-pcs*) (ts-head-clock-sized 48 (ts-rms-ss t nil)))))
+(defun ts-qwalk-sum-port (next)
+ (ts-qd-selected (ts-qwalk-sum-guard) (ts-rms-ss t next)))
+(ts-factor-compare (ts-qwalk-sum-port t) (ts-qwalk-sum-port nil) ts-qwalk-physical-sum-holds)
+(local (defthmd ts-qwalk-known-equality
+ (equal (svex-eval (m5d-vg-test '=== a b) env) (if (equal (svex-eval a env) (svex-eval b env)) 1 0))
+ :hints (("Goal" :in-theory (enable m5d-vg-test s14-public-limit-term svex-eval svexlist-eval svex-apply 4vec-=== 4vec-equiv 4vec-concat bool->vec)))))
+(local (defthmd ts-qwalk-eval-bitor
+ (equal (svex-eval (svex-call 'bitor (list a b)) env) (4vec-bitor (svex-eval a env) (svex-eval b env)))
+ :hints (("Goal" :in-theory (e/d (svex-eval svexlist-eval svex-apply) (4vec-bitor))))))
+(local (defthmd ts-qwalk-sites-equality
+ (implies (integer-listp pcs)
+    (equal (svex-eval (ts-gm-sites pcs) env)
+           (if (member-equal (svex-eval (ts-launch-observe :pc) env) pcs) 1 0)))
+ :hints (("Goal" :induct (ts-gm-sites pcs) :in-theory (union-theories '(ts-gm-sites integer-listp member-equal
+     ts-qwalk-known-equality ts-qwalk-eval-bitor ts-row-eval-of-integer endp car-cons cdr-cons (:e 4vec-bitor) (:e integerp) (:e equal))
+     (theory 'minimal-theory))))))
+(local (defthmd ts-qwalk-eval-bitand
+ (equal (svex-eval (svex-call 'bitand (list a b)) env) (4vec-bitand (svex-eval a env) (svex-eval b env)))
+ :hints (("Goal" :in-theory (e/d (svex-eval svexlist-eval svex-apply) (4vec-bitand))))))
+(local (defthmd ts-qwalk-sum-guard-on
+ (implies (and (member-equal (svex-eval (ts-launch-observe :pc) env) *ts-qwalk-pcs*)
+     (unsigned-byte-p 48 (svex-eval (ts-rms-ss t nil) env))) (equal (svex-eval (ts-qwalk-sum-guard) env) 1))
+ :hints (("Goal" :in-theory (union-theories '(ts-qwalk-sum-guard ts-qwalk-sites-equality ts-product-clock-defined-size-makes-the-test-true
+    m5d-vg-all ts-qwalk-eval-bitand ts-row-eval-of-integer (:e integer-listp) (:e natp) (:e integerp) (:e 4vec-bitand) endp car-cons cdr-cons
+    (:e car) (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-qwalk-attention-projections-hold-the-physical-sum-operand
+ (implies (and (member-equal (svex-eval (ts-launch-observe :pc) env) *ts-qwalk-pcs*)
+        (unsigned-byte-p 48 (svex-eval (ts-rms-ss t nil) env)))
+     (equal (svex-eval (ts-rms-ss t t) env) (svex-eval (ts-rms-ss t nil) env)))
+ :hints (("Goal" :use (ts-qwalk-physical-sum-holds ts-qwalk-sum-guard-on
+      (:instance ts-probability-true-guard-selects-the-expression (en (ts-qwalk-sum-guard)) (rhs (ts-rms-ss t t)))
+      (:instance ts-probability-true-guard-selects-the-expression (en (ts-qwalk-sum-guard)) (rhs (ts-rms-ss t nil))))
+   :in-theory (union-theories '(ts-qwalk-sum-port ts-qd-selected) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+
+(local (defthmd ts-qwalk-follow-sum
+ (implies (ts-qn-bits-p p)
+   (equal (svex-eval (ts-rms-ss t nil) (ts-factor-rising-env p q prior))
+          (svex-eval (ts-rms-ss t t) (ts-qn-env p prior))))
+ :hints (("Goal" :use ((:instance ts-rad-a-physical-state-word-follows-one-clock (width 48) (path '("core" . "ss_operand"))))
+   :in-theory (union-theories '(ts-rms-ss (:e ts-head-weight-path-compatible-p) (:e natp) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+
+(defthmd ts-qwalk-projection-clocks-preserve-the-registered-sum
+ (let ((env (ts-qn-env p prior)))
+  (implies (and (ts-qn-bits-p p) (member-equal (svex-eval (ts-launch-observe :pc) env) *ts-qwalk-pcs*)
+            (unsigned-byte-p 48 (ts-ff-frame-sum prior)))
+   (equal (ts-ff-frame-sum (ts-row-state-after prior p)) (ts-ff-frame-sum prior))))
+ :hints (("Goal" :use ((:instance ts-qwalk-follow-sum (q nil))
+     (:instance ts-qwalk-attention-projections-hold-the-physical-sum-operand (env (ts-qn-env p prior))))
+    :in-theory (union-theories '(ts-factor-rising-env ts-ff-frame-the-sum-operand-reads-only-the-starting-register) (theory 'minimal-theory))
+     :do-not '(preprocess) :do-not-induct t)))
+
+(defun ts-qwalk-clock-p (s)
+ (and (ts-body-canonical-active-p s) (ts-midexp-cursor s) (not (ts-div-source-case (nth 2 s)))
+      (member-equal (nth 2 s) *ts-qwalk-pcs*)))
+(local (defthmd ts-qwalk-four-fields
+ (let ((s (ts-body-state env))) (and (equal (nth 0 s) (svex-eval (ts-launch-observe :busy) env))
+     (equal (nth 1 s) (svex-eval (ts-launch-observe :fault) env)) (equal (nth 2 s) (svex-eval (ts-launch-observe :pc) env))
+     (equal (nth 3 s) (svex-eval (ts-launch-observe :age) env))))
+ :hints (("Goal" :in-theory (union-theories '(ts-body-state nth car-cons cdr-cons (:e car) (:e cdr) (:e endp) (:e consp) (:e zp)
+    (:e binary-+) (:e equal)) (theory 'minimal-theory))))))
+
+(local (defthmd ts-qwalk-contacts
+ (let ((s (ts-body-state env)))
+ (implies (and (ts-qwalk-clock-p s) (ts-div-safe-flags-p env) (ts-iter-agrees-p nil env) (ts-iter-agrees-p t env)
+       (equal (svex-eval (ts-control-cancel-form) env) 0))
+   (and (ts-body-canonical-active-p s) (< (nth 2 s) 99)
+        (ts-exp-inputs-ready-p env) (not (ts-exp-numeric-issue-p env)) (ts-div-source-ready-p env)
+        (ts-factor-clock-p (nth 2 s) (nth 3 s) env)
+        (member-equal (svex-eval (ts-launch-observe :pc) env) *ts-qwalk-pcs*)
+        (< (svex-eval (ts-launch-observe :pc) env) 99) (ts-slow-input-ready-p nil env) (ts-body-running-defined-p env))))
+ :hints (("Goal" :use (ts-qwalk-four-fields ts-engine-op-is-the-program-opcode ts-run-a-model-coordinate-establishes-the-whole-fitted-cursor
+     (:instance ts-iter-the-reached-engine-state-supplies-the-digit-clock-hypotheses (root nil))
+     ts-iter-the-engine-invariants-discharge-both-ready-and-valid-checks ts-engine-ready-arithmetic-discharges-the-running-clock-condition)
+  :in-theory (union-theories '(ts-qwalk-clock-p ts-midexp-cursor ts-factor-clock-p ts-engine-op ts-iter-extra-contacts-p
+    ts-exp-inputs-ready-p ts-exp-numeric-issue-p ts-div-source-ready-p ts-div-safe-flags-p ts-div-flag ts-engine-core-bit (:e equal)) (theory 'minimal-theory))
+  :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-qwalk-each-live-projection-clock-advances-the-controller-and-preserves-its-engine-and-register-invariants
+ (implies (and (ts-qwalk-clock-p s) (ts-resreg-state-p s p prior) (ts-qn-bits-p p)
+      (equal (svex-eval (ts-control-cancel-form) (ts-qn-env p prior)) 0))
+   (and (ts-factor-clock-p (nth 2 s) (nth 3 s) (ts-qn-env p prior))
+        (ts-resreg-state-p (ts-body-next-coordinate s) q (ts-row-state-after prior p))))
+ :hints (("Goal" :use ((:instance ts-qwalk-contacts (env (ts-qn-env p prior)))
+    (:instance ts-body-fitted-clock-advances-the-program-and-decrements-the-budget (rst (car p)) (rx (cadr p)) (next-rst (car q)) (next-rx (cadr q)))
+    (:instance ts-iter-one-uncancelled-clock-preserves-both-engine-schedules (root t) (rst (car p)) (rx (cadr p)) (next-rst (car q)) (next-rx (cadr q)))
+    (:instance ts-iter-one-uncancelled-clock-preserves-both-engine-schedules (root nil) (rst (car p)) (rx (cadr p)) (next-rst (car q)) (next-rx (cadr q)))
+    (:instance ts-div-an-instruction-with-a-nonzero-source-preserves-both-fault-flags (rst (car p)) (rx (cadr p)) (next-rst (car q)) (next-rx (cadr q)))
+    (:instance ts-fp-the-safe-flag-predicate-reads-only-prior-registers)
+    (:instance ts-fp-the-safe-flag-predicate-reads-only-prior-registers (p q) (prior (ts-row-state-after prior p)))
+    ts-qwalk-projection-clocks-preserve-the-registered-sum
+    ts-midexp-a-live-clock-with-no-exponential-issue-keeps-the-registered-lookup-idle)
+  :in-theory (union-theories '(ts-resreg-state-p ts-ff-frame-aux-p ts-qn-env ts-qn-bits-p ts-head-clock-state-after-uses-the-two-pin-bits (:e booleanp) (:e equal))
+      (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+(defun ts-qwalk-domain (pc ell pos limit)
+ (and (member-equal pc *ts-qv-dividers*) (ts-matrix-div-domain pc 0 ell pos limit)))
+(defun ts-qwalk-rows (pc) (if (equal pc 12) 64 32))
+(defun ts-qwalk-clear-end (pc) (* 8 (ts-qwalk-rows pc)))
+(defun ts-qwalk-mac-end (pc) (* 520 (ts-qwalk-rows pc)))
+(defun ts-qwalk-end (pc) (* 656 (ts-qwalk-rows pc)))
+(defun ts-qwalk-site (pc i)
+ (cond ((< i (ts-qwalk-clear-end pc)) (- pc 2)) ((< i (ts-qwalk-mac-end pc)) (1- pc))
+       ((equal i (ts-qwalk-end pc)) (+ 2 pc))
+       ((< (mod (- i (ts-qwalk-mac-end pc)) 136) 128) pc) (t (1+ pc))))
+(defun ts-qwalk-age (pc i)
+ (if (< i (ts-qwalk-mac-end pc)) (loghead 3 i)
+   (let ((offset (mod (- i (ts-qwalk-mac-end pc)) 136))) (if (< offset 128) offset (- offset 128)))))
+(defun ts-qwalk-row (pc i)
+ (cond ((< i (ts-qwalk-clear-end pc)) (logtail 3 i))
+       ((< i (ts-qwalk-mac-end pc)) (logtail 9 (- i (ts-qwalk-clear-end pc))))
+       ((equal i (ts-qwalk-end pc)) 0)
+       (t (floor (- i (ts-qwalk-mac-end pc)) 136))))
+(defun ts-qwalk-column (pc i)
+ (if (and (<= (ts-qwalk-clear-end pc) i) (< i (ts-qwalk-mac-end pc)))
+   (loghead 6 (logtail 3 (- i (ts-qwalk-clear-end pc)))) 0))
+(defun ts-qwalk-coordinate (pc i ell pos limit)
+ (list 1 0 (ts-qwalk-site pc i) (ts-qwalk-age pc i) (ts-qwalk-row pc i) (ts-qwalk-column pc i) 0 ell pos limit))
+(defun ts-qwalk-layout (pc i ell pos limit)
+ (let* ((at (ts-qwalk-site pc i)) (age (ts-qwalk-age pc i)) (row (ts-qwalk-row pc i)) (col (ts-qwalk-column pc i))
+        (current (ts-qwalk-coordinate pc i ell pos limit)) (next (ts-qwalk-coordinate pc (1+ i) ell pos limit)))
+  (and (member-equal at *ts-qwalk-pcs*) (< at 99) (unsigned-byte-p 8 at) (unsigned-byte-p 7 age)
+       (if (equal at pc)
+         (and (ts-matrix-div-domain pc row ell pos limit) (equal current (ts-ds-coordinate pc age row ell pos limit))
+             (equal next (ts-ds-coordinate pc (1+ age) row ell pos limit)))
+         (and (ts-matrix-site-p at row col ell pos limit) (unsigned-byte-p 3 age) (equal current (ts-matrix-coordinate at age row col ell pos limit))
+             (equal next (ts-matrix-coordinate at (1+ age) row col ell pos limit)))))))
+(defmacro ts-qwalk-check-layout (site low high name)
+ `(local (fgl::def-fgl-thm ,name
+   (let ((i (loghead 16 idx)) (ell (loghead 3 ell)) (pos (loghead 7 pos)) (limit (loghead 7 limit)))
+     (implies (and (<= ,low i) (< i ,high) (ts-qwalk-domain ,site ell pos limit)) (ts-qwalk-layout ,site i ell pos limit)))
+    :rule-classes nil)))
+(ts-qwalk-check-layout 12 0 512 ts-qwalk-clear-12)
+(ts-qwalk-check-layout 12 512 33280 ts-qwalk-products-12)
+(ts-qwalk-check-layout 12 33280 41984 ts-qwalk-scale-12)
+(ts-qwalk-check-layout 16 0 256 ts-qwalk-clear-16)
+(ts-qwalk-check-layout 16 256 16640 ts-qwalk-products-16)
+(ts-qwalk-check-layout 16 16640 20992 ts-qwalk-scale-16)
+(ts-qwalk-check-layout 20 0 256 ts-qwalk-clear-20)
+(ts-qwalk-check-layout 20 256 16640 ts-qwalk-products-20)
+(ts-qwalk-check-layout 20 16640 20992 ts-qwalk-scale-20)
+
+(local (defthmd ts-qwalk-index-width
+ (implies (and (natp i) (< i (ts-qwalk-end pc))) (unsigned-byte-p 16 i))
+ :hints (("Goal" :in-theory (enable ts-qwalk-end ts-qwalk-rows natp unsigned-byte-p integer-range-p)))))
+(local (defthmd ts-qwalk-layout-in-range
+ (implies (and (ts-qwalk-domain pc ell pos limit) (natp i) (< i (ts-qwalk-end pc)))
+    (ts-qwalk-layout pc i ell pos limit))
+ :hints (("Goal" :cases ((equal pc 12) (equal pc 16) (< i (ts-qwalk-clear-end pc)) (< i (ts-qwalk-mac-end pc)))
+   :use (ts-qwalk-index-width (:instance ts-qwalk-clear-12 (idx i)) (:instance ts-qwalk-products-12 (idx i)) (:instance ts-qwalk-scale-12 (idx i)) (:instance ts-qwalk-clear-16 (idx i)) (:instance ts-qwalk-products-16 (idx i)) (:instance ts-qwalk-scale-16 (idx i)) (:instance ts-qwalk-clear-20 (idx i)) (:instance ts-qwalk-products-20 (idx i)) (:instance ts-qwalk-scale-20 (idx i)))
+   :in-theory (union-theories '(ts-qwalk-domain ts-matrix-div-domain ts-qwalk-rows ts-qwalk-clear-end ts-qwalk-mac-end ts-qwalk-end natp member-equal acl2::loghead-identity
+     car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e binary-*) (:e <) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(local (fgl::def-fgl-thm ts-qwalk-checked-decodes
+ (let ((p (loghead 7 pos))) (and (ts-outwalk-decode-p 10 p) (ts-outwalk-decode-p 11 p) (ts-outwalk-decode-p 12 p) (ts-outwalk-decode-p 13 p) (ts-outwalk-decode-p 14 p) (ts-outwalk-decode-p 15 p) (ts-outwalk-decode-p 16 p) (ts-outwalk-decode-p 17 p) (ts-outwalk-decode-p 18 p) (ts-outwalk-decode-p 19 p) (ts-outwalk-decode-p 20 p) (ts-outwalk-decode-p 21 p)))
+ :rule-classes nil))
+(local (defthmd ts-qwalk-decodes
+ (implies (and (member-equal at *ts-qwalk-pcs*) (unsigned-byte-p 7 pos)) (ts-outwalk-decode-p at pos))
+ :hints (("Goal" :use (ts-qwalk-checked-decodes)
+  :in-theory (union-theories '(member-equal acl2::loghead-identity car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e equal))
+       (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-qwalk-fields
+ (let ((s (ts-qwalk-coordinate pc i ell pos limit)))
+   (and (equal (nth 0 s) 1) (equal (nth 1 s) 0) (equal (nth 2 s) (ts-qwalk-site pc i))
+        (equal (nth 3 s) (ts-qwalk-age pc i)) (equal (nth 8 s) pos)))
+ :hints (("Goal" :in-theory (union-theories '(ts-qwalk-coordinate nth car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e zp)
+    (:e binary-+) (:e equal)) (theory 'minimal-theory))))))
+(defthmd ts-qwalk-every-projection-clock-has-the-next-reference-instruction-coordinate
+ (let ((s (ts-qwalk-coordinate pc i ell pos limit)))
+  (implies (and (ts-qwalk-domain pc ell pos limit) (natp i) (< i (ts-qwalk-end pc)))
+    (and (ts-qwalk-clock-p s) (equal (ts-body-next-coordinate s) (ts-qwalk-coordinate pc (1+ i) ell pos limit)))))
+ :hints (("Goal" :cases ((equal (ts-qwalk-site pc i) pc))
+   :use (ts-qwalk-layout-in-range ts-qwalk-fields (:instance ts-qwalk-decodes (at (ts-qwalk-site pc i)))
+         (:instance ts-matrix-the-five-projections-follow-their-original-loop-order (age (ts-qwalk-age pc i))
+           (pc (ts-qwalk-site pc i)) (row (ts-qwalk-row pc i)) (column (ts-qwalk-column pc i)))
+         (:instance ts-matrix-div-the-five-fixed-divisors-use-the-reference-128-clock-instruction (age (ts-qwalk-age pc i)) (row (ts-qwalk-row pc i))))
+  :in-theory (union-theories '(ts-qwalk-layout ts-qwalk-clock-p ts-midexp-cursor ts-outwalk-decode-p ts-qwalk-domain ts-matrix-div-domain ts-matrix-model-step ts-ds-model-step)
+     (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))
+
+(local (include-book "std/lists/nth" :dir :system))
+(local (defun ts-qwalk-count (n) (if (zp n) 0 (1+ (ts-qwalk-count (1- n))))))
+(local (defthmd ts-qwalk-previous
+ (implies (and (posp n) (<= n (ts-qwalk-end pc)))
+    (and (natp (1- n)) (<= (1- n) (ts-qwalk-end pc)) (< (1- n) (ts-qwalk-end pc)) (equal (1+ (1- n)) n)))
+ :hints (("Goal" :in-theory (enable posp natp)))))
+(defthmd ts-qwalk-one-entry-determines-every-cursor-and-both-engine-schedules-through-the-last-projection-row
+ (implies (and (natp n) (<= n (ts-qwalk-end pc)) (ts-qwalk-domain pc ell pos limit)
+       (ts-resreg-state-p (ts-qwalk-coordinate pc 0 ell pos limit) (nth 0 pins) prior) (ts-nc-live-window-p n pins prior))
+   (ts-resreg-state-p (ts-qwalk-coordinate pc n ell pos limit) (nth n pins) (ts-mp-state-at n pins prior)))
+ :hints (("Goal" :induct (ts-qwalk-count n) :in-theory (union-theories '((:induction ts-qwalk-count) ts-nc-live-window-p natp zp) (theory 'minimal-theory)))
+   ("Subgoal *1/2" :use (ts-qwalk-previous
+       (:instance ts-qwalk-every-projection-clock-has-the-next-reference-instruction-coordinate (i (1- n)))
+       (:instance ts-qwalk-each-live-projection-clock-advances-the-controller-and-preserves-its-engine-and-register-invariants
+         (s (ts-qwalk-coordinate pc (1- n) ell pos limit)) (p (nth (1- n) pins)) (q (nth n pins)) (prior (ts-mp-state-at (1- n) pins prior))))
+    :expand ((ts-mp-state-at n pins prior) (ts-nc-live-window-p n pins prior))
+    :in-theory (union-theories '(ts-mp-env-at natp posp zp) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)
+   ("Subgoal *1/1" :expand ((ts-mp-state-at 0 pins prior)) :in-theory (union-theories '(natp zp (:e zp) (:e equal)) (theory 'minimal-theory)))))
+
+(defun ts-qwalk-offset (pc) (case pc (12 0) (16 41984) (otherwise 62976)))
+(local (defthmd ts-qwalk-ends
+ (implies (ts-qwalk-domain 12 ell pos limit)
+  (and (ts-qwalk-domain 16 ell pos limit) (ts-qwalk-domain 20 ell pos limit)
+     (equal (ts-qwalk-coordinate 12 41984 ell pos limit) (ts-qwalk-coordinate 16 0 ell pos limit))
+     (equal (ts-qwalk-coordinate 16 20992 ell pos limit) (ts-qwalk-coordinate 20 0 ell pos limit))
+     (equal (ts-qwalk-coordinate 20 20992 ell pos limit) (list 1 0 22 0 0 0 0 ell pos limit))))
+ :hints (("Goal" :in-theory (union-theories '(ts-qwalk-domain ts-matrix-div-domain ts-qwalk-coordinate (:e ts-qwalk-site)
+    (:e ts-qwalk-age) (:e ts-qwalk-row) (:e ts-qwalk-column) (:e ts-matrix-div-bank) (:e ts-fr-width)
+    (:e unsigned-byte-p) (:e member-equal) (:e <) (:e equal)) (theory 'minimal-theory))))))
+(local (defthmd ts-qwalk-relative-clock
+ (implies (and (ts-qwalk-domain pc ell pos limit) (natp k) (natp n) (<= n (ts-qwalk-end pc))
+      (ts-resreg-state-p (ts-qwalk-coordinate pc 0 ell pos limit) (nth k pins) (ts-mp-state-at k pins prior))
+      (ts-nc-live-window-p (+ k n) pins prior))
+   (ts-resreg-state-p (ts-qwalk-coordinate pc n ell pos limit) (nth (+ k n) pins) (ts-mp-state-at (+ k n) pins prior)))
+ :hints (("Goal" :use (ts-fi-an-uncancelled-clock-history-has-an-uncancelled-suffix
+       (:instance ts-qwalk-one-entry-determines-every-cursor-and-both-engine-schedules-through-the-last-projection-row
+          (pins (nthcdr k pins)) (prior (ts-mp-state-at k pins prior))))
+    :in-theory (union-theories '(acl2::nth-of-nthcdr ts-ft-shifting-the-input-to-any-clock-preserves-the-fitted-state
+       acl2::commutativity-of-+ acl2::unicity-of-0 fix nfix natp (:e natp) (:e nfix) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-qwalk-the-83968-clock-history-from-query-initialization-to-rotary-entry
+ (implies (and (ts-qwalk-domain 12 ell pos limit)
+       (ts-resreg-state-p (ts-qwalk-coordinate 12 0 ell pos limit) (nth 0 pins) prior)
+       (ts-nc-live-window-p 83968 pins prior))
+   (and (ts-resreg-state-p (ts-qwalk-coordinate 16 0 ell pos limit) (nth 41984 pins) (ts-mp-state-at 41984 pins prior))
+        (ts-resreg-state-p (ts-qwalk-coordinate 20 0 ell pos limit) (nth 62976 pins) (ts-mp-state-at 62976 pins prior))
+        (ts-resreg-state-p (list 1 0 22 0 0 0 0 ell pos limit) (nth 83968 pins) (ts-mp-state-at 83968 pins prior))))
+ :hints (("Goal" :use (ts-qwalk-ends (:instance ts-fo-a-live-window-contains-each-of-its-prefixes (n 83968) (i 41984))
+        (:instance ts-fo-a-live-window-contains-each-of-its-prefixes (n 83968) (i 62976))
+        (:instance ts-qwalk-one-entry-determines-every-cursor-and-both-engine-schedules-through-the-last-projection-row (pc 12) (n 41984))
+        (:instance ts-qwalk-relative-clock (pc 16) (k 41984) (n 20992))
+        (:instance ts-qwalk-relative-clock (pc 20) (k 62976) (n 20992)))
+    :in-theory (union-theories '((:e ts-qwalk-end) (:e <) (:e natp) (:e binary-+) (:e equal)) (theory 'minimal-theory))
+    :do-not '(preprocess) :do-not-induct t)))
+
+(local (defthmd ts-qwalk-global-index
+ (let ((k (ts-qwalk-offset pc)))
+ (implies (and (member-equal pc *ts-qv-dividers*) (natp n) (<= n (ts-qwalk-end pc)))
+    (and (natp k) (natp (+ k n)) (<= (+ k n) 83968))))
+ :hints (("Goal" :in-theory (enable ts-qwalk-offset ts-qwalk-end ts-qwalk-rows member-equal natp)))))
+(local (defthmd ts-qwalk-initial-state-is-prior
+ (equal (ts-mp-state-at 0 pins prior) prior) :hints (("Goal" :in-theory (enable ts-mp-state-at)))))
+(local (defthmd ts-qwalk-any-start
+ (let ((k (ts-qwalk-offset pc)))
+ (implies (and (member-equal pc *ts-qv-dividers*) (ts-qwalk-domain 12 ell pos limit)
+       (ts-resreg-state-p (ts-qwalk-coordinate 12 0 ell pos limit) (nth 0 pins) prior)
+       (ts-nc-live-window-p 83968 pins prior))
+    (and (ts-qwalk-domain pc ell pos limit)
+        (ts-resreg-state-p (ts-qwalk-coordinate pc 0 ell pos limit) (nth k pins) (ts-mp-state-at k pins prior)))))
+ :hints (("Goal" :use (ts-qwalk-the-83968-clock-history-from-query-initialization-to-rotary-entry ts-qwalk-ends)
+    :in-theory (union-theories '(ts-qwalk-offset ts-qwalk-initial-state-is-prior member-equal car-cons cdr-cons
+       (:e car) (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-qwalk-the-single-pin-history-determines-every-clock-of-all-three-projections
+ (let ((i (+ (ts-qwalk-offset pc) n)))
+ (implies (and (member-equal pc *ts-qv-dividers*) (natp n) (<= n (ts-qwalk-end pc))
+       (ts-qwalk-domain 12 ell pos limit)
+       (ts-resreg-state-p (ts-qwalk-coordinate 12 0 ell pos limit) (nth 0 pins) prior)
+       (ts-nc-live-window-p 83968 pins prior))
+    (ts-resreg-state-p (ts-qwalk-coordinate pc n ell pos limit) (nth i pins) (ts-mp-state-at i pins prior))))
+ :hints (("Goal" :use (ts-qwalk-any-start ts-qwalk-global-index (:instance ts-qwalk-relative-clock (k (ts-qwalk-offset pc)))
+      (:instance ts-fo-a-live-window-contains-each-of-its-prefixes (n 83968) (i (+ (ts-qwalk-offset pc) n))))
+    :in-theory (union-theories '((:e natp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))

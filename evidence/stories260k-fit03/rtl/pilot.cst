@@ -1,0 +1,13 @@
+IO_LOC "clk_50mhz" V22;
+IO_PORT "clk_50mhz" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "reset_button" F4;
+IO_PORT "reset_button" IO_TYPE=LVCMOS15 PULL_MODE=DOWN BANK_VCCIO=1.5;
+IO_LOC "uart_tx" U15;
+IO_PORT "uart_tx" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "uart_rx" V14;
+IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+INS_LOC "pll/u_pll_init/state_0_s0" R104C175[2][B];
+INS_LOC "pll/u_pll_init/state_1_s0" R104C175[2][A];
+INS_LOC "pll/u_pll_init/state_2_s0" R104C175[0][A];
+INS_LOC "pll/u_pll_init/O_LOCK_s1" R103C174[1][A];
+INS_LOC "chip/lock_sync_0_s0" R24C168[0][A];

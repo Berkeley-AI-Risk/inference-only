@@ -1,0 +1,55 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-qn-projected-hardware-words-equal-one-mathematical-division-step
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((env (ts-row-edge-env rst rx prior))
+        (next-env (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx))))
+        (d (svex-eval (ts-qd-reg :divisor nil) env))
+        (step (s14-div-push d (ts-qn-words nil env))))
+   (implies (and (bitp rst) (bitp rx) (ts-qn-known-inputs env) (equal (svex-eval (ts-qd-enable :tick) env) 1))
+      (equal (ts-qn-words nil next-env) (list (car step) (loghead 63 (cadr step)) (loghead 64 (caddr step)))))))
+  (equal (getpropc 'ts-qn-request-establishes-the-mathematical-initial-state
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((env (ts-row-edge-env rst rx prior))
+        (next (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx))))
+        (x (svex-eval (ts-div-source :a) env)) (d (svex-eval (ts-div-source :den) env)))
+  (implies (and (bitp rst) (bitp rx) (equal (svex-eval (ts-qd-enable :issue) env) 1)
+                (unsigned-byte-p 64 x) (unsigned-byte-p 47 d) (posp d))
+           (ts-qn-matches 0 x d next))))
+  (equal (getpropc 'ts-qn-every-prefix-of-the-first-sixty-three-digits-is-correct
+                   'acl2::untranslated-theorem nil (w state))
+         '(implies (and (natp i) (equal (+ i (len pins)) 63) (unsigned-byte-p 64 x) (unsigned-byte-p 64 d) (posp d)
+           (ts-qn-running-pins-p pins prior)
+           (ts-qn-matches i x d (ts-row-edge-env (caar (append pins future)) (cadar (append pins future)) prior)))
+    (ts-qn-matches 63 x d (ts-row-edge-env (caar future) (cadar future) (ts-row-replay pins prior)))))
+  (equal (getpropc 'ts-qn-digit-sixty-four-installs-the-exact-rounded-result
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((env (ts-row-edge-env rst rx prior))
+        (next (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx)))))
+  (implies (and (bitp rst) (bitp rx) (unsigned-byte-p 64 x) (unsigned-byte-p 64 d) (posp d)
+        (ts-qn-running-p env) (equal (svex-eval (ts-slow-field nil :iteration nil) env) 63)
+        (ts-qn-matches 63 x d env))
+     (equal (svex-eval (ts-qd-answer nil) next) (s14-div-result-word x d)))))
+  (equal (getpropc 'ts-qn-the-complete-division-window-writes-the-integer-model-result
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((env (ts-qn-env issue prior)) (x (svex-eval (ts-div-source :a) env)) (d (svex-eval (ts-div-source :den) env))
+        (issued (ts-row-state-after prior issue)) (last (ts-row-replay digits issued))
+        (answered (ts-row-state-after last terminal)) (retiring (ts-row-replay held answered))
+        (after (ts-row-state-after retiring store)) (word (svex-eval (ts-norm-a "a_q" nil) (ts-qn-env future after))))
+    (implies (and (ts-qn-window-p issue digits terminal held store prior)
+                  (unsigned-byte-p 64 x) (unsigned-byte-p 47 d) (posp d))
+       (and (equal word (s14-div-result-word x d)) (unsigned-byte-p 64 word)
+            (equal (logext 64 word) (acl2::tp-value :div (list (list :immediate (logext 64 x)) (list :immediate d))))))))
+  (equal (getpropc 'ts-qn-the-contiguous-fitted-pin-history-writes-the-reference-division
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((env (ts-qn-env issue prior)) (x (svex-eval (ts-div-source :a) env)) (d (svex-eval (ts-div-source :den) env))
+        (pins (ts-qn-window-pins issue digits terminal held store)) (state (ts-row-replay pins prior))
+        (word (svex-eval (ts-norm-a "a_q" nil) (ts-qn-env future state))))
+  (implies (and (ts-qn-window-p issue digits terminal held store prior) (unsigned-byte-p 64 x) (unsigned-byte-p 47 d) (posp d))
+       (and (unsigned-byte-p 64 word)
+            (equal (logext 64 word) (acl2::tp-value :div (list (list :immediate (logext 64 x)) (list :immediate d))))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-division-window-events-match)

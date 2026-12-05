@@ -1,0 +1,227 @@
+; Follow one embedding coordinate from the token register through trained ROM and into activation memory.
+(in-package "SV")
+(include-book "fitted-trained-token-embedding-fetch" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(local (acl2::set-slow-alist-action nil))
+(local (value-triple (acl2::tshell-ensure)))
+(local (defattach fgl::fgl-satlink-config s14-checked-config))
+
+(defun ts-ew-token (next) (ts-launch-word 10 '("core" . "token_q") next))
+(defun ts-ew-source (age)
+ (case age (0 (ts-ew-token nil)) (2 (ts-head-arithmetic-field :weight)) (otherwise (ts-norm-lane nil))))
+(defun ts-ew-output (age actual)
+ (cond ((equal age 0) (if actual (ts-launch-word 10 '("core" . "token_operand") t) (ts-ew-token nil)))
+       ((equal age 2) (if actual (ts-norm-lane t) (s14-public-limit-term 16 (svex-call 'signx (list 10 (ts-head-arithmetic-field :weight))))))
+       ((equal age 7) (if actual (ts-head-score-word-form "head_score" 16) (ts-norm-lane nil)))
+       (t (ts-norm-lane actual))))
+(defun ts-ew-guard (age)
+ (m5d-vg-all (list (ts-factor-cursor 1 age) (ts-head-clock-sized (if (member-equal age '(0 2)) 10 16) (ts-ew-source age)))))
+(defun ts-ew-check (age actual) (ts-qd-selected (ts-ew-guard age) (ts-ew-output age actual)))
+(ts-factor-compare (ts-ew-check 0 t) (ts-ew-check 0 nil) ts-ew-embedding-data-at-clock-0)
+(ts-factor-compare (ts-ew-check 2 t) (ts-ew-check 2 nil) ts-ew-embedding-data-at-clock-2)
+(ts-factor-compare (ts-ew-check 3 t) (ts-ew-check 3 nil) ts-ew-embedding-data-at-clock-3)
+(ts-factor-compare (ts-ew-check 4 t) (ts-ew-check 4 nil) ts-ew-embedding-data-at-clock-4)
+(ts-factor-compare (ts-ew-check 5 t) (ts-ew-check 5 nil) ts-ew-embedding-data-at-clock-5)
+(ts-factor-compare (ts-ew-check 6 t) (ts-ew-check 6 nil) ts-ew-embedding-data-at-clock-6)
+(ts-factor-compare (ts-ew-check 7 t) (ts-ew-check 7 nil) ts-ew-embedding-data-at-clock-7)
+(defun ts-ew-token-hold (age actual)
+ (ts-qd-selected (m5d-vg-all (list (ts-factor-cursor 1 age) (ts-head-clock-sized 10 (ts-ew-token nil)))) (ts-ew-token actual)))
+(ts-factor-compare (ts-ew-token-hold 0 t) (ts-ew-token-hold 0 nil) ts-ew-embedding-retains-token-at-clock-0)
+(ts-factor-compare (ts-ew-token-hold 1 t) (ts-ew-token-hold 1 nil) ts-ew-embedding-retains-token-at-clock-1)
+(ts-factor-compare (ts-ew-token-hold 2 t) (ts-ew-token-hold 2 nil) ts-ew-embedding-retains-token-at-clock-2)
+(ts-factor-compare (ts-ew-token-hold 3 t) (ts-ew-token-hold 3 nil) ts-ew-embedding-retains-token-at-clock-3)
+(ts-factor-compare (ts-ew-token-hold 4 t) (ts-ew-token-hold 4 nil) ts-ew-embedding-retains-token-at-clock-4)
+(ts-factor-compare (ts-ew-token-hold 5 t) (ts-ew-token-hold 5 nil) ts-ew-embedding-retains-token-at-clock-5)
+(ts-factor-compare (ts-ew-token-hold 6 t) (ts-ew-token-hold 6 nil) ts-ew-embedding-retains-token-at-clock-6)
+(ts-factor-compare (ts-ew-token-hold 7 t) (ts-ew-token-hold 7 nil) ts-ew-embedding-retains-token-at-clock-7)
+
+(local (defthmd ts-ew-eval-bitand
+ (equal (svex-eval (svex-call 'bitand (list a b)) env) (4vec-bitand (svex-eval a env) (svex-eval b env)))
+ :hints (("Goal" :in-theory (e/d (svex-eval svexlist-eval svex-apply) (4vec-bitand))))))
+(local (defthmd ts-ew-known-equality
+ (equal (svex-eval (m5d-vg-test '=== a b) env) (if (equal (svex-eval a env) (svex-eval b env)) 1 0))
+ :hints (("Goal" :in-theory (enable m5d-vg-test s14-public-limit-term svex-eval svexlist-eval svex-apply 4vec-=== 4vec-equiv 4vec-concat bool->vec)))))
+
+(local (defthmd ts-ew-nat-integer (implies (natp x) (integerp x))))
+(local (defthmd ts-ew-live-guard
+ (implies (and (ts-factor-clock-p 1 age env) (natp age) (natp width) (unsigned-byte-p width (svex-eval form env)))
+  (equal (svex-eval (m5d-vg-all (list (ts-factor-cursor 1 age) (ts-head-clock-sized width form))) env) 1))
+ :hints (("Goal" :use ((:instance ts-ew-nat-integer (x age))) :in-theory (union-theories '(ts-factor-cursor ts-factor-clock-p ts-ew-known-equality ts-ew-eval-bitand
+     ts-product-clock-defined-size-makes-the-test-true m5d-vg-all ts-row-eval-of-integer endp car-cons cdr-cons (:e car) (:e cdr)
+     (:e consp) (:e endp) (:e natp) (:e integerp) (:e equal) (:e 4vec-bitand)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-outputs-agree
+ (implies (member-equal age '(0 2 3 4 5 6 7)) (equal (svex-eval (ts-ew-check age t) env) (svex-eval (ts-ew-check age nil) env)))
+ :hints (("Goal" :use (ts-ew-embedding-data-at-clock-0 ts-ew-embedding-data-at-clock-2 ts-ew-embedding-data-at-clock-3 ts-ew-embedding-data-at-clock-4 ts-ew-embedding-data-at-clock-5 ts-ew-embedding-data-at-clock-6 ts-ew-embedding-data-at-clock-7)
+  :in-theory (union-theories '(member-equal car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory))
+  :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-data
+ (implies (and (member-equal age '(0 2 3 4 5 6 7)) (natp age) (ts-factor-clock-p 1 age env)
+     (unsigned-byte-p (if (member-equal age '(0 2)) 10 16) (svex-eval (ts-ew-source age) env)))
+  (equal (svex-eval (ts-ew-output age t) env) (svex-eval (ts-ew-output age nil) env)))
+ :hints (("Goal" :use (ts-ew-outputs-agree
+   (:instance ts-ew-live-guard (width (if (member-equal age '(0 2)) 10 16)) (form (ts-ew-source age)))
+   (:instance ts-probability-true-guard-selects-the-expression (en (ts-ew-guard age)) (rhs (ts-ew-output age t)))
+   (:instance ts-probability-true-guard-selects-the-expression (en (ts-ew-guard age)) (rhs (ts-ew-output age nil))))
+    :in-theory (union-theories '(ts-ew-check ts-ew-guard ts-qd-selected (:e natp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-hold-equations
+ (implies (member-equal age '(0 1 2 3 4 5 6 7)) (equal (svex-eval (ts-ew-token-hold age t) env) (svex-eval (ts-ew-token-hold age nil) env)))
+ :hints (("Goal" :use (ts-ew-embedding-retains-token-at-clock-0 ts-ew-embedding-retains-token-at-clock-1 ts-ew-embedding-retains-token-at-clock-2 ts-ew-embedding-retains-token-at-clock-3 ts-ew-embedding-retains-token-at-clock-4 ts-ew-embedding-retains-token-at-clock-5 ts-ew-embedding-retains-token-at-clock-6 ts-ew-embedding-retains-token-at-clock-7)
+  :in-theory (union-theories '(member-equal car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory))
+  :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-hold
+ (implies (and (ts-factor-clock-p 1 age env) (member-equal age '(0 1 2 3 4 5 6 7)) (natp age) (unsigned-byte-p 10 (svex-eval (ts-ew-token nil) env)))
+  (equal (svex-eval (ts-ew-token t) env) (svex-eval (ts-ew-token nil) env)))
+ :hints (("Goal" :use (ts-ew-hold-equations (:instance ts-ew-live-guard (form (ts-ew-token nil)) (width 10))
+   (:instance ts-probability-true-guard-selects-the-expression (en (m5d-vg-all (list (ts-factor-cursor 1 age) (ts-head-clock-sized 10 (ts-ew-token nil))))) (rhs (ts-ew-token t)))
+   (:instance ts-probability-true-guard-selects-the-expression (en (m5d-vg-all (list (ts-factor-cursor 1 age) (ts-head-clock-sized 10 (ts-ew-token nil))))) (rhs (ts-ew-token nil))))
+   :in-theory (union-theories '(ts-ew-token-hold ts-qd-selected (:e natp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-registered-token-follows-its-write
+  (implies (and (member-equal name '(("core" . "token_operand") ("core" . "token_q")))
+                (equal width 10) (bitp rst) (bitp rx))
+     (equal (svex-eval (ts-launch-word width name nil) (ts-row-edge-env next-rst next-rx (ts-row-state-after prior (list rst rx))))
+            (svex-eval (ts-launch-word width name t) (ts-row-edge-env rst rx prior))))
+  :hints (("Goal" :use (ts-row-state-form-denotes-actual-observed-clock)
+           :in-theory (union-theories '(ts-launch-word s14-public-limit-term ts-row-eval-constant-width-concat ts-row-eval-of-integer
+                        ts-probability-variable-is-its-environment-binding ts-row-edge-env s14-public-base-env ts-row-lookup-of-binding
+                        svex-env-lookup-of-append ts-row-state-after (:e ts-machine-tables) (:e s14-public-register-key)
+                        (:e svex-env-boundp) mv-nth member-equal car-cons cdr-cons (:e natp) (:e integerp)
+                        (:e member-equal) (:e mv-nth) (:e equal) (:e svar-p) (:e svar-fix) (:e consp) (:e car) (:e cdr)) (theory 'minimal-theory))
+           :do-not '(preprocess) :do-not-induct t))))
+
+(local (defthmd ts-ew-sign
+ (implies (and (posp width) (integerp (svex-eval form env))) (equal (svex-eval (svex-call 'signx (list width form)) env) (logext width (svex-eval form env))))
+ :hints (("Goal" :in-theory (enable svex-eval svexlist-eval svex-apply 4vec-sign-ext)))))
+
+(local (defthmd ts-ew-follow
+ (implies (and (ts-qn-bits-p p) (member-equal name '(("core" . "token_operand") ("core" . "token_q") ("core" . "simple_value"))))
+  (equal (svex-eval (ts-launch-word (if (equal name '("core" . "simple_value")) 16 10) name nil) (ts-factor-rising-env p q prior))
+         (svex-eval (ts-launch-word (if (equal name '("core" . "simple_value")) 16 10) name t) (ts-qn-env p prior))))
+ :hints (("Goal" :use ((:instance ts-ew-registered-token-follows-its-write (width 10) (rst (car p)) (rx (cadr p))
+                (next-rst (car q)) (next-rx (cadr q)))
+    (:instance ts-norm-observing-the-data-register-reads-the-preceding-write (width 16) (rst (car p)) (rx (cadr p))
+                (next-rst (car q)) (next-rx (cadr q))))
+  :in-theory (union-theories '(ts-factor-rising-env ts-qn-env ts-qn-bits-p ts-head-clock-state-after-uses-the-two-pin-bits
+       member-equal endp car-cons cdr-cons (:e equal) (:e car) (:e cdr) (:e consp) (:e endp)) (theory 'minimal-theory))
+  :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-token-edge
+ (let ((before (ts-qn-env p prior)) (after (ts-factor-rising-env p q prior)))
+  (implies (and (member-equal age '(0 1 2 3 4 5 6 7)) (natp age) (ts-factor-clock-p 1 age before)
+             (ts-qn-bits-p p) (unsigned-byte-p 10 (svex-eval (ts-ew-token nil) before)))
+     (and (equal (svex-eval (ts-ew-token nil) after) (svex-eval (ts-ew-token nil) before))
+          (implies (equal age 0) (equal (svex-eval (ts-eb-token) after) (svex-eval (ts-ew-token nil) before))))))
+ :hints (("Goal" :use ((:instance ts-ew-hold (env (ts-qn-env p prior))) (:instance ts-ew-data (age 0) (env (ts-qn-env p prior)))
+   (:instance ts-ew-follow (name '("core" . "token_q"))) (:instance ts-ew-follow (name '("core" . "token_operand"))))
+   :in-theory (union-theories '(ts-ew-output ts-ew-source ts-ew-token ts-eb-token (:e member-equal) (:e equal) (:e natp))
+       (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-issue-edge
+ (let* ((before (ts-qn-env p prior)) (after (ts-factor-rising-env p q prior)) (word (svex-eval (ts-head-arithmetic-field :weight) before)))
+  (implies (and (ts-factor-clock-p 1 2 before) (ts-qn-bits-p p) (unsigned-byte-p 10 word))
+     (equal (svex-eval (ts-norm-lane nil) after) (loghead 16 (logext 10 word)))))
+ :hints (("Goal" :use ((:instance ts-ew-data (age 2) (env (ts-qn-env p prior))) (:instance ts-ew-follow (name '("core" . "simple_value"))))
+   :in-theory (union-theories '(ts-ew-output ts-ew-source ts-norm-lane ts-ew-sign ts-rng-width-on-an-integer (:t logext) unsigned-byte-p integer-range-p
+      (:e posp) (:e natp) (:e member-equal) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-lane-edge
+ (let ((before (ts-qn-env p prior)) (after (ts-factor-rising-env p q prior)))
+  (implies (and (member-equal age '(3 4 5 6)) (ts-factor-clock-p 1 age before)
+             (ts-qn-bits-p p) (unsigned-byte-p 16 (svex-eval (ts-norm-lane nil) before)))
+     (equal (svex-eval (ts-norm-lane nil) after) (svex-eval (ts-norm-lane nil) before))))
+ :hints (("Goal" :use ((:instance ts-ew-data (env (ts-qn-env p prior))) (:instance ts-ew-follow (name '("core" . "simple_value"))))
+   :in-theory (union-theories '(ts-ew-output ts-ew-source ts-norm-lane member-equal car-cons cdr-cons (:e member-equal) (:e natp)
+             (:e equal) (:e car) (:e cdr) (:e consp)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-store-bus
+ (implies (and (ts-factor-clock-p 1 7 env) (unsigned-byte-p 16 (svex-eval (ts-norm-lane nil) env)))
+    (equal (svex-eval (ts-head-score-word-form "head_score" 16) env) (svex-eval (ts-norm-lane nil) env)))
+ :hints (("Goal" :use ((:instance ts-ew-data (age 7)))
+   :in-theory (union-theories '(ts-ew-output ts-ew-source (:e member-equal) (:e equal) (:e natp)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+
+(defun ts-ew-window-p (n row pins prior)
+ (if (zp n) t (let ((i (1- n))) (and (ts-rw-clock-p 1 i row (ts-mp-env-at i pins prior))
+   (ts-qn-bits-p (nth i pins)) (ts-ew-window-p i row pins prior)))))
+(local (defthmd ts-ew-first-prior (equal (ts-mp-state-at 0 pins prior) prior) :hints (("Goal" :in-theory (enable ts-mp-state-at)))))
+(local (defthmd ts-ew-next-state
+ (implies (natp i) (equal (ts-row-state-after (ts-mp-state-at i pins prior) (nth i pins)) (ts-mp-state-at (1+ i) pins prior)))
+ :hints (("Goal" :expand (ts-mp-state-at (1+ i) pins prior)
+     :in-theory (e/d (natp zp) (ts-mp-state-at ts-row-state-after))))))
+(local (defthmd ts-ew-before
+ (equal (ts-qn-env (nth i pins) (ts-mp-state-at i pins prior)) (ts-mp-env-at i pins prior))
+ :hints (("Goal" :in-theory (union-theories '(ts-mp-env-at) (theory 'minimal-theory))))))
+(local (defthmd ts-ew-after
+ (implies (natp i) (equal (ts-factor-rising-env (nth i pins) (nth (1+ i) pins) (ts-mp-state-at i pins prior)) (ts-mp-env-at (1+ i) pins prior)))
+ :hints (("Goal" :in-theory (union-theories '(ts-factor-rising-env ts-ew-next-state ts-mp-env-at) (theory 'minimal-theory))))))
+(local (defthmd ts-ew-wide-token (implies (unsigned-byte-p 9 x) (unsigned-byte-p 10 x))))
+(local (defthmd ts-ew-sized-word (unsigned-byte-p 16 (loghead 16 x))))
+(local (defthmd ts-ew-window-at-index
+ (implies (and (member-equal i '(0 1 2 3 4 5 6 7)) (ts-ew-window-p 8 row pins prior))
+  (and (ts-qn-bits-p (nth i pins)) (ts-rw-clock-p 1 i row (ts-mp-env-at i pins prior))))
+ :hints (("Goal" :expand ((ts-ew-window-p 0 row pins prior) (ts-ew-window-p 1 row pins prior) (ts-ew-window-p 2 row pins prior) (ts-ew-window-p 3 row pins prior) (ts-ew-window-p 4 row pins prior) (ts-ew-window-p 5 row pins prior) (ts-ew-window-p 6 row pins prior) (ts-ew-window-p 7 row pins prior) (ts-ew-window-p 8 row pins prior)) :in-theory (union-theories '(ts-ew-window-p member-equal car-cons cdr-cons (:e car) (:e cdr) (:e consp)
+            (:e endp) (:e zp) (:e binary-+) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-read-at-one
+ (let* ((e (ts-mp-env-at 0 pins prior)) (next (ts-mp-env-at 1 pins prior)) (issue (ts-mp-env-at 2 pins prior))
+        (token (svex-eval (ts-ew-token nil) e)) (weight (svex-eval (ts-head-arithmetic-field :weight) issue)))
+ (implies (and (ts-ew-window-p 8 row pins prior) (unsigned-byte-p 9 token))
+   (and (equal (svex-eval (ts-eb-token) next) token) (unsigned-byte-p 10 weight)
+        (equal (logext 10 weight) (acl2::tp-read (list :rom :emb 0 token row) ram (acl2::stories260k-fixed-rom) tape)))))
+ :hints (("Goal" :use ((:instance ts-ew-after (i 0)) (:instance ts-ew-after (i 1)) (:instance ts-ew-window-at-index (i 0)) (:instance ts-ew-window-at-index (i 1))
+  (:instance ts-ew-token-edge (age 0) (p (nth 0 pins)) (q (nth 1 pins)) (prior (ts-mp-state-at 0 pins prior)))
+  (:instance ts-eb-the-embedding-rom-clock-delivers-the-signed-trained-word-at-issue (p (nth 1 pins)) (q (nth 2 pins))
+               (prior (ts-mp-state-at 1 pins prior))))
+ :in-theory (union-theories '(ts-ew-before ts-ew-after ts-eb-coordinates-p ts-ew-wide-token ts-rw-clock-p
+    (:e binary-+) (:e member-equal) (:e natp) (:e <) (:e equal)) (theory 'minimal-theory))
+ :do-not '(preprocess) :do-not-induct t))))
+
+(local (defthmd ts-ew-facts
+ (implies (and (ts-ew-window-p 8 row pins prior) (member-equal i '(0 1 2 3 4 5 6 7)))
+ (and (ts-factor-clock-p 1 i (ts-mp-env-at i pins prior)) (ts-qn-bits-p (nth i pins))))
+ :hints (("Goal" :use (ts-ew-window-at-index) :in-theory (union-theories '(ts-rw-clock-p) (theory 'minimal-theory))))))
+(local (defthmd ts-ew-advance-token
+ (let ((token (svex-eval (ts-ew-token nil) (ts-mp-env-at i pins prior))))
+ (implies (and (ts-ew-window-p 8 row pins prior) (member-equal i '(0 1 2 3 4 5 6 7)) (natp i) (unsigned-byte-p 10 token))
+   (equal (svex-eval (ts-ew-token nil) (ts-mp-env-at (1+ i) pins prior)) token)))
+ :hints (("Goal" :use (ts-ew-facts ts-ew-after (:instance ts-ew-token-edge (age i) (p (nth i pins)) (q (nth (1+ i) pins)) (prior (ts-mp-state-at i pins prior))))
+    :in-theory (union-theories '(ts-ew-before) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-retains-the-token-across-eight-clocks
+ (let ((token (svex-eval (ts-ew-token nil) (ts-mp-env-at 0 pins prior))))
+ (implies (and (ts-ew-window-p 8 row pins prior) (unsigned-byte-p 9 token))
+  (equal (svex-eval (ts-ew-token nil) (ts-mp-env-at 8 pins prior)) token)))
+ :hints (("Goal" :use ((:instance ts-ew-advance-token (i 0)) (:instance ts-ew-advance-token (i 1)) (:instance ts-ew-advance-token (i 2)) (:instance ts-ew-advance-token (i 3)) (:instance ts-ew-advance-token (i 4)) (:instance ts-ew-advance-token (i 5)) (:instance ts-ew-advance-token (i 6)) (:instance ts-ew-advance-token (i 7)))
+   :in-theory (union-theories '(ts-ew-wide-token (:e binary-+) (:e natp) (:e member-equal) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-advance-lane
+ (let ((word (svex-eval (ts-norm-lane nil) (ts-mp-env-at i pins prior))))
+ (implies (and (ts-ew-window-p 8 row pins prior) (member-equal i '(3 4 5 6)) (unsigned-byte-p 16 word))
+  (equal (svex-eval (ts-norm-lane nil) (ts-mp-env-at (1+ i) pins prior)) word)))
+ :hints (("Goal" :use (ts-ew-facts ts-ew-after (:instance ts-ew-lane-edge (age i) (p (nth i pins)) (q (nth (1+ i) pins)) (prior (ts-mp-state-at i pins prior))))
+    :in-theory (union-theories '(ts-ew-before member-equal car-cons cdr-cons (:e natp) (:e car) (:e cdr) (:e consp) (:e equal)) (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-retiring-word
+ (let* ((token (svex-eval (ts-ew-token nil) (ts-mp-env-at 0 pins prior)))
+        (expected (acl2::tp-read (list :rom :emb 0 token row) ram (acl2::stories260k-fixed-rom) tape)))
+  (implies (and (ts-ew-window-p 8 row pins prior) (unsigned-byte-p 9 token))
+   (equal (svex-eval (ts-head-score-word-form "head_score" 16) (ts-mp-env-at 7 pins prior)) (loghead 16 expected))))
+ :hints (("Goal" :use ((:instance ts-ew-sized-word (x (logext 10 (svex-eval (ts-head-arithmetic-field :weight) (ts-mp-env-at 2 pins prior)))))
+    (:instance ts-ew-sized-word (x (acl2::tp-read (list :rom :emb 0 (svex-eval (ts-ew-token nil) (ts-mp-env-at 0 pins prior)) row) ram (acl2::stories260k-fixed-rom) tape))) ts-ew-read-at-one (:instance ts-ew-facts (i 2)) (:instance ts-ew-facts (i 7)) (:instance ts-ew-after (i 2))
+    (:instance ts-ew-issue-edge (p (nth 2 pins)) (q (nth 3 pins)) (prior (ts-mp-state-at 2 pins prior)))
+    (:instance ts-ew-advance-lane (i 3)) (:instance ts-ew-advance-lane (i 4)) (:instance ts-ew-advance-lane (i 5)) (:instance ts-ew-advance-lane (i 6)) (:instance ts-ew-store-bus (env (ts-mp-env-at 7 pins prior))))
+   :in-theory (union-theories '(ts-ew-before (:e binary-+) (:e natp) (:e member-equal) (:e equal)) (theory 'minimal-theory))
+   :do-not '(preprocess) :do-not-induct t))))
+(local (defthmd ts-ew-x-before-store
+ (implies (and (ts-ew-window-p 8 row pins prior) (member-equal i '(0 1 2 3 4 5 6)) (natp i) (unsigned-byte-p 6 probe))
+   (equal (ts-x-word probe (ts-mp-state-at (1+ i) pins prior)) (ts-x-word probe (ts-mp-state-at i pins prior))))
+ :hints (("Goal" :use (ts-ew-window-at-index ts-ew-next-state
+    (:instance ts-rw-the-embedding-and-both-residual-stores-update-exactly-one-x-cell (pc 1) (age i) (p (nth i pins)) (prior (ts-mp-state-at i pins prior))))
+   :in-theory (union-theories '(ts-ew-before member-equal endp (:e car) (:e cdr) (:e consp) (:e endp) car-cons cdr-cons (:e equal))
+           (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t))))
+(defthmd ts-ew-eight-embedding-clocks-write-the-trained-token-coordinate-and-preserve-every-other-x-cell
+ (let* ((token (svex-eval (ts-ew-token nil) (ts-mp-env-at 0 pins prior)))
+        (expected (acl2::tp-read (list :rom :emb 0 token row) ram (acl2::stories260k-fixed-rom) tape)))
+  (implies (and (ts-ew-window-p 8 row pins prior) (unsigned-byte-p 9 token) (unsigned-byte-p 6 probe))
+    (and (equal (ts-x-word probe (ts-mp-state-at 8 pins prior))
+               (if (equal probe row) (loghead 16 expected) (ts-x-word probe prior)))
+         (equal (svex-eval (ts-ew-token nil) (ts-mp-env-at 8 pins prior)) token))))
+ :hints (("Goal" :use (ts-ew-retiring-word ts-ew-retains-the-token-across-eight-clocks
+   (:instance ts-ew-x-before-store (i 0)) (:instance ts-ew-x-before-store (i 1)) (:instance ts-ew-x-before-store (i 2)) (:instance ts-ew-x-before-store (i 3)) (:instance ts-ew-x-before-store (i 4)) (:instance ts-ew-x-before-store (i 5)) (:instance ts-ew-x-before-store (i 6))
+   (:instance ts-ew-window-at-index (i 7)) (:instance ts-ew-next-state (i 7)) ts-ew-first-prior
+   (:instance ts-ew-sized-word (x (acl2::tp-read (list :rom :emb 0 (svex-eval (ts-ew-token nil) (ts-mp-env-at 0 pins prior)) row) ram (acl2::stories260k-fixed-rom) tape)))
+   (:instance ts-rw-the-embedding-and-both-residual-stores-update-exactly-one-x-cell (pc 1) (age 7) (p (nth 7 pins)) (prior (ts-mp-state-at 7 pins prior))))
+   :in-theory (union-theories '(ts-ew-before (:e binary-+) (:e natp) (:e member-equal) (:e equal))
+                (theory 'minimal-theory)) :do-not '(preprocess) :do-not-induct t)))

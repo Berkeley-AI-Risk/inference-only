@@ -1,0 +1,42 @@
+(in-package "SV")
+
+(assert-event
+ (and
+  (equal (getpropc 'ts-lpos-the-terminal-executable-score-vector-matches-fresh-sampling
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((pos (1- (len tape)))
+        (ram (ts-lpos-model-prefix (len tape) 0 nil tape))
+        (rom (acl2::stories260k-fixed-rom)))
+   (equal (acl2::ts-sample (ts-head-maximum-reference-score-vector pos ram tape)
+              (car (car (acl2::tp-get :exp rom))) words)
+          (acl2::ts-fresh-sample rom tape words))))
+  (equal (getpropc 'ts-lpos-an-accepted-step-reaches-the-terminal-position-with-the-executable-cache
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((limit (ts-lpos-request-limit regs)) (start (ts-lpos-launched-state rst rx prior))
+        (k (ts-lpos-request-terminal-clock cached limit)) (commit (ts-lpos-request-commit-clock cached limit)))
+  (implies (and (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+        (ts-lpos-request-precursor-p rst rx prior regs cached pins)
+        (ts-nc-live-window-p commit pins start))
+   (ts-lpos-tape-p limit limit (nthcdr k pins) (ts-mp-state-at k pins start)
+       (ts-lpos-model-prefix limit 0 nil tape) tape))))
+  (equal (getpropc 'ts-lpos-an-accepted-live-step-writes-the-same-token-and-generator-as-fresh-sampling
+                   'acl2::untranslated-theorem nil (w state))
+         '(let* ((reset (ts-row-state-after powerup (list 0 first-rx))) (prior (ts-row-replay serial-prefix reset))
+        (limit (ts-lpos-request-limit regs)) (start (ts-lpos-launched-state rst rx prior))
+        (end (ts-lpos-request-commit-clock cached limit)) (rom (acl2::stories260k-fixed-rom))
+        (history (ts-lpos-request-serial-history serial-prefix rst rx cached limit pins))
+        (words (ts-history-words-from-reset history reset))
+        (last-edge (ts-mp-env-at (1- end) pins start)) (out (ts-mp-state-at end pins start)))
+  (implies (and (bitp first-rx) (ts-link-core-history-p serial-prefix reset)
+        (ts-lpos-request-entry-p rst rx prior receiver regs transmitter cached pins tape)
+        (ts-lpos-request-precursor-p rst rx prior regs cached pins)
+        (ts-nc-live-window-p end pins start))
+   (and (equal (svex-eval (ts-cdf-commit-form) last-edge) 1)
+        (equal (svex-eval (ts-lpos-tape-write-contact) last-edge) 1)
+        (equal (list (svex-eval (ts-cdf-tape-payload) last-edge) (ts-last-stored-generator out))
+               (acl2::ts-fresh-sample rom tape words))
+        (equal (ts-last-stored-seed out)
+               (ts-last-stored-seed (ts-mp-state-at (ts-lpos-request-draw-clock cached limit) pins start)))))))))
+
+(in-package "ACL2")
+(value-triple :sampled-fitted-trained-accepted-live-step-fresh-sample-events-match)
