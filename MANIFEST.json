@@ -178,8 +178,8 @@
       "sha256": "f3d2be475cea886b4dac5d8b7b118810b333f9499145bbfcdac8e3305b1ee6ec"
     },
     "README.md": {
-      "bytes": 38872,
-      "sha256": "61a04badb34c51244ed2cba7d0b87a7df1f9dcb2fde46119e58db6ced6b0c500"
+      "bytes": 39156,
+      "sha256": "f31eee98f4db2bb6361fbd5b8a38d8b0ec2c77edf1afde35cff2ed580a09139b"
     },
     "REFERENCES.md": {
       "bytes": 613,
@@ -76842,12 +76842,12 @@
       "sha256": "0dce803ccb289bdea9d91e91c741e3bb4b9e1113b5e5b2ad6a6ec9cb4050c28a"
     },
     "evidence/stories260k-fit14/README.md": {
-      "bytes": 13741,
-      "sha256": "258b674f93eee2e4d550257204a1250c67db19565399556fb570216202170055"
+      "bytes": 14450,
+      "sha256": "3dfefccbd86207ea9df3da229b76f08142afa9ce91110dc918d3d9491b795c44"
     },
     "evidence/stories260k-fit14/SHA256SUMS": {
-      "bytes": 3957,
-      "sha256": "2cd293e39c4055696006910225a8df3ae340c27a427987879b2a0877033757c3"
+      "bytes": 4462,
+      "sha256": "7dc0606e02e816fd434c3e120eb7e24b77dfa9bdfbbe39c3451470c55d6eec59"
     },
     "evidence/stories260k-fit14/board-common-speed-trial-1-wire.json": {
       "bytes": 24657,
@@ -76890,8 +76890,8 @@
       "sha256": "a7f483677078f5f2195af2306373256d47183e753f48aada6d2585bac89feb9a"
     },
     "evidence/stories260k-fit14/replay/README.md": {
-      "bytes": 10286,
-      "sha256": "df38ea142606ab6c2274a444423eb95dd9d46302e4be7130f8494b267b309076"
+      "bytes": 14826,
+      "sha256": "40f755428642572afd00329973f8bde888cd9a5d5c592c1e21e4cb89526baaa7"
     },
     "evidence/stories260k-fit14/replay/TinyLlamas-MIT.txt": {
       "bytes": 1120,
@@ -76981,6 +76981,10 @@
       "bytes": 612,
       "sha256": "0454ec80c0f67eca35381d681ae7b08d9c9f5f8263c524eb62a3cded47333fb1"
     },
+    "evidence/stories260k-fit14/replay/bindings/audit_service_bindings.py": {
+      "bytes": 18968,
+      "sha256": "75ef6f3b3dd1e2daae8b21c9bd9564038979e565fad0143f25ea3ea33484a093"
+    },
     "evidence/stories260k-fit14/replay/bindings/check-model-rom.py": {
       "bytes": 5237,
       "sha256": "934bce3ccc5be5d9819885fdc5fe31526d5003d6c1e3f87950b7a3f142ec4a1a"
@@ -76993,9 +76997,25 @@
       "bytes": 11477,
       "sha256": "83f6e510f1a78e8de6609261ed108d9d62e2d23e09be10a07ae4770d5f6c7749"
     },
+    "evidence/stories260k-fit14/replay/bindings/cosim_service.py": {
+      "bytes": 8088,
+      "sha256": "b47e3d41286f84f1ced113a8263874cf0031eab87db4a5f2ec7d4571e9f8290b"
+    },
     "evidence/stories260k-fit14/replay/bindings/extract_powerup.py": {
       "bytes": 4890,
       "sha256": "63a661a1f9a75797a4fbd4d428b28d4d775a3219fcb1819c4be2b1716f862331"
+    },
+    "evidence/stories260k-fit14/replay/bindings/service-audit.json": {
+      "bytes": 1084,
+      "sha256": "477ce9a2d882f6fbe1af8809d7baa9c5b5f5a9e2997aa5422fbbe53c437fb68a"
+    },
+    "evidence/stories260k-fit14/replay/bindings/service-cosim.lsp": {
+      "bytes": 1383,
+      "sha256": "8bc4b3c635dca411f2308e45bdac13ec389b77505b9f66caa09fe38f7a63ad1e"
+    },
+    "evidence/stories260k-fit14/replay/bindings/state-cone.lsp": {
+      "bytes": 1301,
+      "sha256": "4d1613fcd07d054a6da671ad564ebb0c273d4f10d6e81dcf44dc5666727da6d9"
     },
     "evidence/stories260k-fit14/replay/check-loaded.py": {
       "bytes": 4144,
@@ -86034,8 +86054,8 @@
       "sha256": "1dd88cb09483da8cd53c9d3959ae90b7b276aa2127d9282a34712dbb96d82640"
     },
     "tools/release-contract.json": {
-      "bytes": 5067150,
-      "sha256": "30d2ba7b58b1721cac1ebc5b37c1bac9aef0a0f03aefd22f265c9f6c2b08a716"
+      "bytes": 5068061,
+      "sha256": "ca802d8ea071110e3e565803670f1b7ef1ff94b046a9a7c8b302b9f5f48b4619"
     },
     "tools/replay_simplestories_greedy.py": {
       "bytes": 3164,
@@ -86119,7 +86139,7 @@
     },
     "tools/verify_release.py": {
       "bytes": 10317,
-      "sha256": "d1cc19a76deecf9855c61333d1fad7237c4b3ecc31c0fd81b8fd438e879eb268"
+      "sha256": "9b4d28103f5e633c092b9abfce97645a511ef106542ffede8302b6796dc59a59"
     }
   },
   "full_context_evidence_scope": "Each selected greedy image passed 2,047/2,048-token CLI and browser contexts, boundary refusals, CLEAR races, pending-STEP Stop and resumed generation. The seeded image has a separate 16-case context matrix and browser record. Exact workload timestamps remain distinct from cached generation rates.",
