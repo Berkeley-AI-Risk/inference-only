@@ -143,9 +143,32 @@ on the directed workload, including 18 sampled tokens. In the
 discriminating seed case, the board emitted 410, 447, and 416, then
 emitted 410 again after CLEAR and a fresh APPEND. The workload also
 exercised startup with the reset button untouched, rejected malformed
-settings, and interrupted an in-flight request. The paired 128-token speed benchmark applies to the greedy build.
+settings, and interrupted an in-flight request.
 [Board UART capture](board/wire.json) · [Recorded workload](board/uart.txt) ·
 [Timing and image identity](board/qualified.json)
+
+### Common FPGA speed benchmark
+
+At 26.923 MHz, fit03 measured **6.77 cached tokens/s** at temperature 1.
+Each trial started with CLEAR and the single BOS token `1`. Both used
+public seed `0x99aabbccddeeff001122334455667788` and matched all 128 token
+IDs against the fixed-point reference, continuing through end markers.
+The FPGA appended each sampled token to its tape. The host measured from
+the first validated reply to the last in each trial. The intervals were
+18.750378 and 18.783627 seconds. The rate pools 254 cached outputs across
+the two intervals. First STEP latencies were 118.73 and 119.28 ms.
+[Common protocol](../../docs/benchmarks/FPGA-SPEED-BENCHMARK.md) ·
+[Paired UART capture](board/COMMON-SPEED.json) ·
+[Reference tokens and logit digests](board/common-speed-reference.json)
+
+From this directory, run the first command to check the image, seed,
+request and reply frames, timestamps and README rate. The second command
+also recomputes the 128 outputs from the pinned checkpoint using NumPy.
+
+```sh
+python3 -I -S -B check-board-speed.py
+python3 -B check-board-speed.py --checkpoint "$CHECKPOINT"
+```
 
 ## Provenance
 
