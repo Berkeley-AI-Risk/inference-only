@@ -1,4 +1,4 @@
-# A machine-checked inference theorem for stories260K
+# A machine-checked inference-only theorem for the greedy stories260K netlist
 
 We ran a fixed-weight stories260K language model on a Sipeed Tang Mega 138K FPGA. ACL2 proves that the digital circuit described by the **fit14 post-synthesis Verilog netlist** follows a program that specifies the circuit’s behavior. That program is the *reference service*. It specifies both what answer to give and what work the circuit may do to produce it. [Verilog netlist used in the proof](netlist/stories260k.vg)
 
@@ -11,6 +11,14 @@ From the **first rising edge**, on every finite input history, the netlist model
 **Where “power-up” begins.** The model starts with the startup registers at the initialization values specified by fit14. The service registers may contain arbitrary binary values. The model starts with settled bits, so this initial-state quantification does not test Verilog X or Z propagation. The service samples settled inputs held over each modeled low/high clock pair and assumes clean alternating clock edges. After clocking begins, ACL2 compares output and monitored work at the sampled rising edges. [Verified startup readback](startup-readback.txt)
 
 This includes malformed messages, resets during a calculation, cancellation, and a history that stops one clock before an answer. Two chips could give the same answer to a prompt while doing different work along the way. The theorem would detect, for example, an extra monitored arithmetic operation on a canceled request, even if the host never saw a token from it. When an instruction needs the **same read** twice in one group of reads on a single clock, the hardware may fetch the value once and reuse it. The read must already have matched its address, value and owner on that clock. [Circuit observations](sources/native-history.lisp) · [Matching rules](sources/service-v2.lisp)
+
+## How to read the ACL2 theorem
+
+The conclusion of `stories260k-inference-only-from-configured-powerup` ends with `(tp-v2-matches pins records 0 (stories260k-fixed-rom) (tp-reset))`. [Exact ACL2 statement](startup-readback.txt)
+
+1. **Where do the pins come from?** The hypothesis `s14-pu-rows-p` allows any finite history of four binary inputs (reset button, two PLL status bits and serial input). From that history and the initial clock phase, the startup circuit derives `pins`, the reset and receive bits sampled at each rising edge. The first two clauses of the conclusion say that transmit is idle before the first rise and that the first sampled reset bit, if present, is 0 (asserted). [Startup circuit and pin definitions](sources/powerup-boundary.lisp)
+2. **What is being compared?** `stories260k-run-from-configured-powerup` runs the fitted service model on those pins. Its `records` contain the transmit bit and monitored work for each rising edge. The reference starts at edge 0 in `tp-reset` with the fixed ROM. On each edge, `tp-v2-matches` calls `tp-cycle` on the same input pair and checks the circuit record against the expected transmit bit and ordered effects. Only a repeated identical read in the same read group can share an earlier fetch on that edge. [Circuit records](sources/native-history.lisp#L5-L13) · [Per-edge comparison](sources/service-v2.lisp#L7-L34)
+3. **Where is token correctness?** On a commit, the reference emits a write of the chosen token to the tape. The circuit record must match that write, and `tp-v2-matches` also requires the token to equal `tp-greedy` evaluated afresh on the full pre-commit tape. The recursion consumes one record per input pair and requires an empty record list when the inputs end. That is why the comparison also covers a request interrupted before any token is written. [Commit and tape write](sources/service.lisp#L100-L107) · [Fresh greedy evaluation](sources/program.lisp#L215-L216)
 
 ## How the reference service works
 
