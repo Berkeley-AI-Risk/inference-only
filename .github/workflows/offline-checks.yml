@@ -33,6 +33,7 @@ jobs:
         run: |
           python -B evidence/stories260k-fit03/replay/rebuild.py --check
           python -B evidence/stories260k-fit03/replay/check_board.py evidence/stories260k-fit03/board/uart.txt
+          python -I -S -B evidence/stories260k-fit03/check-board-speed.py
       - name: Compare the combined S-AWIC F2 board captures with the SimpleStories reference
         run: python -I -S -B evidence/simplestories-combined-sawic-f2/check.py
       - name: Reproduce the unchanged public-key ciphertext

@@ -117,7 +117,7 @@ The temperature-one variant also accepts a public 128-bit seed on an empty tape.
 | Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | Tang Mega 138K | HWIC, greedy | On-chip block RAM | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit14/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit14/board-common-speed.json) |
-| Tang Mega 138K | HWIC, seeded sampling (temperature 1) | On-chip block RAM | 26.923 | — | — | [Board validation and replay](evidence/stories260k-fit03/README.md) |
+| Tang Mega 138K | HWIC, seeded sampling (temperature 1) | On-chip block RAM | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit03/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit03/board/COMMON-SPEED.json) |
 
 Both greedy one-token trials returned all 128 expected outputs. The host timed the
 validated token replies and pooled the 254 cached outputs across both trials.
