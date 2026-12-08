@@ -20,9 +20,10 @@ instances. The host supplies tokens and requests the next one. The circuit
 chooses tensor addresses, schedules the arithmetic and checks weights fetched
 from external memory. The [preliminary HWIC research](#experimental-hwic-research)
 implements SimpleStories with fixed weights in RTL. A separate Tang Mega pilot runs
-stories260K with its weights fixed in on-chip ROM. ACL2 proved clock-by-clock
-inference theorems for the post-synthesis Verilog netlists of the greedy and
-temperature-one designs. [Greedy proof](#formal-verification-of-the-inference-only-design) ·
+stories260K with its weights fixed in on-chip ROM. For the greedy design
+(fit14), ACL2 establishes inference-only theorems for both the source RTL
+and the synthesized netlist. A separate ACL2 theorem covers the synthesized
+netlist of the temperature-one design (fit03). [Greedy proof](#formal-verification-of-the-inference-only-design) ·
 [Temperature-one proof](#formal-verification-with-temperature-one-sampling)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
@@ -126,8 +127,20 @@ The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 
 #### Formal verification of the inference-only design
 
-ACL2 proves a property of the **fit14 post-synthesis Verilog netlist**.
-GowinSynthesis mapped the RTL onto FPGA logic, registers and memories.
+Separate ACL2 theorems establish that the greedy fit14 source RTL and its
+synthesized netlist each follow the same fixed-point reference service.
+
+The **source RTL theorem** covers the staged SystemVerilog supplied to Gowin.
+From the first rising edge that samples reset, the serial output and the
+monitored reads, arithmetic operations and writes agree with the reference
+on every finite binary reset and serial-input history. Each committed token
+is the fresh greedy result on the token sequence just before the commit.
+The source UART can have an unknown output before that first reset edge.
+The RTL proof books and replay are currently private.
+[Reference comparison used by both proofs](evidence/stories260k-fit14/sources/service-v2.lisp)
+
+The **synthesized-netlist theorem** covers the fit14 post-synthesis Verilog
+netlist. GowinSynthesis mapped the RTL onto FPGA logic, registers and memories.
 The netlist records how those components are connected, before place and route. In the digital model derived from that netlist, the serial output
 matches the bit specified by the fixed inference program on every rising
 core-clock edge. This holds for every finite sequence of digital inputs,
@@ -149,7 +162,7 @@ first two rising edges even if the reset-button input stays inactive.
 Applying the theorem to a physical board assumes that the loaded bitstream
 implements this netlist and that the hardware meets its timing requirements.
 The clean rebuild certified all 1,190 project book instances and checked
-both top-level theorems in fresh ACL2 processes.
+the post-reset and configured-power-up netlist theorems in fresh ACL2 processes.
 [Theorem and proof method](evidence/stories260k-fit14/README.md#what-was-proved) ·
 [Proof sources and replay](evidence/stories260k-fit14/replay/README.md)
 
