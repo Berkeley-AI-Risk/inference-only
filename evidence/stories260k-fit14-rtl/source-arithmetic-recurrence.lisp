@@ -1,0 +1,56 @@
+(in-package "SV")
+(include-book "source-slow-engines" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+; The hypotheses identify words in the actual pre-edge sample. Neither the ready
+; signal nor any post-edge field is supplied by the numerical model.
+(defthmd s260-root-leaf-equations-are-numerical
+  (implies (s14-root-widths busy iter shift remn root valid result fault rst cancel req arg consume)
+    (equal (svexlist-eval (s260-arithmetic-eqs :root) (pairlis$ (s260-arithmetic-input-names :root) (list rst cancel req arg consume busy iter shift remn root valid result fault)))
+           (s14-root-edge-model (list busy iter shift remn root valid result fault) rst cancel req arg consume)))
+  :hints (("Goal" :use (s14-root-every-fitted-edge)
+           :in-theory (union-theories '(s14-root-edge (:e s260-arithmetic-eqs) (:e s260-arithmetic-input-names)
+                           binary-append endp atom car-cons cdr-cons (:e consp) (:e strip-cars) cons-equal)
+                                     (theory 'minimal-theory)))))
+(defthmd s260-root-expression-list-nonempty
+  (consp (s260-arithmetic-eqs :root))
+  :hints (("Goal" :in-theory (union-theories '((:e s260-arithmetic-eqs) (:e consp)) (theory 'minimal-theory)))))
+(defthm stories260k-rtl-root-implements-the-numerical-recurrence-at-the-sampled-state
+  (let* ((edge (s260-instrumented-rise prior pins fixed)) (pre (mv-nth 1 edge)) (post (mv-nth 2 edge)))
+    (implies (and (4vec-p (car pins)) (4vec-p (cadr pins))
+                  (equal (s260-port-values (s260-engine-input-paths :root) pre) (list rst cancel req arg consume busy iter shift remn root valid result fault))
+                  (s14-root-widths busy iter shift remn root valid result fault rst cancel req arg consume))
+      (equal (append (s260-port-values (s260-engine-ready-path :root) pre)
+                     (s260-port-values (s260-engine-all-paths :root) post))
+             (s14-root-edge-model (list busy iter shift remn root valid result fault) rst cancel req arg consume))))
+  :hints (("Goal" :use ((:instance stories260k-rtl-square-root-and-divider-follow-their-source-transition-on-every-service-edge (engine :root))
+                        s260-root-leaf-equations-are-numerical s260-root-expression-list-nonempty)
+           :expand ((:free (env) (svexlist-eval (s260-arithmetic-eqs :root) env)))
+           :in-theory (union-theories '(s260-engine-env s260-one-expression-value (:e member-equal)
+                          binary-append endp atom car-cons cdr-cons (:e consp)) (theory 'minimal-theory))))
+  :rule-classes nil)
+
+(defthmd s260-divider-leaf-equations-are-numerical
+  (implies (s14-div-widths busy iter neg zero divisor shift q remn valid result fault rst cancel req x d consume)
+    (equal (svexlist-eval (s260-arithmetic-eqs :divider) (pairlis$ (s260-arithmetic-input-names :divider) (list rst cancel req x d consume busy iter neg zero divisor shift q remn valid result fault)))
+           (s14-div-edge-model (list busy iter neg zero divisor shift q remn valid result fault) rst cancel req x d consume)))
+  :hints (("Goal" :use (s14-divider-every-fitted-edge)
+           :in-theory (union-theories '(s14-div-edge (:e s260-arithmetic-eqs) (:e s260-arithmetic-input-names)
+                           binary-append endp atom car-cons cdr-cons (:e consp) (:e strip-cars) cons-equal)
+                                     (theory 'minimal-theory)))))
+(defthmd s260-divider-expression-list-nonempty
+  (consp (s260-arithmetic-eqs :divider))
+  :hints (("Goal" :in-theory (union-theories '((:e s260-arithmetic-eqs) (:e consp)) (theory 'minimal-theory)))))
+(defthm stories260k-rtl-divider-implements-the-numerical-recurrence-at-the-sampled-state
+  (let* ((edge (s260-instrumented-rise prior pins fixed)) (pre (mv-nth 1 edge)) (post (mv-nth 2 edge)))
+    (implies (and (4vec-p (car pins)) (4vec-p (cadr pins))
+                  (equal (s260-port-values (s260-engine-input-paths :divider) pre) (list rst cancel req x d consume busy iter neg zero divisor shift q remn valid result fault))
+                  (s14-div-widths busy iter neg zero divisor shift q remn valid result fault rst cancel req x d consume))
+      (equal (append (s260-port-values (s260-engine-ready-path :divider) pre)
+                     (s260-port-values (s260-engine-all-paths :divider) post))
+             (s14-div-edge-model (list busy iter neg zero divisor shift q remn valid result fault) rst cancel req x d consume))))
+  :hints (("Goal" :use ((:instance stories260k-rtl-square-root-and-divider-follow-their-source-transition-on-every-service-edge (engine :divider))
+                        s260-divider-leaf-equations-are-numerical s260-divider-expression-list-nonempty)
+           :expand ((:free (env) (svexlist-eval (s260-arithmetic-eqs :divider) env)))
+           :in-theory (union-theories '(s260-engine-env s260-one-expression-value (:e member-equal)
+                          binary-append endp atom car-cons cdr-cons (:e consp)) (theory 'minimal-theory))))
+  :rule-classes nil)

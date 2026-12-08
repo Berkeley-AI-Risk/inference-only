@@ -1,0 +1,223 @@
+(in-package "SV")
+(include-book "source-internal-ports" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "source-configured-edges" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "source-scratch-words" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+(local (include-book "centaur/bitops/equal-by-logbitp" :dir :system))
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+
+; Equal subexpressions cost no bit blasting. Only the two address cones
+; require a Boolean comparison when the primitive slices a packed address.
+(defun s260-agree-down (depth listp a b)
+  (cond ((hons-equal a b) t)
+        ((zp depth) nil)
+        (listp (and (consp a) (consp b)
+                    (s260-agree-down (1- depth) nil (car a) (car b))
+                    (s260-agree-down (1- depth) t (cdr a) (cdr b))))
+        ((and (eq (svex-kind a) :call) (eq (svex-kind b) :call)
+              (eq (svex-call->fn a) (svex-call->fn b)))
+         (s260-agree-down (1- depth) t (svex-call->args a) (svex-call->args b)))
+        (t (s260-four-state-equal-p a b))))
+(defthmd s260-agree-down-denotes
+  (implies (s260-agree-down depth listp a b)
+    (if listp (equal (svexlist-eval a env) (svexlist-eval b env))
+      (equal (svex-eval a env) (svex-eval b env))))
+  :hints (("Goal" :induct (s260-agree-down depth listp a b)
+           :in-theory (union-theories '(s260-agree-down hons-equal s260-four-state-equal-denotes
+                svex-eval-when-fncall (:induction s260-agree-down)) (theory 'minimal-theory))
+           :expand ((:free (x) (svexlist-eval (cons (car a) x) env))
+                    (svexlist-eval a env) (svexlist-eval b env)))))
+
+(defund s260-configured-port-step-okp (outputs inputs locals exprs table next bindings)
+  (let* ((observed (s260-raised-expressions (s260-port-rhses outputs table) next))
+         (subst (pairlis$ locals (s260-port-rhses inputs table)))
+         (expected (with-fast-alist subst (svexlist-rewrite-top (svexlist-subst-memo exprs subst)))))
+    (and (svarlist-p locals) (equal (len locals) (len inputs)) (subsetp-equal (svexlist-vars exprs) locals)
+         (s260-projected-paths-known-p outputs table) (s260-projected-paths-known-p inputs table)
+         (s260-agree-down 24 t (s260-specialize-expressions observed bindings) (s260-specialize-expressions expected bindings)))))
+(defthmd s260-configured-port-step-denotes
+  (implies (and (s260-configured-port-step-okp outputs inputs locals exprs table next bindings)
+                (s260-binding-agrees-p bindings (s260-driving-env prior 0 rst rx fixed)) (4vec-p rst) (4vec-p rx))
+    (let* ((lo (s260-driving-env prior 0 rst rx fixed)) (hi (s260-driving-env (svex-alist-eval next lo) 1 rst rx fixed))
+           (pre (svex-alist-eval table lo)) (post (svex-alist-eval table hi)))
+      (equal (s260-port-values outputs post) (svexlist-eval exprs (pairlis$ locals (s260-port-values inputs pre))))))
+  :hints (("Goal"
+    :use (
+          (:instance s260-agree-down-denotes (depth 24) (listp t)
+           (env (s260-driving-env prior 0 rst rx fixed))
+           (a (s260-specialize-expressions
+                  (s260-raised-expressions (s260-port-rhses outputs table) next) bindings))
+           (b (s260-specialize-expressions
+                 (svexlist-rewrite-top (svexlist-subst exprs (pairlis$ locals (s260-port-rhses inputs table))))
+                 bindings))))
+    :in-theory (union-theories '(s260-configured-port-step-okp hons-equal return-last
+             s260-specialized-expressions-denote svexlist-rewrite-top-correct s260-raised-expressions-denote
+             s260-substitution-preserves-shared-terms svexlist-eval-of-svexlist-subst s260-projected-expressions-denote
+             s260-local-environment-values s260-projected-arity)
+             (theory 'minimal-theory)))))
+
+(defun s260-plane-path (unit half plane) (list "core" unit half "plane" plane "cell_ram"))
+(defconst *s260-plane-inputs* '("CEA" "CEB" "ADA" "ADB" "DI" "bp_reg_sync" "ram_MEM"))
+(defund s260-plane-context (prefix)
+  (cons '("clk" . 0) (pairlis$ (s260-path-keys (s260-child-paths prefix '("bit_width_d0" "bit_width_a0" "bit_width_a1"))) '(1 14 14))))
+(defund s260-plane-norm (writep)
+  (if writep '(concat 16384 (?* (concat 1 "CEA" 0) (partinst (concat 14 "ADA" 0) 1 "ram_MEM" "DI") "ram_MEM") 0)
+    '(concat 32 (concat 1 (?* (concat 1 "CEB" 0) (partsel (concat 14 "ADB" 0) 1 (concat 16384 "ram_MEM" (-1 . 0))) "bp_reg_sync") (rsh 1 "bp_reg_sync")) 0)))
+
+(defun s260-bound-fixed-words-p (al fixed)
+  (if (atom al) (not al)
+    (and (consp (car al)) (svar-p (caar al)) (integerp (cdar al))
+         (not (member-equal (caar al) '("clk" "rst_n" "uart_rx")))
+         (member-equal (caar al) (svarlist-fix (s260-path-keys *s260-fixed-input-paths*)))
+         (equal (svex-env-lookup (caar al) fixed) (cdar al))
+         (s260-bound-fixed-words-p (cdr al) fixed))))
+(defthmd s260-bound-fixed-words-agree
+  (implies (s260-bound-fixed-words-p al fixed)
+    (s260-binding-agrees-p al (s260-driving-env prior level rst rx fixed)))
+  :hints (("Goal" :induct (len al)
+           :in-theory (union-theories '(len s260-bound-fixed-words-p s260-binding-agrees-p s260-configured-input-visible
+                                      member-equal endp atom car-cons cdr-cons (:e car) (:e cdr) (:e consp)) (theory 'minimal-theory)))))
+(defthmd s260-bound-low-clock-and-fixed-words
+  (implies (s260-bound-fixed-words-p al fixed)
+    (s260-binding-agrees-p (cons '("clk" . 0) al) (s260-driving-env prior 0 rst rx fixed)))
+  :hints (("Goal" :use (s260-driving-low-clock (:instance s260-bound-fixed-words-agree (level 0)))
+           :expand ((:free (e) (s260-binding-agrees-p '(("clk" . 0)) e)) (:free (e) (s260-binding-agrees-p (cons '("clk" . 0) al) e)))
+           :in-theory (union-theories '(car-cons cdr-cons (:e car) (:e cdr) (:e consp) (:e atom) (:e svar-p) (:e integerp))
+                                      (theory 'minimal-theory)))))
+(defconst *s260-cache-output-names* '("ram_MEM" "bp_reg_sync"))
+(defund s260-plane-reference () (list (s260-plane-norm t) (s260-plane-norm nil)))
+(defun s260-list-planes (n unit half)
+  (if (zp n) nil (cons (s260-plane-path unit half (1- n)) (s260-list-planes (1- n) unit half))))
+(defund s260-cache-planes ()
+  (append (s260-list-planes 16 "kc_mem_bank" 0) (s260-list-planes 16 "kc_mem_bank" 1)
+          (s260-list-planes 16 "vc_mem_bank" 0) (s260-list-planes 16 "vc_mem_bank" 1)))
+(defund s260-one-plane-okp (prefix)
+  (let* ((bindings (s260-plane-context prefix)) (table (s260-instrumented-ports)))
+    (and (equal (car bindings) '("clk" . 0)) (consp bindings)
+         (s260-bound-fixed-words-p (cdr bindings) (s260-source-configuration))
+         (s260-configured-port-step-okp (s260-child-paths prefix *s260-cache-output-names*) (s260-child-paths prefix *s260-plane-inputs*)
+                   *s260-plane-inputs* (s260-plane-reference) table (car (s260-machine)) bindings))))
+(defun s260-check-cache-planes (paths)
+  (if (endp paths) t (and (s260-one-plane-okp (car paths)) (s260-check-cache-planes (cdr paths)))))
+(defthmd s260-measured-cache-planes
+  (and (equal (len (s260-cache-planes)) 64) (no-duplicatesp-equal (s260-cache-planes)) (s260-check-cache-planes (s260-cache-planes)))
+  :hints (("Goal" :in-theory (union-theories '((:e s260-cache-planes) (:e s260-check-cache-planes) (:e len) (:e no-duplicatesp-equal)) (theory 'minimal-theory)))))
+(defthmd s260-cache-plane-member
+  (implies (and (s260-check-cache-planes paths) (member-equal prefix paths)) (s260-one-plane-okp prefix))
+  :hints (("Goal" :induct (len paths)
+           :in-theory (union-theories '(len s260-check-cache-planes member-equal endp atom car-cons cdr-cons) (theory 'minimal-theory)))))
+(defund s260-plane-values (words) (svexlist-eval (s260-plane-reference) (pairlis$ *s260-plane-inputs* words)))
+(defthmd s260-cache-mode-prefix
+  (equal (cons '("clk" . 0) (cdr (s260-plane-context prefix))) (s260-plane-context prefix))
+  :hints (("Goal" :in-theory (enable s260-plane-context))))
+(defthm stories260k-rtl-all-64-configured-kv-bit-planes-update-on-the-actual-service-edge
+  (implies (and (member-equal prefix (s260-cache-planes)) (4vec-p (car pins)) (4vec-p (cadr pins)))
+    (let* ((sample (s260-instrumented-rise prior pins (s260-source-configuration))) (pre (mv-nth 1 sample)) (post (mv-nth 2 sample)))
+      (equal (s260-port-values (s260-child-paths prefix *s260-cache-output-names*) post)
+             (s260-plane-values (s260-port-values (s260-child-paths prefix *s260-plane-inputs*) pre)))))
+  :hints (("Goal" :use (s260-measured-cache-planes (:instance s260-cache-plane-member (paths (s260-cache-planes)))
+               (:instance s260-bound-low-clock-and-fixed-words (al (cdr (s260-plane-context prefix))) (fixed (s260-source-configuration))
+                         (rst (car pins)) (rx (cadr pins)))
+               (:instance s260-configured-port-step-denotes (outputs (s260-child-paths prefix *s260-cache-output-names*))
+                         (inputs (s260-child-paths prefix *s260-plane-inputs*)) (locals *s260-plane-inputs*) (exprs (s260-plane-reference))
+                         (next (car (s260-machine))) (table (s260-instrumented-ports)) (fixed (s260-source-configuration))
+                         (bindings (s260-plane-context prefix)) (rst (car pins)) (rx (cadr pins))))
+           :in-theory (union-theories '(s260-cache-mode-prefix s260-one-plane-okp s260-plane-values s260-instrumented-rise acl2::car-cdr-elim
+                           mv-nth (:e zp) car-cons cdr-cons) (theory 'minimal-theory)))) :rule-classes nil)
+
+(defconst *s260-kv-bus-inputs* '("write_addr" "read_addr" "result" "registered"))
+(defun s260-kv-field (unit writep)
+  (if (equal unit "kc_mem_bank") (if writep "kc_wa" "kc_ra") (if writep "vc_wa" "vc_ra")))
+(defund s260-plane-wiring-inputs (prefix)
+  (let ((unit (cadr prefix)))
+    (append (s260-child-paths '("core") (list (s260-kv-field unit t) (s260-kv-field unit nil) "result"))
+            (s260-child-paths prefix '("bp_reg_sync")))))
+(defund s260-plane-wiring-outputs (prefix) (s260-child-paths prefix '("ADA" "ADB" "DI" "DO")))
+(defund s260-plane-wiring-rhs (prefix)
+  (list '(concat 14 "write_addr" 0) '(concat 14 "read_addr" 0)
+        (svex-call 'partsel (list (svex-quote (nfix (nth 4 prefix))) 1 (svex-var "result")))
+        '(concat 32 "registered" 0)))
+(defund s260-plane-wiring-p (prefix)
+  (s260-projected-circuit-okp (s260-plane-wiring-outputs prefix) (s260-plane-wiring-inputs prefix)
+       *s260-kv-bus-inputs* (s260-plane-wiring-rhs prefix) (s260-instrumented-ports) nil))
+(defun s260-all-plane-wiring-p (prefixes)
+  (if (endp prefixes) t (and (s260-plane-wiring-p (car prefixes)) (s260-all-plane-wiring-p (cdr prefixes)))))
+(defthmd s260-checked-kv-bus-wiring
+  (s260-all-plane-wiring-p (s260-cache-planes))
+  :hints (("Goal" :in-theory (union-theories '((:e s260-all-plane-wiring-p) (:e s260-cache-planes)) (theory 'minimal-theory)))))
+(defthmd s260-checked-kv-wire-member
+  (implies (and (s260-all-plane-wiring-p prefixes) (member-equal prefix prefixes)) (s260-plane-wiring-p prefix))
+  :hints (("Goal" :induct (len prefixes) :in-theory (union-theories '(len member-equal s260-all-plane-wiring-p endp atom car-cons cdr-cons)
+                                                                     (theory 'minimal-theory)))))
+(defund s260-cache-wiring-words (prefix words) (svexlist-eval (s260-plane-wiring-rhs prefix) (pairlis$ *s260-kv-bus-inputs* words)))
+(defthmd s260-kv-wires-on-sample
+  (implies (member-equal prefix (s260-cache-planes))
+    (let ((sample (svex-alist-eval (s260-instrumented-ports) env)))
+      (equal (s260-port-values (s260-plane-wiring-outputs prefix) sample)
+             (s260-cache-wiring-words prefix (s260-port-values (s260-plane-wiring-inputs prefix) sample)))))
+  :hints (("Goal" :use (s260-checked-kv-bus-wiring (:instance s260-checked-kv-wire-member (prefixes (s260-cache-planes)))
+               (:instance s260-projected-circuit-denotes (table (s260-instrumented-ports)) (outputs (s260-plane-wiring-outputs prefix))
+                   (inputs (s260-plane-wiring-inputs prefix)) (locals *s260-kv-bus-inputs*) (exprs (s260-plane-wiring-rhs prefix)) (pins nil)))
+           :in-theory (union-theories '(s260-plane-wiring-p s260-cache-wiring-words (:e s260-binding-agrees-p) s260-binding-agrees-p (:e atom))
+                                      (theory 'minimal-theory)))))
+(defthm stories260k-rtl-each-cache-primitive-receives-its-core-address-and-result-bit-and-drives-its-read-register
+  (let* ((step (s260-instrumented-rise prior pins fixed)) (sample (if postp (mv-nth 2 step) (mv-nth 1 step))))
+    (implies (member-equal prefix (s260-cache-planes))
+      (equal (s260-port-values (s260-plane-wiring-outputs prefix) sample)
+             (s260-cache-wiring-words prefix (s260-port-values (s260-plane-wiring-inputs prefix) sample)))))
+  :hints (("Goal" :use ((:instance s260-kv-wires-on-sample (env (s260-driving-env prior 0 (car pins) (cadr pins) fixed)))
+                        (:instance s260-kv-wires-on-sample (env (s260-driving-env
+                         (svex-alist-eval (car (s260-machine)) (s260-driving-env prior 0 (car pins) (cadr pins) fixed))
+                         1 (car pins) (cadr pins) fixed))))
+           :in-theory (union-theories '(s260-instrumented-rise mv-nth (:e zp) car-cons cdr-cons) (theory 'minimal-theory))))
+  :rule-classes nil)
+
+(defund s260-plane-memory-next (we wa d ram)
+  (4vec-concat 16384 (if (eql we 1) (4vec-part-install wa 1 ram d) ram) 0))
+(defund s260-plane-read-bit (re ra q ram)
+  (if (eql re 1) (4vec-part-select ra 1 ram) (4vec-part-select 0 1 q)))
+(defthmd s260-lower-pin-is-address
+  (implies (unsigned-byte-p width x) (equal (4vec-concat width x 0) x))
+  :hints (("Goal" :in-theory (enable 4vec-concat 4vec->upper 4vec->lower 2vec-p 2vec->val 4vec))))
+(defthmd s260-select-bit-twice
+  (implies (natp i) (equal (4vec-part-select 0 1 (4vec-part-select i 1 x)) (4vec-part-select i 1 x)))
+  :hints (("Goal" :in-theory (enable 4vec-part-select 4vec-zero-ext 4vec-rsh 4vec-shift-core 4vec-concat
+                                 2vec-p 2vec->val 4vec->upper 4vec->lower natp))
+          (bitops::logbitp-reasoning :prune-examples nil)))
+(defthmd s260-plane-state-from-input-values
+  (implies (and (bitp we) (bitp re) (4vec-p d) (4vec-p q) (4vec-p ram)
+                (implies (eql we 1) (unsigned-byte-p 14 wa)) (implies (eql re 1) (unsigned-byte-p 14 ra)))
+    (let ((out (s260-plane-values (list we re wa ra d q ram))))
+      (and (equal (car out) (s260-plane-memory-next we wa d ram))
+           (equal (4vec-part-select 0 1 (cadr out)) (s260-plane-read-bit re ra q ram)))))
+  :hints (("Goal" :cases ((equal we 1) (equal re 1))
+           :in-theory (e/d (s260-plane-values s260-plane-memory-next s260-plane-read-bit svexlist-eval svex-eval svex-apply svex-env-lookup
+                          s260-select-bit-twice s260-choice-constant s260-lower-pin-is-address s260-read-under-high-extension s260-part-select-already-width
+                          bitp s260-two-state-enable)
+                         (4vec-concat 4vec-part-install 4vec-part-select 4vec-rsh 4vec-?* 4vec-zero-ext unsigned-byte-p))
+           :do-not-induct t)))
+(defthmd s260-low-bit-zero-extended
+  (equal (4vec-zero-ext 1 d) (4vec-part-select 0 1 d))
+  :hints (("Goal" :in-theory (enable 4vec-part-select 4vec-rsh 4vec-shift-core 2vec-p 2vec->val))))
+(defthmd s260-cache-bit-frame
+  (implies (and (bitp we) (unsigned-byte-p 14 idx) (implies (eql we 1) (unsigned-byte-p 14 wa)))
+    (equal (4vec-part-select idx 1 (s260-plane-memory-next we wa d ram))
+           (if (and (equal we 1) (equal idx wa)) (4vec-part-select 0 1 d) (4vec-part-select idx 1 ram))))
+  :hints (("Goal" :cases ((equal we 1) (equal idx wa) (< idx wa))
+           :use ((:instance s260-word-below-or-above-write (offset idx) (write-offset wa) (width 1) (mem ram) (data d))
+                 (:instance s260-word-at-write (offset wa) (width 1) (mem ram) (data d)))
+           :in-theory (e/d (s260-plane-memory-next s260-low-bit-zero-extended s260-read-under-high-extension s260-word-below-or-above-write s260-word-at-write
+                        bitp unsigned-byte-p integer-range-p natp) (4vec-concat 4vec-part-select 4vec-part-install)))))
+(defthm stories260k-rtl-kv-memory-reads-the-old-cache-bit-and-preserves-every-other-address
+  (let* ((step (s260-instrumented-rise prior pins (s260-source-configuration))) (pre (mv-nth 1 step)) (post (mv-nth 2 step))
+         (out (s260-port-values (s260-child-paths prefix *s260-cache-output-names*) post)))
+    (implies (and (member-equal prefix (s260-cache-planes)) (4vec-p (car pins)) (4vec-p (cadr pins))
+                  (equal (s260-port-values (s260-child-paths prefix *s260-plane-inputs*) pre) (list we re wa ra d q ram))
+                  (bitp we) (bitp re) (4vec-p d) (4vec-p q) (4vec-p ram) (unsigned-byte-p 14 idx)
+                  (implies (eql we 1) (unsigned-byte-p 14 wa)) (implies (eql re 1) (unsigned-byte-p 14 ra)))
+      (and (equal (4vec-part-select idx 1 (car out))
+                  (if (and (equal we 1) (equal idx wa)) (4vec-part-select 0 1 d) (4vec-part-select idx 1 ram)))
+           (equal (4vec-part-select 0 1 (cadr out)) (s260-plane-read-bit re ra q ram)))))
+  :hints (("Goal" :use (stories260k-rtl-all-64-configured-kv-bit-planes-update-on-the-actual-service-edge
+                         s260-plane-state-from-input-values s260-cache-bit-frame)
+           :in-theory (theory 'minimal-theory))) :rule-classes nil)

@@ -1,0 +1,103 @@
+(in-package "SV")
+(include-book "source-controller" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+(defund s260-decode-outputs () (s260-child-paths '("core") (strip-cars *s14-decode-fields*)))
+(defund s260-decode-inputs () '(("core" . "pc") ("core" . "pos")))
+(defund s260-decode-equations () (s14-decode-rhs *s14-decode-fields* nil))
+(defthmd s260-checked-physical-decode
+  (s260-projected-circuit-okp (s260-decode-outputs) (s260-decode-inputs) '("pc" "pos")
+      (s260-decode-equations) (cadr (s260-machine)) '(("clk" . 0)))
+  :hints (("Goal" :in-theory (union-theories '((:e s260-projected-circuit-okp) (:e s260-decode-outputs)
+                      (:e s260-decode-inputs) (:e s260-decode-equations) (:e s260-machine) (:e car) (:e cdr))
+                      (theory 'minimal-theory)))))
+(defund s260-decode-table () *s14-hardware-table*)
+(defund s260-decode-row-checked-p (pc)
+  (s260-four-state-list-equal-p
+   (s260-specialize-expressions (s260-decode-equations) (list (cons "pc" pc)))
+   (nth pc (s260-decode-table))))
+(defun s260-decode-rows-checked-p (n)
+  (if (zp n) t (and (s260-decode-row-checked-p (1- n)) (s260-decode-rows-checked-p (1- n)))))
+(defthmd s260-checked-pc-cases
+  (s260-decode-rows-checked-p 104)
+  :hints (("Goal" :in-theory (union-theories '((:e s260-decode-rows-checked-p)) (theory 'minimal-theory)))))
+(defthmd s260-checked-decode-row-member
+  (implies (and (s260-decode-rows-checked-p n) (natp pc) (< pc (nfix n)))
+           (s260-decode-row-checked-p pc))
+  :hints (("Goal" :induct (s260-decode-rows-checked-p n)
+           :in-theory (disable s260-decode-row-checked-p))))
+(defthmd s260-set-numeric-pc-denotes
+  (implies (natp pc)
+    (let ((env (list (cons "pc" pc) (cons "pos" pos))))
+      (equal (svexlist-eval (s260-specialize-expressions xs (list (cons "pc" pc))) env)
+             (svexlist-eval xs env))))
+  :hints (("Goal" :use ((:instance s260-specialized-expressions-denote
+                       (bindings (list (cons "pc" pc))) (env (list (cons "pc" pc) (cons "pos" pos)))))
+           :in-theory (enable s260-binding-agrees-p svex-env-lookup 4vec-fix))))
+(defthmd s260-decode-equations-on-compiled-row
+  (implies (and (natp pc) (< pc 104))
+    (let ((env (list (cons "pc" pc) (cons "pos" pos))))
+      (equal (svexlist-eval (s260-decode-equations) env)
+             (svexlist-eval (nth pc (s260-decode-table)) env))))
+  :hints (("Goal" :use (s260-checked-pc-cases (:instance s260-checked-decode-row-member (n 104))
+                 (:instance s260-four-state-list-equal-denotes
+                      (xs (s260-specialize-expressions (s260-decode-equations) (list (cons "pc" pc))))
+                      (ys (nth pc (s260-decode-table))) (env (list (cons "pc" pc) (cons "pos" pos)))))
+           :in-theory (union-theories '(s260-decode-row-checked-p s260-set-numeric-pc-denotes (:e nfix))
+                                      (theory 'minimal-theory)))))
+(defun s260-rows-use-only-position-p (rows)
+  (if (endp rows) t (and (subsetp-equal (svexlist-vars (car rows)) '("pos"))
+                         (s260-rows-use-only-position-p (cdr rows)))))
+(defthmd s260-checked-decode-row-dependencies
+  (s260-rows-use-only-position-p (s260-decode-table))
+  :hints (("Goal" :in-theory (union-theories '((:e s260-rows-use-only-position-p) (:e s260-decode-table))
+                                      (theory 'minimal-theory)))))
+(defthmd s260-dependencies-on-any-row
+  (implies (s260-rows-use-only-position-p rows)
+           (subsetp-equal (svexlist-vars (nth pc rows)) '("pos")))
+  :hints (("Goal" :induct (nth pc rows) :in-theory (enable nth s260-rows-use-only-position-p))))
+(defthmd s260-single-row-at-position
+  (implies (subsetp-equal (svexlist-vars row) '("pos"))
+     (equal (svexlist-eval row (list (cons "pc" pc) (cons "pos" pos)))
+            (svexlist-eval row (list (cons "pos" pos)))))
+  :hints (("Goal" :use ((:instance svexlist-eval-extract-var-superset (x row) (vars '("pos"))
+                          (env (list (cons "pc" pc) (cons "pos" pos))))
+                        (:instance svexlist-eval-extract-var-superset (x row) (vars '("pos"))
+                          (env (list (cons "pos" pos)))))
+           :in-theory (enable svex-env-extract svex-env-fastlookup svex-env-lookup))))
+(defthmd s260-nth-decoded-row
+  (implies (and (natp pc) (< pc (len rows)))
+    (equal (nth pc (s14-eval-decode-table rows pos))
+           (svexlist-eval (nth pc rows) (list (cons "pos" pos)))))
+  :hints (("Goal" :induct (nth pc rows) :in-theory (enable nth s14-eval-decode-table))))
+(defthmd s260-read-decode-inputs
+  (equal (s260-port-values (s260-decode-inputs) pre)
+         (list (svex-env-lookup (make-svar :name '("core" . "pc")) pre)
+               (svex-env-lookup (make-svar :name '("core" . "pos")) pre)))
+  :hints (("Goal" :in-theory (enable s260-decode-inputs s260-port-values))))
+(defthmd s260-decoded-instruction-at
+  (implies (and (natp pc) (< pc 104) (unsigned-byte-p 7 pos))
+    (equal (svexlist-eval (s260-decode-equations) (list (cons "pc" pc) (cons "pos" pos)))
+           (nth pc (s14-expected-blocks (s14-program-template ell pos) 0))))
+  :hints (("Goal" :use (s260-decode-equations-on-compiled-row s260-checked-decode-row-dependencies
+                         (:instance s260-dependencies-on-any-row (rows (s260-decode-table)))
+                         (:instance s260-single-row-at-position (row (nth pc (s260-decode-table))))
+                         (:instance s260-nth-decoded-row (rows (s260-decode-table)))
+                         s14-fitted-opcode-loops-and-weight-mode)
+           :in-theory (union-theories '((:e s260-decode-table) (:e len)) (theory 'minimal-theory)))))
+(defthm stories260k-rtl-core-decodes-the-reference-instruction-and-loop-dimensions
+  (let* ((pre (mv-nth 1 (s260-service-rise prior pins fixed)))
+         (coordinates (s260-port-values (s260-decode-inputs) pre))
+         (pc (car coordinates)) (pos (cadr coordinates)))
+    (implies (and (4vec-p (car pins)) (4vec-p (cadr pins)) (natp pc) (< pc 104)
+                  (unsigned-byte-p 7 pos))
+      (equal (s260-port-values (s260-decode-outputs) pre)
+             (nth pc (s14-expected-blocks (s14-program-template ell pos) 0)))))
+  :hints (("Goal" :use (s260-checked-physical-decode
+                   (:instance s260-clocked-combinational-ports (outputs (s260-decode-outputs))
+                     (inputs (s260-decode-inputs)) (locals '("pc" "pos")) (exprs (s260-decode-equations)))
+                   (:instance s260-decoded-instruction-at
+                      (pc (car (s260-port-values (s260-decode-inputs) (mv-nth 1 (s260-service-rise prior pins fixed)))))
+                      (pos (cadr (s260-port-values (s260-decode-inputs) (mv-nth 1 (s260-service-rise prior pins fixed)))))))
+           :in-theory (union-theories '(s260-read-decode-inputs pairlis$ car-cons cdr-cons (:e car) (:e cdr)
+                                       (:e endp) (:e atom)) (theory 'minimal-theory))))
+  :rule-classes nil)

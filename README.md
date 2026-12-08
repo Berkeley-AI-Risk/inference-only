@@ -23,7 +23,7 @@ implements SimpleStories with fixed weights in RTL. A separate Tang Mega pilot r
 stories260K with its weights fixed in on-chip ROM. For the greedy design
 (fit14), ACL2 establishes inference-only theorems for both the source RTL
 and the synthesized netlist. A separate ACL2 theorem covers the synthesized
-netlist of the temperature-one design (fit03). [Greedy proof](#formal-verification-of-the-inference-only-design) ·
+netlist of the temperature-one design (fit03). [Greedy proofs](#formal-verification-of-the-inference-only-design) ·
 [Temperature-one proof](#formal-verification-with-temperature-one-sampling)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
@@ -130,13 +130,18 @@ The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 Separate ACL2 theorems establish that the greedy fit14 source RTL and its
 synthesized netlist each follow the same fixed-point reference service.
 
+| Greedy fit14 design | ACL2 theorem statements | Reproduce the proof |
+| --- | --- | --- |
+| Staged SystemVerilog, from the first sampled reset | [Service-pin and board theorems](evidence/stories260k-fit14-rtl/source-inference-only.lisp) | [RTL proof guide and replay](evidence/stories260k-fit14-rtl/README.md#replay) |
+| Gowin post-synthesis netlist, from configured power-up | [Post-reset theorem](evidence/stories260k-fit14/sources/fit14-inference-only.lisp) and [configured-power-up theorem](evidence/stories260k-fit14/sources/fit14-inference-from-powerup.lisp) | [Netlist proof guide and replay](evidence/stories260k-fit14/replay/README.md) |
+
 The **source RTL theorem** covers the staged SystemVerilog supplied to Gowin.
 From the first rising edge that samples reset, the serial output and the
 monitored reads, arithmetic operations and writes agree with the reference
 on every finite binary reset and serial-input history. Each committed token
 is the fresh greedy result on the token sequence just before the commit.
 The source UART can have an unknown output before that first reset edge.
-The RTL proof books and replay are currently private.
+[Board assumptions and proof walkthrough](evidence/stories260k-fit14-rtl/README.md#board-clock-and-input-assumptions) ·
 [Reference comparison used by both proofs](evidence/stories260k-fit14/sources/service-v2.lisp)
 
 The **synthesized-netlist theorem** covers the fit14 post-synthesis Verilog
