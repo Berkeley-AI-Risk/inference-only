@@ -1,0 +1,14 @@
+name = "stories260k_fit14"
+version = "0.1.0"
+defaultTargets = ["Stories260k", "stories260k-sim", "verify-inputs"]
+
+[[lean_lib]]
+name = "Stories260k"
+
+[[lean_exe]]
+name = "stories260k-sim"
+root = "Stories260k.SimMain"
+
+[[lean_exe]]
+name = "verify-inputs"
+root = "Stories260k.VerifyInputs"

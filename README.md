@@ -130,10 +130,11 @@ The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 Separate ACL2 theorems establish that the greedy fit14 source RTL and its
 synthesized netlist each follow the same fixed-point reference service.
 
-| Greedy fit14 design | ACL2 theorem statements | Reproduce the proof |
+| Greedy fit14 design | Theorem statements | Reproduce the proof |
 | --- | --- | --- |
 | Staged SystemVerilog, from the first sampled reset | [Service-pin and board theorems](evidence/stories260k-fit14-rtl/source-inference-only.lisp) | [RTL proof guide and replay](evidence/stories260k-fit14-rtl/README.md#replay) |
 | Gowin post-synthesis netlist, from configured power-up | [Post-reset theorem](evidence/stories260k-fit14/sources/fit14-inference-only.lisp) and [configured-power-up theorem](evidence/stories260k-fit14/sources/fit14-inference-from-powerup.lisp) | [Netlist proof guide and replay](evidence/stories260k-fit14/replay/README.md) |
+| Same Gowin netlist, from configured power-up (Lean 4) | [Reset-entry and configured-power-up theorems](evidence/stories260k-fit14-lean/Stories260k/Proof/SvexTransfer.lean#L168-L219) | [Lean proof guide and Docker replay](evidence/stories260k-fit14-lean/README.md) |
 
 The **source RTL theorem** covers the staged SystemVerilog supplied to Gowin.
 From the first rising edge that samples reset, the serial output and the
