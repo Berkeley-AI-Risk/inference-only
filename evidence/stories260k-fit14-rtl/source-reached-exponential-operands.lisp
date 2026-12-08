@@ -1,0 +1,190 @@
+(in-package "SV")
+
+(include-book "source-exponential-clamp" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "source-fast-operand-delivery" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "source-retired-slow-requests" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+
+; The lookup reads the scalar on clock two, after the first clock captures it.
+; The physical ROM address on that sample is the clamp of the reference scalar.
+
+(defthmd s260-exponential-sites-take-their-first-argument-from-a
+  (implies (or (equal pc 48) (equal pc 76))
+           (and (s260-stored-argument-position-p pc 0)
+                (equal (car (s260-source-operand-template pc 0)) :a)
+                (equal (car (s260-address-instruction pc)) :lut)))
+  :hints (("Goal" :cases ((equal pc 48))
+           :in-theory (enable s260-stored-argument-position-p s260-source-operand-template))))
+
+(defthmd s260-the-exponential-scalar-path-is-a-signed-64-bit-register
+  (and (s260-stored-operand-bank-p :a) (s260-scalar-key-p :a)
+       (equal (s260-stored-operand-width :a) 64)))
+
+(defthmd s260-a-fetched-exponential-scalar-reaches-argument-zero-on-the-next-clock
+  (b* ((pins (list 1 fetch-rx))
+       ((mv next & post) (s260-instrumented-rise prior pins fixed))
+       (next-pins (list 1 wait-rx))
+       (service (mv-nth 1 (s260-service-rise next next-pins fixed)))
+       (pre (mv-nth 1 (s260-instrumented-rise next next-pins fixed)))
+       (pc (s260-core-pin "pc" service)))
+    (implies (and (bitp wait-rx)
+                  (or (equal pc 48) (equal pc 76))
+                  (signed-byte-p 64 value)
+                  (equal (s260-stored-operand-pin :a post) (loghead 64 value)))
+             (equal (s260-core-pin "arg0" pre) (loghead 64 value))))
+  :hints (("Goal" :cases ((equal (s260-core-pin "pc"
+                         (mv-nth 1 (s260-service-rise
+                              (mv-nth 0 (s260-instrumented-rise prior (list 1 fetch-rx) fixed))
+                              (list 1 wait-rx) fixed))) 48))
+           :use ((:instance s260-stored-operand-register-carries-between-samples
+                   (bank :a) (pins (list 1 fetch-rx)))
+                 (:instance s260-stored-operand-register-carries-between-samples
+                   (bank :a) (pins (list 1 wait-rx))
+                   (prior (mv-nth 0 (s260-instrumented-rise prior (list 1 fetch-rx) fixed))))
+                 (:instance s260-observed-issue-buses-are-the-four-source-alu-inputs
+                   (prior (mv-nth 0 (s260-instrumented-rise prior (list 1 fetch-rx) fixed)))
+                   (pins (list 1 wait-rx)))
+                 (:instance s260-read-register-bits-encode-the-signed-argument (width 64))
+                 (:instance s260-signed-word-already-fits (width 64))
+                 (:instance s260-a-stored-argument-of-any-instruction-is-wired-to-the-bus-at-its-own-position
+                   (prior (mv-nth 0 (s260-instrumented-rise prior (list 1 fetch-rx) fixed)))
+                   (rx wait-rx) (index 0)))
+           :in-theory (union-theories '(s260-same-service-state
+              (:e s260-stored-operand-width) (:e s260-stored-operand-bank-p) (:e s260-address-instruction)
+              (:e nth) (:e len) (:e car) (:e cdr) (:e consp)
+              (:e equal) (:e <) (:e natp) (:e posp) car-cons cdr-cons)
+            (theory 'minimal-theory)))))
+
+(defthm s260-first-step-exponential-sites-capture-logical-scalar-on-fetch
+  (b* ((rom (s260-trained-tensors))
+       (fixed (s260-source-configuration))
+       (ref (s260-reference-after-pins history 1 rom (acl2::tp-reset)))
+       (owner (1+ (len history)))
+       (prior (s260-state-after-pins history (s260-post-reset-state powerup) fixed))
+       ((mv launched & &) (s260-instrumented-rise prior (list 1 rx) fixed))
+       ((mv running & &) (acl2::tp-cycle (list 1 rx) owner rom ref))
+       (ending (s260-state-after-pins segment launched fixed))
+       (model (s260-reference-after-pins segment (1+ owner) rom running))
+       (pc (nth 2 (s260-saved-cursor ending fixed)))
+       (pair (nth 0 (cadr (acl2::m5d-inflight rom model))))
+       (pre0 (mv-nth 1 (s260-service-rise ending (list 1 fetch-rx) fixed)))
+       (post0 (mv-nth 2 (s260-instrumented-rise ending (list 1 fetch-rx) fixed))))
+    (implies (and (acl2::tp-pins-p history) (s260-before-accepted-step-p history 1 rom (acl2::tp-reset))
+                  (equal (nth 1 (s260-nonrunning-actions ref)) 1) (bitp rx)
+                  (acl2::tp-pins-p segment) (s260-compute-segment-p segment launched fixed)
+                  (s260-model-without-cancel segment (1+ owner) rom running)
+                  (s260-retired-results-agree segment launched fixed (1+ owner) rom running)
+                  (consp (acl2::tp-get :plan model)) (equal (acl2::tp-get :age model) 0)
+                  (or (equal pc 48) (equal pc 76))
+                  (bitp fetch-rx) (s260-compute-edge-permitted-p pre0))
+             (and (signed-byte-p 64 (cadr pair))
+                  (equal (s260-stored-operand-pin :a post0) (loghead 64 (cadr pair))))))
+  :hints (("Goal" :do-not '(preprocess)
+           :use ((:instance s260-exponential-sites-take-their-first-argument-from-a (pc (nth 2 (s260-saved-cursor (s260-state-after-pins segment (mv-nth 0 (s260-instrumented-rise (s260-state-after-pins history (s260-post-reset-state powerup) (s260-source-configuration)) (list 1 rx) (s260-source-configuration))) (s260-source-configuration)) (s260-source-configuration)))))
+                 s260-the-exponential-scalar-path-is-a-signed-64-bit-register
+                 (:instance s260-reached-stored-argument-has-a-known-width-and-every-scalar-fits (index 0))
+                 (:instance s260-reached-stored-argument-has-a-defining-write-and-its-fetched-bits (index 0))
+                 (:instance s260-the-last-store-to-a-read-register-matches-after-a-correct-retirement-prefix
+                   (pins segment) (prior (mv-nth 0 (s260-instrumented-rise (s260-state-after-pins history (s260-post-reset-state powerup) (s260-source-configuration)) (list 1 rx) (s260-source-configuration)))) (fixed (s260-source-configuration))
+                   (edge (1+ (1+ (len history)))) (rom (s260-trained-tensors)) (s (mv-nth 0 (acl2::tp-cycle (list 1 rx) (1+ (len history)) (s260-trained-tensors) (s260-reference-after-pins history 1 (s260-trained-tensors) (acl2::tp-reset))))) (addr (car (nth 0 (cadr (acl2::m5d-inflight (s260-trained-tensors) (s260-reference-after-pins segment (1+ (1+ (len history))) (s260-trained-tensors) (mv-nth 0 (acl2::tp-cycle (list 1 rx) (1+ (len history)) (s260-trained-tensors) (s260-reference-after-pins history 1 (s260-trained-tensors) (acl2::tp-reset))))))))))))
+           :in-theory (union-theories '(eq eql (:e natp) (:e equal) (:e <))
+                                     (theory 'minimal-theory))))
+  :rule-classes nil)
+
+(defthmd s260-the-exponential-scalar-wait-samples-the-same-instruction-site
+  (b* ((fetch (list 1 fetch-rx))
+       ((mv next & &) (s260-instrumented-rise prior fetch fixed))
+       (pre1 (mv-nth 1 (s260-service-rise next (list 1 wait-rx) fixed))))
+    (implies (and (bitp fetch-rx) (bitp wait-rx)
+                  (s260-core-matches-running-model prior fixed s rom)
+                  (equal (acl2::tp-get :age s) 0)
+                  (s260-compute-edge-permitted-p (mv-nth 1 (s260-service-rise prior fetch fixed)))
+                  (not (s260-reference-cancel-p s)))
+             (equal (s260-core-pin "pc" pre1) (nth 2 (s260-saved-cursor prior fixed)))))
+  :hints (("Goal" :do-not '(preprocess) :use
+            ((:instance s260-synchronized-intake-clock (rx fetch-rx))
+             (:instance s260-running-pre-pins-identify-their-program-point (rx wait-rx)
+               (prior (mv-nth 0 (s260-instrumented-rise prior (list 1 fetch-rx) fixed)))))
+           :in-theory (union-theories '(s260-same-service-state (:e natp) (:e <))
+                                      (theory 'minimal-theory)))))
+
+(defthm s260-first-step-exponential-sites-supply-the-signed-reference-scalar-on-clock-two
+  (b* ((rom (s260-trained-tensors))
+       (fixed (s260-source-configuration))
+       (ref (s260-reference-after-pins history 1 rom (acl2::tp-reset)))
+       (owner (1+ (len history)))
+       (prior (s260-state-after-pins history (s260-post-reset-state powerup) fixed))
+       ((mv launched & &) (s260-instrumented-rise prior (list 1 rx) fixed))
+       ((mv running & &) (acl2::tp-cycle (list 1 rx) owner rom ref))
+       (ending (s260-state-after-pins segment launched fixed))
+       (model (s260-reference-after-pins segment (1+ owner) rom running))
+       (pc (nth 2 (s260-saved-cursor ending fixed)))
+       (pair (nth 0 (cadr (acl2::m5d-inflight rom model))))
+       (pre0 (mv-nth 1 (s260-service-rise ending (list 1 fetch-rx) fixed)))
+       (after-fetch (mv-nth 0 (s260-instrumented-rise ending (list 1 fetch-rx) fixed)))
+       (pre1 (mv-nth 1 (s260-instrumented-rise after-fetch (list 1 wait-rx) fixed))))
+    (implies (and (acl2::tp-pins-p history) (s260-before-accepted-step-p history 1 rom (acl2::tp-reset))
+                  (equal (nth 1 (s260-nonrunning-actions ref)) 1) (bitp rx)
+                  (acl2::tp-pins-p segment) (s260-compute-segment-p segment launched fixed)
+                  (s260-model-without-cancel segment (1+ owner) rom running)
+                  (s260-retired-results-agree segment launched fixed (1+ owner) rom running)
+                  (consp (acl2::tp-get :plan model)) (equal (acl2::tp-get :age model) 0)
+                  (or (equal pc 48) (equal pc 76))
+                  (bitp fetch-rx) (bitp wait-rx)
+                  (s260-compute-edge-permitted-p pre0) (not (s260-reference-cancel-p model)))
+             (and (signed-byte-p 64 (cadr pair))
+                  (equal (s260-core-pin "arg0" pre1) (loghead 64 (cadr pair))))))
+  :hints (("Goal" :do-not '(preprocess)
+           :use (s260-first-step-exponential-sites-capture-logical-scalar-on-fetch
+                 (:instance s260-first-step-keeps-the-controller-aligned-through-each-permitted-running-prefix
+                   (rom (s260-trained-tensors)))
+                 (:instance s260-the-exponential-scalar-wait-samples-the-same-instruction-site (prior (s260-state-after-pins segment (mv-nth 0 (s260-instrumented-rise (s260-state-after-pins history (s260-post-reset-state powerup) (s260-source-configuration)) (list 1 rx) (s260-source-configuration))) (s260-source-configuration))) (fixed (s260-source-configuration))
+                   (s (s260-reference-after-pins segment (1+ (1+ (len history))) (s260-trained-tensors) (mv-nth 0 (acl2::tp-cycle (list 1 rx) (1+ (len history)) (s260-trained-tensors) (s260-reference-after-pins history 1 (s260-trained-tensors) (acl2::tp-reset)))))) (rom (s260-trained-tensors)))
+                 (:instance s260-a-fetched-exponential-scalar-reaches-argument-zero-on-the-next-clock
+                   (prior (s260-state-after-pins segment (mv-nth 0 (s260-instrumented-rise (s260-state-after-pins history (s260-post-reset-state powerup) (s260-source-configuration)) (list 1 rx) (s260-source-configuration))) (s260-source-configuration))) (fixed (s260-source-configuration)) (value (cadr (nth 0 (cadr (acl2::m5d-inflight (s260-trained-tensors) (s260-reference-after-pins segment (1+ (1+ (len history))) (s260-trained-tensors) (mv-nth 0 (acl2::tp-cycle (list 1 rx) (1+ (len history)) (s260-trained-tensors) (s260-reference-after-pins history 1 (s260-trained-tensors) (acl2::tp-reset))))))))))))
+           :in-theory (union-theories '(s260-same-service-state (:e natp) (:e equal) (:e <))
+                                     (theory 'minimal-theory))))
+  :rule-classes nil)
+
+(defthmd s260-signed-scalar-word-decodes-to-its-reference-integer
+  (implies (signed-byte-p 64 value)
+           (and (unsigned-byte-p 64 (loghead 64 value))
+                (equal (logext 64 (loghead 64 value)) value))))
+
+(defthm stories260k-rtl-both-reached-exponential-lookups-request-the-clamped-reference-index
+  (b* ((rom (s260-trained-tensors))
+       (fixed (s260-source-configuration))
+       (ref (s260-reference-after-pins history 1 rom (acl2::tp-reset)))
+       (owner (1+ (len history)))
+       (prior (s260-state-after-pins history (s260-post-reset-state powerup) fixed))
+       ((mv launched & &) (s260-instrumented-rise prior (list 1 rx) fixed))
+       ((mv running & &) (acl2::tp-cycle (list 1 rx) owner rom ref))
+       (ending (s260-state-after-pins segment launched fixed))
+       (model (s260-reference-after-pins segment (1+ owner) rom running))
+       (pc (nth 2 (s260-saved-cursor ending fixed)))
+       (pair (nth 0 (cadr (acl2::m5d-inflight rom model))))
+       (pre0 (mv-nth 1 (s260-service-rise ending (list 1 fetch-rx) fixed)))
+       (after-fetch (mv-nth 0 (s260-instrumented-rise ending (list 1 fetch-rx) fixed)))
+       (pre1 (mv-nth 1 (s260-instrumented-rise after-fetch (list 1 wait-rx) fixed))))
+    (implies (and (acl2::tp-pins-p history) (s260-before-accepted-step-p history 1 rom (acl2::tp-reset))
+                  (equal (nth 1 (s260-nonrunning-actions ref)) 1) (bitp rx)
+                  (acl2::tp-pins-p segment) (s260-compute-segment-p segment launched fixed)
+                  (s260-model-without-cancel segment (1+ owner) rom running)
+                  (s260-retired-results-agree segment launched fixed (1+ owner) rom running)
+                  (consp (acl2::tp-get :plan model)) (equal (acl2::tp-get :age model) 0)
+                  (or (equal pc 48) (equal pc 76))
+                  (bitp fetch-rx) (bitp wait-rx)
+                  (s260-compute-edge-permitted-p pre0) (not (s260-reference-cancel-p model)))
+             (equal (s260-pin '("core" "exponential" . "index_i") pre1)
+                    (max 0 (min 4096 (cadr pair))))))
+  :hints (("Goal" :do-not '(preprocess)
+           :use (s260-first-step-exponential-sites-supply-the-signed-reference-scalar-on-clock-two
+                 (:instance s260-signed-scalar-word-decodes-to-its-reference-integer
+                   (value (cadr (nth 0 (cadr (acl2::m5d-inflight (s260-trained-tensors) (s260-reference-after-pins segment (1+ (1+ (len history))) (s260-trained-tensors) (mv-nth 0 (acl2::tp-cycle (list 1 rx) (1+ (len history)) (s260-trained-tensors) (s260-reference-after-pins history 1 (s260-trained-tensors) (acl2::tp-reset)))))))))))
+                 (:instance stories260k-rtl-the-exponential-request-index-clamps-the-signed-sampled-argument
+                   (prior (mv-nth 0 (s260-instrumented-rise (s260-state-after-pins segment (mv-nth 0 (s260-instrumented-rise (s260-state-after-pins history (s260-post-reset-state powerup) (s260-source-configuration)) (list 1 rx) (s260-source-configuration))) (s260-source-configuration))
+                             (list 1 fetch-rx) (s260-source-configuration))))
+                   (pins (list 1 wait-rx)) (fixed (s260-source-configuration))))
+           :in-theory (theory 'minimal-theory)))
+  :rule-classes nil)

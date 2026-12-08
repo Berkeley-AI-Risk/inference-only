@@ -1,0 +1,78 @@
+(in-package "SV")
+(include-book "source-internal-ports" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "source-issue-operands" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+(defund s260-pipeline-output-fields (group)
+  (case group (:simple '(("simple_value" 64)))
+    (:multiply-inputs '(("activation" 16) ("coefficient" 10) ("mul_a" 47) ("mul_b" 33) ("accumulator" 64)))
+    (:product '(("product" 64))) (:accumulate '(("mac_value" 64))) (otherwise '(("result" 64)))))
+(defund s260-pipeline-input-fields (group)
+  (append
+    (case group
+      (:simple '("issue" "multiply" "op" "arg0" "arg1" "arg2" "arg3" "weight_q" "exp_value"))
+      (:multiply-inputs '("issue" "multiply" "use_w10" "op" "arg0" "arg1" "arg2"))
+      (:product '("live" "age" "multiply" "use_w10" "w10_product" "mul_a" "mul_b"))
+      (:accumulate '("live" "age" "multiply" "op" "accumulator" "product"))
+      (otherwise '("op" "mac_value" "quotient" "root_value" "simple_value")))
+    (if (eq group :result) nil (strip-cars (s260-pipeline-output-fields group)))))
+(defund s260-pipeline-eqs (group)
+  (let* ((fields (s260-pipeline-output-fields group))
+         (inputs (s14-symbolic-wires (s260-pipeline-input-fields group)))
+         (env (if (eq group :result) inputs (acons "clk" 1 (s14-delay (acons "clk" 0 inputs))))))
+    (s14-decode-rhs fields env)))
+(defund s260-pipeline-inputs (g) (s260-child-paths '("core") (s260-pipeline-input-fields g)))
+(defund s260-pipeline-outputs (g) (s260-child-paths '("core") (strip-cars (s260-pipeline-output-fields g))))
+(defund s260-pipeline-check (g)
+  (if (eq g :result)
+      (s260-projected-circuit-okp (s260-pipeline-outputs g) (s260-pipeline-inputs g) (s260-pipeline-input-fields g)
+                                  (s260-pipeline-eqs g) (s260-instrumented-ports) '(("clk" . 0)))
+    (s260-projected-successor-okp (s260-pipeline-outputs g) (s260-pipeline-inputs g) (s260-pipeline-input-fields g)
+                                  (s260-pipeline-eqs g) (s260-instrumented-ports) (car (s260-machine)))))
+
+(defconst *s260-pipeline-groups* '(:simple :multiply-inputs :product :accumulate :result))
+(defun s260-all-pipeline-checks (groups)
+  (if (endp groups) t (and (s260-pipeline-check (car groups)) (s260-all-pipeline-checks (cdr groups)))))
+(defthmd s260-checked-pipeline-groups
+  (s260-all-pipeline-checks *s260-pipeline-groups*)
+  :hints (("Goal" :in-theory (union-theories '((:e s260-all-pipeline-checks)) (theory 'minimal-theory)))))
+(defthmd s260-pipeline-group-works
+  (implies (and (member-eq g groups) (s260-all-pipeline-checks groups)) (s260-pipeline-check g))
+  :hints (("Goal" :induct (len groups) :in-theory (union-theories '(len s260-all-pipeline-checks member-equal endp atom car-cons cdr-cons) (theory 'minimal-theory)))))
+(defund s260-pipeline-values (g words)
+  (svexlist-eval (s260-pipeline-eqs g) (pairlis$ (s260-pipeline-input-fields g) words)))
+(defthm stories260k-rtl-fast-alu-multiplier-pipeline-and-result-mux-follow-the-source-equations
+  (implies (and (member-eq g *s260-pipeline-groups*) (4vec-p (car pins)) (4vec-p (cadr pins)))
+    (let* ((edge (s260-instrumented-rise prior pins fixed)) (pre (mv-nth 1 edge))
+           (out (if (eq g :result) pre (mv-nth 2 edge))))
+      (equal (s260-port-values (s260-pipeline-outputs g) out)
+             (s260-pipeline-values g (s260-port-values (s260-pipeline-inputs g) pre)))))
+  :hints (("Goal" :use (s260-checked-pipeline-groups (:instance s260-pipeline-group-works (groups *s260-pipeline-groups*))
+              (:instance s260-instrumented-combinational-ports (outputs (s260-pipeline-outputs g)) (inputs (s260-pipeline-inputs g))
+                         (locals (s260-pipeline-input-fields g)) (exprs (s260-pipeline-eqs g)))
+              (:instance s260-instrumented-register-ports (outputs (s260-pipeline-outputs g)) (inputs (s260-pipeline-inputs g))
+                         (locals (s260-pipeline-input-fields g)) (exprs (s260-pipeline-eqs g))))
+           :in-theory (union-theories '(s260-pipeline-check s260-pipeline-values) (theory 'minimal-theory)))) :rule-classes nil)
+
+(defconst *s260-w10-product-inputs* '(("core" "w10" . "weight_i") ("core" "w10" . "activation_i")))
+(defconst *s260-w10-signed-product* '(concat 26 (* (signx 10 "weight") (signx 16 "activation")) 0))
+(defund s260-w10-product-check ()
+  (s260-projected-circuit-okp '(("core" . "w10_product")) *s260-w10-product-inputs* '("weight" "activation")
+                              (list *s260-w10-signed-product*) (s260-instrumented-ports) '(("clk" . 0))))
+
+(defthmd s260-w10-multiply-verified
+  (s260-w10-product-check)
+  :hints (("Goal" :in-theory (union-theories '((:e s260-w10-product-check)) (theory 'minimal-theory)))))
+(defthmd s260-eval-w10-product
+  (implies (and (integerp weight) (integerp activation))
+    (equal (svexlist-eval (list *s260-w10-signed-product*) (pairlis$ '("weight" "activation") (list weight activation)))
+           (list (loghead 26 (* (logext 10 weight) (logext 16 activation))))))
+  :hints (("Goal" :in-theory (enable svexlist-eval svex-eval svex-apply svex-env-lookup 4vec-times 4vec-concat 4vec-sign-ext
+                       4vec->lower 4vec->upper 4vec 2vec-p 2vec->val 2vec))))
+(defthm stories260k-rtl-trained-multiplier-returns-the-signed-w10-by-a16-product
+  (let ((pre (mv-nth 1 (s260-instrumented-rise prior pins fixed))))
+    (implies (and (equal (s260-port-values *s260-w10-product-inputs* pre) (list weight activation)) (integerp weight) (integerp activation))
+      (equal (s260-port-values '(("core" . "w10_product")) pre) (list (loghead 26 (* (logext 10 weight) (logext 16 activation)))))))
+  :hints (("Goal" :use (s260-w10-multiply-verified s260-eval-w10-product
+                 (:instance s260-instrumented-combinational-ports (outputs '(("core" . "w10_product")))
+                          (inputs *s260-w10-product-inputs*) (locals '("weight" "activation")) (exprs (list *s260-w10-signed-product*))))
+           :in-theory (union-theories '(s260-w10-product-check) (theory 'minimal-theory)))) :rule-classes nil)

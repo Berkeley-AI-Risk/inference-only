@@ -1,0 +1,63 @@
+(in-package "SV")
+(include-book "source-observer-reset" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "service-v2/service-v2" :dir :fit14-source-library :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags nil)
+(defun s260-reset-history-p (history)
+  (if (atom history) (null history)
+    (and (equal (car history) (list 0 (cadar history))) (bitp (cadar history))
+         (s260-reset-history-p (cdr history)))))
+(defthmd s260-reset-reference-cycle
+  (equal (acl2::tp-cycle (list 0 rx) edge rom state0) (list (acl2::tp-reset) '((:reset)) nil))
+  :hints (("Goal" :in-theory (enable acl2::tp-cycle))))
+(defthmd s260-v2-reset-cons
+  (equal (acl2::tp-v2-matches (cons (list 0 rx) pins) (cons '(((:uart-tx . 1)) ((:reset))) records) edge rom state0)
+         (acl2::tp-v2-matches pins records (1+ edge) rom (acl2::tp-reset)))
+  :hints (("Goal" :expand ((acl2::tp-v2-matches (cons (list 0 rx) pins) (cons '(((:uart-tx . 1)) ((:reset))) records) edge rom state0))
+           :in-theory (union-theories '(s260-reset-reference-cycle (:e acl2::tp-tx-pin) (:e acl2::tp-get) (:e acl2::tp-reset) (:e acl2::tp-v2-effects-okp) mv-nth (:e zp) (:e endp) endp atom (:e true-listp) (:e len) car-cons cdr-cons (:e car) (:e cdr) (:e consp)) (theory 'minimal-theory)))))
+(defthmd s260-reset-pin-pair
+  (implies (equal p (list 0 (cadr p))) (equal (car p) 0)))
+(defthmd s260-reset-record-at-pair
+  (implies (equal p (list 0 (cadr p)))
+    (let ((sample (s260-instrumented-rise prior p fixed)))
+      (equal (s260-observe-source-edge (mv-nth 1 sample) (mv-nth 2 sample) edge ghost) (list '(((:uart-tx . 1)) ((:reset))) nil))))
+  :hints (("Goal" :use ((:instance stories260k-rtl-every-reset-edge-produces-exactly-the-v2-reset-record-and-clears-the-owner (rx (cadr p))))
+           :in-theory (theory 'minimal-theory))))
+(defthmd s260-v2-reset-at-pair
+  (implies (equal p (list 0 (cadr p)))
+    (equal (acl2::tp-v2-matches (cons p pins) (cons '(((:uart-tx . 1)) ((:reset))) records) edge rom state0)
+           (acl2::tp-v2-matches pins records (1+ edge) rom (acl2::tp-reset))))
+  :hints (("Goal" :use ((:instance s260-v2-reset-cons (rx (cadr p)))) :in-theory (theory 'minimal-theory))))
+(defun s260-history-reset-induct (history prior fixed edge ghost state0)
+  (declare (ignorable state0))
+  (if (endp history) (list prior fixed edge ghost state0)
+    (b* (((mv next & &) (s260-instrumented-rise prior (car history) fixed)))
+      (s260-history-reset-induct (cdr history) next fixed (1+ (nfix edge)) nil (acl2::tp-reset)))))
+(defthmd s260-v2-empty
+  (acl2::tp-v2-matches nil nil edge rom state0)
+  :hints (("Goal" :expand ((acl2::tp-v2-matches nil nil edge rom state0)))))
+(defthmd s260-v2-all-reset-inputs
+  (implies (and (s260-reset-history-p pins) (natp edge))
+    (acl2::tp-v2-matches pins (s260-observed-trace pins prior fixed edge ghost) edge rom state0))
+  :hints (("Goal" :induct (s260-history-reset-induct pins prior fixed edge ghost state0)
+           :in-theory (union-theories '(s260-history-reset-induct s260-reset-history-p s260-observed-trace endp atom car-cons cdr-cons) (theory 'minimal-theory)))
+          ("Subgoal *1/2" :use ((:instance s260-reset-record-at-pair (p (car pins)))
+                               (:instance s260-v2-reset-at-pair (p (car pins)) (pins (cdr pins))
+                                (records (s260-observed-trace (cdr pins) (mv-nth 0 (s260-instrumented-rise prior (car pins) fixed))
+                                                             fixed (1+ (nfix edge)) nil))))
+           :expand ((s260-reset-history-p pins) (s260-observed-trace pins prior fixed edge ghost))
+           :in-theory (union-theories '(endp atom car-cons cdr-cons mv-nth (:e zp) nfix natp acl2::car-cdr-elim) (theory 'minimal-theory)))
+          ("Subgoal *1/1" :expand ((s260-reset-history-p pins) (:free (rs) (acl2::tp-v2-matches pins rs edge rom state0)))
+           :in-theory (union-theories '(s260-observed-trace s260-v2-empty endp atom car-cons cdr-cons) (theory 'minimal-theory)))))
+(defthm stories260k-rtl-every-all-reset-pin-history-satisfies-the-published-v2-relation
+  (implies (s260-reset-history-p history)
+    (let ((records (s260-observed-from-reset history powerup)))
+      (and (equal (car records) '(((:uart-tx . 1)) ((:reset))))
+           (acl2::tp-v2-matches history (cdr records) 1 rom (acl2::tp-reset)))))
+  :hints (("Goal" :use (stories260k-rtl-first-record-from-the-configured-source-is-the-compulsory-v2-reset
+                (:instance s260-v2-all-reset-inputs (pins history) (edge 1) (state0 (acl2::tp-reset)) (fixed (s260-source-configuration))
+                   (ghost nil) (prior (mv-nth 0 (s260-instrumented-rise
+                         (svex-env-extract (svex-alist-keys (car (s260-machine))) powerup) '(0 1) (s260-source-configuration)))))
+                (:instance stories260k-rtl-every-reset-edge-produces-exactly-the-v2-reset-record-and-clears-the-owner
+                    (prior (svex-env-extract (svex-alist-keys (car (s260-machine))) powerup)) (rx 1) (edge 0) (ghost nil) (fixed (s260-source-configuration))))
+           :expand ((:free (prior fixed) (s260-observed-trace (cons '(0 1) history) prior fixed 0 nil)))
+           :in-theory (union-theories '(s260-observed-from-reset mv-nth (:e zp) car-cons cdr-cons endp atom (:e consp) (:e natp) (:e nfix) (:e binary-+)) (theory 'minimal-theory))))
+  :rule-classes nil)
