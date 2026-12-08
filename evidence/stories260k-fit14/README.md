@@ -2,6 +2,8 @@
 
 We ran a fixed-weight stories260K language model on a Sipeed Tang Mega 138K FPGA. ACL2 proves that the digital circuit described by the **fit14 post-synthesis Verilog netlist** follows a program that specifies the circuit’s behavior. That program is the *reference service*. It specifies both what answer to give and what work the circuit may do to produce it. [Verilog netlist used in the proof](netlist/stories260k.vg)
 
+A Lean 4 proof establishes the same inference-only guarantee for this greedy fitted netlist. Its guide pairs the Lean and ACL2 statements and explains how to replay the Lean proof and verify its circuit inputs. [Lean proof and replay](../stories260k-fit14-lean/README.md)
+
 ## What was proved
 
 Consider the digital model of the fit14 netlist at its configured initial state. Even if the reset-button input stays inactive and the serial input stays low, the modeled serial output is high (idle) before the first rising core-clock edge. If no rising edge occurs, the output stays idle and the model produces no sampled service records. If the clock runs, the modeled startup logic **holds internal reset asserted on the first two rising edges**. The power-up theorem states the first-edge result. The startup lemma `s14-pu-second-rise-also-samples-reset` establishes the second. The proof covers either initial clock phase and every binary history of the reset-button, serial-input and PLL status signals, including histories in which the PLL never reports lock. [Startup logic extracted from the netlist](sources/powerup-boundary.lisp)
