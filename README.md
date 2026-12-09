@@ -535,6 +535,10 @@ Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/
 
 ### Demonstrations
 
+A demonstration exercises an implementation on specified inputs, records the result, and provides a way to check it.
+In an RTL simulation, a simulator computes how the circuit described by the register-transfer-level (RTL) code responds clock by clock.
+In an FPGA test, the mapped circuit runs on a physical board. For multi-die designs, the table identifies which tests exercised a die and which exercised a full card.
+
 | Model | Run and install | Hardware | Evidence and reproduction |
 | --- | --- | --- | --- |
 | stories260K / Tang Mega | [Board-tested pilot guide](evidence/stories260k-fit14/README.md) | [Fit and timing report](evidence/stories260k-fit14/board-timing.json) | [Board validation](evidence/stories260k-fit14/README.md#what-the-physical-board-did), [formal scope](evidence/stories260k-fit14/README.md#what-was-proved), [public checks](evidence/stories260k-fit14/README.md#checks-you-can-run) |
@@ -542,11 +546,10 @@ Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
+| Qwen3-8B / eight- and sixteen-die cards | [Run the card simulations](research/qwen3-8b-cards/README.md#card-simulation-from-this-folder), [load the FPGA images](research/qwen3-8b-cards/README.md#load-the-release-images) | [One eight-bank die on two FPGAs](research/qwen3-8b-cards/README.md#fpga-the-release-pair-z2sc), [one four-bank die on two FPGAs](research/qwen3-8b-cards/README.md#fpga-the-16x4-die-on-two-fpgas) | Full-card RTL runs matched two successive reference tokens on [eight dies](research/qwen3-8b-cards/README.md#8x8-full-card-position-1) and [sixteen dies](research/qwen3-8b-cards/README.md#16x4-full-card-position-1) |
 | Amazon Ergo / eight-die card (RTL simulation) | [Replay the die and card simulations](research/reusable-die/moe-die-ergo-r3/REPLAY.md) | [Card RTL](research/reusable-die/ergo-card/rtl/ergo_card.sv), [die architecture](research/reusable-die/moe-die-ergo-r3/DESIGN.md) | [Eight-die simulation results](research/reusable-die/ergo-card/README.md#what-has-been-exercised), [64-layer single-die results](research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed) |
 
-Use each model's formal-status page for the supplied proofs, assumptions and
-open obligations, and its validation page for the circuit and workload behind
-each measurement.
+The linked validation reports identify the circuit and workload behind each measurement. Where available, the formal-status pages list the supplied proofs, their assumptions and open obligations.
 
 The [SimpleStories K/V record proof](evidence/simplestories-kv-record/README.md) states the 18-write
 typed-endpoint theorem for the checked baseline and gives one command to
