@@ -1,6 +1,7 @@
 # Eight-die Ergo inference card
 
-![Eight dies, encrypted ring and HBM capacity](ergo-card.svg)
+<a href="ergo-card.svg#gh-light-mode-only"><img src="ergo-card.svg#gh-light-mode-only" alt="Eight Ergo dies share an encrypted ring. Each die has four planned 24 GB HBM3E stacks, for 768 GB across the card." width="1180"></a>
+<a href="ergo-card-dark.svg#gh-dark-mode-only"><img src="ergo-card-dark.svg#gh-dark-mode-only" alt="Eight Ergo dies share an encrypted ring. Each die has four planned 24 GB HBM3E stacks, for 768 GB across the card." width="1180"></a>
 
 The synthesizable card top instantiates eight copies of the [revision-3 die](../moe-die-ergo-r3/README.md). Each rank computes one eighth of the output rows of the matrix multiplications. Each rank holds 1,024 channels of every token embedding. In each routed layer the ranks each supply 32 candidate scores, select the same eight experts from the 256 scores, and compute their local rows. A shared input token, position and session generation serve one active user. The card joins two directions of authenticated die links and implements a barrier across all eight ranks. Its external interfaces expose weight-read and fenced K/V ports. The target memory capacity is four 24 GB HBM3E stacks per die, 32 stacks across the card. Physical HBM controllers and PHYs are outside the top.
 

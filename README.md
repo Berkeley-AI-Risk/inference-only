@@ -40,6 +40,11 @@ Qwen3-32B weights, the first card matched the reference after each of its first 
 and one 32B die passed functional tests across two AWS F2 FPGAs using test seeds rather than weights; the
 token rate has not been measured yet. [Qwen3-32B status](research/qwen3-32b-cards/README.md)
 
+We also designed an eight-die card for **Amazon Ergo**, a mixture-of-experts model with
+**1.1 trillion parameters in total and 55 billion active per token**. The eight dies work together
+to generate one user's next token. [Amazon’s model card](https://huggingface.co/Amazon-FMR/Ergo#model-details) ·
+[Ergo card design and simulation results](#ergo-on-an-eight-die-encrypted-inference-card)
+
 The [FPGA measurements](#the-demonstrated-designs-and-measurements) give
 host-observed generation rates. The [architecture and evidence map](docs/ARCHITECTURE.md)
 connects each implementation to its source, tests and proof obligations.
@@ -327,11 +332,19 @@ are out of scope. On the FPGA, the host holds every key.
 
 ### Ergo on an eight-die encrypted inference card
 
-Eight dies cooperate on one user's next token. Each die holds a share of every matrix multiplication, including the routed experts. The proposed memory system has four 24 GB HBM3E stacks per die, or 768 GB across the card.
+Ergo uses 55 billion of its 1.1 trillion parameters for each token. Each mixture-of-experts layer selects eight of 256 routed experts and also uses one shared expert. The eight dies split the output rows of each matrix multiplication, so all eight contribute to each selected expert. The proposed memory system has four 24 GB HBM3E stacks per die, or 768 GB across the card.
 
-![Eight cooperating Ergo dies, their encrypted ring, expert selection and memory capacity](research/reusable-die/ergo-card/ergo-card.svg)
+<a href="research/reusable-die/ergo-card/ergo-card.svg#gh-light-mode-only"><img src="research/reusable-die/ergo-card/ergo-card.svg#gh-light-mode-only" alt="Eight Ergo dies share an encrypted ring. Each die has four planned 24 GB HBM3E stacks, for 768 GB across the card." width="1180"></a>
+<a href="research/reusable-die/ergo-card/ergo-card-dark.svg#gh-dark-mode-only"><img src="research/reusable-die/ergo-card/ergo-card-dark.svg#gh-dark-mode-only" alt="Eight Ergo dies share an encrypted ring. Each die has four planned 24 GB HBM3E stacks, for 768 GB across the card." width="1180"></a>
 
-A 64-layer RTL simulation of one complete die with seven reference peers took **2,186,754 clocks** for one token at position zero. The token and all **242,207** received link words matched the numerical reference. The test reused layer 1's weights for layers 2–63. At an assumed 565 MHz this gives **258 generated tokens/s** for one stream. The clock estimate uses cell delays before placement and routing. A physical card has yet to be measured.
+#### Estimated single-stream decode speed
+
+| Configuration | Clocks per token at position 0 | Estimated tokens/s/MHz | Estimated tokens/s at 565 MHz | Release or evidence |
+| --- | ---: | ---: | ---: | --- |
+| 16-bit non-expert weights | 2,186,754 (RTL simulation) | 0.4573 | 258.4 | [Full-depth token and word counts](research/reusable-die/moe-die-ergo-r3/evidence/bf16-word-counts.md) |
+| 8-bit non-expert weights | 1,942,970 (derived) | 0.5147 | 290.8 | [Earlier datapath simulation and handshake adjustment](research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed) |
+
+The 16-bit run exercised one complete RTL die with seven reference peers across 64 layers. It reused layer 1’s weights for layers 2–63. The token and all 242,207 received link words matched the numerical reference. The 8-bit estimate adds one clock per layer to an earlier datapath run. Tokens/s/MHz equals one million divided by the clocks per token. The 565 MHz clock assumes pre-layout cell delays. Physical card throughput remains unmeasured.
 
 The [card guide](research/reusable-die/ergo-card/README.md) describes the eight instantiated dies and the card tests. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md) gives the counters, timing assumptions and coverage of the controls.
 
@@ -358,6 +371,9 @@ physical-security certification.
 - **[Qwen3-8B / encrypted multi-die cards](research/qwen3-8b-cards/README.md)** (design release)
   covers both card configurations, which data the dies encrypt, the simulation and FPGA results,
   and how to load the FPGA images and rerun the FPGA tests.
+- **[Amazon Ergo / eight-die encrypted inference card](research/reusable-die/ergo-card/README.md)** (design release)
+  covers the eight-die RTL, encrypted ring and planned HBM. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md)
+  gives the decode estimates, simulation evidence and replay instructions.
 
 <img src="demos/simplestories-v2-5m/fpga.jpeg" alt="The Tang Mega 138K board used for the SimpleStories inference-only demonstration, connected by USB." width="720">
 
