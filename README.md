@@ -325,6 +325,16 @@ guide lists every result with its evidence and the known limitations. Neither fu
 built on hardware: the FPGA tests run one die. Physical attacks and the provisioning of real keys
 are out of scope. On the FPGA, the host holds every key.
 
+### Ergo on an eight-die encrypted inference card
+
+Eight dies cooperate on one user's next token. Each die holds a share of every matrix multiplication, including the routed experts. The proposed memory system has four 24 GB HBM3E stacks per die, or 768 GB across the card.
+
+![Eight cooperating Ergo dies, their encrypted ring, expert selection and memory capacity](research/reusable-die/ergo-card/ergo-card.svg)
+
+A 64-layer RTL simulation of one complete die with seven reference peers took **2,186,754 clocks** for one token at position zero. The token and all **242,207** received link words matched the numerical reference. The test reused layer 1's weights for layers 2–63. At an assumed 565 MHz this gives **258 generated tokens/s** for one stream. The clock estimate uses cell delays before placement and routing. A physical card has yet to be measured.
+
+The [card guide](research/reusable-die/ergo-card/README.md) describes the eight instantiated dies and the card tests. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md) gives the counters, timing assumptions and coverage of the controls.
+
 ### Model guides
 
 “Runnable release” means the image, model, app and installation instructions

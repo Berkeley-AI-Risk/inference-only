@@ -1,0 +1,49 @@
+equiv: ergo_page_open(1024) = hardened, VB=1 expected pass got pass OK
+equiv: ergo_page_open(1024) = hardened, VB=0 expected pass got pass OK
+CONTROL equiv mutant xrot (VB=1)             expected fail got fail OK
+CONTROL equiv mutant xnowait (VB=1)          expected fail got fail OK
+lane VB=1 honest stream + ring sweep         expected pass got pass OK
+lane VB=1 tamper tag page 0                  expected pass got pass OK
+lane VB=1 tamper tag page 14                 expected pass got pass OK
+lane VB=1 tamper model page 0                expected pass got pass OK
+lane VB=1 tamper model page 14               expected pass got pass OK
+lane VB=1 tamper layout page 0               expected pass got pass OK
+lane VB=1 tamper layout page 14              expected pass got pass OK
+lane VB=1 tamper page page 0                 expected pass got pass OK
+lane VB=1 tamper page page 14                expected pass got pass OK
+lane VB=1 tamper payload page 0              expected pass got pass OK
+lane VB=1 tamper payload page 14             expected pass got pass OK
+lane VB=1 stream rate 1.0                    expected pass got pass OK
+lane VB=1 stream rate 0.5859                 expected pass got pass OK
+lane VB=0 honest stream + ring sweep         expected pass got pass OK
+lane VB=0 tamper tag page 0                  expected pass got pass OK
+lane VB=0 tamper tag page 14                 expected pass got pass OK
+lane VB=0 tamper model page 0                expected pass got pass OK
+lane VB=0 tamper model page 14               expected pass got pass OK
+lane VB=0 tamper layout page 0               expected pass got pass OK
+lane VB=0 tamper layout page 14              expected pass got pass OK
+lane VB=0 tamper page page 0                 expected pass got pass OK
+lane VB=0 tamper page page 14                expected pass got pass OK
+lane VB=0 tamper payload page 0              expected pass got pass OK
+lane VB=0 tamper payload page 14             expected pass got pass OK
+lane VB=0 stream rate 1.0                    expected pass got pass OK
+lane VB=0 stream rate 0.5859                 expected pass got pass OK
+lane VB=1 RXQ=64 stream rate 0.5859          expected pass got pass OK
+CONTROL lane mutant early_release, tag       expected fail got fail OK
+CONTROL lane mutant early_release, model     expected fail got fail OK
+CONTROL lane mutant early_release, layout    expected fail got fail OK
+ring: E1-E4 over S0-S4 (8 dies)              expected pass got pass OK
+CONTROL ring mutant egress_open              expected fail got fail OK
+CONTROL ring mutant run_admit_only           expected fail got fail OK
+CONTROL ring mutant key_no_admit             expected fail got fail OK
+CONTROL ring mutant dp_permit_rune           expected fail got fail OK
+CONTROL ring mutant dp_permit_nolink         expected fail got fail OK
+CONTROL ring mutant dp_permit_late           expected fail got fail OK
+CONTROL ring mutant dp_permit_zero           expected fail got fail OK
+no-write structural check                    expected pass got pass OK
+CONTROL no-write mutant write_port           expected fail got fail OK
+CONTROL no-write mutant data_addr            expected fail got fail OK
+CONTROL no-write mutant second_bus           expected fail got fail OK
+CONTROL no-write mutant kv_unfenced          expected fail got fail OK
+CONTROL no-write mutant kv_fence_port        expected fail got fail OK
+48 of 48 results as expected

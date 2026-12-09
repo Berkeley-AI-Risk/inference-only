@@ -1,0 +1,22 @@
+`verilator_config
+// Strict Verilator waiver file for ergo_card ( the card integration, the design team).
+//
+// Only the 11 whole-array false-positive UNOPTFLAT warnings in hardened qwen_sha256_pipeline.sv
+// (triaged in moe-die-ergo-r3/results/20261206-r3-die-top-fix/README.md and unoptflat-warnings.txt)
+// are waived, matched by exact file and signal name. Any UNOPTFLAT warning in any other module,
+// or any other signal of qwen_sha256_pipeline.sv, remains enabled (and fails under -Werror-UNOPTFLAT).
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.origin'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.words'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.tags'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].a'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].b'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].c'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].e'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].f'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].g'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].next_a'*"
+lint_off -rule UNOPTFLAT -file "*qwen_sha256_pipeline.sv" -match "*root_sha.rounds[2].next_e'*"
+
+// Hardened qwen_zeroize.sv (unchanged from moe-die-ergo-r3/sim/lint_r3.vlt):
+// compares its sweep address against DEPTH - 1; for power-of-two DEPTH the compare is constant true.
+lint_off -rule CMPCONST -file "*qwen_zeroize.sv"
