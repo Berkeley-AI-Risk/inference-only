@@ -22,8 +22,10 @@ from external memory. The [preliminary HWIC research](#experimental-hwic-researc
 implements SimpleStories with fixed weights in RTL. A separate Tang Mega pilot runs
 stories260K with its weights fixed in on-chip ROM. For the greedy design
 (fit14), ACL2 establishes inference-only theorems for both the source RTL
-and the synthesized netlist. A separate ACL2 theorem covers the synthesized
-netlist of the temperature-one design (fit03). [Greedy proofs](#formal-verification-of-the-inference-only-design) ·
+and the synthesized netlist. Lean 4 also establishes the fitted-netlist
+guarantee on the checked circuit equations exported from ACL2.
+A separate ACL2 theorem covers the synthesized netlist of the temperature-one
+design (fit03). [Greedy proofs](#formal-verification-of-the-inference-only-design) ·
 [Temperature-one proof](#formal-verification-with-temperature-one-sampling)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
@@ -132,14 +134,16 @@ The first STEP took 118.89 ms and 118.98 ms. Additional board tests covered the
 
 #### Formal verification of the inference-only design
 
-Separate ACL2 theorems establish that the greedy fit14 source RTL and its
-synthesized netlist each follow the same fixed-point reference service.
+The greedy fit14 proofs compare the source RTL and the synthesized netlist
+with the same fixed-point reference service. The netlist has proofs in ACL2
+and Lean 4. The Lean replay checks the exported circuit equations before
+applying the all-history theorem.
 
 | Greedy fit14 design | Theorem statements | Reproduce the proof |
 | --- | --- | --- |
-| Staged SystemVerilog, from the first sampled reset | [Service-pin and board theorems](evidence/stories260k-fit14-rtl/source-inference-only.lisp) | [RTL proof guide and replay](evidence/stories260k-fit14-rtl/README.md#replay) |
-| Gowin post-synthesis netlist, from configured power-up | [Post-reset theorem](evidence/stories260k-fit14/sources/fit14-inference-only.lisp) and [configured-power-up theorem](evidence/stories260k-fit14/sources/fit14-inference-from-powerup.lisp) | [Netlist proof guide and replay](evidence/stories260k-fit14/replay/README.md) |
-| Same Gowin netlist, from configured power-up (Lean 4) | [Reset-entry and configured-power-up theorems](evidence/stories260k-fit14-lean/Stories260k/Proof/SvexTransfer.lean#L168-L219) | [Lean proof guide and Docker replay](evidence/stories260k-fit14-lean/README.md) |
+| Staged SystemVerilog, from the first sampled reset (ACL2) | [Service-pin and board theorems](evidence/stories260k-fit14-rtl/source-inference-only.lisp) | [RTL proof guide and replay](evidence/stories260k-fit14-rtl/README.md#replay) |
+| Gowin post-synthesis netlist, from configured power-up (ACL2) | [Post-reset theorem](evidence/stories260k-fit14/sources/fit14-inference-only.lisp) and [configured-power-up theorem](evidence/stories260k-fit14/sources/fit14-inference-from-powerup.lisp) | [Netlist proof guide and replay](evidence/stories260k-fit14/replay/README.md) |
+| Same Gowin netlist checked from its exported circuit equations, from configured power-up (Lean 4) | [Reset-entry and configured-power-up theorems](evidence/stories260k-fit14-lean/Stories260k/Proof/SvexTransfer.lean#L168-L219) | [Lean proof guide and Docker replay](evidence/stories260k-fit14-lean/README.md) |
 
 The **source RTL theorem** covers the staged SystemVerilog supplied to Gowin.
 From the first rising edge that samples reset, the serial output and the
@@ -148,7 +152,7 @@ on every finite binary reset and serial-input history. Each committed token
 is the fresh greedy result on the token sequence just before the commit.
 The source UART can have an unknown output before that first reset edge.
 [Board assumptions and proof walkthrough](evidence/stories260k-fit14-rtl/README.md#board-clock-and-input-assumptions) ·
-[Reference comparison used by both proofs](evidence/stories260k-fit14/sources/service-v2.lisp)
+[ACL2 reference comparison](evidence/stories260k-fit14/sources/service-v2.lisp)
 
 The **synthesized-netlist theorem** covers the fit14 post-synthesis Verilog
 netlist. GowinSynthesis mapped the RTL onto FPGA logic, registers and memories.
