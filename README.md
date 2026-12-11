@@ -24,9 +24,10 @@ stories260K with its weights fixed in on-chip ROM. For the greedy design
 (fit14), ACL2 establishes inference-only theorems for both the source RTL
 and the synthesized netlist. Lean 4 also establishes the fitted-netlist
 guarantee on the checked circuit equations exported from ACL2.
-A separate ACL2 theorem covers the synthesized netlist of the temperature-one
-design (fit03). [Greedy proofs](#formal-verification-of-the-inference-only-design) ·
-[Temperature-one proof](#formal-verification-with-temperature-one-sampling)
+ACL2 also establishes inference-only theorems for both the source RTL and the
+synthesized netlist of the temperature-one design (fit03).
+[Greedy proofs](#formal-verification-of-the-inference-only-design) ·
+[Temperature-one proofs](#formal-verification-with-temperature-one-sampling)
 
 Beyond single FPGAs, we are designing **encrypted multi-die cards** that split Qwen3-8B across
 identical dies: eight dies with eight memory banks each, or sixteen dies with four banks each.
@@ -183,19 +184,24 @@ the post-reset and configured-power-up netlist theorems in fresh ACL2 processes.
 
 #### Formal verification with temperature-one sampling
 
-ACL2 proves that the **fit03 post-synthesis Verilog netlist**, from its
-modeled configuration startup, emits the reference program's UART bit
-on every rising core-clock edge for any finite sequence of binary
-serial-input and reset pairs. The model supplies the initial reset and
-covers interrupted and repeated requests. The reference uses the fixed
-trained weights and sampling table, and generates tokens from the public
-seed and the successive pseudorandom states.
+ACL2 proves two inference-only theorems for the temperature-one
+stories260K design. Both compare the implementation to the same seeded
+sampling specification.
+
+| Design and starting point | Formal statement | Proof guide and replay |
+| --- | --- | --- |
+| Staged fit03 SystemVerilog, from the first effective reset | [Source RTL theorem](evidence/stories260k-fit03-rtl/source-sampled-inference-only.lisp#L88) | [RTL assumptions and replay](evidence/stories260k-fit03-rtl/README.md#replay-the-source-books) |
+| Fit03 post-synthesis Verilog netlist, from configured power-up | [Fitted-netlist theorem and scope](evidence/stories260k-fit03/README.md#what-acl2-proved) | [Netlist proof replay](evidence/stories260k-fit03/README.md#check-the-acl2-proof) |
+
+The RTL theorem matches UART TX and ordered work effects for every finite
+binary reset and RX history beginning with effective reset. Each committed
+token and successor RNG state agrees with a fresh fixed-point computation
+on the pre-commit tape. The proof covers SETTINGS, CLEAR, reset, interrupted
+requests, and repeated requests under the stated digital board assumptions.
 
 The Tang Mega separately passed 53 directed UART reply checks, including
 18 sampled tokens. The paired 128-token speed benchmark above was run
-on the greedy build.
-[Theorem and replay guide](evidence/stories260k-fit03/README.md) ·
-[Exact fit03 netlist](evidence/stories260k-fit03/netlist/stories260k.vg)
+on the greedy build. [Exact fit03 netlist](evidence/stories260k-fit03/netlist/stories260k.vg)
 
 <a id="simplestories-v2-5m-on-tang-mega-138k"></a>
 <a id="simplestories-v2-5m-on-aws-f2"></a>
@@ -425,7 +431,7 @@ Whole-machine refinement remains open for the Qwen designs discussed here.
 The stories260K proofs establish clock-by-clock agreement with fixed
 inference programs for the configured greedy and temperature-one digital
 circuits. [Greedy theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved) ·
-[Temperature-one theorem and scope](evidence/stories260k-fit03/README.md#what-acl2-proved)
+[Temperature-one theorems and scope](#formal-verification-with-temperature-one-sampling)
 The [training-capacity assessments](TRAINING-CAPACITY.md) give separate results
 for SimpleStories and Qwen. How much useful training computation someone with
 physical possession of each chip could obtain remains open.
@@ -546,7 +552,7 @@ In an FPGA test, the mapped circuit runs on a physical board. For multi-die desi
 | Model | Run and install | Hardware | Evidence and reproduction |
 | --- | --- | --- | --- |
 | stories260K / Tang Mega | [Board-tested pilot guide](evidence/stories260k-fit14/README.md) | [Fit and timing report](evidence/stories260k-fit14/board-timing.json) | [Board validation](evidence/stories260k-fit14/README.md#what-the-physical-board-did), [formal scope](evidence/stories260k-fit14/README.md#what-was-proved), [public checks](evidence/stories260k-fit14/README.md#checks-you-can-run) |
-| stories260K temperature 1 / Tang Mega | [RTL and replay guide](evidence/stories260k-fit03/README.md) | [Fit and timing report](evidence/stories260k-fit03/board/qualified.json) | [UART capture](evidence/stories260k-fit03/board/wire.json), [formal scope](evidence/stories260k-fit03/README.md#what-acl2-proved), [public replay](evidence/stories260k-fit03/README.md#check-the-acl2-proof) |
+| stories260K temperature 1 / Tang Mega | [Source RTL proof](evidence/stories260k-fit03-rtl/README.md), [netlist proof](evidence/stories260k-fit03/README.md) | [Fit and timing report](evidence/stories260k-fit03/board/qualified.json) | [UART capture](evidence/stories260k-fit03/board/wire.json), [formal scope](evidence/stories260k-fit03/README.md#what-acl2-proved), [public replay](evidence/stories260k-fit03/README.md#check-the-acl2-proof) |
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
