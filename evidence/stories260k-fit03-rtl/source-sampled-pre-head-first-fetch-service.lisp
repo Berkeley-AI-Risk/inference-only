@@ -1,0 +1,42 @@
+(in-package "SV")
+(include-book "source-sampled-pre-head-released-fetch-record"
+              :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "source-sampled-pre-head-service-transport"
+              :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+(defthmd stories260k-fit03-the-released-first-fetch-service-clock-matches-the-reference-record-and-uarts
+  (b* ((rom (acl2::stories260k-fixed-rom))
+       (common (s260-source-configuration))
+       (env (s03-source-edge-environment prior pins common))
+       ((mv next pre &) (s03-work-edge env))
+       ((mv & record &) (s03-observe-sampled-source-edge prior pins edge ghost))
+       ((mv reference-next events commit) (acl2::ts-cycle pins edge rom sampled))
+       (configured (mv-nth 1 (s03-configured-source-edge prior pins common)))
+       (receiver (s03-receiver-state prior))
+       (partial (acl2::tp-get :partial sampled))
+       (wait (acl2::tp-get :wait sampled))
+       (length (len (acl2::tp-get :tape sampled)))
+       (tx-cmd (s03-transmit-command pre))
+       (tx-after (s14-uart-ghost-next (s03-saved-transmitter prior) tx-cursor (s03-reference-transmit-word tx-cmd))))
+    (implies (and (s03-released-direct-fetch-state-p prior pins sampled greedy tail shadow dirty marks pc i j k ell pos limit)
+                  (s03-typed-idle-engine-p :divider (s03-iterative-engine-saved :divider prior))
+                  (s03-typed-idle-engine-p :root (s03-iterative-engine-saved :root prior))
+                  (equal (car ghost) (acl2::tp-get :owner sampled))
+                  (not (acl2::tp-get :tx sampled)) (not (acl2::s03-sampled-reference-receives-clear-p sampled))
+                  (s14-rxp receiver) (equal (s14-rx-decode receiver) (acl2::tp-get :rx sampled))
+                  (s03-physical-packet-header-state-p configured partial physical-wait length 1 0 0 winner)
+                  (implies (equal (cadr partial) 3) (equal physical-wait wait))
+                  (s03-saved-transmit-state-matches-reference-p prior tx-cursor nil))
+      (and (s03-sampled-clock-record-agrees-p rom record reference-next events commit)
+           (s14-rxp (s03-receiver-state next))
+           (equal (s14-rx-decode (s03-receiver-state next)) (acl2::tp-get :rx reference-next))
+           (s03-saved-transmit-state-matches-reference-p next tx-after (acl2::tp-get :tx reference-next)))))
+  :hints (("Goal"
+           :use ((:instance stories260k-fit03-the-released-first-fetch-clock-matches-the-sampled-reference-read-events
+                            (pin pins) (earlier-reads (cadr ghost)))
+                 (:instance stories260k-fit03-an-active-pre-head-service-clock-with-matched-core-effects-matches-its-service-record
+                            (rom (acl2::stories260k-fixed-rom)) (age 0)))
+           :in-theory (union-theories '(s03-released-direct-fetch-state-p (:e equal) (:e <))
+                                      (theory 'minimal-theory))
+           :do-not '(preprocess)
+           :do-not-induct t)))

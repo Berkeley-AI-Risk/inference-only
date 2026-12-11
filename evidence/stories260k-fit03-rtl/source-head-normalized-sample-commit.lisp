@@ -1,0 +1,50 @@
+(in-package "SV")
+(include-book "source-head-complete-score-stream"
+              :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(include-book "source-head-fresh-sample-commit"
+              :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+
+(defthm stories260k-fit03-the-released-physical-head-and-sampler-commit-the-fresh-sample-from-matching-final-normalization
+  (b* ((common (s260-source-configuration))
+       (rom (acl2::stories260k-fixed-rom))
+       (before-norm (acl2::s03-fresh-model-before-final-normalization rom full-tape))
+       (normalized (acl2::tp-run-plan (acl2::tp-rms :final :x 64 0 (1- (len full-tape))) before-norm rom full-tape))
+       ((mv & & head-released) (s03-run-measured-head-score-clocks head prior common))
+       (prepared (s03-service-state-after-pins head prior common))
+       (entry (s03-service-sampler-state prior))
+       (generator (list (nth 13 entry) (nth 14 entry)))
+       (sample (acl2::ts-fresh-sample rom full-tape generator))
+       (sampling-run (append sampling (list last-pins)))
+       (at-commit (s03-service-state-after-pins (append head sampling) prior common))
+       (after (s03-service-state-after-pins (append head sampling-run) prior common))
+       (env (s03-source-edge-environment at-commit last-pins common))
+       ((mv & pre post) (s03-work-edge env))
+       (tape-ports (s03-measured-tape-primitive-inputs pre))
+       (length (svex-env-lookup "length" pre))
+       (read (svex-env-lookup "re" tape-ports))
+       (pos (svex-env-lookup "pos" tape-ports)))
+    (implies (and (true-listp head) (equal (len head) 266240)
+                  (equal (s03-head-saved-cursor prior) '(1 98 0 0 0 0))
+                  (equal (s03-core-saved-fault prior) 0) head-released
+                  (equal (car entry) 0) (s03-local-sampler-generator-defined-p entry)
+                  (s03-physical-normalization-matches-reference-p prior normalized full-tape)
+                  (equal (len sampling) 3137)
+                  (s03-released-uncleared-sampling-pin-prefix-p sampling-run prepared common)
+                  (bitp (car last-pins)) (bitp (cadr last-pins)) (unsigned-byte-p 11 probe)
+                  (unsigned-byte-p 8 length) (equal length (len full-tape))
+                  (bitp read) (implies (equal read 1) (unsigned-byte-p 7 pos)))
+      (and (equal (s03-measured-paths '("winner" "done") (mv-nth 1 (s03-source-edge env)))
+                  (list (car sample) 1))
+           (equal (s260-physical-tape-word probe (car (s03-measured-paths *s03-tape-next-ports* post)))
+                  (if (equal probe (len full-tape)) (car sample)
+                    (s260-physical-tape-word probe (svex-env-lookup "ram" tape-ports))))
+           (equal (s03-saved-seed-and-generator after)
+                  (append (list (nth 11 entry) (nth 12 entry)) (cadr sample))))))
+  :hints (("Goal"
+           :use (stories260k-fit03-a-released-physical-head-with-the-fresh-score-stream-commits-the-reference-token-and-generator
+                 (:instance stories260k-fit03-the-complete-released-physical-head-emits-the-fresh-reference-score-stream
+                            (tape full-tape) (pos (1- (len full-tape)))
+                            (ram (acl2::s03-fresh-model-before-final-normalization
+                                  (acl2::stories260k-fixed-rom) full-tape))))
+           :in-theory (theory 'minimal-theory)))
+  :rule-classes nil)
