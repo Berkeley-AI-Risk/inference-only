@@ -513,12 +513,12 @@ def model_tables(result):
     }
     rows = {row['id']: row for row in result['rows'] + result['supplemental_rows']}
     tables = []
-    for heading, group in groups.items():
+    for number, (heading, group) in enumerate(groups.items(), start=2):
         multiple_platforms = heading == 'SimpleStories-V2-5M'
         links = 'Release or evidence' if multiple_platforms or heading.startswith('TLM26 ') else 'Release'
         board_header = ' Platform |' if multiple_platforms else ''
         board_rule = ' --- |' if multiple_platforms else ''
-        lines = [f'### {heading}', '',
+        lines = [f'## {number}. {heading}', '',
                  f'|{board_header} Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | {links} |',
                  f'|{board_rule} --- | --- | ---: | ---: | ---: | --- |']
         for row_id, label, older_cache in group:

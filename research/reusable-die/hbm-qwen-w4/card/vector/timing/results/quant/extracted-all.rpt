@@ -1,0 +1,61 @@
+Startpoint: reg1064 (rising edge-triggered flip-flop clocked by core)
+Endpoint: reg122 (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock core (rise edge)
+                          0.00    0.00   clock source latency
+     1    2.24    0.00    0.00    0.00 ^ clk (in)
+    16   17.81   49.44   37.94   37.94 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+     8    6.05   21.62   45.95   83.89 ^ clkbuf_4_10_0_clk/Y (BUFx4_ASAP7_75t_R)
+     7    4.94   18.45   32.94  116.83 ^ clkbuf_7_81__f_clk/Y (BUFx4_ASAP7_75t_R)
+                 18.47    0.26  117.09 ^ reg1064/CLK (DFFHQNx1_ASAP7_75t_R)
+     2    1.05   21.34   52.27  169.36 v reg1064/QN (DFFHQNx1_ASAP7_75t_R)
+     2    1.42   42.69   27.64  197.01 ^ gate5962/Y (INVxp33_ASAP7_75t_R)
+     1    0.79   27.02   17.79  214.80 v gate5963/Y (A2O1A1Ixp33_ASAP7_75t_R)
+     1    0.66   27.86   21.63  236.42 ^ gate5965/Y (A2O1A1Ixp33_ASAP7_75t_R)
+     1    0.55   27.27   18.12  254.54 v gate5966/Y (A2O1A1Ixp33_ASAP7_75t_R)
+     4    2.71   89.34   49.40  303.94 ^ gate5969/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+    18   11.21   29.21   50.29  354.23 ^ place189/Y (BUFx5_ASAP7_75t_R)
+     2    1.22   36.81   27.03  381.26 v gate6041/Y (OAI21xp33_ASAP7_75t_R)
+     2    1.46   54.31   30.82  412.08 ^ gate6042/Y (O2A1O1Ixp33_ASAP7_75t_R)
+     2    1.27   14.29   39.58  451.66 ^ gate6060/Y (OA31x2_ASAP7_75t_R)
+     2    1.64   56.90   23.77  475.43 v gate6061/Y (OAI22xp33_ASAP7_75t_R)
+     2    1.48   72.21   49.42  524.85 ^ gate6081/Y (NOR4xp25_ASAP7_75t_R)
+     6    4.91   34.04   54.79  579.64 ^ gate6095/Y (AND4x2_ASAP7_75t_R)
+     4    4.15   64.15   32.80  612.44 v gate6107/Y (NAND4xp75_ASAP7_75t_R)
+     2    1.45   70.30   39.21  651.65 ^ gate6172/Y (NOR3xp33_ASAP7_75t_R)
+     2    0.94   37.06   34.56  686.21 v gate6174/Y (NOR2xp33_ASAP7_75t_R)
+     1    0.55   30.63   23.32  709.53 ^ gate6175/Y (NAND2xp33_ASAP7_75t_R)
+     1    1.35   38.40   26.25  735.78 v gate6240/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+     2    1.24   12.78   32.13  767.91 v gate6251/Y (OA31x2_ASAP7_75t_R)
+     5    3.13   29.03   39.61  807.52 v gate6308/Y (OR3x1_ASAP7_75t_R)
+     4    2.34   81.13   44.16  851.68 ^ gate6319/Y (AOI211xp5_ASAP7_75t_R)
+     3    2.21   59.26   46.46  898.13 v gate6336/Y (NAND2xp33_ASAP7_75t_R)
+     2    1.24   29.19   36.84  934.98 v gate6341/Y (XNOR2xp5_ASAP7_75t_R)
+     1    0.87   65.30   36.60  971.57 ^ gate6409/Y (NOR5xp2_ASAP7_75t_R)
+     4    2.40   13.29   31.78 1003.35 ^ place140/Y (BUFx3_ASAP7_75t_R)
+     2    1.39   62.53   35.77 1039.12 v gate6410/Y (NAND5xp2_ASAP7_75t_R)
+     4    2.01   11.36   34.13 1073.25 v place139/Y (BUFx3_ASAP7_75t_R)
+     1    0.54   43.88   18.78 1092.03 ^ gate6412/Y (O2A1O1Ixp33_ASAP7_75t_R)
+     1    0.61   55.38   19.02 1111.05 v gate6414/Y (AOI311xp33_ASAP7_75t_R)
+                 55.38    0.05 1111.10 v reg122/D (DFFHQNx1_ASAP7_75t_R)
+                               1111.10   data arrival time
+
+                       1000.00 1000.00   clock core (rise edge)
+                          0.00 1000.00   clock source latency
+     1    2.10    0.00    0.00 1000.00 ^ clk (in)
+    16   15.59   43.92   35.86 1035.86 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+     8    4.94   19.20   42.61 1078.47 ^ clkbuf_4_10_0_clk/Y (BUFx4_ASAP7_75t_R)
+     7    3.91   16.01   30.63 1109.09 ^ clkbuf_7_81__f_clk/Y (BUFx4_ASAP7_75t_R)
+                 16.10    0.67 1109.76 ^ reg122/CLK (DFFHQNx1_ASAP7_75t_R)
+                          7.73 1117.50   clock reconvergence pessimism
+                         -9.42 1108.08   library setup time
+                               1108.08   data required time
+-----------------------------------------------------------------------------
+                               1108.08   data required time
+                               -1111.10   data arrival time
+-----------------------------------------------------------------------------
+                                 -3.02   slack (VIOLATED)

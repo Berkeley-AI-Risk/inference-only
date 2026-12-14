@@ -1,0 +1,44 @@
+// Timing wrapper. The 32 scan inputs provide independent boundary flops
+// without a top-level pin per SRAM bit. They are not application traffic.
+module av_lane (
+    input wire clk,
+    input wire [31:0] scan,
+    input wire [22:0] controls,
+    output logic [127:0] sink,
+    output logic passed,
+    output logic [10:0] row,
+    output logic bad,
+    output wire [3:0] phase
+);
+    logic [263:0] samples;
+    logic [251:0] peer_error;
+    logic [11:0] position;
+    logic rst_n, wipe, enable, launch, start_error, fault, aborting, aready;
+    logic [1:0] kready, vready;
+    always_ff @(posedge clk) begin
+        {samples,peer_error} <= {samples[231:0],peer_error,scan};
+        {rst_n,wipe,enable,start_error,fault,aborting,aready,kready,vready,position} <= controls;
+        launch <= scan[0];
+    end
+    // CONTROLLER
+    assign phase = state;
+    always_ff @(posedge clk) begin
+        passed <= transfer;
+        if (transfer) sink <= pair;
+    end
+    // Only launch and send transitions are timed, with the original
+    // priority of the inactive and failed arms. Upstream and downstream
+    // stages appear as registered control inputs.
+    always_ff @(posedge clk) begin
+        if (!live) begin
+            state<=IDLE;send_values<=0;current<=0;row<=0;bad<=0;
+        end else if (fault || start_error || (reading && (aborting || (|damaged)))) begin
+            state<=FAILED;bad<=1;
+        end else case (state)
+            IDLE: if (launch) state<=LAUNCH;
+            // TRANSITIONS
+            WAIT_AT: state<=IDLE;
+            default: begin state<=FAILED;bad<=1;end
+        endcase
+    end
+endmodule

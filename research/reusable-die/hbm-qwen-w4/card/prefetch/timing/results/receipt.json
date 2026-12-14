@@ -1,0 +1,147 @@
+{
+  "clock_ps": 1000,
+  "routing_violations": 0,
+  "missing_constraints": 0,
+  "scripts": {
+    "stage.py": "e96290f131f7da840e23bf00684d94519c15fa86aa6db69d0512b476a028fa88",
+    "run.sh": "2d002a4250349865c9e769b37bcba23ba78e39d5b5c5324fdae4c3d9cf2a883e",
+    "check_transfer.py": "6a3defa29cf1b48a6edc996bb1167b0fff8f8e1669a1c09fd2e0528f7dbb0aca",
+    "collect.py": "567704c3522ca59d656515e9e0d4c5b7b554a56ef52028f00f4bb39e8b6bef33"
+  },
+  "sources": {
+    "layout.tcl": "9a6990e298319b9d301696eb58cfacf1d9eaf0655305af385f027c33578d3c85",
+    "lib.sha256": "17d9eb1ce3ac3e9708f3278221b7d853d46e00f3e81b3dc6730c3fc0d37cf09c",
+    "paths.tcl": "d464353bf0b33954e22c6002474e3398e5505a8deb3bbfe18c477454e21c1648",
+    "q533_history.sv": "d67447bec50b514a88c9512b3c37fdb8e5b808ddfcbdcf28ebb79db7a07e3744",
+    "read_boundary.in": "0aa8d35fd8822fcee6d0d1e840643ffc7c196961f550ad04fdc792d36437bde7",
+    "readback.tcl": "844150110f9edafe5977b3eba5d6145eb7e515a481475d8a588e45e553bd1bd4",
+    "slice.sv": "9ab6709572216684bf1288da41796990225f41dcd314834e278795a2e002fe8b",
+    "sta.tcl": "ab73044eee395ae71415473c889fdc4ef57c6664df379cd69bfd99e6834ac1e3",
+    "tech.sha256": "92a891c820215b215916eeda098f3936898b0793bc960bd6a8e8f1650933ec5c"
+  },
+  "artifacts": {
+    "mapped.json": {
+      "bytes": 1590448,
+      "sha256": "fc702eb76e84c66a3de881ca7d9bb47ab133a322e37963192421f8318b033273"
+    },
+    "mapped.v": {
+      "bytes": 429717,
+      "sha256": "b5018c4fb0826504a9a9f5335146204c152e3fca1c576531c92d631d27a488d3"
+    },
+    "routed.odb": {
+      "bytes": 7990803,
+      "sha256": "f609a9dd4148c9d7bf60c964e8d89e77c81654fccd74e0328d91e61607ca385b"
+    },
+    "extracted.spef": {
+      "bytes": 5293327,
+      "sha256": "67aca455e7fc30ec470c9c3f796476e303c207fe1217b624ed3477550cdee902"
+    },
+    "layout.log": {
+      "bytes": 38102,
+      "sha256": "a0ef3894b2cb1d3789e76506810f7b6e52819a0bca69de82d5371f3768479490"
+    },
+    "synth.log": {
+      "bytes": 53042,
+      "sha256": "a98f2c97c66d2b074c059124f59829826cfe7af8e749b0b952467ebf7532e1e0"
+    }
+  },
+  "retained": {
+    "transfer-check.txt": "67c59e79ec1ba4d1c884f97a2523ae392d2dcd91e1f49eb39f57c96ac2978d58",
+    "readback.log": "b15cf63ba14291c25c589aed09da009a9ca9b4733c92a67b710d3681882a3899",
+    "readback-annotation.rpt": "6194f75c68a7149ac67cad274435b281fe6ec972caff612e8f04a2c6a4c4626a",
+    "pins.tcl": "1cabeb1cba500a9529488d1d16c174fea7ff08eca362d78d54ac6718041db921",
+    "bits.tsv": "0253f7f70982149f3c6ea47171afd8b5ebfd4e5f86380aa1fe486723bbaf2507",
+    "extracted-all.rpt": "96696a34a0e8f6b7e19f7612253b88b8ce79a855a689ac9d46f4f0df190cf38f",
+    "extracted-feedback.rpt": "c1dc00033e23bdecd061ccd24904afbdc5a64b504d201930107c1c7e85b0c3fa",
+    "extracted-hold.rpt": "4555adaf589fde8b1b69638664067ad5c7e1537c27e92d4c14dc3ab9a7611148",
+    "extracted-transfer.rpt": "f4d90533646b83ac4c814a52c86e0e900d1f2c049ade63c1dd58a6c3612526f1",
+    "extracted-row.rpt": "f22fe81a270012cbc566e80d59ed6a2b4a5028b68fd21ef322d4573faf14ef9e",
+    "extracted-bank.rpt": "10eedf848f1d9b398d645b8768bb27bf58164e13928c2174db7b02bd80dcee00",
+    "extracted-peers.rpt": "5388241c8d8bcfe8481eb27f7403194ed7d2a510fcdf39155782e4c9d6acf6a7"
+  },
+  "readback_identical": true,
+  "paths": {
+    "all": {
+      "startpoint": "reg946",
+      "start": [
+        "current[0]"
+      ],
+      "endpoint": "reg715",
+      "end": [
+        "returned[1][26]"
+      ],
+      "slack_ps": 94.56
+    },
+    "feedback": {
+      "startpoint": "reg948",
+      "start": [
+        "output_words[0].select[2]",
+        "output_words[1].select[2]",
+        "output_words[2].select[2]",
+        "output_words[3].select[2]",
+        "send_values[0]"
+      ],
+      "endpoint": "reg946",
+      "end": [
+        "current[0]"
+      ],
+      "slack_ps": 193.9
+    },
+    "hold": {
+      "startpoint": "reg256",
+      "start": [
+        "samples[244]"
+      ],
+      "endpoint": "reg920",
+      "end": [
+        "returned[7][13]"
+      ],
+      "slack_ps": 38.32
+    },
+    "transfer": {
+      "startpoint": "reg826",
+      "start": [
+        "returned[4][11]"
+      ],
+      "endpoint": "reg0",
+      "end": [
+        "passed[0]"
+      ],
+      "slack_ps": 415.29
+    },
+    "row": {
+      "startpoint": "reg826",
+      "start": [
+        "returned[4][11]"
+      ],
+      "endpoint": "reg671",
+      "end": [
+        "row[6]"
+      ],
+      "slack_ps": 384.9
+    },
+    "bank": {
+      "startpoint": "reg826",
+      "start": [
+        "returned[4][11]"
+      ],
+      "endpoint": "reg3",
+      "end": [
+        "returned[0][32]"
+      ],
+      "slack_ps": 286.49
+    },
+    "peers": {
+      "startpoint": "reg523",
+      "start": [
+        "output_words[3].mismatch[60]",
+        "peer_error[248]"
+      ],
+      "endpoint": "reg0",
+      "end": [
+        "passed[0]"
+      ],
+      "slack_ps": 478.78
+    }
+  }
+}

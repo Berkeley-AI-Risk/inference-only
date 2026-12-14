@@ -1,0 +1,80 @@
+{
+  "clock_ps": 1000,
+  "routing_violations": 0,
+  "missing_constraints": 0,
+  "mapped_sha256": "9e885421f6e12813e381d87788751d6f64c8c64a555625795dcba51ec5538e32",
+  "sources": {
+    "adapter.in": "54572270b3e967298deac178b7560db6c1d1ccfa483e42c25d9896fea5224664",
+    "q533_hbm.sv": "b82c998d21b2692cb7f73dcfeedf12e618ce4fd687b7838a2b6d80eab4401651",
+    "slice.sv": "3e35d4d20cca798b39fd03f7ea66cc1d3a67a4f6170a84f04df77c99573f5004"
+  },
+  "artifacts": {
+    "routed.odb": {
+      "bytes": 4855409,
+      "sha256": "466794e7c5b5e02fe5be258ddf1ddf19b8c8dc4997273737788ae962f1320f80"
+    },
+    "extracted.spef": {
+      "bytes": 2583044,
+      "sha256": "f151d826fcea83db3bed5c2191761ab89543bf72cdb51bf074308a0fb5d88d3a"
+    },
+    "layout.log": {
+      "bytes": 38680,
+      "sha256": "2df8276c900c2b41b09e6c8a26231eaca0be37783ce6933616e9bd3bb0c09f6d"
+    }
+  },
+  "readback_identical": true,
+  "paths": {
+    "all": {
+      "startpoint": "reg491",
+      "start": [
+        "dut.channel[0].addr[27]",
+        "dut.channel[0].guard.request[27]",
+        "dut.req_addr[27]",
+        "w_addr[27]"
+      ],
+      "endpoint": "reg144",
+      "end": [
+        "captures[7]"
+      ],
+      "slack_ps": -919.48
+    },
+    "feedback": {
+      "startpoint": "reg643",
+      "start": [
+        "dut.channel[0].guard.wr[6]"
+      ],
+      "endpoint": "reg10",
+      "end": [
+        "dut.channel[0].guard.rd[8]"
+      ],
+      "slack_ps": 276.86
+    },
+    "hold": {
+      "startpoint": "reg379",
+      "start": [
+        "dut.h_rsp_valid[42]",
+        "other_valid[41]"
+      ],
+      "endpoint": "reg411",
+      "end": [
+        "dut.h_rsp_valid[74]",
+        "other_valid[73]"
+      ],
+      "slack_ps": 36.69
+    },
+    "address": {
+      "startpoint": "reg481",
+      "start": [
+        "dut.channel[0].addr[17]",
+        "dut.channel[0].guard.request[17]",
+        "dut.req_addr[17]",
+        "w_addr[17]"
+      ],
+      "endpoint": "reg144",
+      "end": [
+        "captures[7]"
+      ],
+      "slack_ps": -33.51
+    }
+  }
+}

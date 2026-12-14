@@ -1,0 +1,46 @@
+Startpoint: reg477 (rising edge-triggered flip-flop clocked by core)
+Endpoint: reg17 (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock core (rise edge)
+                          0.00    0.00   clock source latency
+     1    2.81    0.00    0.00    0.00 ^ clk (in)
+    16   15.02   41.72   36.38   36.38 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+     4    3.05   14.53   37.82   74.20 ^ clkbuf_4_2_0_clk/Y (BUFx4_ASAP7_75t_R)
+     7    3.97   16.08   28.53  102.73 ^ clkbuf_6_10__f_clk/Y (BUFx4_ASAP7_75t_R)
+                 16.09    0.19  102.92 ^ reg477/CLK (DFFHQNx1_ASAP7_75t_R)
+    19   11.56  114.08   99.65  202.57 ^ reg477/QN (DFFHQNx1_ASAP7_75t_R)
+    13    7.02  162.16  112.23  314.80 v gate1422/Y (INVxp33_ASAP7_75t_R)
+     6    3.30  122.88  102.42  417.22 ^ gate1878/Y (NAND2xp33_ASAP7_75t_R)
+     1    0.58   35.63   26.84  444.06 v gate1879/Y (AOI311xp33_ASAP7_75t_R)
+     1    0.75   37.21   28.09  472.15 ^ gate1883/Y (OAI211xp5_ASAP7_75t_R)
+     1    1.62   44.57   30.93  503.08 v gate1899/Y (AOI311xp33_ASAP7_75t_R)
+     6    4.17  163.00   86.86  589.93 ^ gate2062/Y (NOR4xp25_ASAP7_75t_R)
+    11    6.58  116.22   89.43  679.36 v gate2066/Y (NAND2xp5_ASAP7_75t_R)
+    46   22.84   65.47   63.27  742.64 v place9/Y (BUFx3_ASAP7_75t_R)
+    44   21.38   60.55   62.85  805.49 v place8/Y (BUFx3_ASAP7_75t_R)
+    46   22.33   63.75   59.51  865.00 v place7/Y (BUFx3_ASAP7_75t_R)
+     1    0.69   36.54   39.40  904.40 ^ gate2264/Y (NOR2xp33_ASAP7_75t_R)
+                 36.54    0.06  904.46 ^ reg17/D (DFFHQNx1_ASAP7_75t_R)
+                                904.46   data arrival time
+
+                       1000.00 1000.00   clock core (rise edge)
+                          0.00 1000.00   clock source latency
+     1    2.67    0.00    0.00 1000.00 ^ clk (in)
+    16   12.80   36.37   34.14 1034.14 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+     4    2.24   12.61   34.67 1068.82 ^ clkbuf_4_7_0_clk/Y (BUFx4_ASAP7_75t_R)
+    13    5.78   19.90   30.29 1099.10 ^ clkbuf_6_29__f_clk/Y (BUFx4_ASAP7_75t_R)
+                 19.90    0.19 1099.30 ^ reg17/CLK (DFFHQNx1_ASAP7_75t_R)
+                          2.24 1101.54   clock reconvergence pessimism
+                        -12.59 1088.94   library setup time
+                               1088.94   data required time
+-----------------------------------------------------------------------------
+                               1088.94   data required time
+                               -904.46   data arrival time
+-----------------------------------------------------------------------------
+                                184.49   slack (MET)
+
+

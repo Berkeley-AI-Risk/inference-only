@@ -1,0 +1,56 @@
+Startpoint: reg1135 (rising edge-triggered flip-flop clocked by core)
+Endpoint: reg152 (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock core (rise edge)
+                          0.00    0.00   clock source latency
+     1    2.22    0.00    0.00    0.00 ^ clk (in)
+    16   17.87   49.38   38.11   38.11 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+     8    6.09   21.67   45.27   83.37 ^ clkbuf_4_11_0_clk/Y (BUFx4_ASAP7_75t_R)
+    11    6.92   23.04   34.75  118.12 ^ clkbuf_7_92__f_clk/Y (BUFx4_ASAP7_75t_R)
+                 23.22    1.12  119.24 ^ reg1135/CLK (DFFHQNx1_ASAP7_75t_R)
+     3    1.32   23.82   55.67  174.91 v reg1135/QN (DFFHQNx1_ASAP7_75t_R)
+     3    2.24   65.25   38.34  213.25 ^ gate6392/Y (INVxp33_ASAP7_75t_R)
+     2    1.22   33.75   28.84  242.09 v gate6394/Y (MAJIxp5_ASAP7_75t_R)
+     3    2.13   73.61   44.08  286.17 ^ gate6400/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+     2    1.29   36.77   32.21  318.37 v gate6405/Y (O2A1O1Ixp33_ASAP7_75t_R)
+     3    2.47   76.75   47.71  366.08 ^ gate6409/Y (O2A1O1Ixp33_ASAP7_75t_R)
+     5    2.99   20.87   45.62  411.70 ^ gate6413/Y (AO211x2_ASAP7_75t_R)
+     4    2.20   57.28   32.57  444.28 v gate6419/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+     4    2.23   76.92   50.71  494.98 ^ gate6422/Y (OAI311xp33_ASAP7_75t_R)
+     4    2.37   60.23   41.63  536.61 v gate6425/Y (AOI311xp33_ASAP7_75t_R)
+     4    2.75   89.21   57.31  593.92 ^ gate6428/Y (OAI311xp33_ASAP7_75t_R)
+     3    1.52   49.95   41.00  634.92 v gate6433/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+     2    0.95   43.13   33.98  668.90 ^ gate6436/Y (OAI311xp33_ASAP7_75t_R)
+     2    2.10   48.15   33.16  702.06 v gate6578/Y (AOI31xp33_ASAP7_75t_R)
+     3    2.13   50.10   38.25  740.31 ^ gate6582/Y (MAJIxp5_ASAP7_75t_R)
+     2    1.74   45.10   35.42  775.73 v gate6592/Y (AOI21xp33_ASAP7_75t_R)
+     2    1.40   39.61   34.42  810.15 ^ gate6710/Y (MAJIxp5_ASAP7_75t_R)
+     1    0.70   30.79   25.35  835.50 v gate6711/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+     4    3.30   98.08   54.73  890.23 ^ gate6712/Y (O2A1O1Ixp33_ASAP7_75t_R)
+     2    1.25   65.58   43.59  933.82 v gate6713/Y (NOR2xp33_ASAP7_75t_R)
+     7    4.22   16.78   37.84  971.67 v place89/Y (BUFx3_ASAP7_75t_R)
+     4    2.50   76.38   41.44 1013.10 ^ gate6762/Y (NOR3xp33_ASAP7_75t_R)
+     1    0.73   31.23   25.24 1038.34 v gate6774/Y (AOI21xp33_ASAP7_75t_R)
+     1    0.62   61.92   23.47 1061.81 ^ gate6776/Y (O2A1O1Ixp33_ASAP7_75t_R)
+                 61.92    0.03 1061.83 ^ reg152/D (DFFHQNx1_ASAP7_75t_R)
+                               1061.83   data arrival time
+
+                       1000.00 1000.00   clock core (rise edge)
+                          0.00 1000.00   clock source latency
+     1    2.08    0.00    0.00 1000.00 ^ clk (in)
+    16   15.64   43.89   36.00 1036.00 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+     8    4.65   18.44   41.37 1077.37 ^ clkbuf_4_8_0_clk/Y (BUFx4_ASAP7_75t_R)
+    10    5.94   20.17   33.14 1110.51 ^ clkbuf_7_69__f_clk/Y (BUFx4_ASAP7_75t_R)
+                 20.18    0.19 1110.70 ^ reg152/CLK (DFFHQNx1_ASAP7_75t_R)
+                          2.11 1112.81   clock reconvergence pessimism
+                        -16.00 1096.81   library setup time
+                               1096.81   data required time
+-----------------------------------------------------------------------------
+                               1096.81   data required time
+                               -1061.83   data arrival time
+-----------------------------------------------------------------------------
+                                 34.97   slack (MET)

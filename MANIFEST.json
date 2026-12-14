@@ -133,6 +133,68 @@
       "selected_tensor_checks": 2605355,
       "source_checkpoint": true
     },
+    "qwen3_8b_four_die_card": {
+      "context_limit": 4096,
+      "controls": "research/reusable-die/hbm-qwen-w4/card/CONTROLS.md",
+      "dies": 4,
+      "external_memory_timing": "simulation",
+      "fabricated": false,
+      "guide": "research/reusable-die/hbm-qwen-w4/card/README.md",
+      "inference_only_theorem_proved": false,
+      "model_sha256": "611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df",
+      "offline_check": "research/reusable-die/hbm-qwen-w4/card/scripts/check_release.py",
+      "physical_clock_established": false,
+      "reproduction": "research/reusable-die/hbm-qwen-w4/card/REPRODUCE.md",
+      "results": "research/reusable-die/hbm-qwen-w4/card/RESULTS.md",
+      "rtl_manifest_sha256": "392dc41ca93d4f3c909144e177f4a512f8614a6ae1578ad788a60dc8e048d25a",
+      "seeded_decode_clocks": 886524,
+      "seeded_record": "research/reusable-die/hbm-qwen-w4/card/evidence/r-long.json",
+      "selected_design": "retimed_prefetch",
+      "short_decode_clocks": [
+        588455,
+        588559
+      ],
+      "short_record": "research/reusable-die/hbm-qwen-w4/card/evidence/r-short.json",
+      "simulated_layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "synthetic_history_positions": 4095
+    },
     "qwen3_8b_hbm": {
       "attention_positions": 4096,
       "dies": 4,
@@ -163,8 +225,8 @@
       "sha256": "130a5aaa8efa2c8dbed770cd7b9448473c59f17a516c618336b9a53dc4d493b8"
     },
     ".github/workflows/offline-checks.yml": {
-      "bytes": 13757,
-      "sha256": "657510dd57b0410c7f0b00fc7dfa7f55f61400dfffa891015993a41c8b95b8e5"
+      "bytes": 13940,
+      "sha256": "7c67c013f09fc12026fde85330b0a6bc914cda6ed396cf67940caa8e0d754d9a"
     },
     ".github/workflows/rtl-checks.yml": {
       "bytes": 6530,
@@ -211,8 +273,8 @@
       "sha256": "f3d2be475cea886b4dac5d8b7b118810b333f9499145bbfcdac8e3305b1ee6ec"
     },
     "README.md": {
-      "bytes": 52080,
-      "sha256": "076684e16cd4be2b0f26ac935678d99caa385b00df7bd5f6c8909f81d95e92b5"
+      "bytes": 46097,
+      "sha256": "2a1ade5ececc71b38d3b1e09c2aa84746745b6d8d7de5d6aff0640770eb22839"
     },
     "REFERENCES.md": {
       "bytes": 613,
@@ -75580,7 +75642,7 @@
     },
     "demos/tlm26-moe/variants/overlap-r2-50mhz/verify_measurement.py": {
       "bytes": 6318,
-      "sha256": "a524a3e45b821dd849f493fb0523861c10dadbf21a072bece06ac56097389b24"
+      "sha256": "23f41c39dc544b38db016368ad1788c23dc393cc9563560edb507e5fdb01bb54"
     },
     "demos/tlm26-moe/variants/overlap-r2/NOTICE.md": {
       "bytes": 2428,
@@ -75620,7 +75682,7 @@
     },
     "demos/tlm26-moe/variants/overlap-r2/verify_measurement.py": {
       "bytes": 6154,
-      "sha256": "3a06bfcc4cf7b05f623fe0fc2941a318368ee2bb2b7b639c6e0226df70aeb08a"
+      "sha256": "e0cdf10e8dbc43d67cdd14f1d122abc6ac04f17a1cb1d180d2903c2081d66a4a"
     },
     "diagrams/README.md": {
       "bytes": 3658,
@@ -75643,8 +75705,8 @@
       "sha256": "3b9d26291ff5babbbc213244a67746337165f023c48f9969746ccb9aa8652351"
     },
     "docs/ARCHITECTURE.md": {
-      "bytes": 21524,
-      "sha256": "9d54a5cdaf6e970930c1a43e130b7833413c6c8e43625c8940af60860cd2f8f8"
+      "bytes": 22341,
+      "sha256": "347273d6df7558b0cd5436cb1cb209d63bf8c0a347829a0011f58c1db19d2b64"
     },
     "docs/FORMAL-ARGUMENT.md": {
       "bytes": 12746,
@@ -95571,16 +95633,1028 @@
       "sha256": "8e98934fe23833403c8c21f1b97c53b7b255ad95f35eb32f60d9821fa644e2fb"
     },
     "research/reusable-die/hbm-qwen-w4/README.md": {
-      "bytes": 11997,
-      "sha256": "8a35442371440ec81cdc6746a25cecd5630500b04c3e4946e3a134ee23abb537"
+      "bytes": 12252,
+      "sha256": "688d4092ff1118d2abd3cf57b1d0a74b56a4cbaedc0c31aa3afa7cb2e31ff27d"
     },
     "research/reusable-die/hbm-qwen-w4/REPRODUCE.md": {
-      "bytes": 8921,
-      "sha256": "b6bd294b9903ffa7632e761c4c5ca4b5ef56725dea95c0a26cc9253368ae9ba2"
+      "bytes": 9059,
+      "sha256": "91842d8987fc9e734ef3b2aca50f818b00b69d1ced86339df19e832a0ac9c52d"
     },
     "research/reusable-die/hbm-qwen-w4/build.sh": {
       "bytes": 785,
       "sha256": "c2ee871ae7320a96dcdfa779101d7d354c5efb04cde6c8fa9a747964bc8c1d25"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/.gitattributes": {
+      "bytes": 438,
+      "sha256": "5972942b74efcdd322fd7c63536efb846423c7922c1ffda25849d8e10abd106e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/CONTROLS.md": {
+      "bytes": 8646,
+      "sha256": "a2bd26dd1f25ad44b9e8b34ce7639e75c47298103164ad2f851db98c11e654aa"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/README.md": {
+      "bytes": 8185,
+      "sha256": "86bf36df3349cb5989aaef32202f1420e6af986609e3d2a3db4c2d5f8451e5dd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/REPRODUCE.md": {
+      "bytes": 13170,
+      "sha256": "6a3f845f4f4cabb915c0f004a445e683909ac6b6644582b7bb27fdff0f12b5bb"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/RESULTS.md": {
+      "bytes": 11055,
+      "sha256": "03af8478912cc0ad72730eb2cd92001b6c90bff2650e56aaeecab063082d5fa8"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/card-dark.svg": {
+      "bytes": 12785,
+      "sha256": "0893f7b994c934c0d75cb9ca826e68ea644619bfdc0e7b0351043922cf6845f5"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/card.svg": {
+      "bytes": 12785,
+      "sha256": "0007863561f4d09dfe04a647fa1d609d774bf9bbaaa147b450925f1ce1dd3747"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/f-long.json": {
+      "bytes": 16444,
+      "sha256": "1ee34b31dcee0546c259a4eb5e8d9bf0de7c04057772c3b34c0eb9e7839d15d9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/f-short.json": {
+      "bytes": 29183,
+      "sha256": "686ec6fba19bf5a166b98ba7bc8bbe84e1f34a26feb022dd43059bb1f91675f5"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/fault-logs.json": {
+      "bytes": 4699,
+      "sha256": "5f2c5473db19dcf11e5389eb3237904355baf5fe4ce0a8e954680dfaf2a733dd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/faults.txt": {
+      "bytes": 825,
+      "sha256": "6aa0bbf532f9a43c1ece15fdd1d27bbbb4326af50e270f51f2a759b5a3c0b70d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/image.json": {
+      "bytes": 1131,
+      "sha256": "b834dd5d04fe5d589792e5b418896928a135fefc427b4fabdbc70f31642691c2"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/negative.txt": {
+      "bytes": 204,
+      "sha256": "f0b2d29cf6a16bad61a34e8298cc77d473858001146724786538df1dc1d24a1c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/p-short.json": {
+      "bytes": 28419,
+      "sha256": "0c9c8bd283f8cb33a9e5673478c7092162dfff5bcf370689d5f6a0ca78ae2c98"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/r-long.json": {
+      "bytes": 16444,
+      "sha256": "972654b732bd450dec9f75273351893bdc918cf107ff4f72f1c5edb489ddd0e2"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/r-short.json": {
+      "bytes": 29183,
+      "sha256": "7a4f0a4bd6dde2a37eb16ac71ea14f145090672ed58e1d11df67c56d78ae4a49"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/service.txt": {
+      "bytes": 234,
+      "sha256": "4dc2ccd90ef2391248958ca8c03698902704f2a730d0e9670b8530fd063fb71c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/w-long.json": {
+      "bytes": 16011,
+      "sha256": "2a5ea9fc1585443756c6f99ff946e2624c5c8c924d3934a075cb88d7399de70d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/evidence/w-short.json": {
+      "bytes": 28301,
+      "sha256": "44df0a906975c73643b17da536efbadef272f495f5d3121e0fe8469be0aa2b95"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/figure.py": {
+      "bytes": 4539,
+      "sha256": "486b11f7df8540bc6b342a03fcc9421d0f68f895fa92eaf8c5693a83bd2e3714"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/README.md": {
+      "bytes": 7687,
+      "sha256": "39168ac17ce63215d21a6492ce6228e2fa0d11b28e8df359e913d2fdfaf6ec5f"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/q533_embedding.sv": {
+      "bytes": 3631,
+      "sha256": "e82d23e4eb7117f0aeff96c10cc2d6b807cd74a352496b6f9a75b3d456021e44"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/q533_hbm.hpp": {
+      "bytes": 13466,
+      "sha256": "50572a026eb2c47a3b492feea269b30a536d1bb2f2cf1519a610c062966a2d39"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/q533_hbm.sv": {
+      "bytes": 5828,
+      "sha256": "b82c998d21b2692cb7f73dcfeedf12e618ce4fd687b7838a2b6d80eab4401651"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/results.txt": {
+      "bytes": 641,
+      "sha256": "d2da4d17988cfb18ffae354df2ab27039d21b4eb85d458efd0013ff49a5eb7b3"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/run.sh": {
+      "bytes": 1077,
+      "sha256": "75b27ca2d224fcc45123732da3a377da10faa9682ccae90a8034e13679854590"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/tb_embedding.cpp": {
+      "bytes": 5912,
+      "sha256": "6a21a70bb209c5f2c7c5e41b4a64f768cf805938c0b431a1a978f12c0a5ede33"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/memory/tb_hbm.cpp": {
+      "bytes": 9767,
+      "sha256": "92fd5f386a9bbe009f1e1e56e2d8d9177a2373bf9057af16b6024eaae0dd734a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/README.md": {
+      "bytes": 4369,
+      "sha256": "c28a0e10f2e582f9e4f5a9296b34d21cfc7dc3aa7a4573b8303b7ebcf8974a39"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/check.sh": {
+      "bytes": 692,
+      "sha256": "8dbd176e907b791627cef824175897ba23f73a433dd7e23e3668aa42b00740dd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/history.py": {
+      "bytes": 3909,
+      "sha256": "0340e783a0c647bdfe4355d46f424f093425b8a93a2b95638f327d427b1045ec"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/long.json": {
+      "bytes": 3204,
+      "sha256": "a0b74658cb2fb48872c854be00930bfce87f407d7313f9054765b01d2589adbb"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/prepare.py": {
+      "bytes": 8702,
+      "sha256": "0f4fe2dc7a7ef51e165c98a9a3c4a2180c58e7b506d5b3a7332041aafba53774"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/probes.py": {
+      "bytes": 1653,
+      "sha256": "13deb36eff08b025ec4f0c02b8928975da7bc0aefc7da0de556c658701bf0e0a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/results.txt": {
+      "bytes": 516,
+      "sha256": "30427763f40f3f9dd9d768cc01362bc2dca4e0e769b678effa33916233f256df"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/sha256.json": {
+      "bytes": 679,
+      "sha256": "b14c3bfb9bae3942eef7f72cd72d86103b3be8935e2e2e728061206e81c69c1d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/short.json": {
+      "bytes": 6168,
+      "sha256": "f3d7bbcb1658cd6457210d9dc8d28a329e6bfb0bad342340e69605e8dd238c8c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/oracle/tb_history.cpp": {
+      "bytes": 2383,
+      "sha256": "75c29242d1b30ef8df0e47afc51b34f64f6ea61cabd39ca4d766c8a3d5365e8c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/README.md": {
+      "bytes": 8244,
+      "sha256": "915efc161ea2f68a839e545ba43902e1abb4be6bf0d3f693b882a0960b040b4c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/adapter.in": {
+      "bytes": 2397,
+      "sha256": "54572270b3e967298deac178b7560db6c1d1ccfa483e42c25d9896fea5224664"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/address.tcl": {
+      "bytes": 781,
+      "sha256": "a92b3597019cf61e46361c6e895090f3d771126bc0e11fac180d833e06c3353d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/check_window.sh": {
+      "bytes": 781,
+      "sha256": "d1f35b3b0d0b6a88ac34517c23f46b817665bc0621909da5a7e92397814e85a6"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/collect.py": {
+      "bytes": 2779,
+      "sha256": "f7eeea76775201019f0a12d148789f6b2de75b728ddb0d5266f590bfdfb8ba8d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/map.py": {
+      "bytes": 6033,
+      "sha256": "df0aa45117e4587e8dbe4f265605f2aadac39ede80cc002ff5e21a6f185f5275"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/project.in": {
+      "bytes": 936,
+      "sha256": "eb8bd80c986b99d1cdfbbdae5d3bd1bba185ccb0f570d6dbdf21deef2c05ad40"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/extracted-address.rpt": {
+      "bytes": 4209,
+      "sha256": "1aa505a423180be344aa6086866d8dfe999503f93039b4febb0c09e6facc2f48"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/extracted-all.rpt": {
+      "bytes": 6018,
+      "sha256": "ccb97fdf9ea0849730d663c7348e27133b8668f3a42b94e681e7e3ff1d2e5d0b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/extracted-feedback.rpt": {
+      "bytes": 3573,
+      "sha256": "eba62c1d6cf558fd9556c3983901638b854de810946c978b87841a962043b716"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/extracted-hold.rpt": {
+      "bytes": 1446,
+      "sha256": "f5a2e1241c60c5fedb563f105b88bf8f5eae8f0c80f442da39f1eb540fee2ebe"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/pins.tcl": {
+      "bytes": 261,
+      "sha256": "4a2e3fe2c5b07cec80389703acec7430d189ae8fc2cc4931b9c6bd9948085f69"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/readback-annotation.rpt": {
+      "bytes": 566,
+      "sha256": "2dc8f72f9fbab95536bb6de5559bd37a30508ba0ba5d7ce4b20f65f2d17ce0ef"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/readback.log": {
+      "bytes": 1915,
+      "sha256": "a4dfe47b0866a139a4bb8a541ed66927479af7d791e7c000fcd13ec06700ae47"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/adapter/receipt.json": {
+      "bytes": 2022,
+      "sha256": "0c987fafa9774acf709e56184ed5f5c7c421448aa5d0c988cdac0bfe99f5aff1"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/project/extracted-all.rpt": {
+      "bytes": 2890,
+      "sha256": "063e5b72679bb661b72947314e5b11140d5d5875d5e4816702f2ba2d50d840ea"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/project/extracted-feedback.rpt": {
+      "bytes": 2893,
+      "sha256": "160d6a75d6ad58cbb0d790f8fbbb0d90b583f1234de2fd970730c808f2bd778a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/project/extracted-hold.rpt": {
+      "bytes": 1443,
+      "sha256": "7c80cb4abbd839c8cbfc5f463e22dad8cb35e7209ef6de6c902522168c571c7d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/project/pins.tcl": {
+      "bytes": 386,
+      "sha256": "34b3b424e2006d7c270cb514f98e2b294baa07a1c6577049180b690363ed1d9e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/project/readback-annotation.rpt": {
+      "bytes": 683,
+      "sha256": "ed06abe51eff6f25b50309cb3a1ab9337ec8659a71029af576352e00ed49bc89"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/project/readback.log": {
+      "bytes": 1915,
+      "sha256": "4a997cc1de0c7291502efc8e4ad581ad7f42b8ee8dd11aafc5ee982918bfb0bc"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/project/receipt.json": {
+      "bytes": 1602,
+      "sha256": "8b6b7c58c52a6cf8080bf180f32843e60783387cf83c4fc07692558e8bd9c37d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/extracted-address.rpt": {
+      "bytes": 2903,
+      "sha256": "29ff865d24db677b262317f7ba33ed501fff90c86fb9ad5db3881a0a2f3ad93d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/extracted-all.rpt": {
+      "bytes": 2818,
+      "sha256": "2b606de9d21a63598ab1ebbf4efcd4bcba21143e0b73e275a06e787726e91325"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/extracted-feedback.rpt": {
+      "bytes": 2833,
+      "sha256": "53f2bac19914bfdd803ba60590b0146fd29bf176bafeeb4cbf32f8b8c5f77952"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/extracted-hold.rpt": {
+      "bytes": 1446,
+      "sha256": "0ef50c09ee3fe997b8870050009d08e9e9374397bd6bc29ac39eba1a71e9ed45"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/pins.tcl": {
+      "bytes": 261,
+      "sha256": "4a2e3fe2c5b07cec80389703acec7430d189ae8fc2cc4931b9c6bd9948085f69"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/readback-annotation.rpt": {
+      "bytes": 631,
+      "sha256": "564f01f7d01164fcd782cc27c5ea4f0c479f9e408f15133e2e2edbdf7ceffb1c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/readback.log": {
+      "bytes": 1915,
+      "sha256": "1815c270eae6a0e87a24a85a1dfe52f29fe25298ac3528b2495bc0751bdf22a2"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/results/window/receipt.json": {
+      "bytes": 2102,
+      "sha256": "1791acd25525568607ee4c3cbd16b91a337a7f95980f5742890a11c83bb4c067"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/run.sh": {
+      "bytes": 1028,
+      "sha256": "59a6d928cd41c123c2d33808054e86e290236d78c82466ecca654a5600cbe99c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/verify.py": {
+      "bytes": 2506,
+      "sha256": "21f16b12dd572f05a2aded824d0527d60988a03f45297c7f008729ceedae6873"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/window-check.txt": {
+      "bytes": 522,
+      "sha256": "65e9a750c79a988c0712be309f1f5fb22d69d005bfc79c99251b9c64f6f9dab3"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/physical/window.py": {
+      "bytes": 1908,
+      "sha256": "0ade80fd570dcc4731e9583617be9fe72f9392da4a9d5fc527151db2cdc54ea4"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/README.md": {
+      "bytes": 3538,
+      "sha256": "026adc24e3849ef2338619b321a40bf431c7721b4c9d5ae10376f391cbab4793"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/q533_history.sv": {
+      "bytes": 9094,
+      "sha256": "d67447bec50b514a88c9512b3c37fdb8e5b808ddfcbdcf28ebb79db7a07e3744"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/tests/README.md": {
+      "bytes": 2380,
+      "sha256": "2531058873e8cbd7b866da6fc252e110347cfedcaf993f8006097d093d8775e7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/tests/check.cpp": {
+      "bytes": 10630,
+      "sha256": "620fc25f54eb235c1ebeeeb26b1752b8abb13764ee290ea4096dd32424b060ed"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/tests/inputs.sha256": {
+      "bytes": 386,
+      "sha256": "501258bf5832601d843af21b26c44582143074baeded6b95fb67f3771fd9fead"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/tests/observe.sv": {
+      "bytes": 2362,
+      "sha256": "c97a38e663e01b40e7609e851b6aca766642d0ecd696bab9b300c94f56c461fd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/tests/receipt.txt": {
+      "bytes": 580,
+      "sha256": "223f6fee5b479c3712c48e7e2bad28a7378adf66e9e0d6f7313c0d09bb06bce7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/tests/run.sh": {
+      "bytes": 469,
+      "sha256": "2e545b07748e94a9b86ec5bebf2b77c03befed175b6aec8e1049d512e623c28c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/tests/stubs.sv": {
+      "bytes": 3138,
+      "sha256": "a2f0d9c5ff092b19e16578c4bac39d7862cf9e3ddff278a761c196185e11b4f7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/README.md": {
+      "bytes": 6409,
+      "sha256": "cfdff349c962f0cc30649463cc2f99e06cc6a59cc9e0d497845c4c9d56bfb979"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/check_transfer.py": {
+      "bytes": 4001,
+      "sha256": "6a3defa29cf1b48a6edc996bb1167b0fff8f8e1669a1c09fd2e0528f7dbb0aca"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/collect.py": {
+      "bytes": 4534,
+      "sha256": "567704c3522ca59d656515e9e0d4c5b7b554a56ef52028f00f4bb39e8b6bef33"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/paths.tcl": {
+      "bytes": 531,
+      "sha256": "d464353bf0b33954e22c6002474e3398e5505a8deb3bbfe18c477454e21c1648"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/read_boundary.in": {
+      "bytes": 1625,
+      "sha256": "0aa8d35fd8822fcee6d0d1e840643ffc7c196961f550ad04fdc792d36437bde7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/bits.tsv": {
+      "bytes": 27754,
+      "sha256": "0253f7f70982149f3c6ea47171afd8b5ebfd4e5f86380aa1fe486723bbaf2507"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/extracted-all.rpt": {
+      "bytes": 3419,
+      "sha256": "96696a34a0e8f6b7e19f7612253b88b8ce79a855a689ac9d46f4f0df190cf38f"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/extracted-bank.rpt": {
+      "bytes": 3118,
+      "sha256": "10eedf848f1d9b398d645b8768bb27bf58164e13928c2174db7b02bd80dcee00"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/extracted-feedback.rpt": {
+      "bytes": 3279,
+      "sha256": "c1dc00033e23bdecd061ccd24904afbdc5a64b504d201930107c1c7e85b0c3fa"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/extracted-hold.rpt": {
+      "bytes": 1446,
+      "sha256": "4555adaf589fde8b1b69638664067ad5c7e1537c27e92d4c14dc3ab9a7611148"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/extracted-peers.rpt": {
+      "bytes": 2824,
+      "sha256": "5388241c8d8bcfe8481eb27f7403194ed7d2a510fcdf39155782e4c9d6acf6a7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/extracted-row.rpt": {
+      "bytes": 3057,
+      "sha256": "f22fe81a270012cbc566e80d59ed6a2b4a5028b68fd21ef322d4573faf14ef9e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/extracted-transfer.rpt": {
+      "bytes": 2901,
+      "sha256": "f4d90533646b83ac4c814a52c86e0e900d1f2c049ade63c1dd58a6c3612526f1"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/pins.tcl": {
+      "bytes": 3866,
+      "sha256": "1cabeb1cba500a9529488d1d16c174fea7ff08eca362d78d54ac6718041db921"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/readback-annotation.rpt": {
+      "bytes": 1444,
+      "sha256": "6194f75c68a7149ac67cad274435b281fe6ec972caff612e8f04a2c6a4c4626a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/readback.log": {
+      "bytes": 1917,
+      "sha256": "b15cf63ba14291c25c589aed09da009a9ca9b4733c92a67b710d3681882a3899"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/receipt.json": {
+      "bytes": 4838,
+      "sha256": "b95c31fd8c556c3fc9ac1059a06e33b676b8aa6991db660d2361a2797ab5b105"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/results/transfer-check.txt": {
+      "bytes": 60,
+      "sha256": "67c59e79ec1ba4d1c884f97a2523ae392d2dcd91e1f49eb39f57c96ac2978d58"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/run.sh": {
+      "bytes": 907,
+      "sha256": "2d002a4250349865c9e769b37bcba23ba78e39d5b5c5324fdae4c3d9cf2a883e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/prefetch/timing/stage.py": {
+      "bytes": 6380,
+      "sha256": "e96290f131f7da840e23bf00684d94519c15fa86aa6db69d0512b476a028fa88"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/rtl/q533_card.sv": {
+      "bytes": 3129,
+      "sha256": "2d62e9cff0aac2e3b65508cbacbace7f42c14a168e853dee3f6f285cf02dbb04"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/rtl/q533_die.sv": {
+      "bytes": 12703,
+      "sha256": "103ec54f0cb19267c49e4ed1333c79b8d7ebca8fe90662373447d462702ceb8c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/rtl/q533_history.sv": {
+      "bytes": 6663,
+      "sha256": "906475ffd3440f90bb1c5ba09209d280881578d45a2ab629755f7d5a02430a3c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/rtl/q533_projection.sv": {
+      "bytes": 3095,
+      "sha256": "f40028ceaeaebd42b4112b71c6fd6c2ad9745767eb47fc0883f86926f48ec754"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/rtl/q533_service.sv": {
+      "bytes": 3151,
+      "sha256": "431d8445cf3d3bc48a0d08c1c4ad2575e56c2f645540d5bcc514a48173328d14"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/build.py": {
+      "bytes": 6353,
+      "sha256": "aab52af96cc654c04efd23b2ffec6230fb84b6ef2f9a8ed72310d797bd4b107d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/card.py": {
+      "bytes": 3296,
+      "sha256": "3030db051c32959a273b9c783eb3d1135b3ac867a126bc1bd3547c61002e131d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/check.py": {
+      "bytes": 5495,
+      "sha256": "d1aace73c0c10b75ae24389d16842898165a7a92741abdd96830f06ed2589631"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/check_release.py": {
+      "bytes": 3657,
+      "sha256": "13f21a6d861265e7e2cc3a7cb66a98e339509fe2d76738aa96abb083180e3347"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/elaborate.py": {
+      "bytes": 437,
+      "sha256": "6a05481f4eac17287c9a57a23e26ec5e9cae112e49e5509c9a192c9711ea2d84"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/export.py": {
+      "bytes": 3200,
+      "sha256": "1f4e76d5c8916c13ea2935174f80110c4936b145abfb0ee81a0f9ea589012fd8"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/image.py": {
+      "bytes": 4480,
+      "sha256": "74f33eee799a8ba5ffcb3fcc6f059acc25427fc9996e3b8cd2184af92305455b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/negative.py": {
+      "bytes": 1077,
+      "sha256": "6759aeddf10ee0abcb2c76e9a720a596a38539482c1554224556351cfc468686"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/public.sha256": {
+      "bytes": 2340,
+      "sha256": "d225b74861a4faa7834d830bac71cb452360e41643e7af744fab5bbc97f5f1c8"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/receipt.py": {
+      "bytes": 7626,
+      "sha256": "e832acd619943efd23a6da491b996d7e2d8a52617e09ac4549ac702bcee5cb95"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/report.py": {
+      "bytes": 3736,
+      "sha256": "83425bcde811b24dc734f9d5cd7447cf5e5c892adc5944addeeebf8f74e92dac"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/test_receipt.py": {
+      "bytes": 1560,
+      "sha256": "7d18b6ec057e1246a5cac917b4cc62a7d46b471ccc450973dc4401041ba9f520"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scripts/variants.py": {
+      "bytes": 3427,
+      "sha256": "921b8feafc1ab6d8e55eb04279664b3d175bee772bb8dd6d34f18014cc0b78d9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/README.md": {
+      "bytes": 5081,
+      "sha256": "178441170d7a3b26eeda964f76187283bc5579a2d19c7be00b75ec6988453a59"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/attention.py": {
+      "bytes": 6622,
+      "sha256": "bcd05a3708ae28081484898158d76771f92450596b03bf1b0ea2ed9b30c177e6"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/checked.txt": {
+      "bytes": 360,
+      "sha256": "7d224ca3e8db842cc9d591be86dd8f3ec977cad4aa70c2cad02678e38e63a439"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/inputs.sha256": {
+      "bytes": 1105,
+      "sha256": "388515fbd79ea2e9456ddd8eb53f447d04847f494e47e7ca6cbba1dcd6be8050"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/outputs.sha256": {
+      "bytes": 1105,
+      "sha256": "7fcdaa78cb0869cd7b7766e46904c9c13a080555e26e490d1b537294e9b9ec79"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/tb.sv": {
+      "bytes": 5073,
+      "sha256": "88ea48c2722a62e098c82475e701b2f8be37c55290c2e55e9ec8dc682b1193b9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/verification.sha256": {
+      "bytes": 466,
+      "sha256": "26966035f3d3ebb0d62b67f446b88f68f32bfab9e3ecef6a57e377d5b138e719"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/scrub/verify.py": {
+      "bytes": 5864,
+      "sha256": "882f8e08f11c6e02d0a2282cb31eaf9da3db7a38305d96cddc6d5a567b2c2648"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/sim/card.cpp": {
+      "bytes": 10135,
+      "sha256": "58820f264d31a32d42ff469d9b2928cb3fe3ac27210832a6d3e54e77fdbc0db2"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/sim/faults.sh": {
+      "bytes": 645,
+      "sha256": "39d86b306ae329a0145cd7a04ec8869f967911e562cb988481078365f9094aff"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/sim/ports.hpp": {
+      "bytes": 2386,
+      "sha256": "4d9734eecbe3179669a05223ca7a1aa9df83fcbcf80ce1078d1fb16a8dc556d7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/sim/profile.svh": {
+      "bytes": 906,
+      "sha256": "219df5e58cb05b5ae8102549c67a9719f4f031d736226f91cf6fbb5174035810"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/sim/service.cpp": {
+      "bytes": 5280,
+      "sha256": "2b3a998cb9dc01efef8461388dcd2275cf664e88d6d78af8cf1ca96b90dcc506"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/sim/service.sh": {
+      "bytes": 460,
+      "sha256": "872cde26f51b09eb0711899d89d34d0a6844cd1c61b843944e6c368d8b08634e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/README.md": {
+      "bytes": 8581,
+      "sha256": "b7a7a7d53cdf71960e7bafa5b6b54032f26c2424329f1141b87c430f26001ea5"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/admission.cpp": {
+      "bytes": 5415,
+      "sha256": "fbf4f8cf6f590273db2b577dbf6437f3f30d597988ee1955371d846b078f2c07"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/admission.sh": {
+      "bytes": 1062,
+      "sha256": "cab3aa71214de674e615031dc286d82602ca7313f1d6cec58683c6d968d553a7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/admission_test.vlt": {
+      "bytes": 341,
+      "sha256": "6b5a760b703b1956ef56057aeca6c1a9e263c875ba732cdb7e73878e8633d0a9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/check.sh": {
+      "bytes": 2284,
+      "sha256": "eddcebc2e6f325ddec04b5da049a11a36ed26d44b90b1d0a16d0dcf69caabb09"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/checked.txt": {
+      "bytes": 4287,
+      "sha256": "b47638e24fc5a5e3bc0bda6aa508236d5bb264177dea359932630483dd27ecd0"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/demo_grant.hpp": {
+      "bytes": 1086,
+      "sha256": "2fe77c1579023043c741e2565373addd6cb05c1c75e7761790be2c3b890a1265"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/exchange.cpp": {
+      "bytes": 6094,
+      "sha256": "71b7c3e6849c46198c74833142beadcf168b15ee4343bf474bf03973c3bb4543"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/exchange.sh": {
+      "bytes": 619,
+      "sha256": "a32a7e679fdb2c777c95c39e3f2a2e220ffc3346c914b26101496df77c79b306"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/gcm_reference.hpp": {
+      "bytes": 2911,
+      "sha256": "7398e055a5e66dbaa088a288b3715781083d51f1238f132634b6246bca0a9a55"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/grant.cpp": {
+      "bytes": 1057,
+      "sha256": "8edcd6d513949292608309af1524f9f166e0229d132e8dec30034b523bdd2a46"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/q533_admission.sv": {
+      "bytes": 5543,
+      "sha256": "8908cbcdc6f5d46a9ced68c192f670b9d82c71366a847904e733434d4d8dc517"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/q533_exchange.sv": {
+      "bytes": 5385,
+      "sha256": "0989174c268e21a4dddbda488946a0d457fdc960275635f033e1137df15a64ec"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/q533_exchange_test.sv": {
+      "bytes": 2315,
+      "sha256": "a9e50dd0e1bc2c6339ea47eb6590658e66f3dc94383cbc68eb5bc498c3ee925f"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/q533_fabric.sv": {
+      "bytes": 2513,
+      "sha256": "c7ae7cc0beeb9773aee782f550a1430de2fecc4edb4afd72741805017b0dfbd9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/q533_fabric_tb.sv": {
+      "bytes": 2448,
+      "sha256": "97fa84a8f7b21c2b01e1be4c14d33b6dcc63d9b3f82be28d44a748c0f765341e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/run.sh": {
+      "bytes": 825,
+      "sha256": "46d0b44faa55694dea78b30685b36b4a26d680fc1f3f6fe7d0eed0e4eb293249"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/striped/README.md": {
+      "bytes": 4642,
+      "sha256": "63ed0101b9801f7f4190a5ce15ccb8c740342526fe5950c1e807cbf3d330c574"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/striped/check.sh": {
+      "bytes": 2478,
+      "sha256": "0e1fd5450fc731b940e797a32146d485b52d5393051c2c62f54d37f8dc82d4cf"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/striped/checked.txt": {
+      "bytes": 1809,
+      "sha256": "fb034517fd9f6ac86f14f02f41b7a2c980b2d4c04ec9603ec26813adbad44d8d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/striped/q533_exchange_striped.sv": {
+      "bytes": 6942,
+      "sha256": "bb6dfbfecebead42211736f662372ec682e3894f6c658604ee5719f2381b3f9f"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/striped/striped_tb.sv": {
+      "bytes": 2360,
+      "sha256": "c9b55a4828dadb14bfc934163ea0fad0ebc9bb25bb46cbac48dd79c440d4a4f9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/striped/test.cpp": {
+      "bytes": 7724,
+      "sha256": "c826e0d24acef3a0d339d65211326c6c11ae89af74ee65bdd00faae793711116"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/test.cpp": {
+      "bytes": 5191,
+      "sha256": "58edc96550c7cb9087ba151d67ad5ce270e73844b1955fbe07cbe68b637a9896"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/w4_record.sv": {
+      "bytes": 10725,
+      "sha256": "a398b768578cd69f2d6a4c18d86ba1a19216b66871d21eab30570c7ec778175d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/transport/w4_record_test.sv": {
+      "bytes": 1201,
+      "sha256": "e87b4c3d266eea369dba96118edf482beb150a6f50457a126b0826c9bbde2cc7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/README.md": {
+      "bytes": 6230,
+      "sha256": "df2330e53ee2779a76110e7de4f4b028ee5580ff523d4fa92695351b2b2b7f98"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/cases.py": {
+      "bytes": 4922,
+      "sha256": "dafd9ea44ae87ee66bf55ddf24f9c7d983bc27d41d2e57b127945f6623dd2b1a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/evidence.log": {
+      "bytes": 656,
+      "sha256": "d5e09dd7fed9003c6a2515709b15dbfaf7a4b26ba7e15b4a9ce11ef6c256d19f"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/README.md": {
+      "bytes": 7372,
+      "sha256": "021058f270f8a2fb52f20ac6fb7bd4947a8eb0ae37fe5b41aa319e7b22aaa129"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/arith.log": {
+      "bytes": 656,
+      "sha256": "d5e09dd7fed9003c6a2515709b15dbfaf7a4b26ba7e15b4a9ce11ef6c256d19f"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/baseline-64.log": {
+      "bytes": 561,
+      "sha256": "3cb55b796d1cb7fd5b99f54b9843c50beca2800d7491ab51ff3dd3c0ec221030"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/dual-qk-160.log": {
+      "bytes": 563,
+      "sha256": "2f2de5844191f891a480c7470d61bfe8596b01b8e0cd6ad1cd3c6382402381b7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/dual-qk-64.log": {
+      "bytes": 561,
+      "sha256": "9f889e09a9eaa8b9948c709951cf5100e29b4d40d364f06ef8fdbd69be9ae81d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/dual-qk.log": {
+      "bytes": 656,
+      "sha256": "6cbb7401c1e315c2147b811e08583a9a820f7b979932a6b7d39e05602d2d751c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/dual-qk.patch": {
+      "bytes": 4957,
+      "sha256": "4829f102535e04e6061d924574fdc2662b39d2ed35e4fcfdde35a381de3c0da6"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/proof-results.log": {
+      "bytes": 416,
+      "sha256": "a6b07e0ebd3796bd5630d5262bc3e8efa09a187b04e0ab0c3c3df38925bbb8fb"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/prove.py": {
+      "bytes": 4828,
+      "sha256": "9e3dbff4dcac42d255a03c527ddb30e93c89844a5f4fc20e00483cfab16b1a7b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/q533_ordered8_fast.sv": {
+      "bytes": 3423,
+      "sha256": "165c7dc4f6cd4e044e919eb46d4885c94822e99fd2a32dc991419176a8893b9a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/retime-results.json": {
+      "bytes": 1117,
+      "sha256": "5b39aa4919ca06d74fa7a6ef05778a5498042156bd484946835e74e0714a5977"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/retime.py": {
+      "bytes": 2091,
+      "sha256": "290ca572dd45911d1232989ac1939795d1c5a180bd5ad45b37683ec1adea19a4"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/experimental/stage.py": {
+      "bytes": 2969,
+      "sha256": "73244f2fe6c18d3bb939bae2e5b09590f00e6d92e8e15bff12c7eb42df909dc1"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/q533_fp.sv": {
+      "bytes": 4725,
+      "sha256": "88609fdea16c5c50199454b1637615b516a91868856c6d88f943e78f6657e145"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/q533_norm.sv": {
+      "bytes": 7213,
+      "sha256": "77b69d587d90ceee7deaeea55878eec543fabdbd68a8524b8ab29fe20fae046e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/q533_vector.sv": {
+      "bytes": 17668,
+      "sha256": "3775a9b35048dd9be750d631d6ad3fb11df77cbcf0b73881aa0dd4d8b49c9082"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/release.sha256": {
+      "bytes": 1872,
+      "sha256": "c4bf305a22ce70706985553e62bfc943189ebb4e4ffd61dbe0426d5064750e3b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/replay.py": {
+      "bytes": 2056,
+      "sha256": "204d54eab84533baca487acf1288c270aebccc94b1fedf9b2503f9d6652b501c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/sources.py": {
+      "bytes": 1097,
+      "sha256": "ed3dae94ff85211892a8cfcfbceecfd4a5a9b3b0166d7052c956f44ad9cf3fa0"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/test_ordered.cpp": {
+      "bytes": 1989,
+      "sha256": "b8ad9b4c6adde9b1d38ac07b2c16f1db142a38508176f0d106cf23b8fc7e8aa1"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/test_vector.cpp": {
+      "bytes": 9437,
+      "sha256": "1a58a652eb4567944411435d20d3ccc84bc4d25f82404db38fe77eb65844e279"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/README.md": {
+      "bytes": 9641,
+      "sha256": "9fb1d697c33f59ee667615dd94b5ec749ff52a32a5255b57bd39483b90c572de"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/collect.py": {
+      "bytes": 4651,
+      "sha256": "07aae2de00a0ce0d8abce52fe55bc7e6021bf0f2cd2f9ddcb53cca7651f70e5d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/map.py": {
+      "bytes": 5370,
+      "sha256": "2fca8656248564aaf9bf113feda709cc519ddb2c4a86c2c92f35ef164ba2a3c9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/mean.sv": {
+      "bytes": 2389,
+      "sha256": "7450ce2b3f985de1333efec0556ae3c20470e0204866d970df053714b1ad4499"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/ordered.sv": {
+      "bytes": 870,
+      "sha256": "fcc394f75b1bb0b9945ab8065fdd94e0f7686f7a65752d2ae09fa6aa5e613394"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/quant.sv": {
+      "bytes": 739,
+      "sha256": "1f83749a35bac6bcfb28cd13275905229ad6b9a8be6c495be012bed465c3fbd0"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/readback.tcl": {
+      "bytes": 2390,
+      "sha256": "1d9a6df1f6095bf13240d8222c5bce5b9b84fceedebe5e644df54ac4f0f5395e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/extracted-all.rpt": {
+      "bytes": 8288,
+      "sha256": "352c8a17cda62ce2f3f6077ae82ca4d05c171688b3cc9618037e976ea540a947"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/extracted-hold.rpt": {
+      "bytes": 1327,
+      "sha256": "f411bbccb0f2074a17291820386c348027be360cdc133271609b69742bb208ce"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/global-all.rpt": {
+      "bytes": 8431,
+      "sha256": "9c2a9e362efcf94c5f2c5150bb5744d77bb47ab49e07e7c237654c5526cb134a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/global-hold.rpt": {
+      "bytes": 1327,
+      "sha256": "fe4c1d7f0a16fd4713f82d3e225446491257295e4c4b9873a56f43a35c80bcdd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/readback-annotation.rpt": {
+      "bytes": 254,
+      "sha256": "55a587979411aa3c74f66f0636abaae7a05111af322a81abde825787b6a70efd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/readback.log": {
+      "bytes": 1914,
+      "sha256": "c4b1206958ff8e3201023f18d7b16a6ffae63c5df93b85e1d9fad742cd3eb450"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/receipt.json": {
+      "bytes": 3801,
+      "sha256": "4792a243765248281831e9ea7e1317ff80f96c630e516ab8d0df411ced330b7a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean/sources.json": {
+      "bytes": 1733,
+      "sha256": "64c880c3ec8d3cf3eda40e21068badff4d27e83b55ebbab655f9a242cdce1549"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/extracted-all.rpt": {
+      "bytes": 5357,
+      "sha256": "abd072897179b21e16cc12118168c07fb38ad0b926d7364a3361d93f41a5fd65"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/extracted-hold.rpt": {
+      "bytes": 1441,
+      "sha256": "88abdc74563f6627c7fe0e5da34053213f87d7ee3f9b44ec3b27deab61133a15"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/global-all.rpt": {
+      "bytes": 5138,
+      "sha256": "776d2809af4d1aea65de5c31cd90f2321378adf0d34d670a52aaa207747edd3c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/global-hold.rpt": {
+      "bytes": 1441,
+      "sha256": "3d319716f7f6c0103bbff467dc31ece7980a866976bcb77d28d57b2365a67cea"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/readback-annotation.rpt": {
+      "bytes": 254,
+      "sha256": "55a587979411aa3c74f66f0636abaae7a05111af322a81abde825787b6a70efd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/readback.log": {
+      "bytes": 1914,
+      "sha256": "519abe34d473ce1080c8c41f93b91c7b6700814e1c6cbfa9b538f2fa5baad366"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/receipt.json": {
+      "bytes": 3774,
+      "sha256": "2e53bcf92719bc6d80d2ad0252019e934065a44ba871ac70366e56cc90973909"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/mean_fast/sources.json": {
+      "bytes": 1733,
+      "sha256": "08bffabe15fca588b05dc4f43fa68f6fcad0821a66d7f9cf5d4f2b4a8a10abfa"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/extracted-all.rpt": {
+      "bytes": 6547,
+      "sha256": "9cc3a72315fc4d7ce54ce522ffd827f921443e7496115e3bb9372ec80d455846"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/extracted-feedback.rpt": {
+      "bytes": 6544,
+      "sha256": "10be28ad9b6c8e3822476a9ae9f534c151360a266702a2cec02130b35455c955"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/extracted-hold.rpt": {
+      "bytes": 1451,
+      "sha256": "841439eaae0f79144a013e42278b40041a81268f951273e951700fb74265d8ba"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/global-all.rpt": {
+      "bytes": 6622,
+      "sha256": "55dca1825c54877391560ab7505135310b73276c4f0efd696d18ab931eeb375c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/global-feedback.rpt": {
+      "bytes": 6622,
+      "sha256": "55dca1825c54877391560ab7505135310b73276c4f0efd696d18ab931eeb375c"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/global-hold.rpt": {
+      "bytes": 1451,
+      "sha256": "078b993a9d753c72d5ce107ef04fec98d0c714bd4e0d206c91c7c53bd1eaf1c9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/readback-annotation.rpt": {
+      "bytes": 254,
+      "sha256": "55a587979411aa3c74f66f0636abaae7a05111af322a81abde825787b6a70efd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/readback.log": {
+      "bytes": 1914,
+      "sha256": "5e9ce0f1c18c7c210eed927e7b733f0649ba864696c28a2f96e6e1dbd476622b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/receipt.json": {
+      "bytes": 4841,
+      "sha256": "a4e55715f1f9b4a263761d6a9c7af60e83ff561e8af6bcde996f0237a3012d3f"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered/sources.json": {
+      "bytes": 1736,
+      "sha256": "3b13c35e225f3acbc7e9afc82a669cd8182b4070a111ab598cb74a113f9725bd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/extracted-all.rpt": {
+      "bytes": 5917,
+      "sha256": "e8d5efff9c82f857bb12c32f0edc217ae7f02987ee6406e1b213ecc0b222a809"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/extracted-feedback.rpt": {
+      "bytes": 5917,
+      "sha256": "e8d5efff9c82f857bb12c32f0edc217ae7f02987ee6406e1b213ecc0b222a809"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/extracted-hold.rpt": {
+      "bytes": 1447,
+      "sha256": "71a9deb8e7a12f1edd7a6dcccd4bbbeacd75eea844cceed46095339836a32a00"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/global-all.rpt": {
+      "bytes": 5927,
+      "sha256": "78114c73216f275218af6179b19faf9ea3ec4317a0fde724ca95fc817d27edc7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/global-feedback.rpt": {
+      "bytes": 5927,
+      "sha256": "78114c73216f275218af6179b19faf9ea3ec4317a0fde724ca95fc817d27edc7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/global-hold.rpt": {
+      "bytes": 1447,
+      "sha256": "5ddb275f77a26b8c3858612cb43fd5da2bf745529bf2ae04207fbffcadd105e4"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/readback-annotation.rpt": {
+      "bytes": 358,
+      "sha256": "aab9edd73508776941141cd5aaba7d853758222ae92766189ee6999322189c7e"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/readback.log": {
+      "bytes": 1949,
+      "sha256": "cc3a6d9ebeb640668f7c00b6c37d77837e50dda3b0f01764da2cdb93f8dc648a"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/receipt.json": {
+      "bytes": 4689,
+      "sha256": "1565df12de953e25d8003b5d77186ad9ebdedd76efb618e2484633e27543f234"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/ordered_fast/sources.json": {
+      "bytes": 1736,
+      "sha256": "c6b803a6d6992532a7c23065909e8a0e7ddedb16f078f7d05707250ba91fa9d8"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/extracted-all.rpt": {
+      "bytes": 4128,
+      "sha256": "137e1c7ad2ad0fad68792fcfdc39d7bef3ff5526feebbeb2bd9fc6661e712983"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/extracted-hold.rpt": {
+      "bytes": 1443,
+      "sha256": "b1d20739a1986973d2f88363de22fc879e0c8612c5cdb2944b15575572231395"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/global-all.rpt": {
+      "bytes": 4057,
+      "sha256": "3bdfa87537fad74d14dff0369c5d8674aa5374d4af5c4dcdffb57cc39ca0efe3"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/global-hold.rpt": {
+      "bytes": 1443,
+      "sha256": "99c3c4d3a19b0c135dd40cf85cabe054f3e517a27995f85931bd4aaaa26e80e2"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/readback-annotation.rpt": {
+      "bytes": 1511,
+      "sha256": "49a31fd613dc826f50a073127d16e3cc517e6603252e77678376f621f96af8b0"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/readback.log": {
+      "bytes": 1951,
+      "sha256": "02c23f2fcf25c9bde41b2a1d78b6ec98e5d4e7be8d872fa642bdec177d103fb6"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/receipt.json": {
+      "bytes": 3594,
+      "sha256": "e4f6ab65bc96c20a3ea7a60f08608e8091f31a3b57f0e830ce2d1d764826e98b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant/sources.json": {
+      "bytes": 1734,
+      "sha256": "9b5476cde6cd2fd55edae1f8be8e96158f642a58d36f93a7d64ec4b288f5ec2b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/extracted-all.rpt": {
+      "bytes": 3768,
+      "sha256": "af0302ab3f881e9f84c36427f778062998f39a57547d8849e53b2907eda40861"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/extracted-hold.rpt": {
+      "bytes": 1440,
+      "sha256": "ce6c3cde609621d4d3b41d53d416f29846ce342b2707e972e41b7fed3e1dd298"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/global-all.rpt": {
+      "bytes": 3773,
+      "sha256": "adc5f8775d3a2eac7c253a12f252ecf90b69e32ded59c6852069fe3c22173410"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/global-hold.rpt": {
+      "bytes": 1443,
+      "sha256": "f5fde9a0aa9b2a5fbfb95ad7f39f14ad1449a4dac8dc4f40b1aef64e5a522af7"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/readback-annotation.rpt": {
+      "bytes": 1441,
+      "sha256": "117d7e07155fcaa454fd459c2d756c3167535070c19124e5b77e69d4a3002b71"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/readback.log": {
+      "bytes": 1951,
+      "sha256": "6e97b731509794ce3a638ec92597d1fe73b222da05f6c4afbebbf12fdd54b7e9"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/receipt.json": {
+      "bytes": 3618,
+      "sha256": "3b84020cf326212c21b4ba7208aef95129e418150c097e3ad514d83f5cc9e9a2"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/quant_fast/sources.json": {
+      "bytes": 1734,
+      "sha256": "2d0eda1c156b6c114e0d5c60ef312fc1c6579cb7bed0eeb82ca586b523413366"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/extracted-all.rpt": {
+      "bytes": 5079,
+      "sha256": "cde30cf0c789c8731a486571b74924291a6af4823cae4c9a3da422922ad1d1fd"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/extracted-hold.rpt": {
+      "bytes": 1445,
+      "sha256": "787fa716a3846e4d3c674fabd1d9697b11ab5595192b3e0ce96259ff1395e68d"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/global-all.rpt": {
+      "bytes": 5079,
+      "sha256": "6653da96e39886e74bafbd0fa4d68e48e7364c967f68d91c5e0e95e59b0a76ad"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/global-hold.rpt": {
+      "bytes": 1445,
+      "sha256": "b542fe35ff3a3e9d75ec322f38812c75271238e2d9cc9eb7f746572c59503ac6"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/readback-annotation.rpt": {
+      "bytes": 267,
+      "sha256": "22d9ef6209ca760c7942b2a193b50adc8dda147d07e3a8387364a887e9ddbd9b"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/readback.log": {
+      "bytes": 1915,
+      "sha256": "1e23b342b190d3839cb6374dd82cc958354963e1063e3c4ac68435a7d7a41240"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/receipt.json": {
+      "bytes": 4093,
+      "sha256": "d777e3b415bccd92c0b389a8b6e572fcfff00e47eceb310a39aa79fba88bb037"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/results/scale/sources.json": {
+      "bytes": 1734,
+      "sha256": "25b6a27251403f61bf8e9c2ce1de2d923c1f00f07159e229d82b2839d7705f84"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/run.sh": {
+      "bytes": 850,
+      "sha256": "1e201979b4b68b170dbc42a7d87b181c9a1166f602e9b86ad6a3e13fcd2cc7b8"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/scale.sv": {
+      "bytes": 891,
+      "sha256": "3b62f719995fdf1bfcc453c4a2b1d185ee081397e8dc310ea89d189e36eb4700"
+    },
+    "research/reusable-die/hbm-qwen-w4/card/vector/timing/verify.py": {
+      "bytes": 3238,
+      "sha256": "ef6ba1344aa3676652ad1d85cef105fbbbbe2868417911174a32cf1fe9a03529"
     },
     "research/reusable-die/hbm-qwen-w4/evidence/control.csv": {
       "bytes": 904,
@@ -95669,6 +96743,30 @@
     "research/reusable-die/hbm-qwen-w4/head.py": {
       "bytes": 5275,
       "sha256": "6bb984b1107568a80349b1a9710664fc9ef0162b908625ea0ede42f805ab072a"
+    },
+    "research/reusable-die/hbm-qwen-w4/integrated/timing/fetch_platform.sh": {
+      "bytes": 936,
+      "sha256": "5442170069139cc46d3e86ead25f9658afd48a8c1c9a420ff51e1f753c00714d"
+    },
+    "research/reusable-die/hbm-qwen-w4/integrated/timing/layout.tcl": {
+      "bytes": 2303,
+      "sha256": "9a6990e298319b9d301696eb58cfacf1d9eaf0655305af385f027c33578d3c85"
+    },
+    "research/reusable-die/hbm-qwen-w4/integrated/timing/lib.sha256": {
+      "bytes": 529,
+      "sha256": "17d9eb1ce3ac3e9708f3278221b7d853d46e00f3e81b3dc6730c3fc0d37cf09c"
+    },
+    "research/reusable-die/hbm-qwen-w4/integrated/timing/readback.tcl": {
+      "bytes": 1550,
+      "sha256": "844150110f9edafe5977b3eba5d6145eb7e515a481475d8a588e45e553bd1bd4"
+    },
+    "research/reusable-die/hbm-qwen-w4/integrated/timing/sta.tcl": {
+      "bytes": 2220,
+      "sha256": "ab73044eee395ae71415473c889fdc4ef57c6664df379cd69bfd99e6834ac1e3"
+    },
+    "research/reusable-die/hbm-qwen-w4/integrated/timing/tech.sha256": {
+      "bytes": 432,
+      "sha256": "92a891c820215b215916eeda098f3936898b0793bc960bd6a8e8f1650933ec5c"
     },
     "research/reusable-die/hbm-qwen-w4/projection/activation_prefix.sv": {
       "bytes": 1138,
@@ -96655,8 +97753,8 @@
       "sha256": "22dc8a322fec4379f38b83c591b7aa47cd3619343f50fff41c467888ddf8ef59"
     },
     "tools/fpga_speed_benchmark.py": {
-      "bytes": 35134,
-      "sha256": "77d1e40a2980ed7128d64f300be0e3652b7a4294b3ac01f6ed08557ac5c1406b"
+      "bytes": 35173,
+      "sha256": "0a1b5491b9767e66a31b448c2f13232be60ede76fd8adae7989e9324e929f769"
     },
     "tools/hardware_ci/clock.h": {
       "bytes": 504,
@@ -96711,8 +97809,8 @@
       "sha256": "1dd88cb09483da8cd53c9d3959ae90b7b276aa2127d9282a34712dbb96d82640"
     },
     "tools/release-contract.json": {
-      "bytes": 5576236,
-      "sha256": "a1e54503be1e6327bc5a74ac54fd0cbf0c5a7cd33f3f1a2fcf23e29956a0cf26"
+      "bytes": 5625352,
+      "sha256": "9e7f7f32c53daf540bac4f29e897be73dcc6f799244990ccb222d5f1fef36423"
     },
     "tools/replay_simplestories_greedy.py": {
       "bytes": 3164,
@@ -96731,8 +97829,8 @@
       "sha256": "ed69dbcb8bc87423846d1b6239779e01310431b0f9ccd4240d6c4297d09d9e06"
     },
     "tools/test_fpga_speed_benchmark.py": {
-      "bytes": 19649,
-      "sha256": "ba285c6fa222a80a2fcdd6dc02cc650087a46db64c34304824e134e8dcf5a898"
+      "bytes": 19655,
+      "sha256": "3b446d48852dd2490644781305f1c0b61fe0bd22ab50bcd582e5fc406254b306"
     },
     "tools/test_home_authorization_evidence.py": {
       "bytes": 3605,
@@ -96796,7 +97894,7 @@
     },
     "tools/verify_release.py": {
       "bytes": 10317,
-      "sha256": "f40bc76d7100c7e1133927c3be36d7ba5aa63a45a6fdeaef3a00278ce526bcd5"
+      "sha256": "9ed99de01606977e61a37085d1b69e8f881c0c4633193f6340a1e1a5e780c345"
     }
   },
   "full_context_evidence_scope": "Each selected greedy image passed 2,047/2,048-token CLI and browser contexts, boundary refusals, CLEAR races, pending-STEP Stop and resumed generation. The seeded image has a separate 16-case context matrix and browser record. Exact workload timestamps remain distinct from cached generation rates.",
