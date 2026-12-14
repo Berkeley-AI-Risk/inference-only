@@ -1,4 +1,6 @@
-# Qwen3-8B on four dies with high-bandwidth memory
+# Four-layer Qwen3-8B scheduling benchmark
+
+For the **[complete four-die card](card/README.md)**, see the [36-layer results](card/RESULTS.md) and [reproduction guide](card/REPRODUCE.md). This page isolates scheduling changes on four layers. Its extrapolation excludes work measured in the complete design.
 
 **Four dependent decoder layers took 62,147 simulated core clocks, down from 92,624.** At the same assumed clock this raises the projected rate for one four-die group by 47.6%. The numerical results matched bit for bit across seven schedules.
 

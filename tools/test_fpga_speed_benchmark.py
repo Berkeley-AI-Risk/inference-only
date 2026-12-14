@@ -279,9 +279,9 @@ class CommonSpeedTests(unittest.TestCase):
         text=(ROOT/'README.md').read_text()
         tables = bench.model_tables(result)
         self.assertEqual([t.splitlines()[0] for t in tables], [
-            '### SimpleStories-V2-5M',
-            '### TLM26 (top-2-of-8 MoE) on Tang Mega 138K',
-            '### Qwen3-1.7B on AWS F2',
+            '## 2. SimpleStories-V2-5M',
+            '## 3. TLM26 (top-2-of-8 MoE) on Tang Mega 138K',
+            '## 4. Qwen3-1.7B on AWS F2',
         ])
         self.assertEqual([len(t.splitlines()[4:]) for t in tables], [9, 2, 2])
         self.assertEqual(text.count(bench.START), len(tables))

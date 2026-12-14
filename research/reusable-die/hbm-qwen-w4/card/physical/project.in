@@ -1,0 +1,26 @@
+// Register-bounded projection control timing slice. Imported state,
+// prefix logic and transition equations follow the generated source marker.
+module av_lane(
+    input wire clk,
+    input wire [31:0] scan,
+    input wire live_in, act_we_in, input wire [7:0] addr_in,
+    output logic [127:0] sinks,
+    output logic [11:0] scale_idx,
+    output logic [5:0] row_layer,
+    output logic [2:0] row_op,
+    output wire row_valid, fault,
+    output logic [2:0] events
+);
+    logic [127:0] avail, failed, valids, lane_inputs;
+    logic live, act_we;
+    logic [7:0] act_idx;
+    always_ff @(posedge clk) begin
+        {avail,failed,valids,lane_inputs} <= {avail[95:0],failed,valids,lane_inputs,scan};
+        {live,act_we,act_idx} <= {live_in,act_we_in,addr_in};
+    end
+    // CONTROLLER
+    always_ff @(posedge clk) begin
+        if (consume) sinks <= lane_inputs;
+        events <= {accept, first_chunk, last_chunk};
+    end
+endmodule

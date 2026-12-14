@@ -1,0 +1,64 @@
+Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260701
+Icarus Verilog version 13.0 (stable) (v13_0)
+sv2v 0.0.13
+Yosys 0.68+post (git sha1 c12172fbae8af5e20f6fb52e3d4e92d56ed587b6, Release, AppleClang clang++ 21.0.0.21000101)
+libcrypto 3.6.3
+model 611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df
+layout 47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a
+FOLD 1 latency 25 issue_interval 27 OpenSSL seal/open matches 192
+rejected single-bit corruptions 2560 valid-GCM bad-K14 16 wrong-key 1 replay/relabel 14
+reset/wipe/disable interruptions 168 stale releases 0 recovery 1 PASS
+FOLD 2 latency 35 issue_interval 37 OpenSSL seal/open matches 192
+rejected single-bit corruptions 2560 valid-GCM bad-K14 16 wrong-key 1 replay/relabel 14
+reset/wipe/disable interruptions 228 stale releases 0 recovery 1 PASS
+FOLD 7 latency 85 issue_interval 87 OpenSSL seal/open matches 192
+rejected single-bit corruptions 2560 valid-GCM bad-K14 16 wrong-key 1 replay/relabel 14
+reset/wipe/disable interruptions 528 stale releases 0 recovery 1 PASS
+FOLD 14 latency 155 issue_interval 157 OpenSSL seal/open matches 192
+rejected single-bit corruptions 2560 valid-GCM bad-K14 16 wrong-key 1 replay/relabel 14
+reset/wipe/disable interruptions 948 stale releases 0 recovery 1 PASS
+demo grant session 65537 lifetime 4294967295 bytes 320
+demo grant session 131073 lifetime 4294967295 bytes 320
+boot 1 full budget prefix 23 clear/revoke/duplicate blocked short lifetimes 1 2 5 257 exact
+boot 2 rejected two stale grants, eight authenticated policy mutations, zero lifetime and tag fault, checked abort in flight
+grants 28 scrub sweeps 29 generation saturation and six fault lockouts PASS
+packets 1 mode 0 start_to_done 407 writes 12
+packets 8 mode 0 start_to_done 974 writes 96
+packets 24 mode 0 start_to_done 2270 writes 288
+packets 24 mode 2 start_to_done 5070 writes 288
+packets 8 mode 0 start_to_done 974 writes 96
+packets 8 mode 0 start_to_done 974 writes 96
+packets 8 mode 0 start_to_done 974 writes 96
+verified writes 2124 backpressured quartets 316 packet faults 5 command faults 6 route faults 1 interrupted groups 3 PASS
+latency 1 peak 72 discarded 72 delivered 840 PASS
+latency 300 peak 72 discarded 72 delivered 288 PASS
+Checking module w4_record...
+Checking module w4_record_mul...
+Checking module q533_admission...
+Checking module q533_exchange...
+Checking module q533_fabric...
+Found and reported 0 problems.
+Warnings: 84 unique messages, 87 total
+fbf4f8cf6f590273db2b577dbf6437f3f30d597988ee1955371d846b078f2c07 admission.cpp
+cab3aa71214de674e615031dc286d82602ca7313f1d6cec58683c6d968d553a7 admission.sh
+6b5a760b703b1956ef56057aeca6c1a9e263c875ba732cdb7e73878e8633d0a9 admission_test.vlt
+eddcebc2e6f325ddec04b5da049a11a36ed26d44b90b1d0a16d0dcf69caabb09 check.sh
+2fe77c1579023043c741e2565373addd6cb05c1c75e7761790be2c3b890a1265 demo_grant.hpp
+71b7c3e6849c46198c74833142beadcf168b15ee4343bf474bf03973c3bb4543 exchange.cpp
+a32a7e679fdb2c777c95c39e3f2a2e220ffc3346c914b26101496df77c79b306 exchange.sh
+7398e055a5e66dbaa088a288b3715781083d51f1238f132634b6246bca0a9a55 gcm_reference.hpp
+8edcd6d513949292608309af1524f9f166e0229d132e8dec30034b523bdd2a46 grant.cpp
+d87a77efa935d575de1bb2212f8b8aebe26aa725c868f3c2a5fb1f0a92d6ad2d kv_aes256_pipe.sv
+1b34c6bc896b48a56d804616992761d1714a33253ebe0543b2580210c4e2f2bd one.bin
+8908cbcdc6f5d46a9ced68c192f670b9d82c71366a847904e733434d4d8dc517 q533_admission.sv
+0989174c268e21a4dddbda488946a0d457fdc960275635f033e1137df15a64ec q533_exchange.sv
+a9e50dd0e1bc2c6339ea47eb6590658e66f3dc94383cbc68eb5bc498c3ee925f q533_exchange_test.sv
+c7ae7cc0beeb9773aee782f550a1430de2fecc4edb4afd72741805017b0dfbd9 q533_fabric.sv
+97fa84a8f7b21c2b01e1be4c14d33b6dcc63d9b3f82be28d44a748c0f765341e q533_fabric_tb.sv
+737994974f8f697c455944542b78f7070069a15b88271e4727e3804ba9cc0aa0 qwen_aes256_math.sv
+678829f08d926c4e4d4ff56966704e858f4736b63156ce2aec6aebc16c0a17af qwen_gcm_math.sv
+46d0b44faa55694dea78b30685b36b4a26d680fc1f3f6fe7d0eed0e4eb293249 run.sh
+58edc96550c7cb9087ba151d67ad5ce270e73844b1955fbe07cbe68b637a9896 test.cpp
+41b1627210c605fe778df82bc0635e41974583240e91231d675911fd155bfc1f two.bin
+a398b768578cd69f2d6a4c18d86ba1a19216b66871d21eab30570c7ec778175d w4_record.sv
+e87b4c3d266eea369dba96118edf482beb150a6f50457a126b0826c9bbde2cc7 w4_record_test.sv

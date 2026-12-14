@@ -1,0 +1,7 @@
+# Native OpenROAD logs and reports retain their original whitespace.
+physical/results/*/readback.log whitespace=-blank-at-eol
+physical/results/*/*.rpt whitespace=-blank-at-eol,-blank-at-eof
+vector/timing/**/readback.log whitespace=-blank-at-eol
+vector/timing/**/*.rpt whitespace=-blank-at-eol,-blank-at-eof
+prefetch/timing/results/readback.log whitespace=-blank-at-eol
+prefetch/timing/results/*.rpt whitespace=-blank-at-eol,-blank-at-eof

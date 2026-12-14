@@ -29,6 +29,8 @@ jobs:
           python-version: '3.12'
       - name: Check the clean selected release inventory
         run: python -I -S -B tools/verify_release.py --strict
+      - name: Check four-die Qwen3-8B RTL exports, recorded benchmarks and timing reports
+        run: python -I -S -B research/reusable-die/hbm-qwen-w4/card/scripts/check_release.py
       - name: Verify the sampled stories260K proof package and recorded UART transcript
         run: |
           python -B evidence/stories260k-fit03/replay/rebuild.py --check

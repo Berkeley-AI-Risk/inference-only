@@ -1,0 +1,46 @@
+// Register-bounded W4 memory timing slice. Keep address, ready/valid,
+// identity, pointer and fault logic of one lane and the shared K/V guard.
+// Preserve the full reduction tree with independently registered peers.
+module av_lane (
+    input wire clk,
+    input wire [31:0] scan,
+    input wire [14:0] control,
+    output logic [127:0] permits,
+    output logic [11:0] captures,
+    output logic [31:0] captured_address,
+    output wire fault
+);
+    logic [126:0] other_bad, other_valid;
+    logic [32:0] memory_head, record_head;
+    logic [31:0] w_addr, w_reply, k_addr, k_reply;
+    logic [14:0] fields;
+    always_ff @(posedge clk) begin
+        {other_bad,other_valid,memory_head,record_head,w_addr,w_reply,k_addr,k_reply}
+        <= {other_bad[94:0],other_valid,memory_head,record_head,w_addr,w_reply,k_addr,k_reply,scan};
+        fields <= control;
+    end
+    wire [127:0] req_ready, rsp_valid, rsp_tag;
+    wire [127:0] h_req_valid, h_req_tag, h_req_local;
+    wire [4095:0] h_req_addr;
+    wire h_kv_valid,h_kv_write,h_kv_rsp_ready,kv_ready,kv_rsp_valid,idle,h_live;
+    q533_hbm #(.WEIGHT_BEATS((903+75968)*256)) dut(
+        .clk, .rst_n(fields[0]), .live(fields[1]),
+        .other_bad, .memory_head, .record_head,
+        .req_valid({127'd0,fields[2]}), .req_tag({127'd0,fields[3]}),
+        .req_addr({4064'd0,w_addr}), .req_ready, .rsp_valid, .rsp_tag, .rsp_data(),
+        .kv_valid(fields[4]), .kv_write(fields[5]), .kv_addr(k_addr), .kv_wdata('0),
+        .kv_ready, .kv_rsp_valid, .kv_rdata(), .kv_rsp_ready(fields[6]), .fault, .idle,
+        .h_live, .h_req_valid, .h_req_tag, .h_req_local, .h_req_addr,
+        .h_req_ready({127'd0,fields[7]}),
+        .h_rsp_valid({other_valid,fields[8]}), .h_rsp_tag({127'd0,fields[9]}),
+        .h_rsp_err({127'd0,fields[10]}), .h_rsp_addr({4064'd0,w_reply}), .h_rsp_data('0),
+        .h_kv_valid,.h_kv_write,.h_kv_addr(),.h_kv_wdata(),
+        .h_kv_ready(fields[11]),.h_kv_rsp_valid(fields[12]),.h_kv_rsp_write(fields[13]),
+        .h_kv_rsp_err(fields[14]),.h_kv_rsp_addr(k_reply),.h_kv_rdata('0),.h_kv_rsp_ready);
+    always_ff @(posedge clk) begin
+        permits <= rsp_valid;
+        captured_address <= h_req_addr[31:0];
+        captures <= {req_ready[0], rsp_tag[0], h_req_valid[0], h_req_tag[0], h_req_local[0],
+                     h_kv_valid,h_kv_write,h_kv_rsp_ready,kv_ready,kv_rsp_valid,idle,h_live};
+    end
+endmodule

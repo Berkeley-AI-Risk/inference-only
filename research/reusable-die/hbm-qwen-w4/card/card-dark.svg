@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="702" viewBox="0 0 1200 702" role="img" aria-labelledby="title desc">
+<title id="title">Qwen3-8B on four dies</title>
+<desc id="desc">All four dies run every layer in parallel. Each die checks sealed weights and attention history. The dies exchange encrypted rows and agree on the next token before release. The external memory service is simulated in software.</desc>
+<rect x="0" y="0" width="1200" height="702" rx="10" fill="#0d1117" stroke="none" stroke-width="1.6"/>
+<text x="24" y="42" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#edf5fb">Qwen3-8B  /  Four-die inference card</text>
+<text x="1176" y="40" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#b1c2d3">36 layers   ·   4,096 positions   ·   one sequence</text>
+<rect x="24" y="68" width="1152" height="82" rx="10" fill="#1a2736" stroke="#3c5162" stroke-width="1.6"/>
+<text x="48" y="101" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#edf5fb">Application</text>
+<text x="48" y="129" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#b1c2d3">APPEND  /  STEP  /  CLEAR</text>
+<text x="600" y="101" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#58dec5">Fixed token controller</text>
+<text x="600" y="129" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle" fill="#edf5fb">Checks a time-limited model grant</text>
+<text x="1152" y="101" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end" fill="#edf5fb">One greedy token</text>
+<text x="1152" y="129" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#b1c2d3">Requires all four predictions to agree</text>
+<path d="M312 110h78m-9 -7l9 7 -9 7" fill="none" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M780 110h78m-9 -7l9 7 -9 7" fill="none" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M162 159V179" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M162 153l-6 9h12Z" fill="#58dec5"/>
+<path d="M162 185l-6 -9h12Z" fill="#58dec5"/>
+<rect x="24" y="188" width="276" height="226" rx="10" fill="#102d2c" stroke="#58dec5" stroke-width="1.6"/>
+<text x="162" y="222" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#58dec5">Die 0</text>
+<text x="162" y="253" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#edf5fb">128 projection lanes</text>
+<text x="162" y="281" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">8 query heads · 2 K/V heads</text>
+<text x="162" y="308" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">37,984 vocabulary rows</text>
+<rect x="40" y="327" width="244" height="71" rx="7" fill="#0d1117" stroke="#3c5162" stroke-width="1.6"/>
+<text x="162" y="355" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#58dec5">Verify pages and records</text>
+<text x="162" y="381" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#b1c2d3">4 MiB history + parity</text>
+<path d="M162 423V445" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M162 417l-6 9h12Z" fill="#58dec5"/>
+<path d="M162 451l-6 -9h12Z" fill="#58dec5"/>
+<path d="M38 423V528" stroke="#adbfff" stroke-width="2.5"/>
+<path d="M38 417l-6 9h12Z" fill="#adbfff"/>
+<path d="M38 534l-6 -9h12Z" fill="#adbfff"/>
+<rect x="24" y="537" width="276" height="103" rx="10" fill="#1c2343" stroke="#adbfff" stroke-width="1.6"/>
+<text x="162" y="564" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">Memory model</text>
+<text x="162" y="593" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">128 HBM pseudo-channels</text>
+<text x="162" y="618" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">Weights and K/V history</text>
+<path d="M454 159V179" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M454 153l-6 9h12Z" fill="#58dec5"/>
+<path d="M454 185l-6 -9h12Z" fill="#58dec5"/>
+<rect x="316" y="188" width="276" height="226" rx="10" fill="#102d2c" stroke="#58dec5" stroke-width="1.6"/>
+<text x="454" y="222" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#58dec5">Die 1</text>
+<text x="454" y="253" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#edf5fb">128 projection lanes</text>
+<text x="454" y="281" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">8 query heads · 2 K/V heads</text>
+<text x="454" y="308" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">37,984 vocabulary rows</text>
+<rect x="332" y="327" width="244" height="71" rx="7" fill="#0d1117" stroke="#3c5162" stroke-width="1.6"/>
+<text x="454" y="355" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#58dec5">Verify pages and records</text>
+<text x="454" y="381" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#b1c2d3">4 MiB history + parity</text>
+<path d="M454 423V445" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M454 417l-6 9h12Z" fill="#58dec5"/>
+<path d="M454 451l-6 -9h12Z" fill="#58dec5"/>
+<path d="M330 423V528" stroke="#adbfff" stroke-width="2.5"/>
+<path d="M330 417l-6 9h12Z" fill="#adbfff"/>
+<path d="M330 534l-6 -9h12Z" fill="#adbfff"/>
+<rect x="316" y="537" width="276" height="103" rx="10" fill="#1c2343" stroke="#adbfff" stroke-width="1.6"/>
+<text x="454" y="564" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">Memory model</text>
+<text x="454" y="593" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">128 HBM pseudo-channels</text>
+<text x="454" y="618" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">Weights and K/V history</text>
+<path d="M746 159V179" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M746 153l-6 9h12Z" fill="#58dec5"/>
+<path d="M746 185l-6 -9h12Z" fill="#58dec5"/>
+<rect x="608" y="188" width="276" height="226" rx="10" fill="#102d2c" stroke="#58dec5" stroke-width="1.6"/>
+<text x="746" y="222" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#58dec5">Die 2</text>
+<text x="746" y="253" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#edf5fb">128 projection lanes</text>
+<text x="746" y="281" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">8 query heads · 2 K/V heads</text>
+<text x="746" y="308" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">37,984 vocabulary rows</text>
+<rect x="624" y="327" width="244" height="71" rx="7" fill="#0d1117" stroke="#3c5162" stroke-width="1.6"/>
+<text x="746" y="355" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#58dec5">Verify pages and records</text>
+<text x="746" y="381" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#b1c2d3">4 MiB history + parity</text>
+<path d="M746 423V445" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M746 417l-6 9h12Z" fill="#58dec5"/>
+<path d="M746 451l-6 -9h12Z" fill="#58dec5"/>
+<path d="M622 423V528" stroke="#adbfff" stroke-width="2.5"/>
+<path d="M622 417l-6 9h12Z" fill="#adbfff"/>
+<path d="M622 534l-6 -9h12Z" fill="#adbfff"/>
+<rect x="608" y="537" width="276" height="103" rx="10" fill="#1c2343" stroke="#adbfff" stroke-width="1.6"/>
+<text x="746" y="564" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">Memory model</text>
+<text x="746" y="593" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">128 HBM pseudo-channels</text>
+<text x="746" y="618" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">Weights and K/V history</text>
+<path d="M1038 159V179" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M1038 153l-6 9h12Z" fill="#58dec5"/>
+<path d="M1038 185l-6 -9h12Z" fill="#58dec5"/>
+<rect x="900" y="188" width="276" height="226" rx="10" fill="#102d2c" stroke="#58dec5" stroke-width="1.6"/>
+<text x="1038" y="222" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#58dec5">Die 3</text>
+<text x="1038" y="253" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#edf5fb">128 projection lanes</text>
+<text x="1038" y="281" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">8 query heads · 2 K/V heads</text>
+<text x="1038" y="308" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">37,984 vocabulary rows</text>
+<rect x="916" y="327" width="244" height="71" rx="7" fill="#0d1117" stroke="#3c5162" stroke-width="1.6"/>
+<text x="1038" y="355" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#58dec5">Verify pages and records</text>
+<text x="1038" y="381" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#b1c2d3">4 MiB history + parity</text>
+<path d="M1038 423V445" stroke="#58dec5" stroke-width="2.5"/>
+<path d="M1038 417l-6 9h12Z" fill="#58dec5"/>
+<path d="M1038 451l-6 -9h12Z" fill="#58dec5"/>
+<path d="M914 423V528" stroke="#adbfff" stroke-width="2.5"/>
+<path d="M914 417l-6 9h12Z" fill="#adbfff"/>
+<path d="M914 534l-6 -9h12Z" fill="#adbfff"/>
+<rect x="900" y="537" width="276" height="103" rx="10" fill="#1c2343" stroke="#adbfff" stroke-width="1.6"/>
+<text x="1038" y="564" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">Memory model</text>
+<text x="1038" y="593" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#adbfff">128 HBM pseudo-channels</text>
+<text x="1038" y="618" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf5fb">Weights and K/V history</text>
+<rect x="24" y="454" width="1152" height="56" rx="10" fill="#102d2c" stroke="#58dec5" stroke-width="1.6"/>
+<text x="172" y="489" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#58dec5">Inter-die exchange</text>
+<text x="464" y="489" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#58dec5">Authenticated rows</text>
+<text x="756" y="489" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#58dec5">320-byte packets</text>
+<text x="1048" y="489" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#58dec5">300 clocks minimum</text>
+<rect x="33" y="450" width="10" height="64" rx="0" fill="#0d1117" stroke="none" stroke-width="1.6"/>
+<path d="M38 448V516" stroke="#adbfff" stroke-width="2.5"/>
+<rect x="325" y="450" width="10" height="64" rx="0" fill="#0d1117" stroke="none" stroke-width="1.6"/>
+<path d="M330 448V516" stroke="#adbfff" stroke-width="2.5"/>
+<rect x="617" y="450" width="10" height="64" rx="0" fill="#0d1117" stroke="none" stroke-width="1.6"/>
+<path d="M622 448V516" stroke="#adbfff" stroke-width="2.5"/>
+<rect x="909" y="450" width="10" height="64" rx="0" fill="#0d1117" stroke="none" stroke-width="1.6"/>
+<path d="M914 448V516" stroke="#adbfff" stroke-width="2.5"/>
+<text x="600" y="675" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#b1c2d3">Software models HBM timing and a local copy of 385.7 MB of encrypted weights per die. Physical memory interfaces remain open.</text>
+</svg>

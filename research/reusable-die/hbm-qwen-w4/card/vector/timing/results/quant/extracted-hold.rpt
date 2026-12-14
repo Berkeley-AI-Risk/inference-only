@@ -1,0 +1,34 @@
+Startpoint: reg577 (rising edge-triggered flip-flop clocked by core)
+Endpoint: reg637 (rising edge-triggered flip-flop clocked by core)
+Path Group: core
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock core (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ clk (in)
+  35.86   35.86 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+  41.69   77.54 ^ clkbuf_4_6_0_clk/Y (BUFx4_ASAP7_75t_R)
+  31.70  109.24 ^ clkbuf_7_53__f_clk/Y (BUFx4_ASAP7_75t_R)
+   0.96  110.21 ^ reg577/CLK (DFFHQNx1_ASAP7_75t_R)
+  48.46  158.67 ^ reg577/QN (DFFHQNx1_ASAP7_75t_R)
+  14.24  172.91 v gate8134/Y (NOR2xp33_ASAP7_75t_R)
+   0.04  172.95 v reg637/D (DFFHQNx1_ASAP7_75t_R)
+         172.95   data arrival time
+
+   0.00    0.00   clock core (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ clk (in)
+  37.94   37.94 ^ clkbuf_0_clk/Y (BUFx4_ASAP7_75t_R)
+  45.15   83.09 ^ clkbuf_4_9_0_clk/Y (BUFx4_ASAP7_75t_R)
+  36.65  119.73 ^ clkbuf_7_74__f_clk/Y (BUFx4_ASAP7_75t_R)
+   0.70  120.43 ^ reg637/CLK (DFFHQNx1_ASAP7_75t_R)
+  -2.08  118.35   clock reconvergence pessimism
+  14.80  133.15   library hold time
+         133.15   data required time
+---------------------------------------------------------
+         133.15   data required time
+        -172.95   data arrival time
+---------------------------------------------------------
+          39.80   slack (MET)
