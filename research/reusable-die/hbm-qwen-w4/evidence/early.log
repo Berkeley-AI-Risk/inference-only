@@ -1,0 +1,14 @@
+handoff 0 first_rank 7661 last_rank 8367 first_o_mac 8758 gap 391
+residual 0 90111c4a66d87fbd23cf4a42b3e60efb7ae8e2d67294bc9c2599e36814ef92c4
+layer 0 clocks 16183 projection 7119 mac 5888 starved 1231 attention 6644 gather 1258 vectors 778 load 384 weight_bytes_during_attention 49643520 weight_bytes_during_gather 8625664
+handoff 1 first_rank 22932 last_rank 23967 first_o_mac 24358 gap 391
+residual 1 d5a8172bc0f6fd020135e19340f75676600b17e0d0e79ea428da0310149fd9f4
+layer 1 clocks 15600 projection 6943 mac 5888 starved 1055 attention 6258 gather 1237 vectors 778 load 384 weight_bytes_during_attention 49630720 weight_bytes_during_gather 8486656
+handoff 2 first_rank 39412 last_rank 40021 first_o_mac 40412 gap 391
+residual 2 650348fea49f748d9474813725c10801a25c9cd7f298d0e636a3ff56c8bb34ea
+layer 2 clocks 16090 projection 6979 mac 6140 starved 1325 attention 6712 gather 1237 vectors 778 load 384 weight_bytes_during_attention 49631488 weight_bytes_during_gather 8668544
+handoff 3 first_rank 54573 last_rank 54573 first_o_mac 54987 gap 414
+residual 3 78e151b685071fab58ee02c568a1feae5528e2d538dee9d24b5d70c0567496fa
+layer 3 clocks 14539 projection 6943 mac 5888 starved 1055 attention 5174 gather 1237 vectors 801 load 384 weight_bytes_during_attention 44112064 weight_bytes_during_gather 12896512
+per_die_bytes layers 4 resident 42860544 hbm_weight_and_tag 150831104 hbm_kv 20971520
+PASS clocks 62412 checked_dots 155648 checked_attention_words 16384 collective_bytes 589824 contested_arbitrations 437700
