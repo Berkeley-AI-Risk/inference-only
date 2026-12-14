@@ -38,6 +38,11 @@ FPGAs. Each die read a trained embedding row sealed under the published demonstr
 rejected a damaged copy. Anyone can load these FPGA images on AWS and rerun the tests.
 [Card guide](research/qwen3-8b-cards/README.md) · [Details below](#qwen3-8b-on-multi-die-encrypted-cards)
 
+A separate [four-die Qwen3-8B prototype](#qwen3-8b-on-four-dies-with-high-bandwidth-memory)
+tests how much faster the same arithmetic can run with high-bandwidth memory (HBM).
+At 4,096 attention positions, the optimized design took **32.9% fewer core clocks** for four
+consecutive layers in simulation. It matched the numerical reference bit for bit.
+
 We are extending the die design to Qwen3-32B, split by layers over four cards. In simulation with the real
 Qwen3-32B weights, the first card matched the reference after each of its first 15 layers on all eight dies,
 and one 32B die passed functional tests across two AWS F2 FPGAs using test seeds rather than weights; the
@@ -340,6 +345,35 @@ guide lists every result with its evidence and the known limitations. Neither fu
 built on hardware: the FPGA tests run one die. Physical attacks and the provisioning of real keys
 are out of scope. On the FPGA, the host holds every key.
 
+### Qwen3-8B on four dies with high-bandwidth memory
+
+This research prototype splits every layer across four dies. Each die checks and decrypts
+its share of the weights, computes a quarter of the matrix rows and handles eight of the
+32 query heads. It can send finished rows to the other dies while it computes later rows.
+
+<a href="research/reusable-die/hbm-qwen-w4/four-die.svg#gh-light-mode-only"><img src="research/reusable-die/hbm-qwen-w4/four-die.svg#gh-light-mode-only" alt="Four dies each share 128 HBM channels between weight projections and attention. The four dies exchange completed rows. Green marks simulated RTL and blue marks modeled operations." width="1180"></a>
+<a href="research/reusable-die/hbm-qwen-w4/four-die-dark.svg#gh-dark-mode-only"><img src="research/reusable-die/hbm-qwen-w4/four-die-dark.svg#gh-dark-mode-only" alt="Four dies each share 128 HBM channels between weight projections and attention. The four dies exchange completed rows. Green marks simulated RTL and blue marks modeled operations." width="1180"></a>
+
+#### Four-layer benchmark at 4,096 positions
+
+| Four-die design | Four layers (simulated core clocks) | Projected tokens/s/MHz | Projected tokens/s at 1 GHz | Release or evidence |
+| --- | ---: | ---: | ---: | --- |
+| Original HBM schedule | 92,624 | 1.15445 | 1,154.45 | [Original log](research/reusable-die/hbm-qwen-w4/evidence/original.log) |
+| Optimized HBM schedule | **62,147** | **1.70378** | **1,703.78** | [Optimized log](research/reusable-die/hbm-qwen-w4/evidence/prefix.log) · [All seven schedules](research/reusable-die/hbm-qwen-w4/README.md#results) |
+
+The **47.6% projected throughput gain** compares these two four-die schedules at the same
+assumed clock. The simulator runs projection and attention RTL with models of memory service,
+inter-die transfers and vector operations. It uses trained W8 weights and a deterministic test
+history for the first 4,095 positions. The rates extrapolate to 36 layers and include a separately
+timed vocabulary projection. Final output steps are excluded. The physical clock remains unknown.
+
+The complete cards above time a dependent token in management clocks. Their rates and this
+four-layer estimate have different workloads and clock boundaries. The four-die experiment also
+leaves model admission and control of the internal interfaces to the test harness.
+**Inference-only enforcement by a complete four-die card remains unverified.**
+
+[Design and scope](research/reusable-die/hbm-qwen-w4/README.md) · [Reproduce the benchmarks](research/reusable-die/hbm-qwen-w4/REPRODUCE.md) · [Check the logs without weights](research/reusable-die/hbm-qwen-w4/report.py)
+
 ### Ergo on an eight-die encrypted inference card
 
 Ergo uses 55 billion of its 1.1 trillion parameters for each token. Each mixture-of-experts layer selects eight of 256 routed experts and also uses one shared expert. The eight dies split the output rows of each matrix multiplication, so all eight contribute to each selected expert. The proposed memory system has four 24 GB HBM3E stacks per die, or 768 GB across the card.
@@ -381,6 +415,8 @@ physical-security certification.
 - **[Qwen3-8B / encrypted multi-die cards](research/qwen3-8b-cards/README.md)** (design release)
   covers both card configurations, which data the dies encrypt, the simulation and FPGA results,
   and how to load the FPGA images and rerun the FPGA tests.
+- **[Qwen3-8B / four-die HBM prototype](research/reusable-die/hbm-qwen-w4/README.md)** covers the faster
+  projection and attention RTL, the modeled components and the four-layer benchmark.
 - **[Amazon Ergo / eight-die encrypted inference card](research/reusable-die/ergo-card/README.md)** (design release)
   covers the eight-die RTL, encrypted ring and planned HBM. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md)
   gives the decode estimates, simulation evidence and replay instructions.
@@ -532,7 +568,7 @@ those antecedents from directly reused components.
 
 ## Technical documentation and licenses
 
-Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), [Qwen3-8B on encrypted multi-die cards](research/qwen3-8b-cards/README.md), or [Ergo on an eight-die encrypted inference card](research/reusable-die/ergo-card/README.md). Each guide links to its implementation and evidence.
+Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), [Qwen3-8B on encrypted multi-die cards](research/qwen3-8b-cards/README.md), [Qwen3-8B on four dies with HBM](research/reusable-die/hbm-qwen-w4/README.md), or [Ergo on an eight-die encrypted inference card](research/reusable-die/ergo-card/README.md). Each guide links to its implementation and evidence.
 
 ### Analysis
 
@@ -557,6 +593,7 @@ In an FPGA test, the mapped circuit runs on a physical board. For multi-die desi
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
 | Qwen3-8B / eight- and sixteen-die cards | [Run the card simulations](research/qwen3-8b-cards/README.md#card-simulation-from-this-folder), [load the FPGA images](research/qwen3-8b-cards/README.md#load-the-release-images) | [One eight-bank die on two FPGAs](research/qwen3-8b-cards/README.md#fpga-the-release-pair-z2sc), [one four-bank die on two FPGAs](research/qwen3-8b-cards/README.md#fpga-the-16x4-die-on-two-fpgas) | Full-card RTL runs matched two successive reference tokens on [eight dies](research/qwen3-8b-cards/README.md#8x8-full-card-position-1) and [sixteen dies](research/qwen3-8b-cards/README.md#16x4-full-card-position-1) |
+| Qwen3-8B / four-die HBM prototype | [Rebuild and replay](research/reusable-die/hbm-qwen-w4/REPRODUCE.md) | [Projection RTL](research/reusable-die/hbm-qwen-w4/projection/overlap/hbm_die_stream.sv) · [Attention RTL](research/reusable-die/hbm-qwen-w4/rank/paired/rank_attention.sv) | [Four dependent layers matched bit for bit](research/reusable-die/hbm-qwen-w4/README.md#results) in a combined RTL and software simulation |
 | Amazon Ergo / eight-die card (RTL simulation) | [Replay the die and card simulations](research/reusable-die/moe-die-ergo-r3/REPLAY.md) | [Card RTL](research/reusable-die/ergo-card/rtl/ergo_card.sv), [die architecture](research/reusable-die/moe-die-ergo-r3/DESIGN.md) | [Eight-die simulation results](research/reusable-die/ergo-card/README.md#what-has-been-exercised), [64-layer single-die results](research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed) |
 
 The linked validation reports identify the circuit and workload behind each measurement. Where available, the formal-status pages list the supplied proofs, their assumptions and open obligations.
