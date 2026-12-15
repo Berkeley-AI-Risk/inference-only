@@ -1,4 +1,6 @@
-# Protected four-die Qwen3-8B card
+# Four-die Qwen3-8B reference configurations
+
+See the **[complete protected card](../protected/README.md)** for the current design, performance and reproduction instructions. This directory supplies the model preparation, independent reference, shared components and comparison runs.
 
 **Four RTL dies generated 9707 → 11 → 358** using the trained Qwen3-8B W8 model. All four dies ran concurrently through all 36 layers for each token. The second STEP consumed the actual first prediction. The selected build uses [authenticated history prefetch](prefetch/README.md), [paired Q/K processing and retimed normalization](vector/experimental/README.md), and [a fixed token controller](rtl/q533_service.sv). The circuit runs in RTL simulation with a timing-aware memory model.
 

@@ -1,6 +1,6 @@
 # Reproducing the four-layer Qwen3-8B benchmark
 
-For the 36-layer card, use the [complete card instructions](card/REPRODUCE.md). Both experiments use the same four-shard model export.
+For the 36-layer card, use the [complete card instructions](protected/REPRODUCE.md). Both experiments use the same four-shard model export.
 
 Use a normal checkout of this public repository. The build reads [released arithmetic and ROMs](../../qwen3-8b-cards/) and [reference code](../../../demos/qwen3-1.7b/reference/) from the same checkout. It requires no other Git history, board, cloud instance, physical design kit or secret. Put generated data outside the checkout. Start in `research/reusable-die/hbm-qwen-w4` and keep the same shell for the following commands.
 

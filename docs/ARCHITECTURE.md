@@ -90,7 +90,7 @@ and trusted on-chip state form part of the root of trust.
 | SimpleStories periodic reauthorization | Signed updates plus current model-specific permission | External DDR K/V without integrity protection | [Permission mechanism](../demos/simplestories-v2-5m/variants/home-authorization/HARDWARE.md), [validation](../demos/simplestories-v2-5m/variants/home-authorization/VALIDATION.md), [routed timing review](../demos/simplestories-v2-5m/variants/home-authorization/RESET-REVIEW.md) |
 | Qwen3-1.7B | Fixed weight commitment; private authenticated HBM page copies | External HBM K/V without integrity protection | [Hardware and source identity](../demos/qwen3-1.7b/HARDWARE.md), [validation](../demos/qwen3-1.7b/VALIDATION.md), [formal scope](../demos/qwen3-1.7b/FORMAL-STATUS.md) |
 | Qwen3-8B on AWS F2 | Fixed weight commitment; private checked HBM page copies | External HBM K/V without integrity protection | [Hardware and source identity](../demos/qwen3-8b/HARDWARE.md), [validation](../demos/qwen3-8b/VALIDATION.md), [formal scope](../demos/qwen3-8b/FORMAL-STATUS.md) |
-| Qwen3-8B on four dies (RTL simulation) | Fixed image and layout, time-limited session grant | Encrypted and authenticated K/V records | [Card guide](../research/reusable-die/hbm-qwen-w4/card/README.md), [tests and assumptions](../research/reusable-die/hbm-qwen-w4/card/CONTROLS.md) |
+| Qwen3-8B on four dies (RTL simulation) | Fixed image, independent page digests, time-limited grant | Authenticated K/V records checked against on-die commitments | [Card guide](../research/reusable-die/hbm-qwen-w4/protected/README.md), [tests and assumptions](../research/reusable-die/hbm-qwen-w4/protected/CONTROLS.md) |
 | TLM26 MoE | Fixed architecture and private SHA-256 page-digest ROM; boot-only sequential DDR weight loading | K/V stays in on-chip scratch RAM on this image | [Hardware and timing](../demos/tlm26-moe/README.md#tang-build-and-provisioning), [validation](../demos/tlm26-moe/VALIDATION.md), [formal scope](../demos/tlm26-moe/FORMAL-STATUS.md) |
 | SimpleStories HWIC research | Fixed ROM baseline and separately identified spatial implementations | Private dynamic K/V requiring a physical memory implementation | [Runnable RTL checkpoint](../research/hwic/simplestories-2026-10-27/README.md), [integrated regression](../research/hwic/PROGRESS-2026-11-04.md), [memory and performance assessment](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md) |
 
@@ -104,12 +104,12 @@ layer identities, with separate K/V corruption controls and transport bounds.
 It has recorded same-clock simulation evidence; the measured 8B F2 image uses
 plain K/V. Full-model and physical implementation qualification remain open.
 
-The [four-die Qwen3-8B card](../research/reusable-die/hbm-qwen-w4/card/README.md)
-runs a separate 36-layer design in RTL simulation. It authenticates weight pages,
-external K/V records and inter-die data. All four dies must agree before a token
-can be released. The [memory model](../research/reusable-die/hbm-qwen-w4/card/memory/README.md)
+The [four-die Qwen3-8B card](../research/reusable-die/hbm-qwen-w4/protected/README.md)
+runs all 36 layers in RTL simulation. Each die independently checks weight and
+embedding pages, K/V history and authenticated peer results. All four dies must agree before a token
+can be released. The [memory model](../research/reusable-die/hbm-qwen-w4/protected/sim/q533_hbm.hpp)
 supplies timing for the HBM and resident ciphertext. The demonstration keys are public.
-See [what the controller enforces](../research/reusable-die/hbm-qwen-w4/card/CONTROLS.md).
+See [what the controller enforces](../research/reusable-die/hbm-qwen-w4/protected/CONTROLS.md).
 
 The [combined SimpleStories target](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) supplies full-datapath RTL simulation evidence, with an [eleven-case validation record](../demos/simplestories-v2-5m/variants/combined-security-simulation/VALIDATION.json).
 
