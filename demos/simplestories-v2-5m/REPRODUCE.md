@@ -1,11 +1,13 @@
 # Reproduce SimpleStories assets and evidence
 
-The package supplies six selected Tang configurations: four F-AWICs, a signed-update
-S-AWIC and an S-AWIC with periodic reauthorization. The packaged base weights use
+The benchmark selects seven SimpleStories images on Tang Mega. Five are
+F-AWICs, one is a signed-update S-AWIC and one adds periodic reauthorization.
+This guide also identifies the earlier protected greedy image so its
+qualification stays with the original bitstream. The packaged base weights use
 the fixed W10/A16/KV16 BFP-v5 numerical contract. Signed variants can admit other
-compatible, signed weights; their references must match the admitted image.
-[Greedy qualification](GREEDY-QUALIFICATION.md), [seeded qualification](CURRENT-QUALIFICATION.md)
-and the signed variants' validation pages state separate evidence boundaries.
+compatible, signed weights. Match each reference to the admitted image.
+See [greedy qualification](GREEDY-QUALIFICATION.md), [plain seeded qualification](CURRENT-QUALIFICATION.md)
+and [protected seeded evidence](../../evidence/simplestories-tang-protected-seeded-board/README.md).
 
 For running the prebuilt web demonstration, follow
 [PROGRAMMING.md](PROGRAMMING.md) and the [host guide](host-app/README.md).
@@ -25,6 +27,9 @@ python3.12 -I -S -B ../../tools/replay_simplestories_greedy.py --seeded
 python3.12 -I -S -B formal/current-seeded-sampling/check_recorded.py --require-complete
 python3.12 -I -S -B formal/session-isolation/check_recorded.py
 python3.12 -I -S -B ../../tools/fpga_speed_benchmark.py --check
+python3.12 -I -S -B ../../tools/check_measured_inventory.py
+python3.12 -I -S -B ../../evidence/simplestories-tang-reset-guard/check_speed.py
+python3.12 -I -S -B ../../evidence/simplestories-tang-protected-seeded-board/check_capture.py
 python3.12 -I -S -B tools/estimate_training_capacity.py --check
 python3.12 -I -S -B ../../tools/architecture_work_counts.py --check
 ```
@@ -74,7 +79,7 @@ them and compares exact bytes without writing.
 
 ## Selected images and source builds
 
-The supplied BUILD.json files identify completed native routes and exact
+The original four F-AWIC BUILD.json files identify completed native routes and exact
 hardware-input inventories. The baseline has 90 inputs, K/V protection 93,
 encrypted memory 100 and seeded sampling 91. Each includes four pinned vendor
 inputs acquired separately. Source-to-mapped equivalence and complete
@@ -93,21 +98,41 @@ build uses `product.gprj` for enabled sources and constraints, and `run.tcl`
 for the top module, language standards and implementation options.
 `production_sources.f` lists HDL members; it does not replace that build recipe.
 
-| Configuration | Selected input inventory | Native entry | Selected image SHA-256 prefix |
-| --- | --- | --- | --- |
-| F-AWIC baseline | [90 inputs](host-app/hardware-inputs.json) | [Project](hardware/project/product.gprj), [Tcl](hardware/run.tcl) | `01b040cb830c` |
-| F-AWIC + K/V protection, reset-guarded greedy | [93 inputs with the two changed hashes](prebuilt/kv-protected-reset-guarded/RELEASE.json) | [Stage and build the guarded sources](../../evidence/simplestories-tang-reset-guard/README.md#image-and-timing) | `0e9a17722a3e` |
-| F-AWIC + K/V protection, original greedy | [93 inputs](host-app/hardware-inputs-kv-protected.json) | [Original project and Tcl](https://github.com/Berkeley-AI-Risk/inference-only/blob/5f4d209a4452fb40a78dde5d3f845dfbec15e773/demos/simplestories-v2-5m/REPRODUCE.md#configuration-and-build-authority) | `90ac68150d0c` |
-| F-AWIC + encrypted memory | [100 inputs](host-app/hardware-inputs-encrypted-memory.json) | [Project](variants/encrypted-memory/hardware/project/product.gprj), [Tcl](variants/encrypted-memory/hardware/run.tcl) | `cfc8a3d8832b` |
-| F-AWIC + seeded sampling | [91 inputs](host-app/hardware-inputs-seeded-sampling.json) | [Project](variants/seeded-sampling/hardware/project/product.gprj), [Tcl](variants/seeded-sampling/hardware/run.tcl) | `d271626a7fb9` |
-| S-AWIC | [105 inputs](variants/signed-update/tang/SOURCE-IDENTITY.json) | [Project](variants/signed-update/tang/hardware/project/product.gprj), [Tcl](variants/signed-update/tang/hardware/run.tcl) | `8472e592c68a` |
-| S-AWIC + periodic reauthorization | [112 inputs](variants/home-authorization/SOURCE-IDENTITY.json) | [Project](variants/home-authorization/hardware/project/product.gprj), [Tcl](variants/home-authorization/hardware/run.tcl) | `92b334d6f160` |
+Each row has a supplied bitstream. The host-observed rates pool 254 cached
+intervals over two 128-output trials. The [inventory check](../../docs/ARCHITECTURE.md#reproduce-representative-results)
+also reads the [original greedy capture](benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/FINISHED.json)
+because the current selection uses the guarded replacement.
+
+<!-- MEASURED-IMAGES:START -->
+| Tang configuration | Input inventory | Native entry or release | Image SHA-256 prefix | Cached tokens/s | Proof and timing scope |
+| --- | --- | --- | --- | --- | --- |
+| F-AWIC baseline | [90 inputs](host-app/hardware-inputs.json) | [Project](hardware/project/product.gprj), [Tcl](hardware/run.tcl) | `01b040cb830c` | 10.04 | Baseline component proofs, DDR signoff open |
+| F-AWIC protected K/V, reset-guarded greedy | [93 inputs, two changes](prebuilt/kv-protected-reset-guarded/RELEASE.json) | [Stage guarded sources](../../evidence/simplestories-tang-reset-guard/README.md#image-and-timing) | `0e9a17722a3e` | 7.05 | Reset simulation and board tests, DDR violations |
+| F-AWIC protected K/V, original greedy (historical) | [93 inputs](host-app/hardware-inputs-kv-protected.json) | [Project](variants/kv-protected/hardware/project/product.gprj), [Tcl](variants/kv-protected/hardware/run.tcl) | `90ac68150d0c` | 7.03 | Cache component proofs, DDR violations |
+| F-AWIC encrypted memory | [100 inputs](host-app/hardware-inputs-encrypted-memory.json) | [Project](variants/encrypted-memory/hardware/project/product.gprj), [Tcl](variants/encrypted-memory/hardware/run.tcl) | `cfc8a3d8832b` | 6.04 | Attention bridge only, DDR signoff open |
+| F-AWIC seeded, temperature 1 | [91 inputs](host-app/hardware-inputs-seeded-sampling.json) | [Project](variants/seeded-sampling/hardware/project/product.gprj), [Tcl](variants/seeded-sampling/hardware/run.tcl) | `d271626a7fb9` | 9.93 | Sampler component proofs, DDR signoff open |
+| F-AWIC protected K/V and seeded, temperature 1 | [94 input hashes](../../evidence/simplestories-tang-protected-seeded-board/IMAGE-SOURCE.json) | [Prebuilt image](prebuilt/protected-seeded-sampling/README.md), no packaged build recipe | `490a58526e6a` | 7.03 | Board tests, DDR violations |
+| S-AWIC signed updates | [105 inputs](variants/signed-update/tang/SOURCE-IDENTITY.json) | [Project](variants/signed-update/tang/hardware/project/product.gprj), [Tcl](variants/signed-update/tang/hardware/run.tcl) | `8472e592c68a` | 10.10 | Boot component proofs, DDR signoff open |
+| S-AWIC periodic reauthorization | [112 inputs](variants/home-authorization/SOURCE-IDENTITY.json) | [Project](variants/home-authorization/hardware/project/product.gprj), [Tcl](variants/home-authorization/hardware/run.tcl) | `92b334d6f160` | 7.64 | Permission component proofs, timing violations |
+<!-- MEASURED-IMAGES:END -->
+
+The guarded image `0e9a1772` changes the original protected datapath and
+placement recipe. Use the staging link above to reconstruct those inputs.
+For protected seeded `490a5852`, the release supplies the native input
+hashes, [image receipt](prebuilt/protected-seeded-sampling/RELEASE.json)
+and [board record](../../evidence/simplestories-tang-protected-seeded-board/README.md).
+The plain seeded project builds a different design. Its common host rate
+and [command-only timing](CURRENT-QUALIFICATION.md#recorded-timing) use
+different denominators.
+
+### Six directly packaged source projects
 
 Input totals include four separately acquired vendor files plus Tcl,
 constraints and memory data. The linked inventories contain full source and
-image hashes; the table shows image-hash prefixes.
+image identities. The table above abbreviates the image hashes.
 
-The physical tops are:
+The source checker below covers the four original F-AWIC projects and
+both signed projects. Their physical tops are listed here.
 
 - Four F-AWICs: `board1_fixed_shared_product_top`.
 - Signed-update S-AWIC: `board1_fixed_swic_product_top`.
@@ -116,7 +141,7 @@ The physical tops are:
 | Configuration | Enabled Verilog / VHDL | Member-list scope |
 | --- | ---: | --- |
 | F-AWIC baseline | 81 / 0 | Complete Verilog members |
-| F-AWIC + K/V protection | 83 / 0 | Complete Verilog members |
+| F-AWIC + K/V protection, original greedy | 83 / 0 | Complete Verilog members |
 | F-AWIC + encrypted memory | 88 / 0 | Complete Verilog members |
 | F-AWIC + seeded sampling | 82 / 0 | Complete Verilog members |
 | S-AWIC | 91 / 0 | Complete Verilog members |
@@ -138,9 +163,10 @@ the memory PLL at 400 MHz, and the trusted domain at 12.5 MHz. Boot roles differ
 by configuration: signed admission, hashing, LMS and home lease logic use the
 25 MHz core. [Hardware](HARDWARE.md) and the signed guides show the connections.
 
-For the four F-AWICs, use `host-app/build_hardware.py --variant` with
+For the four original F-AWICs, use `host-app/build_hardware.py --variant` with
 `baseline`, `kv-protected`, `encrypted-memory` or `seeded-sampling` and the
-prerequisites in [VENDOR-SETUP.md](VENDOR-SETUP.md). Each signed variant uses
+prerequisites in [VENDOR-SETUP.md](VENDOR-SETUP.md). The `kv-protected`
+choice targets the original `90ac6815` project. Each signed variant uses
 its own `tools/build_native.py` and authorized Standard compiler:
 [signed-update reproduction](variants/signed-update/tang/REPRODUCE.md) or
 [periodic-authorization reproduction](variants/home-authorization/REPRODUCE.md).
@@ -161,7 +187,7 @@ python3.12 -I -S -B tools/check_configuration_sources.py
 python3.12 -I -S -B -m unittest discover -s tools -p test_configuration_sources.py -v
 ```
 
-The read-only checker compares all six source sets and image hashes with their
+The read-only checker compares the six directly packaged projects and image hashes with their
 selected build records. It checks the top declaration, enabled files and list
 scope. Use `--configuration home-authorization` for one row. Vendor files can
 remain unacquired; add `--vendor-dir /absolute/path/to/fpga-vendor-inputs` to

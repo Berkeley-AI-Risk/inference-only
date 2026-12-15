@@ -2,6 +2,20 @@
 
 Run from this directory with Python 3.10+. `DEMO` is the absolute enclosing `demos/simplestories-v2-5m` directory and `WORK` is a fresh directory outside the repository. Software tests need only the standard library. Full model fixture generation additionally needs NumPy. RTL compilation uses Verilator and a C++ compiler with one compilation job.
 
+## Renewal deadline check
+
+From this directory, run the current Python device and the physical gate source together with Icarus Verilog (`iverilog` and `vvp`, tested with 13.0).
+
+```sh
+python3 -I -S -B tests/check_renewal_deadlines.py
+```
+
+The test authenticates two recorded grants from the [replacement campaign](evidence/model-replacement-v2/EVENTS.jsonl) in Python. It drives their actual bytes into the gate and models successful verdicts at the shared verifier interface. It compares inference permission, failure and acceptance every cycle through both [deadlines](HARDWARE.md#renewal-deadlines). The cases cover silence, a withheld final byte, a late frame, on-time and late verdicts, and an old lease that expires first. No signer state, FPGA or live server is needed.
+
+At 1,000 ticks per simulated second the prompt renewal starts at tick 5,003. Without a reply both models must stop at 9,002, before the old lease expires at 9,999. A valid verdict at 9,001 extends access to the new cutoff at 15,002. These are scaled simulations.
+
+Use `BootDevice` from [reference/lease.py](reference/lease.py) for current device checks. The hash-pinned `reference/home_auth.py` and `reference/demo.py` remain available for historical reproduction. The older device class could continue inferring after an unanswered challenge timed out, until the old lease expired.
+
 ## Software and component checks
 
 ```sh

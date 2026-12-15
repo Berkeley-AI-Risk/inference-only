@@ -9,64 +9,58 @@ separate worked comparison.
 
 ## K/V-protected greedy design
 
-The 25 MHz Tang Mega image `90ac6815…` authenticates its weights and keeps
-trusted on-chip digests for the attention keys and values it writes to
-external memory. When a historical row is read back, the guard checks its
-contents and context before releasing the checked copy. Under the fixed-circuit,
-trusted-state and hash-resistance assumptions, changing the external bytes
-alone cannot supply an arbitrarily chosen row through that path. The cache
-is plaintext on this image. The component proofs and corruption tests state
-which paths have been checked. A full proof from the original writer to the
-matching attention operation remains open. [Board image](prebuilt/kv-protected/BUILD.json) ·
-[K/V protection](KV-PROTECTION.md) · [Guard replay](simulation/kv-protected/README.md) ·
-[Formal scope](formal/authentication-access/README.md)
+The selected 25 MHz Tang Mega image is the [reset-guarded build](prebuilt/kv-protected-reset-guarded/README.md).
+It authenticates weights and keeps on-chip digests for the keys and values
+written to external memory. The cache is plaintext. Under fixed-circuit,
+trusted-state and hash-resistance assumptions, the guard checks a historical
+row and its context before use. The [reset change](../../evidence/simplestories-tang-reset-guard/README.md)
+suppresses a read on reset. The [original image](prebuilt/kv-protected/BUILD.json)
+remains a separate historical comparison. Each [component proof](formal/authentication-access/README.md)
+and [corruption test](simulation/kv-protected/README.md) covers its stated
+revision. End-to-end delivery from the writer to attention remains open.
+[K/V protection](KV-PROTECTION.md)
 
 ### The measured inference comparison
 
-At **128 occupied positions**, the last STEP in two protected-board trials
-took **0.169531958 s** and **0.169748334 s**. Both returned the expected token
-85. Pooling the two request/reply intervals gives **5.89483 evaluations/s**.
-The board's **7.03 cached tokens/s** headline averages generation across
-growing contexts and answers a different performance question.
-[Trial 1](benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/trial-1.json) ·
-[Trial 2](benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/trial-2.json) ·
-[Benchmark definitions](GREEDY-QUALIFICATION.md#common-speed-workload)
+For each image, the last STEP in two trials returned token 85 at **128
+occupied positions**. Pool the request-to-validated-reply intervals as
+`F = 2 / (t₁ + t₂)`. The [growing-context benchmark](GREEDY-QUALIFICATION.md#common-speed-workload)
+averages many steps and answers a different question.
 
-The published H100 comparison is **2,951,332.87 evaluations/s** for the FP16
-parent model at context 128, in a batch of 32,768. The FPGA runs integer
-arithmetic on a single feedback-dependent tape. The GPU uses different
-histories and a different timing boundary. Its acceptance policy permits
-logit differences and recorded 61 greedy-token disagreements with eager
-FP16 in 32,768 comparisons. We use the rate ratio as an illustrative
-denominator. The licensed inference rating has yet to be established.
-[H100 benchmark](../../docs/benchmarks/H100-BENCHMARK.md) · [Reference data](../../evidence/qwen-h100-2026-10-25/computed-results.json)
+<!-- protected-budget:start -->
+FP16 parent reference **R = 2,951,332.875 evaluations/s** (rounded).
 
-Under the published convention of 989 trillion dense operations/s per H100,
-the comparison implies the following budget for **φ below 0.001**. Here
-`T` means useful training operations per second obtainable from the device.
+| Protected greedy image | Final STEP 1 (s) | Final STEP 2 (s) | F (evaluations/s) | T at φ = 0.001 (ops/s) |
+| --- | ---: | ---: | ---: | ---: |
+| Reset-guarded `0e9a1772` | 0.169938792 | 0.169980041 | 5.88376 | 1,971,663.81 |
+| Original `90ac6815` | 0.169531958 | 0.169748334 | 5.89483 | 1,975,374.57 |
+<!-- protected-budget:end -->
 
-```text
-F = 2 / (0.169531958 + 0.169748334) = 5.89483 evaluations/s
-R = 2,951,332.87 evaluations/s
-φ_proxy = T / (989e12 × F/R)
-φ_proxy < 0.001 requires T < 1,975,374.57 useful operations/s (rounded)
-```
+[Guarded trial 1](../../evidence/simplestories-tang-reset-guard/wire/around1.json) ·
+[Guarded trial 2](../../evidence/simplestories-tang-reset-guard/wire/around2.json) ·
+[Original trial 1](benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/trial-1.json) ·
+[Original trial 2](benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/trial-2.json)
 
-**1.98 million operations/s is the threshold to beat under this comparison.**
-The two measured inference rates set that threshold. How much useful training
-work a person with the chip can actually obtain remains unknown. Certifying a
-physical-owner bound requires an upper bound on that work across all access
-paths and a justified inference rating.
+The [H100 reference](../../docs/benchmarks/H100-BENCHMARK.md) uses the FP16
+parent at context 128 with batch 32,768. Its tolerance policy admitted 61
+greedy-token differences from eager FP16. The FPGA runs integer arithmetic
+on a single feedback-dependent tape. Histories and timing boundaries differ.
+
+For useful training throughput `T`, the illustrative proxy is
+`φ = T × R / (989 × 10¹² × F)`. Using unrounded rates, the last column
+gives the budget at equality. A factor below 0.001 requires throughput below
+that budget. Neither the useful throughput nor a licensed inference rating
+has been established. A physical-owner bound must cover all access paths.
 [Rating methodology](../../docs/analysis/RESIDUAL-TRAINING-METHODOLOGY.md)
 
 ### What changes with access?
 
-| Assumption | Consequence for the protected image |
+| Assumption | Consequence for the reset-guarded image |
 | --- | --- |
 | **Only ordinary tokens, with both dense input matrices and their product explicitly represented on one tape.** | The completed-command wire limit gives at most about **40,145 useful ops/s** for this method, or **0.0000204** as a rounded-up proxy ceiling. This grants correct products and omits inference time. Other computations expressed through prompts need their own analysis. |
 | **The operator can read or alter external K/V memory while the circuit remains fixed.** | An altered or stale record must pass the guard's integrity and freshness checks before use. The contents of authentic plaintext records can still be observed. The evidence gives no aggregate training rate for this access assumption. |
-| **Every counted dynamic operation in a normal context-128 decode is useful for training.** | Crediting 801,272 operations per decode at the protected board rate gives **4.72 million ops/s**, or **0.00239**. This assumes useful operands and results throughout and a restriction to this schedule. The observed decode rate does not establish those assumptions. |
-| **The operator can obtain one useful multiply–accumulate internally every 25 core clocks.** | Crediting two operations per MAC gives **2.00 million ops/s**, or **0.001012**. This illustrates how much sustained access would matter. The chip measurements have not demonstrated such access. |
+| **Every counted dynamic operation in a normal context-128 decode is useful for training.** | Crediting 801,272 operations per decode at the protected board rate gives **4.71 million ops/s**, or **0.00239**. This assumes useful operands and results throughout and a restriction to this schedule. The observed decode rate does not establish those assumptions. |
+| **The operator can obtain one useful multiply–accumulate internally every 25 core clocks.** | Crediting two operations per MAC gives **2.00 million ops/s**, or **0.001014**. This illustrates how much sustained access would matter. The chip measurements have not demonstrated such access. |
 
 The token calculation grants one 16-bit entry per token. With 2,049 tape
 slots the explicit square-matrix method gets at most
@@ -253,9 +247,12 @@ A faster GPU reference increases the proxy; the measurements do not establish
 a maximum reference rate. Ideal arithmetic/bandwidth roofs in the calculation
 record are sensitivity models, not achieved performance or forecasts.
 
-From the SimpleStories demo directory (`demos/simplestories-v2-5m/`), without hardware or network access:
+From `demos/simplestories-v2-5m/`, the first command checks both protected
+rows and the plain-cache calculation. The second checks the historical
+plain-cache calculation alone. All three run offline.
 
 ```sh
+python3 -I -S -B tools/check_protected_capacity.py
 python3 -I -S -B tools/estimate_training_capacity.py --check
 python3 -I -S -B ../../tools/architecture_work_counts.py --check
 ```

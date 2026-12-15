@@ -12,6 +12,8 @@ The hardware boundary is `rtl/ergo_die_top.sv`. Eight ranks cooperate on one aut
 
 ## What the tests observe
 
+The [single-die testbench](sim/tb_top3.cpp#L221-L247) adds 1.04 read credits per lane per clock with `--rate 1.04`. Each lane can bank up to two credits. Each clock, it can spend one credit to return **at most one beat** from the head of its queue if that request is ready. The [timing record](../ergo-card/timing/hbm.json#L91-L96) lists both limits. The full-depth run took 2,186,754 clocks under this model.
+
 The full-depth word test checks one rank's output as received by seven reference peers. It compares the token separately. The [per-layer receipt](evidence/bf16-word-counts.md) gives transfer counts and flags out-of-index-order arrivals. The [eight-die test](../ergo-card/README.md) instead instantiates the RTL for all eight ranks. Neither measurement establishes a fabricated frequency, available memory bandwidth or multi-user throughput.
 
 See the [timing and simulation table](README.md), [full test limitations](LIMITS.md), [C1–C19 control inventory](CONTROLS.md), [K/V interface](KV-RECORD.md) and [numerical replay](REPLAY.md).
