@@ -389,3 +389,9 @@ check batched MoE, nonstandard head geometry and chunked-prefill accounting,
 and check that both tables match the computed values and packaged measurements.
 They also test the command-line checks and malformed inputs. They verify
 arithmetic and evidence consistency, not training access.
+
+## Aggregating devices
+
+The [fleet worksheet](fleet/README.md) shows how a joint device bound would
+contribute to operator and state totals, and why the guarded Tang build
+still lacks a rating.

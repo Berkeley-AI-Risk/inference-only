@@ -1,0 +1,39 @@
+{
+  "schema": "simplestories-approval-v1",
+  "status": "illustrative-offline-policy",
+  "service": "SimpleStories-V2-5M Tang seeded-sampling, plain external KV, token IDs",
+  "commitments_sha256": {
+    "fpga_image": "d271626a7fb9ce1debdf7a9cd847125ec7eb4c907fa9d06af9d5f8146cecc725",
+    "model_image": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
+    "tokenizer": "01b6553da99789d461cec48eed624684a803f259a5177616a67f7391700acf51",
+    "hardware_inputs_canonical": "bd6979971359e5a18e0736ef5771ae9074ef9719d32e75970577eba9bb9d8c30",
+    "layout_builder": "ca1a2100591975364b1dc3b5b54d1b3b5b5af9b784d8e567150ba6b93ae16ea5",
+    "integer_reference_inventory": "bc5e2dce531cf10b05590dee483f9f561f5fd8b5bfa82f73022ef93952667897",
+    "sampler": "79102a2dfd67ba7f5287fd65595439c06504e4a3331009fe6c528bc8454ef97e",
+    "wire_codec": "6e2f5cf5310700888187d3d4d9af1921e2150adbe865773874bdbe7eaecc326a"
+  },
+  "numbers": {
+    "format": "BFP v5 W10/A16/KV16",
+    "normalization": "finest fitting shared exponent in [-32,31], nearest ties to even",
+    "attention_denominator_bits": 42,
+    "reference": "seeded scalar integer model with 2048-position extension"
+  },
+  "session": {
+    "vocabulary_size": 4019,
+    "max_prompt_tokens": 2048,
+    "max_steps": 128,
+    "tape_slots": 2049,
+    "commands": "CLEAR, SETTINGS, APPEND each prompt ID, STEP exactly requested count, CLEAR",
+    "stop_at_eos": false,
+    "output": "one committed token ID per successful STEP"
+  },
+  "decoding": {
+    "temperatures_by_wire_code": ["0", "0.5", "1", "2"],
+    "allowed_codes": [0, 2],
+    "greedy": "lowest ID at maximum aligned logit, no draw",
+    "positive": "Q30 mass, first cumulative mass above floor(draw * total / 2^64)",
+    "seed": "explicit public caller-selected unsigned 128-bit integer, little-endian on wire",
+    "generator": "xoroshiro128++, zero maps to (1,0), CLEAR rewinds, advance on sampled token commit"
+  },
+  "updates": "single fixed image pair, no successors or prior versions authorized"
+}

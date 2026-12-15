@@ -9,6 +9,7 @@ Residual training analysis asks how much useful training arithmetic an adversary
 | SimpleStories-V2-5M on Tang Mega | [K/V-protected F-AWIC](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design) | Protected-board measurements and conditional training rates under different access assumptions. The [plain-cache baseline](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#access-assumptions-and-arithmetic) and its [registered multiplier calculation](demos/simplestories-v2-5m/analysis/registered-credits/README.md) provide a separate comparison. |
 | Qwen3-1.7B on AWS F2 | [Training capacity](demos/qwen3-1.7b/TRAINING-CAPACITY.md) | Mapped arithmetic inventory, workload-dependent counts and measured H100 parent-model references. |
 | Qwen3-8B on AWS F2 | [Conditional arithmetic accounting](demos/qwen3-8b/TRAINING-CAPACITY.md) | Released arithmetic inventory and workload counts; the 8B H100 reference, useful access and certified residual factor remain unestablished. |
+| Qwen3-8B on four dies (protected W4) | [22 measures and conditional work counts](research/reusable-die/hbm-qwen-w4/assessment/README.md) | RTL simulation of a seeded 4,096-position step. Useful training access, sustained service and a matched reference remain unestablished. |
 
 The [TLM26 MoE Tang demonstration](demos/tlm26-moe/README.md) has separate board evidence; no residual-training assessment is supplied for that circuit.
 
