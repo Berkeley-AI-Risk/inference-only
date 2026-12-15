@@ -25,6 +25,8 @@ Specify the inference task before measuring it: checkpoint, numerical operations
 
 ## Freeze the evaluated system
 
+The [SimpleStories approval example](simplestories-approval/README.md) binds one seeded image, its integer model and a proposed subset of its decoding settings. Its offline check distinguishes the permitted family from the choices still accessible on the board. A capacity assessment must account for every reachable choice under its access assumptions.
+
 Bind the assessment to model and source hashes, hardware image/checkpoint, mapped reports, clocks, reset assumptions and measurements. List the included processors, external memory and communication paths. Account for host CPU training separately if the licensed boundary excludes it.
 
 For these FPGA demonstrations, the assessment assumes a frozen configuration or an eventual fixed ASIC. The actual cloud platform can reconfigure the FPGA. An ASIC needs a new assessment of its layout, scan/test ports and physical exposure; FPGA resource counts do not automatically describe it.

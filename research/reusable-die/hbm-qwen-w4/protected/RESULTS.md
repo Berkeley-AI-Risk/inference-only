@@ -20,6 +20,12 @@ and the modeled amount of memory and link service per core clock. **There is no
 measured full-card frequency.** The timing of arithmetic blocks and the physical
 implementation of storage and links remain separate engineering questions.
 
+These reciprocals describe individual predictions. With the reported first
+two steps and the current memory model, four dependent predictions require
+at least 2,017,720 clocks, exceeding the 2,000,000-clock fixture. The
+[session experiment](session/README.md) tests expiry, stalled output and
+readmission with modeled compute. Sustained service remains unmeasured.
+
 ## Time to first token
 
 For one prompt token, APPEND takes one clock. The ready-card result is **515,915 clocks**

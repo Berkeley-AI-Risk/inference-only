@@ -1,0 +1,22 @@
+{
+  "schema": "synthetic-fleet-v1",
+  "units": "H100e",
+  "devices": [
+    {"id": "a1", "type": "A", "operator": "Elm", "state": "North"},
+    {"id": "a2", "type": "A", "operator": "Elm", "state": "North"},
+    {"id": "b1", "type": "B", "operator": "Fir", "state": "North"},
+    {"id": "b2", "type": "B", "operator": "Elm", "state": "South"}
+  ],
+  "assumed_ratings": {
+    "A": {
+      "inference": "2",
+      "covert": {"training": "0.002", "factor": "0.001"},
+      "overt": {"training": "0.020", "factor": "0.010"}
+    },
+    "B": {
+      "inference": "5",
+      "covert": {"training": "0.001", "factor": "0.0002"},
+      "overt": {"training": "0.025", "factor": "0.005"}
+    }
+  }
+}
