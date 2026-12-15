@@ -4,6 +4,8 @@ This Tang Mega design requires model-specific approval from home base at startup
 
 **Authorities can de-whitelist one set of weights and distribute a signed replacement.** The deployment host installs the replacement package using the signed-update workflow. The chip checks its update signatures and weights, then obtains fresh home permission for that exact model commitment. Withholding renewal stops inference with the old model no later than the current approval deadline. Model-update signatures and current permission to run are separate requirements.
 
+The [current Python reference](reference/lease.py) and the [gate](HARDWARE.md#renewal-deadlines) disable inference at the earlier of the pending response deadline and the active lease expiry. The [shared timing check](REPRODUCE.md#renewal-deadline-check) compares both models cycle by cycle.
+
 Fresh authorization depends on a fresh challenge. The [nonce freshness boundary](HARDWARE.md#nonce-freshness) explains why the immediate-repeat check does not retain nonce history across reset or an intervening nonce. With forced repeated accepted samples, an identical request can admit an old valid grant. Physical entropy qualification remains open.
 
 The [recorded physical replacement campaign](VALIDATION.md#physical-model-replacement) uses image `cb0f7d60bbed…` with the base model and a signed synthetic replacement that changes the final normalization weights. Both produce their reference outputs; the withdrawn base model remains blocked after it is reinstalled and the FPGA is reconfigured. The selected benchmark image is `92b334d6f160…`; complete physical model replacement on that image remains open.

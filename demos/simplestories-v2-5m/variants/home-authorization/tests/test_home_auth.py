@@ -7,12 +7,14 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'reference'))
 import home_auth as h
+from lease import BootDevice
 from home_server import make_server
 
 A=hashlib.sha256(b'model A test commitment').digest()
@@ -32,7 +34,7 @@ class AuthorizationTests(unittest.TestCase):
         self.write_policy([A,B])
         self.home=h.HomeBase(self.policy,self.path/'signer.json')
         self.now=0.
-        self.device=h.BootDevice(self.home.public_key,timeout=10,lease=60,clock=lambda:self.now)
+        self.device=BootDevice(self.home.public_key,timeout=10,lease=60,clock=lambda:self.now)
 
     def write_policy(self,roots):
         self.policy.write_text(json.dumps(h.policy_for(roots)))
@@ -56,14 +58,33 @@ class AuthorizationTests(unittest.TestCase):
         self.approve(B)
         self.assertEqual(self.device.require_inference(),B)
 
-    def test_revoke_running_model_stops_at_lease_end(self):
+    def test_revoke_running_model_stops_at_response_deadline(self):
         self.approve()
         self.write_policy([B])
         self.now=45
         with self.assertRaises(h.Reject): self.home.authorize(self.device.renew())
+        self.now=54
         self.assertEqual(self.device.require_inference(),A)
-        self.now=60
-        with self.assertRaises(h.Reject): self.device.require_inference()
+        for self.now in (55, 56, 60):
+            with self.assertRaises(h.Reject): self.device.require_inference()
+        self.assertTrue(self.device.failed)
+
+    def test_deadline_during_verification(self):
+        verify = h.su.lms_verify
+        for start, deadline in ((45, 55), (59, 60)):
+            with self.subTest(start=start):
+                self.now=0
+                self.approve()
+                self.now=start
+                grant=self.home.authorize(self.device.renew())
+
+                def delayed_verdict(*args):
+                    self.now=deadline
+                    return verify(*args)
+
+                with patch.object(h.su, 'lms_verify', delayed_verdict):
+                    with self.assertRaises(h.Reject): self.device.accept(grant)
+                with self.assertRaises(h.Reject): self.device.require_inference()
 
     def test_successful_renewal_extends_without_reset(self):
         first=self.approve()

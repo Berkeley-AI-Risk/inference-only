@@ -44,6 +44,33 @@ SimpleStories campaign is retained as an explicitly identified sensitivity, not
 a second current reference. Displayed proxies are rounded;
 [the calculation record](evidence/qwen-h100-2026-10-25/computed-results.json) retains full precision.
 
+### How much does the GPU reference matter?
+
+Keep credited training work per second `T` and the plain-cache FPGA rate
+`F` fixed for each design. Substitute the paired H100 rates `R` in
+`φ_proxy = T × R / (989 × 10¹² × F)`. Each comparison gives Qwen versus
+SimpleStories, followed by the percentage by which the Qwen proxy is lower.
+Percentages use the unrounded values.
+
+<!-- reference-sensitivity:start -->
+| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled work | Every-cycle runtime units |
+| --- | ---: | ---: | ---: | ---: |
+| Selected compiled graph | 61,655.709 | 2,951,332.875 | 0.002000 vs 0.002391 (16.36%) | 0.235071 vs 0.288571 (18.54%) |
+| Strict-greedy graph | 55,851.987 | 2,258,270.700 | 0.001812 vs 0.001830 (0.98%) | 0.212943 vs 0.220806 (3.56%) |
+<!-- reference-sensitivity:end -->
+
+The alternative uses graph runs with exact greedy agreement against each
+GPU model's own eager reference. The selected compiled runs allow logit
+tolerances. The Qwen batch changes from 512 to 2,048. SimpleStories keeps
+batch 32,768 and changes the seed from 20261026 to 20261022. These differences
+prevent attributing the change to any one condition. Both pairs use FP16 at
+context 128. Neither measures a safety advantage from model size.
+
+For scheduled work credited at a fixed number of operations per token,
+`T` equals that count times `F`, so the FPGA rate cancels. The every-cycle
+assumption gives a separate hypothetical rate independent of `F`.
+[GPU measurements and acceptance policies](docs/benchmarks/H100-BENCHMARK.md)
+
 ## Reproduce the calculations
 
 Run these commands from the repository root; they require no hardware or network:
@@ -52,6 +79,7 @@ Run these commands from the repository root; they require no hardware or network
 python3 -I -S -B demos/simplestories-v2-5m/tools/estimate_training_capacity.py --check
 python3 -I -S -B tools/architecture_work_counts.py --check
 python3 -I -S -B tools/qwen_h100_results.py --check
+python3 -I -S -B tools/check_reference_sensitivity.py
 ```
 
 The per-model assessments distinguish measured rates, hypothetical arithmetic allowances and the execution, numerical-equivalence and physical-security evidence still needed for a whole-system bound.

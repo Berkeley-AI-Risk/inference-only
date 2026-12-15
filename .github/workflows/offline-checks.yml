@@ -110,6 +110,13 @@ jobs:
       - name: Check the photograph for embedded metadata
         working-directory: demos/simplestories-v2-5m
         run: python -I -S -B tools/check_photo_metadata.py
+      - name: Check measured images, protected capacity, reference sensitivity and temporary signing state
+        run: |
+          python -I -S -B tools/check_measured_inventory.py
+          python -I -S -B -m unittest discover -s tools -p test_measured_inventory.py
+          python -I -S -B tools/test_reference_sensitivity.py
+          python -I -S -B demos/simplestories-v2-5m/tools/test_protected_capacity.py
+          python -I -S -B demos/simplestories-v2-5m/variants/home-authorization/tests/test_disposable_signer.py
       - name: Recompute selected-image conditional capacity calculations
         # Explicit conditional assumptions; no training attack or certified bound.
         run: |
