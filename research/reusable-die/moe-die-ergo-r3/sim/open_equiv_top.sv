@@ -15,7 +15,10 @@ module open_equiv_top #(parameter bit PRIVATE_VERIFY_BUFFER=1) (
         .key_ready(a_key_ready), .private_key, .page_valid, .page_ready(a_page_ready), .requested_page, .expected_tag,
         .beat_valid, .beat_ready(a_beat_ready), .ciphertext, .beat_last, .plain_valid(a_plain_valid), .plain_ready,
         .plaintext(a_plaintext), .plain_page(a_plain_page), .plain_index(a_plain_index), .fault(a_fault));
-    ergo_page_open #(.PAGE_BEATS(1024), .PRIVATE_VERIFY_BUFFER(PRIVATE_VERIFY_BUFFER)) b(.clk, .session_n, .key_valid,
+    // This isolated equivalence test intentionally uses the same Qwen fixture on both sides.
+    ergo_page_open #(.MODEL(256'h611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df),
+                     .LAYOUT(256'h47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a),
+                     .PAGE_BEATS(1024), .PRIVATE_VERIFY_BUFFER(PRIVATE_VERIFY_BUFFER)) b(.clk, .session_n, .key_valid,
         .key_ready(b_key_ready), .private_key, .page_valid, .page_ready(b_page_ready), .requested_page, .expected_tag,
         .beat_valid, .beat_ready(b_beat_ready), .ciphertext, .beat_last, .plain_valid(b_plain_valid), .plain_ready,
         .plaintext(b_plaintext), .plain_page(b_plain_page), .plain_index(b_plain_index), .fault(b_fault));

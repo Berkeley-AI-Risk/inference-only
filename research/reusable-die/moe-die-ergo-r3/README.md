@@ -33,3 +33,11 @@ sh sim/run_controls.sh /tmp/ergo-build /tmp/ergo-results
 The structural check needs Python 3. The simulation suite uses Verilator, a C++ compiler, make and the Python generation tools. The [complete limitations](LIMITS.md) retain the historical test names. The [first revision](../moe-die-ergo/README.md) and [second revision](../moe-die-ergo-r2/README.md) preserve the preceding die RTL. This release omits raw tool logs, cluster launchers, proprietary tool outputs, downloaded weights and tensors derived from those weights. A numerical rerun requires the reader's own copy of the Ergo checkpoint.
 
 The [numerical replay instructions](REPLAY.md) cover the golden stream, image preparation, die harness and eight-real-die harness. All [48 control tests](evidence/controls-release-replay.txt) produced their expected outcomes in a fresh release-tree build.
+
+## Simulation input identity
+
+The [fixture identity check](../moe-die-ergo-r3/IDENTITY.md) binds the
+indexed rank images and numerical layout before page sealing. Earlier
+timings used fixed test labels. The ordinary build still trusts the sealer
+to select approved bytes. The admission roots in the functional simulation
+are synthetic.

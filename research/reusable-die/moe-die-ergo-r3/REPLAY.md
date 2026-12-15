@@ -24,10 +24,23 @@ ln -s "$WORK/image/die0.64.idx" "$WORK/s1/die0.img.idx"
 
 The first four inputs begin with token ID 2. The original four-token 64-layer reference `die_stream.bin` has SHA-256 `28dbe5184cc8c43633c8114ed24e586c948104bd3b92b3b4b77907af4a26b2f1`. S1 consumed its first token. Both the image and reference use layer 1's trained tensors for layers 2–63. The attention schedule and record identities follow the actual layer index.
 
+## Check the input identity
+
+Each new build requires `ERGO_IMAGES`. The bench will check the same
+image, index, configuration, schedule, fence and lookup tables at runtime.
+Keep those files unchanged. For a quick preflight add `STEP=identity` to
+either build invocation below, using a separate fresh output directory.
+This writes `identity.json` without invoking Verilator. Inspect the
+[identifiers and scope](IDENTITY.md). To require a previously reviewed
+fixture, set `ERGO_EXPECT` to its 64-character lowercase `model_sha256`
+when building. Use a separate expectation for each die or card profile.
+The generated identifiers replace historical fixed test values.
+The clock and token figures below are historical comparison targets.
+
 ## One complete die and seven reference peers
 
 ```sh
-SAVABLE=0 sh "$DIE/sim/build_top3.sh" "$WORK/build-die" 64 -GLINK_UNITS=16
+ERGO_IMAGES="$WORK/s1" SAVABLE=0 sh "$DIE/sim/build_top3.sh" "$WORK/build-die" 64 -GLINK_UNITS=16
 cd "$WORK/build-die"
 read -r lo hi < fence.txt
 ./Vdie_top_ring3 "$WORK/s1/die0.img" "$WORK/reference64" "$DIE/sim/ids8.txt" \
@@ -43,11 +56,11 @@ Build an image for each of the other seven ranks by repeating the image command 
 ```sh
 "$PY" -B "$DIE/golden/die_model.py" --wdir "$WDIR" --ids "$DIE/sim/ids8.txt" \
   --tokens 2 --layers 2 --out "$WORK/reference2"
-sh "$CARD/sim/build_card_s8.sh" "$DIE" "$WORK/build-card" 2
+ERGO_IMAGES="$WORK/image" sh "$CARD/sim/build_card_s8.sh" "$DIE" "$WORK/build-card" 2
 cd "$WORK/build-card"
 read -r lo hi < fence.txt
 ./Vergo_card_s8_tb "$WORK/image" "$WORK/reference2" "$DIE/sim/ids8.txt" \
   "$lo" "$hi" --tokens 2 --rate 1.04 --scenario clean
 ```
 
-For 64 layers, generate all eight 64-layer indexes with `make_card_idx64.py` (omit `--dies`), use a separate 64-layer build and the 64-layer reference, and pass `--idx-suffix .64.idx`. Check the token and collective counts on every rank in addition to the simulator exit code.
+For 64 layers, generate all eight 64-layer indexes with `make_card_idx64.py` (omit `--dies`), use a separate 64-layer build with `ERGO_INDEX_SUFFIX=.64.idx` and the 64-layer reference, and pass `--idx-suffix .64.idx`. Check the token and collective counts on every rank in addition to the simulator exit code.

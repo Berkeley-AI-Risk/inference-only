@@ -37,3 +37,11 @@ The controller must stop all clocks for at least 1 µs when changing domains. Th
 In RTL simulation, the four connected partitions matched the reference for 8,399 consecutive 64-bit digests of selected port signals during reset, wipe and schedule loading. That comparison stopped before model admission. A separate synthetic test used a scripted rank 0 and seven simulated peer stubs. Each peer accepted four admission beats from the test host and reached its key gate. The test stopped before link binding.
 
 Running the four partitions on physical devices, checking authenticated K/V traffic between them and comparing a full-size token with the reference remain open. Run `python3 -I -S -B timing/check.py` from this directory to check the [aggregate results](timing/fpga.json) and timing calculations.
+
+## Simulation input identity
+
+The [fixture identity check](../moe-die-ergo-r3/IDENTITY.md) binds the
+indexed rank images and numerical layout before page sealing. Earlier
+timings used fixed test labels. The ordinary build still trusts the sealer
+to select approved bytes. The admission roots in the functional simulation
+are synthetic.

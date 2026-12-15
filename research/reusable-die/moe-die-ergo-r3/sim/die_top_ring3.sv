@@ -49,8 +49,9 @@ module die_top_ring3 import qwen_card_shape::*; #(
     parameter     LUT        = "sigmoid_q32.hex",
     parameter     SCHED_FILE = "sched.hex",
     parameter int SCHED_WORDS = 159,
-    parameter logic [255:0] MODEL  = 256'h611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df,
-    parameter logic [255:0] LAYOUT = 256'h47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a,
+    // Unbound until the build supplies the Ergo model and layout commitments.
+    parameter logic [255:0] MODEL  = 256'b0,
+    parameter logic [255:0] LAYOUT = 256'b0,
     parameter int ZEROIZE_CLOCKS = 8194,
     parameter int LINK_MAX_WORDS = 64,
     parameter     DIGEST_FILE      = "src/test-root-digests.hex",
@@ -109,7 +110,7 @@ module die_top_ring3 import qwen_card_shape::*; #(
     logic [7:0][1:0] tx_valid, tx_ready, rx_valid, rx_ready;
     logic [7:0][1:0][255:0] tx_data, rx_data, rx_wire;
     logic [7:0][1:0][LINK_UB-1:0] tx_unit, rx_unit;
-    localparam logic [255:0] TAG = 256'h2b6e1f1f9a0fd1a3b3f84b8a2e5f0c6d9c4e7a1b2c3d4e5f60718293a4b5c6d7;
+    localparam logic [255:0] TAG = MODEL;
     wire commit = !BARRIER || (&col_prepared);
     if (REAL < 0 || REAL > 7) begin: bad_real $fatal(1, "die_top_ring3: REAL must be 0 to 7"); end
     assign real_rank = 3'(REAL);
