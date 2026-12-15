@@ -82,8 +82,9 @@ module ergo_stream_lane_open #(
     parameter int RXQ         = 128,      // receive queue (beats): at least rate x latency (0.586 x 120 = 70) plus slack
     parameter bit VERIFY_BUFFER = 1,      // opener arm (see 1b)
     parameter int ZEROIZE_CLOCKS = 8194,  // the die's erase hold (qwen_compute_die D1); bounds the ring sweep
-    parameter logic [255:0] MODEL  = 256'h611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df,
-    parameter logic [255:0] LAYOUT = 256'h47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a,
+    // Unbound until the build supplies the Ergo model and layout commitments.
+    parameter logic [255:0] MODEL  = 256'b0,
+    parameter logic [255:0] LAYOUT = 256'b0,
     parameter int unsigned PAGE_COUNT = 32'hFFFF_FFFF
 )(
     input  logic clk, rst_n, go,

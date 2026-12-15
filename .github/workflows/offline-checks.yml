@@ -39,6 +39,13 @@ jobs:
           python -I -S -B sim/check_staged.py "$scratch"
       - name: Check four-die Qwen3-8B RTL exports, recorded benchmarks and timing reports
         run: python -I -S -B research/reusable-die/hbm-qwen-w4/card/scripts/check_release.py
+      - name: Check the Ergo die and card identity stages on small synthetic inputs
+        working-directory: research/reusable-die
+        run: |
+          python -I -S -B moe-die-ergo-r3/sim/test_ergo_identity.py -v
+          python -I -S -B moe-die-ergo-r3/sim/test_identity_builds.py -v
+          python -I -S -B ergo-card/sim/check_card_ports.py ergo-card/rtl moe-die-ergo-r3/rtl
+          python -I -S -B ergo-card/timing/check.py
       - name: Replay protected W4 assessment, approval example and fleet accounting
         run: |
           python -I -S -B research/reusable-die/hbm-qwen-w4/assessment/check.py

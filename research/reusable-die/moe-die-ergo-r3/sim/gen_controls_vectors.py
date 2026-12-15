@@ -8,6 +8,12 @@ out = sys.argv[1]
 PAGES, RPB = 8, 4
 BLOCKS = (PAGES + RPB - 1) // RPB
 MODEL_TAG = bytes.fromhex("2b6e1f1f9a0fd1a3b3f84b8a2e5f0c6d9c4e7a1b2c3d4e5f60718293a4b5c6d7")
+# Standalone controls keep their historical test value. In an integrated
+# fixture the root header must use the same MODEL as the page AAD.
+if len(sys.argv) == 3:
+    MODEL_TAG = bytes.fromhex(sys.argv[2])
+    if len(MODEL_TAG) != 32:
+        raise ValueError("Expected 32-byte model identity")
 digests, beats = [], []
 for b in range(BLOCKS):
     count = RPB if b < BLOCKS - 1 else PAGES - (BLOCKS - 1) * RPB

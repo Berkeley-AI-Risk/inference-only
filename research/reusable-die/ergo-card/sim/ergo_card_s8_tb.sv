@@ -23,8 +23,9 @@ module ergo_card_s8_tb import qwen_card_shape::*; #(
     parameter     LUT              = "sigmoid_q32.hex",
     parameter     SCHED_FILE       = "sched.hex",
     parameter int SCHED_WORDS      = 159,
-    parameter logic [255:0] MODEL  = 256'h611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df,
-    parameter logic [255:0] LAYOUT = 256'h47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a,
+    // Unbound until the build supplies the Ergo model and layout commitments.
+    parameter logic [255:0] MODEL  = 256'b0,
+    parameter logic [255:0] LAYOUT = 256'b0,
     parameter int ZEROIZE_CLOCKS   = 8194,
     parameter int LINK_MAX_WORDS   = 64,
     parameter     DIGEST_FILE      = "src/test-root-digests.hex",
@@ -99,7 +100,7 @@ module ergo_card_s8_tb import qwen_card_shape::*; #(
     output logic [8*256-1:0]         obs_rd_data_a, obs_rd_data_b,
     output logic [15:0]              obs_rx_fire
 );
-    localparam logic [255:0] TEST_TAG = 256'h2b6e1f1f9a0fd1a3b3f84b8a2e5f0c6d9c4e7a1b2c3d4e5f60718293a4b5c6d7;
+    localparam logic [255:0] TEST_TAG = MODEL;
 
     logic [8*256-1:0] wkey_all, kv_seed_all, emu_mat_all;
     for (genvar r = 0; r < 8; r++) begin : drv

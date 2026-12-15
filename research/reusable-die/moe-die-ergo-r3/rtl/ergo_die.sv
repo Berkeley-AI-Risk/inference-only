@@ -348,8 +348,9 @@ module ergo_die #(
     parameter bit VERIFY_BUFFER = 1,
     parameter int RXQ        = 128,
     parameter int ZEROIZE_CLOCKS = 8194,
-    parameter logic [255:0] MODEL  = 256'h611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df,
-    parameter logic [255:0] LAYOUT = 256'h47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a
+    // Unbound until the build supplies the Ergo model and layout commitments.
+    parameter logic [255:0] MODEL  = 256'b0,
+    parameter logic [255:0] LAYOUT = 256'b0
 )(
     input  logic clk, rst_n, go,
     // inference-only controls (ergo_controls; tied off by a timing testbench when OPENER = 0)

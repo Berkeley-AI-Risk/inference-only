@@ -1,8 +1,8 @@
 // ergo_page_open: the hardened tree's AES-256-GCM weight page opener (qwen_weight_page_open, k3-lka1-z2s-fh r4,
-// byte-identical copy in ../copied/hardened/) with ONE change for the Ergo streaming die (revision 2,
+// byte-identical copy in ../copied/hardened/) adapted for the Ergo streaming die (revision 2,
 // the design team): the page length is a parameter, PAGE_BEATS (the hardened module is fixed at 1,024 beats =
-// 64 KiB). The Ergo lanes use 68-beat (4,352 B) pages (revision 3; 34 beats until revision 3 C1). What follows the page length (ergo_page_open.diff is the
-// whole difference):
+// 64 KiB). The Ergo lanes use 68-beat (4,352 B) pages (revision 3; 34 beats until revision 3 C1). What follows the page length (ergo_page_open.diff records
+// the historical port before removal of the inherited identity defaults):
 //   * index widths (write/read beat, pipeline index, release count, plain_index): $clog2(PAGE_BEATS) bits;
 //   * "last word of the page": index == PAGE_BEATS-1 instead of all ones (34 is not a power of two);
 //   * the GHASH length block: PAGE_BEATS*512 bits (was the constant 524,288);
@@ -33,8 +33,8 @@
 //     index can no longer make word 1023 look like an earlier word and leave before the tag check.
 module ergo_page_open #(
     parameter int PAGE_BEATS=1024,
-    parameter logic [255:0] MODEL=256'h611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df,
-    parameter logic [255:0] LAYOUT=256'h47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a,
+    parameter logic [255:0] MODEL=256'b0,
+    parameter logic [255:0] LAYOUT=256'b0,
     parameter int unsigned PAGE_COUNT=134705,
     parameter bit PRIVATE_VERIFY_BUFFER=0,
     parameter integer AES_LANES=4

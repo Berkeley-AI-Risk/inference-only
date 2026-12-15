@@ -82,6 +82,7 @@
 #include <unistd.h>
 #include <unordered_map>
 #include <vector>
+#include "ergo_identity.h"
 
 #ifndef PAGE_DEF
 #define PAGE_DEF 68
@@ -509,6 +510,16 @@ int main(int argc, char** argv) {
         else { fprintf(stderr, "unknown option %s\n", k.c_str()); return 2; }
     }
     if (SC != "clean" && SC != "early_token" && SC != "link_tamper") { fprintf(stderr, "unknown scenario %s (clean, early_token, link_tamper)\n", SC.c_str()); return 2; }
+    // Check the command-line fence against the same bytes as the schedule.
+    uint64_t bound_lo, bound_hi;
+    if (!(std::ifstream("fence.txt") >> bound_lo >> bound_hi) || KV_LO != bound_lo || KV_HI != bound_hi) {
+        fprintf(stderr, "Unexpected Ergo K/V fence\n");
+        return 2;
+    }
+    if (!verify_ergo_input(R, image, image + ".idx")) {
+        fprintf(stderr, "Ergo identity mismatch for rank %d\n", R);
+        return 2;
+    }
     early_token = SC == "early_token"; link_tamper = SC == "link_tamper"; STUBS = uint8_t(0xFF & ~(1u << R));
 #ifndef TB_SAVABLE
     if (!save_file.empty() || !restore_file.empty()) { fprintf(stderr, "--save / --restore need a build with SAVABLE=1\n"); return 2; }
@@ -570,6 +581,17 @@ int main(int argc, char** argv) {
 #ifdef TB_SAVABLE
         VerilatedRestore is; is.open(restore_file.c_str());
         if (!is.isOpen()) { fprintf(stderr, "cannot open %s\n", restore_file.c_str()); return 2; }
+        // Check fixed-size fixture identifiers before loading any previous model state.
+        for (const auto* id : {ergo_identity::model_sha256, ergo_identity::layout_sha256}) {
+            for (int i = 0; i < 64; ++i) {
+                uint8_t byte = 0;
+                is >> byte;
+                if (byte != uint8_t(id[i])) {
+                    fprintf(stderr, "Checkpoint has a different Ergo fixture identity\n");
+                    return 2;
+                }
+            }
+        }
         is >> *t; is.close();
         t->ses_generation = GEN;
         t->eval();
@@ -582,7 +604,11 @@ int main(int argc, char** argv) {
         up = bringup();
 #ifdef TB_SAVABLE
         if (up && !save_file.empty()) {
-            VerilatedSave os; os.open(save_file.c_str()); os << *t; os.close();
+            VerilatedSave os; os.open(save_file.c_str());
+            if (!os.isOpen()) { fprintf(stderr, "Cannot save checkpoint\n"); return 2; }
+            for (const auto* id : {ergo_identity::model_sha256, ergo_identity::layout_sha256})
+                for (int i = 0; i < 64; ++i) os << uint8_t(id[i]);
+            os << *t; os.close();
             printf("  checkpoint written to %s\n", save_file.c_str());
         }
 #endif

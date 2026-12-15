@@ -45,6 +45,13 @@ a key) are separate, per scenario.
 
 ## 3. Deltas forced by the streaming die
 
+**C4 still applies to the released die and card.** The [card interface](../ergo-card/rtl/ergo_card.sv)
+receives operating permission and weight keys from the board. The sealer
+must select the approved weights. A separate [two-lane experiment](../ergo-page-check/README.md)
+checks an independently supplied root table before releasing synthetic
+weights to the multipliers. Its admission verdicts are modeled. The check
+is absent from the benchmark builds.
+
 | # | Delta | Risk | What carries the property |
 |---|---|---|---|
 | C1 | **Page size 64 KiB → 34 beats (2,176 B)** via `ergo_page_open` (PAGE_BEATS parameter; `&index` tests become `== PAGE_BEATS-1`). | The fixed cost per page (tag check, drain, AAD) is about 23 clocks and does not shrink with the page. With the hardened arm (PRIVATE_VERIFY_BUFFER=1), one opener takes at most **0.5947 beats/clk = 38.1 B/clk** [M], against the 37.5 B/clk [G] each lane needs: about **1.5% margin**. At the offered 37.5 B/clk it keeps up (0.5792 consumed, including the 120-clock start) [M]. revision 2's lane worker measured the same limit for the memory architecture's opener (about 38.5 B/clk, `results/20261205-opener-34/`). An overflow is a lane fault, not corruption. | G1-G4 unchanged. At 1,024 beats it is clock-for-clock the hardened opener (eq) [M]. To gain margin: 2 openers per lane (alternating pages), 68-beat pages, or the quarantine arm (C10). |

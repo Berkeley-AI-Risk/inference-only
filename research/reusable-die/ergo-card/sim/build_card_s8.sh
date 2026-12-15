@@ -16,6 +16,10 @@
 #      --export-dynamic.
 #
 # Environment:
+#   ERGO_IMAGES        input directory containing the indexed rank image(s)
+#   ERGO_INDEX_SUFFIX  index suffix after die{rank}, default .img.idx
+#   ERGO_EXPECT        optional preselected model digest, required for comparison to a prior build
+#   STEP=identity      stage inputs and generate identity.json without compiling
 #   STEP          all (default) | verilate | make
 #   SAVABLE       0 (default) | 1 (--savable for --save/--restore checkpoints)
 #   JOBS          make jobs (default 8)
@@ -65,8 +69,6 @@ if [ -z "${OSSL:-}" ]; then
   fi
 fi
 
-MODEL_HEX=611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df
-LAYOUT_HEX=47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a
 
 SAV=""; SAVDEF=""
 if [ "$SAVABLE" = 1 ]; then SAV="--savable"; SAVDEF="-DTB_SAVABLE=1"; fi
@@ -91,9 +93,20 @@ if [ "$STEP" != make ]; then
      "$HERE/../rtl/ergo_card.sv" "$HERE/ergo_card_s8_tb.sv" "$HERE/tb_card_s8.cpp" \
      "$HERE/lint_card.vlt" "$B/src/"
   cp "$DIE/copied/hardened/softmax-exp2.hex" "$LUT" "$B/"
-  "$PY" -B "$DIE/sim/token_shapes.py" --layers "$LAYERS" --tokens 0 > "$B/run.cfg"
+  # Record the actual attention parallelism in run.cfg before binding it.
+  ap=2
+  APARG=-GAP=2
+  for arg do
+    case "$arg" in
+      -GAP=*)
+        [ -n "$APARG" ] || { echo "Duplicate AP" >&2; exit 2; }
+        ap=${arg#-GAP=}
+        APARG=""
+        case "$ap" in 0*|''|*[!0-9]*) echo "Expected positive decimal AP" >&2; exit 2 ;; esac ;;
+    esac
+  done
+  "$PY" -B "$DIE/sim/token_shapes.py" --layers "$LAYERS" --tokens 0 --ap "$ap" > "$B/run.cfg"
   "$PY" -B "$DIE/sim/sched_rom.py" "$B/run.cfg" > "$B/sched.hex" 2> "$B/sched.params"
-  "$PY" -B "$DIE/sim/gen_controls_vectors.py" "$B/src" > /dev/null
   SW=$(grep -o "SCHED_WORDS=[0-9]*" "$B/sched.params")
   LO=$(grep -o "KV_LO=[0-9]*" "$B/sched.params")
   HI=$(grep -o "KV_HI=[0-9]*" "$B/sched.params")
@@ -101,8 +114,27 @@ if [ "$STEP" != make ]; then
   PG=$(awk '$1 == "page" {print $2}' "$B/run.cfg")
   [ "$PG" = 68 ] || { echo "unexpected page beats $PG"; exit 2; }
   echo "${LO#KV_LO=} ${HI#KV_HI=}" > "$B/fence.txt"
+  # Image, rank, schedule and layout agree between the sealer and the compiled RTL.
+  : "${ERGO_IMAGES:?Set ERGO_IMAGES to the indexed input directory (see REPLAY.md)}"
+  rank=0
+  for arg do
+    case "$arg" in
+      -GREAL=*) echo "Card requires all eight ranks" >&2; exit 2 ;;
+      -GMODEL*|-GLAYOUT*|-GLAYERS=*|-GKV_LO=*|-GKV_HI=*|-GSCHED_*|-GLUT=*|-GEXP_ROM_FILE=*|-GCTX_MAX=*|-GN_LANES=*|-GDIGEST_FILE=*)
+        echo "Cannot override a bound input: $arg" >&2; exit 2 ;;
+    esac
+  done
+  cp "$DIE/sim/ergo_identity.h" "$B/src/"
+  grep -q 'verify_ergo_input(' "$B/src/tb_card_s8.cpp" || { echo "Snapshot predates identity checks" >&2; exit 2; }
+  identifiers=$("$PY" -I -S -B "$DIE/sim/ergo_identity.py" --target card --rank "$rank" \
+    --images "$ERGO_IMAGES" --layers "$LAYERS" --build "$B" \
+    --index-suffix "${ERGO_INDEX_SUFFIX:-.img.idx}" ${ERGO_EXPECT:+--expect "$ERGO_EXPECT"})
+  MODEL_HEX=${identifiers%% *}
+  LAYOUT_HEX=${identifiers#* }
+  "$PY" -B "$DIE/sim/gen_controls_vectors.py" "$B/src" "$MODEL_HEX" > /dev/null
+  echo "Ergo fixture MODEL=$MODEL_HEX LAYOUT=$LAYOUT_HEX"
+  if [ "$STEP" = identity ]; then exit 0; fi
 
-  case " $* " in *" -GAP="*) APARG="" ;; *) APARG="-GAP=2" ;; esac
   case " $* " in *" -GLINK_UNITS="*) LUARG="" ;; *) LUARG="-GLINK_UNITS=16" ;; esac
   case " $* " in *" -GBARRIER="*) BARARG="" ;; *) BARARG="-GBARRIER=1" ;; esac
 

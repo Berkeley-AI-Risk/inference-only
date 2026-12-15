@@ -8,10 +8,14 @@
 # the same run and are also written to BUILD_DIR/fence.txt for the test bench. The admission test roots
 # (sim/gen_controls_vectors.py) go to BUILD_DIR/src. -GAP=2 is added unless an override names AP (the attention at
 # AP = 16 takes Verilator very long; AP = 2 gives the right result for tokens 0 and 1).
-# MODEL and LAYOUT (the page AAD) are ergo_die_top's defaults, given to the RTL and to the bench from one place.
+# MODEL and LAYOUT derive from the fixture. Use the image directory and index suffix in REPLAY.md.
 # A -G override must name a parameter of die_top_ring3 (it repeats only the ones set here; see its header).
 #
 # Environment:
+#   ERGO_IMAGES        input directory containing the indexed rank image(s)
+#   ERGO_INDEX_SUFFIX  index suffix after die{rank}, default .img.idx
+#   ERGO_EXPECT        optional preselected model digest, required for comparison to a prior build
+#   STEP=identity      stage inputs and generate identity.json without compiling
 #   STEP      all (default) | verilate (C++ only) | make (compile an already verilated BUILD_DIR)
 #   JOBS      make jobs, default 4          OGROUPS   --output-groups, default 160
 #   VFLAGS    default "-fno-inline -fno-dfg" (see build_func3.sh for why)
@@ -34,8 +38,6 @@ HERE=$(cd "$(dirname "$0")" && pwd); B=$1; LAYERS=${2:-2}; [ $# -ge 2 ] && shift
 PY=${PY:-python3}; : "${LUT:?Set LUT to the generated sigmoid_q32.hex}"
 HF="$HERE/../copied/hardened"; R="$HERE/../rtl"; STEP=${STEP:-all}
 OSSL=${OSSL:-$(brew --prefix openssl@3 2>/dev/null || echo /usr)}
-MODEL_HEX=611c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19df
-LAYOUT_HEX=47127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0a
 if [ "${SAVABLE:-1}" = 1 ]; then SAV="--savable"; SAVDEF="-DTB_SAVABLE=1"; else SAV=""; SAVDEF=""; fi
 mkdir -p "$B/src"
 if [ "$STEP" != make ]; then
@@ -59,15 +61,47 @@ PY
     *) echo "unknown mutant $MUTANT"; exit 2 ;;
   esac
   if [ -n "${MUTANT:-}" ]; then echo "$MUTANT" > "$B/mutant.txt"; fi
-  "$PY" -B "$HERE/token_shapes.py" --layers "$LAYERS" --tokens 0 > "$B/run.cfg"
+  # Record the actual attention parallelism in run.cfg before binding it.
+  ap=2
+  APARG=-GAP=2
+  for arg do
+    case "$arg" in
+      -GAP=*)
+        [ -n "$APARG" ] || { echo "Duplicate AP" >&2; exit 2; }
+        ap=${arg#-GAP=}
+        APARG=""
+        case "$ap" in 0*|''|*[!0-9]*) echo "Expected positive decimal AP" >&2; exit 2 ;; esac ;;
+    esac
+  done
+  "$PY" -B "$HERE/token_shapes.py" --layers "$LAYERS" --tokens 0 --ap "$ap" > "$B/run.cfg"
   "$PY" -B "$HERE/sched_rom.py" "$B/run.cfg" > "$B/sched.hex" 2> "$B/sched.params"
-  "$PY" -B "$HERE/gen_controls_vectors.py" "$B/src" > /dev/null
   SW=$(grep -o "SCHED_WORDS=[0-9]*" "$B/sched.params"); LO=$(grep -o "KV_LO=[0-9]*" "$B/sched.params"); HI=$(grep -o "KV_HI=[0-9]*" "$B/sched.params")
   CTX=$(awk '$1 == "ctx_max" {print $2}' "$B/run.cfg")
   PG=$(awk '$1 == "page" {print $2}' "$B/run.cfg")
   [ "$PG" = 68 ] || { echo "layout page $PG: die_top_ring3 builds ergo_die_top at its default PAGE_BEATS (68)"; exit 2; }
   echo "${LO#KV_LO=} ${HI#KV_HI=}" > "$B/fence.txt"
-  case " $* " in *" -GAP="*) APARG="" ;; *) APARG="-GAP=2" ;; esac
+  # Image, rank, schedule and layout agree between the sealer and the compiled RTL.
+  : "${ERGO_IMAGES:?Set ERGO_IMAGES to the indexed input directory (see REPLAY.md)}"
+  [ "${ERGO_INDEX_SUFFIX:-.img.idx}" = .img.idx ] || { echo "Die bench requires IMAGE.img.idx" >&2; exit 2; }
+  rank=0
+  for arg do
+    case "$arg" in
+      -GREAL=*) rank=${arg#-GREAL=} ;;
+      -GMODEL*|-GLAYOUT*|-GLAYERS=*|-GKV_LO=*|-GKV_HI=*|-GSCHED_*|-GLUT=*|-GEXP_ROM_FILE=*|-GCTX_MAX=*|-GN_LANES=*|-GDIGEST_FILE=*)
+        echo "Cannot override a bound input: $arg" >&2; exit 2 ;;
+    esac
+  done
+  cp "$HERE/ergo_identity.h" "$B/src/"
+  grep -q 'verify_ergo_input(' "$B/src/tb_top3.cpp" || { echo "Snapshot predates identity checks" >&2; exit 2; }
+  identifiers=$("$PY" -I -S -B "$HERE/ergo_identity.py" --target die --rank "$rank" \
+    --images "$ERGO_IMAGES" --layers "$LAYERS" --build "$B" \
+    --index-suffix "${ERGO_INDEX_SUFFIX:-.img.idx}" ${ERGO_EXPECT:+--expect "$ERGO_EXPECT"})
+  MODEL_HEX=${identifiers%% *}
+  LAYOUT_HEX=${identifiers#* }
+  "$PY" -B "$HERE/gen_controls_vectors.py" "$B/src" "$MODEL_HEX" > /dev/null
+  echo "Ergo fixture MODEL=$MODEL_HEX LAYOUT=$LAYOUT_HEX"
+  if [ "$STEP" = identity ]; then exit 0; fi
+
   HFV="HardFloat_primitives.v HardFloat_rawFN.v fNToRecFN.v recFNToFN.v recFNToRecFN.v addRecFN.v mulRecFN.v divSqrtRecFN_small.v HardFloat_specialize.v isSigNaNRecFN.v qwen_fp32_add_stage.sv qwen_fp32_mul_stage.sv qwen_exp_negative.sv"
   CTL="qwen_card_shape.sv qwen_aes256_math.sv qwen_gcm_math.sv qwen_zeroize.sv qwen_peer_gcm_frame.sv lka_sha256.sv lka_hmac.sv lka_x25519.sv link_entropy_source.sv link_entropy_die.sv link_identity.sv link_key_agreement.sv kv_entropy_source.sv kv_record_key.sv kv_aes256_pipe.sv awic_root_block_verifier.sv awic_root_digest_rom.sv qwen_sha256_pipeline.sv qwen_rank_revocation.sv qwen_rank_weight_key_gate.sv gather_lane.sv gather_rank.sv ergo_controls.sv"
   RTL="ergo_lane_mac.sv ergo_stream_lane.sv ergo_page_open.sv ergo_stream_lane_open.sv ergo_attention.sv ergo_kv_record.sv ergo_kv_path.sv moe_elem.sv moe_vec.sv moe_router.sv ergo_vec_blk.sv ergo_rope.sv ergo_qk_prep.sv ergo_head_reduce.sv ergo_vec.sv ergo_gather_seq.sv ergo_die.sv ergo_die_dp.sv ergo_die_top.sv ergo_peer_stub.sv die_top_ring3.sv"
