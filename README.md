@@ -346,10 +346,12 @@ inputs and faults. A formal inference-only theorem for this card remains open.
 
 | Configuration | Clocks per token at position 0 | Estimated tokens/s/MHz | Estimated tokens/s at 565 MHz | Release or evidence |
 | --- | ---: | ---: | ---: | --- |
-| 16-bit non-expert weights | 2,186,754 (RTL simulation) | 0.4573 | 258.4 | [Full-depth token and word counts](research/reusable-die/moe-die-ergo-r3/evidence/bf16-word-counts.md) |
+| 16-bit non-expert weights, original memory model | 2,186,754 (RTL simulation) | 0.4573 | 258.4 | [Full-depth token and word counts](research/reusable-die/moe-die-ergo-r3/evidence/bf16-word-counts.md) |
 | 8-bit non-expert weights | 1,942,970 (derived) | 0.5147 | 290.8 | [Datapath simulation and handshake adjustment](research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed) |
 
 The 16-bit run exercised one complete RTL die with seven reference peers across 64 layers. It reused layer 1’s weights for layers 2–63. The token and all 242,207 received link words matched the numerical reference. The 8-bit estimate adjusts a datapath simulation by one clock per layer for handshaking. Tokens/s/MHz equals one million divided by the clocks per token. The 565 MHz clock assumes pre-layout cell delays. Physical card throughput remains unmeasured.
+
+**How much does memory timing matter?** With the same 16-bit die RTL and workload, modeling HBM commands, queues and refresh lowers the projection to **237.58 tokens/s** under nominal assumptions and **192.38 tokens/s** under conservative assumptions. Both fall short of 250 tokens/s at 565 MHz before adding transport and commit delays. The [timing study](research/reusable-die/ergo-card/timing/README.md) includes the counters, a checker and a separate estimate of communication costs.
 
 The [card guide](research/reusable-die/ergo-card/README.md) describes the eight instantiated dies and the card tests. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md) gives the counters, timing assumptions and coverage of the controls.
 

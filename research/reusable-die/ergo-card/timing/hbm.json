@@ -1,0 +1,215 @@
+{
+  "source": {
+    "repository": "https://github.com/Berkeley-AI-Risk/inference-only",
+    "commit": "9d398de3687ad4609e367add5d9a03cfc7f81003",
+    "die_dir": "research/reusable-die/moe-die-ergo-r3",
+    "die_tree_git_sha1": "e3427d561f64b19e99571b4fd5e2ba354b1ac377",
+    "shared_header": "research/qwen3-8b-cards/rtl/card/rtl/link_emulation_identity.svh",
+    "shared_header_blob_git_sha1": "4191a12009513b3a883dd8677b2c612607db0bdd",
+    "replay": "research/reusable-die/moe-die-ergo-r3/REPLAY.md"
+  },
+  "experiment": {
+    "core_MHz_assumed": 565,
+    "design": "Ergo",
+    "simulator": "Verilator 5.050",
+    "batch": 1,
+    "position": 0,
+    "input_token": 2,
+    "layers": 64,
+    "weights_reused": "Layers 2 through 63 reuse layer 1 tensors.",
+    "output_head": true,
+    "compute_rank": 0,
+    "compute_dies": 1,
+    "reference_peer_sequencers": 7,
+    "AP": 2,
+    "link_units": 16,
+    "added_transport_hold_cycles": 0,
+    "lanes": 128,
+    "beat_bytes": 64,
+    "scope": "One decode step from token feed to token output at an assumed clock. Sustained generation, eight computing dies and physical hardware remain unmeasured."
+  },
+  "adapter": {
+    "stacks_per_die": 4,
+    "pseudo_channels_per_stack": 32,
+    "banks_per_pseudo_channel": 32,
+    "beats_per_bank_row": 16,
+    "read_reorder_slots_per_lane": 256,
+    "write_slots_per_lane": 1,
+    "refresh_timers": "In phase for both timed profiles.",
+    "queue_policy": "Oldest eligible command with per-bank order preserved. Queue depth includes pending completions."
+  },
+  "definitions": {
+    "frequency": "The HBM scheduler converts core cycles to picoseconds at 565 MHz. Changing the clock for a timed profile requires rerunning the model.",
+    "payload": "Weight beats including padding plus four payload beats per five K/V beats read or written. TB/s uses decimal bytes per second for one die.",
+    "transferred": "Payload plus weight tags and the remaining K/V authentication beats, averaged across the same step.",
+    "raw_TB_s": "128 times 64 bytes divided by the profile beat period in picoseconds.",
+    "controller_counters": "The window includes the output edge. Stalls across parallel lanes can coincide with other work and cannot be added to elapsed clocks.",
+    "intervals": "Group each interval by the request that ends it. Count the output tail in the final group.",
+    "step_cycles": "Output clock minus input clock. Initialization is excluded.",
+    "scope": "The original die and benchmark are public. Other profiles use a separate timing harness. The tables and counters support independent accounting checks without that harness."
+  },
+  "all_profiles": {
+    "output_token": 85542,
+    "matches_reference": true,
+    "collectives_requested_completed_and_checked": 1650,
+    "collective_cycles": 1111263,
+    "identical_per_exchange_durations": true,
+    "reference_index_order_differences": 882,
+    "missing_collectives": 0,
+    "rank_0_words": 34601,
+    "peer_word_comparisons": 242207,
+    "differing_words": 0,
+    "out_of_region_reads": 0,
+    "out_of_fence_K_V_writes": 0,
+    "requests_without_run_permission": 0,
+    "weight_beats": 123535872,
+    "tag_beats": 525312,
+    "K_V_read_beats": 81920,
+    "K_V_write_beats": 640,
+    "K_V_records_written": 128,
+    "payload_bytes": 7910522880,
+    "transferred_bytes": 7945199616,
+    "reference_index_note": "The simulator checks the reference by layer, stage, position and rank. Reference file order can differ from issue order."
+  },
+  "profiles": {
+    "legacy": {
+      "input_cycle": 254376,
+      "output_cycle": 2441130,
+      "step_cycles": 2186754,
+      "cycles_outside_collectives": 1075491,
+      "cycles_over_4_ms": -73246,
+      "projected_tokens_s": 258.373827,
+      "projected_ms": 3.870361,
+      "payload_TB_s": 2.043872,
+      "transferred_TB_s": 2.052832,
+      "interval_cycles": {
+        "dense": 39583,
+        "MoE_stage_2_to_3": 253701,
+        "other_MoE": 1804825,
+        "final_norm_and_head": 88645
+      },
+      "service": {
+        "adapter": false,
+        "read_latency_cycles": 20,
+        "rate_option": 1.04,
+        "max_banked_read_credits": 2,
+        "max_returns_per_lane_per_cycle": 1
+      }
+    },
+    "ideal": {
+      "input_cycle": 254376,
+      "output_cycle": 2487195,
+      "step_cycles": 2232819,
+      "cycles_outside_collectives": 1121556,
+      "cycles_over_4_ms": -27181,
+      "projected_tokens_s": 253.04335,
+      "projected_ms": 3.951892,
+      "payload_TB_s": 2.001705,
+      "transferred_TB_s": 2.01048,
+      "interval_cycles": {
+        "dense": 39781,
+        "MoE_stage_2_to_3": 299565,
+        "other_MoE": 1804825,
+        "final_norm_and_head": 88648
+      },
+      "service": {
+        "adapter": true,
+        "controller_depth_per_lane": 128,
+        "fixed_service_cycles": 20,
+        "max_issues_per_lane_per_cycle": 1
+      },
+      "diagnostics": {
+        "peak_controller_queue": 21,
+        "peak_adapter_slots": 113,
+        "stalled_lane_clocks": 0,
+        "die_starved_clocks": 19917,
+        "min_lane_bytes": 62071552,
+        "max_lane_bytes": 62112512
+      }
+    },
+    "nominal": {
+      "input_cycle": 254376,
+      "output_cycle": 2632490,
+      "step_cycles": 2378114,
+      "cycles_outside_collectives": 1266851,
+      "cycles_over_4_ms": 118114,
+      "projected_tokens_s": 237.583228,
+      "projected_ms": 4.209051,
+      "payload_TB_s": 1.879408,
+      "transferred_TB_s": 1.887646,
+      "interval_cycles": {
+        "dense": 44593,
+        "MoE_stage_2_to_3": 415662,
+        "other_MoE": 1804825,
+        "final_norm_and_head": 113034
+      },
+      "service": {
+        "adapter": true,
+        "controller_depth_per_lane": 32,
+        "timing_ps": {
+          "beat": 1707,
+          "activate": 19375,
+          "precharge": 16250,
+          "min_active": 28125,
+          "cas": 12500,
+          "turnaround": 6250,
+          "activate_gap": 2500,
+          "refresh_interval": 3900000,
+          "refresh_pause": 350000
+        }
+      },
+      "raw_TB_s": 4.799063,
+      "transferred_pct_of_raw": 39.3336,
+      "diagnostics": {
+        "peak_controller_queue": 32,
+        "peak_adapter_slots": 129,
+        "stalled_lane_clocks": 110129941,
+        "die_starved_clocks": 531235,
+        "min_lane_bytes": 62071552,
+        "max_lane_bytes": 62112512
+      }
+    },
+    "conservative": {
+      "input_cycle": 254376,
+      "output_cycle": 3191200,
+      "step_cycles": 2936824,
+      "cycles_outside_collectives": 1825561,
+      "cycles_over_4_ms": 676824,
+      "projected_tokens_s": 192.384699,
+      "projected_ms": 5.197919,
+      "payload_TB_s": 1.521864,
+      "transferred_TB_s": 1.528535,
+      "interval_cycles": {
+        "dense": 50483,
+        "MoE_stage_2_to_3": 519947,
+        "other_MoE": 2224256,
+        "final_norm_and_head": 142138
+      },
+      "service": {
+        "adapter": true,
+        "controller_depth_per_lane": 16,
+        "timing_ps": {
+          "beat": 2134,
+          "activate": 25000,
+          "precharge": 22000,
+          "min_active": 38000,
+          "cas": 18000,
+          "turnaround": 12000,
+          "activate_gap": 4100,
+          "refresh_interval": 1950000,
+          "refresh_pause": 450000
+        }
+      },
+      "raw_TB_s": 3.8388,
+      "transferred_pct_of_raw": 39.818,
+      "diagnostics": {
+        "peak_controller_queue": 16,
+        "peak_adapter_slots": 129,
+        "stalled_lane_clocks": 243127905,
+        "die_starved_clocks": 1088236,
+        "min_lane_bytes": 62071552,
+        "max_lane_bytes": 62112512
+      }
+    }
+  }
+}
