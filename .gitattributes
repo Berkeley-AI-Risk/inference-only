@@ -10,3 +10,8 @@
 evidence/stories260k-fit03/netlist/stories260k.vg -text -whitespace linguist-generated=true
 evidence/stories260k-fit03/proof/** -text -whitespace
 evidence/stories260k-fit03/rtl/** -text -whitespace
+
+# Preserve the protected card's pinned source bytes and upstream HardFloat spacing.
+research/reusable-die/hbm-qwen-w4/protected/rtl/** -text
+research/reusable-die/hbm-qwen-w4/protected/rtl/*.v whitespace=-blank-at-eof
+research/reusable-die/hbm-qwen-w4/protected/rtl/*.vi whitespace=-blank-at-eof
