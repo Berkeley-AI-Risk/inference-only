@@ -158,8 +158,36 @@ def communication(requests):
     print(f"Added {delta} clocks per exchange, {n*delta:,} per token. Illustrative link subtotal {subtotal:.2f} W.")
 
 
+def physical_counter(run):
+    require(run["platform"] == "AWS F2 Small Shell" and run["active_fpgas"] == 1
+            and run["workload"] == "Counter only", "physical test scope")
+    words = run["words_per_beat"]
+    require(run["word_bits"] == 32 and words == 16, "counter word layout")
+    frames, patches = run["full_input_frames"], run["patch_word_counts"]
+    snapshots = run["output_snapshots"]
+    rx, tx = run["input_beats_per_frame"], run["output_beats_per_snapshot"]
+    fast, slow = run["fast_pulses_per_command"], run["slow_commands"]
+    require((frames, patches, snapshots, rx, tx) == (4, [4], 7, 176, 45), "counter frames")
+    require(fast == [1, 255, 1, 256, 255, 1, 256] and slow == 4
+            and run["control_commands"] == 3, "counter command sequence")
+    # A patch writes only the changed words but scans a complete input frame.
+    # Each input scan and output snapshot uses one extra SCAN pulse.
+    inputs = frames + len(patches)
+    observed = run["measured"]
+    require(observed["completed_commands"] == run["control_commands"] + inputs + snapshots
+            + len(fast) + slow, "counter commands")
+    require(observed["fast_acknowledgments"] == sum(fast)
+            and observed["slow_acknowledgments"] == slow, "counter clock acknowledgments")
+    require(observed["scan_acknowledgments"] == inputs * (rx + 1) + snapshots * (tx + 1),
+            "counter scan acknowledgments")
+    require(observed["input_words_written"] == frames * rx * words + sum(patches)
+            and observed["output_words_checked"] == snapshots * tx * words, "counter words")
+    print("Single-FPGA counter totals consistent for 26 commands and 5,040 checked output words.")
+
+
 def fpga():
     doc = data("fpga.json")
+    physical_counter(doc["physical_counter"])
     require(doc["implementation"]["interface_bits"] == 512, "partition width")
     partitions = doc["implementation"]["partitions"]
     require([p["partition"] for p in partitions] == list(range(4)), "partition IDs")
