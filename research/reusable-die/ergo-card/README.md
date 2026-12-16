@@ -36,7 +36,13 @@ The controller must stop all clocks for at least 1 µs when changing domains. Th
 
 In RTL simulation, the four connected partitions matched the reference for 8,399 consecutive 64-bit digests of selected port signals during reset, wipe and schedule loading. That comparison stopped before model admission. A separate synthetic test used a scripted rank 0 and seven simulated peer stubs. Each peer accepted four admission beats from the test host and reached its key gate. The test stopped before link binding.
 
-Running the four partitions on physical devices, checking authenticated K/V traffic between them and comparing a full-size token with the reference remain open. Run `python3 -I -S -B timing/check.py` from this directory to check the [aggregate results](timing/fpga.json) and timing calculations.
+### Clock and host interface test on one FPGA
+
+[M] A counter design running in the AWS Small Shell on **one physical F2 FPGA** completed all 26 host commands. The host verified 1,025 FAST, 1,207 SCAN and 4 SLOW clock acknowledgments. It wrote 11,268 input words and checked all 5,040 output words across seven snapshots. Each word was 32 bits. The outputs matched the expected counters, marker, XOR of input data and padding.
+
+The counter exercised the clock controls and host interface. It ran no Ergo partition and measured no clock frequency or token rate. Running all four partitions together on hardware, checking authenticated K/V traffic and comparing a full-size token with the reference remain open.
+
+Run `python3 -I -S -B timing/check.py` from this directory to check the [aggregate results](timing/fpga.json) and timing calculations. The checker reconstructs the command, clock and word totals from the recorded workload. It cannot replay the board test or verify individual output values.
 
 ## Simulation input identity
 
