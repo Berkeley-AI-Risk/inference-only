@@ -234,7 +234,10 @@ attention invocation actually consumes, through to the next public token.
 
 For the [25 MHz reset-guarded greedy build](prebuilt/kv-protected-reset-guarded/README.md)
 (image `0e9a1772`), ACL2 checks the following results on the **source RTL
-model**. The core and application clocks rise together.
+model**. The model advances the core and application clocks together.
+The [board](README.md#four-bank-greedy-proof-target) runs the core at
+25 MHz and the DDR application interface at 100 MHz. Extending the
+argument to that clock schedule remains open.
 
 1. **One outstanding read.** If CLEAR arrives after an isolated raw K/V
    read and before its timely reply, the old word passes through the FIFO.

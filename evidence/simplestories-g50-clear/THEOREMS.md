@@ -20,8 +20,10 @@ The third establishes one execution from fixed inputs and initial storage.
 ## Reading the timeline
 
 Each clock number denotes the low-phase sample immediately before a rising
-edge. Both core and application clocks rise together. At 25 MHz, consecutive
-samples are 40 ns apart. The **raw** interface faces external memory. The
+edge. Both core and application clocks rise together in the proof. The
+[board](../../demos/simplestories-v2-5m/README.md#four-bank-greedy-proof-target)
+runs the core at 25 MHz and the DDR application interface at 100 MHz.
+The proof leaves that clock crossing open. The **raw** interface faces external memory. The
 **typed** interface tracks the kind and epoch of a request on the core side.
 
 Count offsets `k` from the accepted raw read. In the first two proofs, the

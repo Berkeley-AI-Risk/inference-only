@@ -242,8 +242,9 @@ The **reset-guarded greedy design** on Tang Mega matched all 256 reference outpu
 Both trials started from CLEAR and prompt token 378, then generated 128 tokens each.
 [Run image `0e9a1772`](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) · [Reset guard and board evidence](evidence/simplestories-tang-reset-guard/README.md#cached-generation)
 
-**What if CLEAR arrives during a read?** For this design, ACL2 proves that
-a qualifying outstanding K/V read retires without making the stale word
+**What if CLEAR arrives during a read?** In an RTL model of the guarded
+design with both clocks advancing together, ACL2 proves that a qualifying
+outstanding K/V read retires without making the stale word
 available to attention. A second theorem derives the starting state from a
 qualifying history after reset. A third proof follows one serial command
 sequence from reset through cancellation over **2,622,011 clocks**.
