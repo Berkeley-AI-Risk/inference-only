@@ -1,5 +1,9 @@
 # What protects a prediction?
 
+This page covers the original grant controller. For in-session extensions,
+see the [renewable grant protocol and trust boundary](../renewal/README.md).
+The existing control receipts below belong to the original build.
+
 A grant authorizes a fixed model and session for a limited number of running clocks. The [service](rtl/q533_service.sv) exposes one token stream. It has no host command for an address, an arithmetic operation, a sampling mode or a key. The [card](rtl/q533_card.sv) connects four dies to the same controller. All four must finish and agree on a valid token before publication.
 
 | Command | Effect |

@@ -1,0 +1,16 @@
+Python 3.12.12, Verilator 5.050, OpenSSL 3.6.3, Apple clang 15.0.0
+Controller simulation with modeled compute and one history row
+RTL manifest 34b2b1e4603a249ebbc4be9ae86ccb802d42b3c174eedf5c77299db16ddaace7
+PASS issuer chains and three wire vectors
+PASS two renewals, dependent 9707 -> 11 -> 358, K/V row and guard, scrub and fresh keys
+PASS expiration races, fixed deadlines, final transfer and 64-bit horizon
+PASS replay, wrong generation, epoch, sequence, policy, integrity and deadline refusals
+PASS CLEAR, revoke, reset, health, epoch, die and link faults, nonrenewable v1
+PASS original deadline: 3 replies, fourth STEP interrupted
+PASS renewal submitted at age 1900000, committed at 1900027: 4 replies by 2017765, expiry at 2100000
+PASS 60 independent simulation cases
+
+Full four-die elaboration with pyslang 12.2.0
+PASS renewable RTL manifest 34b2b1e4603a249ebbc4be9ae86ccb802d42b3c174eedf5c77299db16ddaace7
+PASS fixed ports, sealed-store boundary, key ladder, package comparator, 4 monitors, 32 peer record engines
+PASS RTL elaboration with SYNTHESIS defined, 8 history guards, 216 record engines, 512 projection banks and 4 embedding banks

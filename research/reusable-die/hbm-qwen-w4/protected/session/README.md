@@ -1,5 +1,10 @@
 # How much work fits in a Qwen3-8B grant?
 
+This experiment uses the original nonrenewable card. To extend a live
+session, use the [renewable controller and four-die build](../../renewal/README.md).
+It repeats the same four-prediction schedule with an authenticated
+extension during the fourth STEP.
+
 The [released grant](../inputs/grants.cpp) lasts **2,000,000 running core clocks**.
 Starting with the [reported pair](../evidence/short.json), a fourth dependent
 prediction cannot fit on the current memory model. The first two STEP latencies

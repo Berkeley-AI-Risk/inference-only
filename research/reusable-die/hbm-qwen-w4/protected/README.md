@@ -7,6 +7,14 @@
 <a href="card.svg#gh-light-mode-only"><img src="card.svg#gh-light-mode-only" alt="Four Qwen3-8B dies split each layer and the vocabulary. Each has 128 projection lanes, 128 modeled memory channels and two key/value heads. The package compares authenticated rows and releases one unanimous prediction." width="1180"></a>
 <a href="card-dark.svg#gh-dark-mode-only"><img src="card-dark.svg#gh-dark-mode-only" alt="Four Qwen3-8B dies split each layer and the vocabulary. Each has 128 projection lanes, 128 modeled memory channels and two key/value heads. The package compares authenticated rows and releases one unanimous prediction." width="1180"></a>
 
+## Choose the grant protocol
+
+For a live extension, use the [renewable build](../renewal/README.md). It
+authenticates a new deadline while keeping the session keys, committed
+history and the in-flight command. The [original controller](session/README.md)
+here accepts one grant per session and remains the reference for the
+trained benchmarks below.
+
 ## What ran
 
 The simulated card ran all 36 layers with signed eight-bit projection weights and BF16 embeddings from the trained Qwen3-8B model. Prompt token 9707 produced 11. The same session then consumed 11 and produced 358. A separate run supplied 4,095 synthetic past positions and predicted 9707 from input 9707 at position 4,095. Every die matched the reference after every layer. All 151,936 final vocabulary scores matched bit for bit in each step.
