@@ -242,6 +242,20 @@ The **reset-guarded greedy design** on Tang Mega matched all 256 reference outpu
 Both trials started from CLEAR and prompt token 378, then generated 128 tokens each.
 [Run image `0e9a1772`](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) · [Reset guard and board evidence](evidence/simplestories-tang-reset-guard/README.md#cached-generation)
 
+**What if CLEAR arrives during a read?** For this design, ACL2 proves that
+a qualifying outstanding K/V read retires without making the stale word
+available to attention. A second theorem derives the starting state from a
+qualifying history after reset. A third proof follows one serial command
+sequence from reset through cancellation over **2,622,011 clocks**.
+[Theorems and replay](evidence/simplestories-g50-clear/README.md) ·
+[Assumptions and open obligations](demos/simplestories-v2-5m/FORMAL-STATUS.md#guarded-four-bank-clear)
+
+A [preliminary multiplier inventory](evidence/simplestories-g50-multiplier-inventory/README.md)
+counts 102 mapped instances in this build. Of these, 75 have a constant
+wired to at least one multiplicand port and 27 have signals on both.
+Some share operands. The counts alone give no bound on training throughput
+or resistance to physical changes.
+
 The [protected seeded benchmark](evidence/simplestories-tang-protected-seeded-board/README.md#128-output-benchmark) uses image `490a5852`. Both 128-output trials matched the scalar reference. The unverified external-K/V seeded row uses image `d271626a` and its own paired benchmark.
 
 The greedy F2 image matched 1,026 reference tokens across two passes of six prompts. Its cached rate uses UTC reply timestamps from the two 128-output trials. The reset-guarded seeded image matched all 128 reference tokens on both repetitions. Its rate uses monotonic timestamps at each checked reply. [Greedy board capture](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · [Seeded board capture](evidence/simplestories-guarded-seeded-sawic-f2/README.md)

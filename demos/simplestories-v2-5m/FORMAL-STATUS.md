@@ -67,6 +67,10 @@ image and the chip's specified fixed-point arithmetic.
   RTL-to-reference equation for an arbitrary first token remains open.
   [Four certified witnesses](../../evidence/simplestories-first-v-witnesses/README.md)
 
+The [guarded four-bank CLEAR results](#guarded-four-bank-clear) cover one
+outstanding read, its starting state after reset and a concrete execution
+driven by serial input. [ACL2 books and replay](../../evidence/simplestories-g50-clear/README.md)
+
 On the protected **four-bank target**, a separate simulation follows prompt
 378 through the vocabulary scores to the digital UART replies. It produced
 200, 15, 103 and 157, then repeated 200 and 15 after `CLEAR` and a fresh
@@ -225,6 +229,41 @@ drains. Logical cancellation revokes access to the previous session. The
 payload bits can remain in memory. The main theorem must show what a future
 attention invocation actually consumes, through to the next public token.
 [Session-isolation evidence and replay](formal/session-isolation/README.md)
+
+### Guarded four-bank CLEAR
+
+For the [25 MHz reset-guarded greedy build](prebuilt/kv-protected-reset-guarded/README.md)
+(image `0e9a1772`), ACL2 checks the following results on the **source RTL
+model**. The core and application clocks rise together.
+
+1. **One outstanding read.** If CLEAR arrives after an isolated raw K/V
+   read and before its timely reply, the old word passes through the FIFO.
+   Under the stated bridge, ownership, service and deadline conditions,
+   neither committed nor pending cache payload accepts it and the guard
+   writes no tag during the drain. Attention accepts a fault-marked
+   cancellation with zero data nine clocks after the raw reply.
+2. **Derivation from reset.** A qualifying history starting at reset
+   establishes the read-issue state used above. It includes an accepted
+   STEP, an isolated cache miss, internal transfers and queue conditions.
+   Reset alone cannot guarantee that these events occur.
+3. **One serial execution.** ACL2 follows `APPEND 23`, `STEP`, `STEP`,
+   `CLEAR` through 2,622,011 clocks from zero-initialized state. Lock
+   rises with reset release. A modeled endpoint delays the second STEP's
+   K/V reply until after CLEAR. The proof checks the actual handshakes
+   and cancellation on this execution. Arbitrary UART streams, response
+   transmission and general memory behavior remain open.
+
+[Read the hypotheses and clock-by-clock timeline](../../evidence/simplestories-g50-clear/THEOREMS.md) ·
+[Rebuild the inputs and certify the books](../../evidence/simplestories-g50-clear/README.md#replay-in-acl2)
+
+The [preliminary multiplier inventory](../../evidence/simplestories-g50-multiplier-inventory/README.md)
+is a separate structural check on the placed design. Of 102 mapped
+multipliers, 75 have a constant on at least one entire multiplicand port,
+including 72 used for SHA addition. The 27 with signals on both ports
+can share operands. These counts leave independent control, useful training
+throughput, physical modifications and RTL-to-placement equivalence open.
+
+### Baseline write completion during CLEAR
 
 **A known availability issue affects the released baseline.** If `CLEAR`
 coincides with a pending write completion, its K/V controller can mistake
