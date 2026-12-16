@@ -7,11 +7,14 @@ run. Success changes only the deadline and renewal sequence. The model,
 generation, traffic keys, history commitments, pending token, position
 and unpublished reply stay with the same computation.
 
-Use this build for renewal experiments. The original protected benchmark
-uses one nonrenewable grant per session. Its trained predictions, speed
-and timing evidence belong to that original build. Here the full card
-has been elaborated. The behavioral test runs a subset of the card's RTL
-with simulated compute responses and public credentials.
+The [trained four-die comparison](trained/README.md) ran the renewable
+card twice. Both runs returned `[11, 358]` from `9707`. All vocabulary
+scores matched bit for bit when the grant was extended during the second
+prediction. That prediction finished 231,706 clocks past the old deadline.
+
+The controller tests below use simulated compute responses and public
+credentials. The [original protected benchmark](../protected/README.md)
+remains tied to its nonrenewable build.
 
 ## Replay and build
 
@@ -72,9 +75,10 @@ The [test top](renewal_test.sv) exposes internal signals only to the test.
 It runs the service, key ladder, grant verifier, one row engine and one
 history guard. It models the sealed store, all four prediction responses
 and external storage. Full-card elaboration checks wiring, including all
-eight history guards and 516 ROM bank bindings. No trained full-card run,
-physical timing measurement, attack-resistance proof or production
-qualification is implied.
+eight history guards and 516 ROM bank bindings. The four-reply schedule
+uses modeled timings. Only the separate two-reply comparison ran the
+trained model on both grant schedules. Physical timing, attack resistance
+and production qualification remain open.
 
 ## Wire format and acceptance
 

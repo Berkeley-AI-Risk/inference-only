@@ -13,7 +13,9 @@ For a live extension, use the [renewable build](../renewal/README.md). It
 authenticates a new deadline while keeping the session keys, committed
 history and the in-flight command. The [original controller](session/README.md)
 here accepts one grant per session and remains the reference for the
-trained benchmarks below.
+trained benchmarks below. A [separate trained comparison](../renewal/trained/README.md)
+reproduced both dependent predictions and every vocabulary score with a
+live renewal during the second STEP.
 
 ## What ran
 
