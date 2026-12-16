@@ -39,6 +39,11 @@ jobs:
           python -I -S -B sim/check_staged.py "$scratch"
       - name: Verify the renewable Qwen3-8B controllers and stage the four-die source set
         run: python -I -S -B research/reusable-die/hbm-qwen-w4/renewal/stage.py --check
+      - name: Check the recorded trained grant comparison and stage both full-card runs
+        working-directory: research/reusable-die/hbm-qwen-w4/renewal/trained
+        run: |
+          python -I -S -B compare.py
+          python -I -S -B test_record.py
       - name: Check four-die Qwen3-8B RTL exports, recorded benchmarks and timing reports
         run: python -I -S -B research/reusable-die/hbm-qwen-w4/card/scripts/check_release.py
       - name: Check the Ergo die and card identity stages on small synthetic inputs

@@ -329,9 +329,12 @@ An inference-only theorem for this card remains open.
 
 **Renewable grants.** The [renewable card build](research/reusable-die/hbm-qwen-w4/renewal/README.md)
 can authenticate a longer deadline during inference without losing the session or
-its attention history. A controller simulation delivered four dependent replies
-with renewal and three without it under the same modeled schedule. The table
-above describes the original [nonrenewable sessions](research/reusable-die/hbm-qwen-w4/protected/session/README.md).
+its attention history. In [two full-card runs with the trained W8 model](research/reusable-die/hbm-qwen-w4/renewal/trained/README.md),
+both uninterrupted and renewed generation produced `[11, 358]` from `9707`.
+All 151,936 scores matched bit for bit on each prediction. A separate
+[controller simulation](research/reusable-die/hbm-qwen-w4/renewal/README.md#what-changed-in-the-experiment)
+delivered four replies with renewal and three without it using modeled
+compute. The table above describes the original [nonrenewable sessions](research/reusable-die/hbm-qwen-w4/protected/session/README.md).
 
 [Card guide](research/reusable-die/hbm-qwen-w4/protected/README.md) · [Performance and latency](research/reusable-die/hbm-qwen-w4/protected/RESULTS.md) · [Check the records without weights](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md#check-the-release-without-weights) · [Rebuild and simulate](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md)
 
