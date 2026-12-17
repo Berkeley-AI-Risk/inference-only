@@ -1,5 +1,12 @@
 # How much work fits in a Qwen3-8B grant?
 
+This experiment uses the original nonrenewable card. To extend a live
+session, use the [renewable controller and four-die build](../../renewal/README.md).
+It repeats the same four-prediction schedule with an authenticated
+extension during the fourth STEP. The [trained comparison](../../renewal/trained/README.md)
+checks two actual predictions on the renewable four-die simulator with
+and without a mid-STEP extension.
+
 The [released grant](../inputs/grants.cpp) lasts **2,000,000 running core clocks**.
 Starting with the [reported pair](../evidence/short.json), a fourth dependent
 prediction cannot fit on the current memory model. The first two STEP latencies
@@ -89,9 +96,9 @@ after readmission sees position zero and no pending token from the old session.
   Readmission requires a generation still available. At generation `0xffff`,
   invalidation [locks admission](../rtl/q533_admission.sv) until a trusted
   cold boot with a fresh epoch.
-  Continuous operation across grants would require a separately reviewed
-  protocol binding renewal to the live model, session and context, with
-  replay protection, bounded time and tests for revocation and expiry races.
+  The [version 2 protocol](../../renewal/README.md#wire-format-and-acceptance)
+  permits live renewal when selected at admission. A version 1 session
+  cannot switch protocols while running.
 
 The [full-context STEP](../RESULTS.md#single-stream-decode) starts from
 4,095 synthetic history positions. Fresh long-prompt latency and sustained

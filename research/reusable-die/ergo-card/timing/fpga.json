@@ -77,5 +77,38 @@
     "peer_key_gates_reached": 7,
     "stopped_before": "Link binding"
   },
+  "physical_counter": {
+    "platform": "AWS F2 Small Shell",
+    "active_fpgas": 1,
+    "workload": "Counter only",
+    "word_bits": 32,
+    "words_per_beat": 16,
+    "control_commands": 3,
+    "full_input_frames": 4,
+    "input_beats_per_frame": 176,
+    "patch_word_counts": [
+      4
+    ],
+    "output_snapshots": 7,
+    "output_beats_per_snapshot": 45,
+    "fast_pulses_per_command": [
+      1,
+      255,
+      1,
+      256,
+      255,
+      1,
+      256
+    ],
+    "slow_commands": 4,
+    "measured": {
+      "completed_commands": 26,
+      "fast_acknowledgments": 1025,
+      "scan_acknowledgments": 1207,
+      "slow_acknowledgments": 4,
+      "input_words_written": 11268,
+      "output_words_checked": 5040
+    }
+  },
   "limitations": "Board frequency, physical operation, authenticated K/V traffic and full-token comparison remain open for the joined four-partition system."
 }
