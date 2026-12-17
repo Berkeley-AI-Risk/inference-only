@@ -29,6 +29,10 @@ jobs:
           python-version: '3.12'
       - name: Check the clean selected release inventory
         run: python -I -S -B tools/verify_release.py --strict
+      - name: Rebuild guarded SimpleStories parser inputs and check multiplier tables
+        run: |
+          python -I -S -B evidence/simplestories-g50-clear/replay.py prepare --work "$(mktemp -d)"
+          python -I -S -B evidence/simplestories-g50-multiplier-inventory/check_inventory.py
       - name: Check the protected four-die card and reproduce simulator inputs
         working-directory: research/reusable-die/hbm-qwen-w4/protected
         run: |

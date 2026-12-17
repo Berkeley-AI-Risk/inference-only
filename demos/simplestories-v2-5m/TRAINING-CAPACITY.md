@@ -72,6 +72,12 @@ work count. The rows describe alternative assumptions and must not be added.
 [Token interface and UART](HARDWARE.md) · [Protected UART source](variants/kv-protected/hardware/project/uart_core.sv) ·
 [Model work counts](../../docs/analysis/ARCHITECTURE-DEPENDENT-CAPACITY.md)
 
+The [preliminary G50 multiplier inventory](../../evidence/simplestories-g50-multiplier-inventory/README.md)
+counts 102 multiplier instances in this reset-guarded image. Of these, 75
+have at least one input tied to a constant. The other 27 include lanes
+that share an operand. The wiring alone leaves open which inputs a user
+can choose and which results they can recover.
+
 The assessment assumes the FPGA configuration is frozen. A stock FPGA can
 be reprogrammed. Rating a fixed die requires evidence about its production
 interfaces and physical access. The **0.88745** registered-arithmetic result
