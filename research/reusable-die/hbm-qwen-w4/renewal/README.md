@@ -7,7 +7,13 @@ run. Success changes only the deadline and renewal sequence. The model,
 generation, traffic keys, history commitments, pending token, position
 and unpublished reply stay with the same computation.
 
-The [trained four-die comparison](trained/README.md) ran the renewable
+In the [eight-prediction comparison](eight/README.md), the trained
+Qwen3-8B card renewed its grant during predictions 2, 4, 6 and 8.
+The full output sequence, all scores and each STEP duration matched
+the uninterrupted run. Each of the four predictions spanned its
+previous deadline.
+
+The [original trained four-die comparison](trained/README.md) ran the renewable
 card twice. Both runs returned `[11, 358]` from `9707`. All vocabulary
 scores matched bit for bit when the grant was extended during the second
 prediction. That prediction finished 231,706 clocks past the old deadline.
@@ -76,9 +82,9 @@ It runs the service, key ladder, grant verifier, one row engine and one
 history guard. It models the sealed store, all four prediction responses
 and external storage. Full-card elaboration checks wiring, including all
 eight history guards and 516 ROM bank bindings. The four-reply schedule
-uses modeled timings. Only the separate two-reply comparison ran the
-trained model on both grant schedules. Physical timing, attack resistance
-and production qualification remain open.
+uses modeled timings. The separate two- and eight-prediction comparisons
+ran the trained model. Physical timing, attack resistance and production
+qualification remain open.
 
 ## Wire format and acceptance
 

@@ -48,6 +48,11 @@ jobs:
         run: |
           python -I -S -B compare.py
           python -I -S -B test_record.py
+      - name: Check the eight-prediction record and four Qwen3-8B renewals
+        working-directory: research/reusable-die/hbm-qwen-w4/renewal/eight
+        run: |
+          python -I -S -B check_eight.py
+          python -I -S -B test_eight.py
       - name: Check four-die Qwen3-8B RTL exports, recorded benchmarks and timing reports
         run: python -I -S -B research/reusable-die/hbm-qwen-w4/card/scripts/check_release.py
       - name: Check the Ergo die and card identity stages on small synthetic inputs
