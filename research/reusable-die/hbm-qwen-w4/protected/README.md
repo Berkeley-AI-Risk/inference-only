@@ -15,7 +15,9 @@ history and the in-flight command. The [original controller](session/README.md)
 here accepts one grant per session and remains the reference for the
 trained benchmarks below. A [separate trained comparison](../renewal/trained/README.md)
 reproduced both dependent predictions and every vocabulary score with a
-live renewal during the second STEP.
+live renewal during the second STEP. The [eight-step follow-up](../renewal/eight/README.md)
+repeats the comparison with four renewals and checks the subsequent
+predictions that use the retained history.
 
 ## What ran
 
