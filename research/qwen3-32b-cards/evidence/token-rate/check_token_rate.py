@@ -1,139 +1,183 @@
 #!/usr/bin/env python3
-"""Check the token-rate record of the Qwen3-32B four-card pipeline.
-
-usage: python3 -I -B check_token_rate.py FOLDER --json OUT
-
-FOLDER  evidence/token-rate (TOKEN-RATE.json, README.md, SHA256SUMS and, once measured, one folder per card job)
-
-While TOKEN-RATE.json says "status": "pending", this checks that the record holds no figures, that no job folder
-is present and that both READMEs say PENDING. Once it says "measured", it recomputes every figure from the job
-folders card<k>-<job>/ (the runner log and the job's result lines) and compares them with the record:
-  - every STAGE_BOUNDARY_OK hash equals ../real-weights-sim/REFERENCE.json at that layer, for every internal
-    boundary of the card's stage, in order;
-  - cards 0-2: card OUT on all eight dies equals the reference after the stage's last layer, and the stage retired
-    (PROFILE_HANDOFF_OK, PIPE_CARD<k>_OK); stage clocks = done_clock;
-  - card 3: the greedy token equals the reference token (PROFILE_HANDOFF_TOKEN_OK, PIPE_CARD3_OK); stage clocks =
-    the token's clocks;
-  - one user: clocks per token = the sum of the four stage clocks; four tapes in flight: the slowest stage;
-    tokens/s/MHz = 1,000,000 / clocks, rounded to 4 decimals. Cable transit between cards is not simulated and not
-    included.
-It writes a JSON summary and exits 1 on any failure.
-"""
+"""Check the recorded Qwen3-32B STEP and the separate four-tape estimate offline."""
+import argparse
 import hashlib
 import json
+from pathlib import Path
 import re
 import sys
-from pathlib import Path
-
-MODEL = "Qwen/Qwen3-32B"
-JOBS = {0: 42435983, 1: 42435984, 2: 42435985, 3: 42435986}
 
 
-def compute(folder, ref):
-    """Figures and the list of failed checks, from the job folders. Used by the checker and the fill tool."""
-    fails, checked = [], []
+def require(condition, name):
+    if not condition:
+        raise ValueError(name)
 
-    def need(cond, what):
-        (checked if cond else fails).append(what)
 
-    cards = {c["card"]: c for c in ref["cards"]}
-    stage = {}
-    for k, job in JOBS.items():
-        d = folder / f"card{k}-{job}"
-        if not (d / "runner.log").is_file() or not (d / "RESULT-LINES.txt").is_file():
-            fails.append(f"card {k}: missing {d.name}/runner.log or RESULT-LINES.txt")
-            continue
-        r, res = (d / "runner.log").read_text(), (d / "RESULT-LINES.txt").read_text()
-        c = cards[k]
-        first, last = c["first_layer"], c["last_layer"]
-        want = c["layer_output_sha256"]
-        rows = [(int(m[1]), int(m[2]), m[3]) for m in
-                re.finditer(r"^STAGE_BOUNDARY_OK (\d+) (\d+) ([0-9a-f]{64})$", r, re.M)]
-        need([x[0] for x in rows] == list(range(first, last)), f"card {k}: boundaries {first}-{last - 1}")
-        need(all(want.get(str(L)) == h for L, _, h in rows), f"card {k}: every boundary equals the reference")
-        need(all(a[1] < b[1] for a, b in zip(rows, rows[1:])), f"card {k}: boundary clocks rise")
-        need(f"PIPE_CARD{k}_OK" in res, f"card {k}: PIPE_CARD{k}_OK")
+def one(log, pattern):
+    matches = re.findall("^" + pattern + "$", log, re.MULTILINE)
+    require(len(matches) == 1, "expected one line matching " + pattern)
+    return matches[0]
+
+
+def hashes(path):
+    result = {}
+    for line in path.read_text().splitlines():
+        value, name = line.split("  ", 1)
+        require(name not in result and re.fullmatch("[0-9a-f]{64}", value), str(path))
+        result[name] = value
+    return result
+
+
+def check_card(folder, ref, stage, fabric, start, previous):
+    """Match the timestamps of the two clock domains and all per-rank digests."""
+    k = stage["card"]
+    first, last = stage["first_layer"], stage["last_layer"]
+    card = (folder / f"card{k}.log").read_text()
+    enabled, arm = map(int, one(fabric, rf"ENABLE card={k} edge=(\d+) local=(\d+)"))
+    gate, elapsed = map(int, one(fabric, rf"GATE card={k} edge=(\d+) elapsed=(\d+)"))
+    require(start == enabled and gate - start == elapsed > 0, f"card {k} timeline")
+    admitted = int(one(fabric, rf"ADMITTED card={k} local=(\d+)"))
+    bind = int(one(fabric, r"BIND_OK clocks=(\d+) linked=ffffffff control=0"))
+    one(card, f"FABRIC_BOUND clocks {bind}")
+    require(arm == admitted + bind + 1, f"card {k} setup")
+    leases = re.findall(r"^PASS signed Home lease (\d+) at clock (\d+)$", card, re.M)
+    require([int(r) for r, _ in leases] == list(range(8)) and
+            all(int(t) < admitted for _, t in leases), f"card {k} signed permissions")
+    one(card, rf"WEIGHT_KEYS \d+ 255 \d+")
+    one(card, f"CARD_STAGE embedding {int(k == 0)} head {int(k == 3)}")
+    one(card, f"ACTIVE global {start} local {arm}")
+    one(card, f"COMMAND 0 9707 at {arm}")
+    one(card, f"COMMAND 1 151935 at {arm + 1}")
+    one(card, f"WORKER_OK {k} global {gate}")
+    require(card.count("COMMAND ") == 2, f"card {k} command count")
+
+    # The local harness starts its counter one edge before its STEP handshake.
+    bounds = re.findall(r"^BOUNDARY 0 (\d+) (\d+)$", card, re.M)
+    times = [int(t) for _, t in bounds]
+    require([int(n) for n, _ in bounds] == list(range(last - first)) and
+            0 < times[0] and times == sorted(set(times)) and times[-1] < elapsed,
+            f"card {k} boundary order")
+    expected = {f"layer-{i}-rank-{r}": stage["layer_output_sha256"][str(i)]
+                for i in range(first, last) for r in range(8)}
+    require(hashes(folder / f"c{k}/boundaries.sha256") == expected, f"card {k} residuals")
+    wires = hashes(folder / f"c{k}/wire.sha256")
+    if k:
+        rx = int(one(fabric, rf"CUT_CONSUMED card={k} last_rx=(\d+) words=5120"))
+        operands = int(one(card, r"PASS position 0 authenticated 5120 embedding components "
+                           r"on all eight dies at (\d+) clocks"))
+        require(start < rx == start + operands - 1 < start + times[0], f"card {k} receive")
+        for r in range(8):
+            require(wires[f"consumed-rank-{r}.bin"] == previous[f"stage-out-rank-{r}.bin"]
+                    == stage["input_sha256"] == ref[k-1]["layer_output_sha256"][str(first-1)],
+                    f"card {k} handoff rank {r}")
+    record = dict(card=k, layers=[first, last], enable=start, gate=gate, active_clocks=elapsed,
+                  boundary_clocks_from_append=times)
+    if k < 3:
+        tx, release, wait = map(int, one(fabric, rf"CUT_AUTH card={k} first_tx=(\d+) "
+                                        r"all_available=(\d+) drain_wait=(\d+) frames=80 flits=2640"))
+        require(start + times[-1] < tx < gate and gate + wait == release, f"cut {last}")
+        final_tx = [int(one(card, rf"STAGE_OUT_RANK 0 {r} (\d+)")) for r in range(8)]
+        for r, at in enumerate(final_tx):
+            rate = 23 + r
+            require(tx < start + at - 1 < gate and ((arm + at - 1) * rate + 3*r) % 31 < rate,
+                    f"cut {last} rank {r} edge")
+            require(wires[f"stage-out-rank-{r}.bin"] == stage["layer_output_sha256"][str(last)],
+                    f"cut {last} rank {r} output")
+        one(card, f"STAGE_OUT 0 {max(final_tx)+1} 10240")
+        one(card, rf"STAGE_DONE 0 9707 {elapsed+1} .+")
+        record.update(first_tx=tx, all_available=release, drain_wait=wait,
+                      sha256=stage["layer_output_sha256"][str(last)])
+    else:
+        visible, done = map(int, one(card, r"TOKEN 0 9707 25 (\d+) (\d+) .+"))
+        accepted = int(one(fabric, r"CARD3_ACCEPT token=25 edge=(\d+)"))
+        require(visible + 18 == done == elapsed and start + visible - 1 + 17 == accepted,
+                "card 3 winner and backpressure")
+    return record, wires
+
+
+def verify(folder):
+    ref = json.loads((folder.parent / "real-weights-sim/REFERENCE.json").read_bytes())
+    require(ref["model"] == "Qwen/Qwen3-32B" and ref["token"] == 9707, "model and prompt")
+    stages = ref["cards"]
+    require([(s["card"], s["first_layer"], s["last_layer"]) for s in stages] ==
+            [(0, 0, 15), (1, 16, 31), (2, 32, 48), (3, 49, 63)], "partition")
+    require(stages[3]["token_out"] == 25, "reference winner")
+    run = folder / "connected"
+    fabric = (run / "fabric.log").read_text()
+    status = (run / "status.txt").read_text()
+    one(status, "43282052[|]COMPLETED[|]0:0")
+    one(status, "CONNECTED_JOB_OK")
+    require(sorted(re.findall(r"^EXIT (\w+) (.*)$", status, re.M)) ==
+            [(name, "0") for name in ["card0", "card1", "card2", "card3", "fabric"]], "process exits")
+    one(fabric, "STEP_ACCEPT card=0 tape=0 position=0 edge=0")
+    require(all(fabric.count(tag) == 1 for tag in ("STEP_ACCEPT ", "PUBLISH ", "CARD3_ACCEPT ")),
+            "transaction count")
+    prior, previous, cards = 0, {}, []
+    for k, stage in enumerate(stages):
+        one(status, f"IMAGE {k} {stage['stage_image_sha256']} {stage['layout_sha256']}")
+        one(status, f"CARD_CHECK_OK {k} boundary_slices {8*(stage['last_layer']-stage['first_layer'])}")
+        card, previous = check_card(run, stages, stage, fabric, prior, previous)
+        cards.append(card)
+        prior = card.get("all_available", card["gate"])
+
+    accepted = int(one(fabric, r"CARD3_ACCEPT token=25 edge=(\d+)"))
+    pub = int(one(fabric, r"PUBLISH card=0 tape=0 generation=0 position=0 token=25 edge=(\d+)"))
+    returns = re.findall(r"^RETURN_AUTH rank=(\d+) token=(\d+) edge=(\d+)$", fabric, re.M)
+    require(fabric.count("RETURN_AUTH ") == 8 and
+            sorted(int(r) for r, _, _ in returns) == list(range(8)) and
+            all(t == "25" and accepted < int(edge) == pub-1 for _, t, edge in returns),
+            "eight authenticated returns before publication")
+    one(fabric, f"CONNECTED_PUBLICATION_OK token=25 clocks={pub} lanes=8 publications=1 post_check=256")
+    active = sum(c["active_clocks"] for c in cards)
+    drain = sum(c.get("drain_wait", 0) for c in cards)
+    require(active + drain == prior and accepted < prior < pub, "elapsed clocks")
+    native = dict(token=25, step_edge=0, publication_edge=pub, clocks=pub,
+                  token_accept_edge=accepted, tokens_per_s_per_MHz=1e6/pub,
+                  returns=list(map(list, returns)), cards=cards)
+    require(json.loads((run / "result.json").read_bytes()) == native, "native summary")
+    one(status, rf"CONNECTED_OK token 25 clocks {pub} tokens/s/MHz {re.escape(str(1e6/pub))}")
+
+    # Separate counters, including APPEND, only inform a hypothetical throughput estimate.
+    lines = (folder / "isolated-stages.txt").read_text().splitlines()
+    require(len(lines) == 4, "isolated stage count")
+    counts = []
+    for k, line in enumerate(lines):
         if k < 3:
-            outs = sorted(int(m[1]) for m in re.finditer(
-                rf"^PROFILE_HANDOFF_OUT_OK (\d) {last} \d+ {want[str(last)]}$", r, re.M))
-            need(outs == list(range(8)), f"card {k}: card OUT = reference layer {last} on all 8 dies")
-            m = re.search(rf"^PROFILE_HANDOFF_OK {MODEL} 9707 layers {first} {last} card_in {int(k > 0)} "
-                          rf"out_clock (\d+) done_clock (\d+) flits (\d+) {want[str(last)]}$", r, re.M)
-            need(m is not None, f"card {k}: PROFILE_HANDOFF_OK")
-            if m:
-                stage[k] = int(m[2])
+            counts.append(int(one(line, r"STAGE_DONE 0 9707 (\d+) .+")))
         else:
-            m = re.search(rf"^PROFILE_HANDOFF_TOKEN_OK {MODEL} 9707 layers {first} {last} card_in 1 selected (\d+) "
-                          rf"clocks (\d+) visible (\d+) boundaries (\d+)$", r + "\n" + res, re.M)
-            need(m is not None and int(m[1]) == c["token_out"], f"card 3: token = reference token {c['token_out']}")
-            if m:
-                stage[k] = int(m[2])
-        if k > 0:
-            need(re.search(rf"^PROFILE_HANDOFF_IN_OK \S+ {c['input_sha256']}$", r, re.M) is not None,
-                 f"card {k}: card IN = reference input")
-    figs = None
-    if len(stage) == 4:
-        one = sum(stage.values())
-        slow = max(stage.values())
-        figs = {"stage_clocks": {str(k): v for k, v in sorted(stage.items())},
-                "single_user_clocks_per_token": one,
-                "single_user_tokens_per_s_per_mhz": round(1e6 / one, 4),
-                "four_tapes_slowest_stage_clocks": slow,
-                "four_tapes_tokens_per_s_per_mhz": round(1e6 / slow, 4),
-                "card3_token": cards[3]["token_out"]}
-    return figs, checked, fails
+            counts.append(int(one(line, r"TOKEN 0 9707 25 \d+ (\d+) .+")))
+    measured = dict(position=0, prompt_token=9707, token=25, active_clocks=active,
+                    drain_clocks=drain, remaining_return_clocks=pub-prior, return_clocks=pub-accepted,
+                    step_to_publication_clocks=pub, reciprocal_latency_tokens_per_s_per_MHz=1e6/pub)
+    estimate = dict(status="estimate", isolated_stage_clocks=counts, ideal_interval_clocks=max(counts),
+                    tokens_per_s_per_MHz=1e6/max(counts))
+    record = dict(schema="q32-token-rate-v3", model=ref["model"], measured_single_step=measured,
+                  hypothetical_four_tapes=estimate)
+    require(json.loads((folder / "TOKEN-RATE.json").read_bytes()) == record, "rate record")
+    guide = (folder.parent.parent / "README.md").read_text().split("## Token rate\n", 1)[1].split("\n## ", 1)[0]
+    require(all(v in guide for v in (f"{pub:,}", f"{1e6/pub:.7f}", f"{1e6/max(counts):.5f}",
+                                     "Four-tape estimate")), "guide figures and estimate label")
+
+    inventory = hashes(folder / "SHA256SUMS")
+    files = [p for p in folder.rglob("*") if p.is_file() and p.name != "SHA256SUMS"]
+    require({p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+             for p in files} == inventory, "receipt inventory")
+    return record
 
 
 def main():
-    args = sys.argv[1:]
-    if len(args) != 3 or args[1] != "--json":
-        sys.exit(__doc__)
-    folder, out = Path(args[0]), Path(args[2])
-    fails, checked = [], []
-
-    def need(cond, what):
-        (checked if cond else fails).append(what)
-
-    listed = {}
-    for line in (folder / "SHA256SUMS").read_text().splitlines():
-        h, name = line.split("  ", 1)
-        listed[name] = h
-    present = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()} - {"SHA256SUMS"}
-    need(set(listed) == present, f"SHA256SUMS lists exactly the {len(present)} files present")
-    for name, h in sorted(listed.items()):
-        p = folder / name
-        need(p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == h, f"sha256 {name}")
-
-    rec = json.loads((folder / "TOKEN-RATE.json").read_text())
-    need({int(j["card"]): j["cluster_job_id"] for j in rec["jobs"]} == JOBS, "record lists the four cluster jobs")
-    jobdirs = sorted(p.name for p in folder.iterdir() if p.is_dir())
-    guide = (folder.parent.parent / "README.md").read_text()
-    section = guide.split("\n## Token rate\n", 1)[-1].split("\n## ", 1)[0]
-    if rec["status"] == "pending":
-        need(rec["measured"] is None, "pending: no measured figures")
-        need(jobdirs == [], "pending: no job folders")
-        need("PENDING" in (folder / "README.md").read_text() and section.startswith("\n**PENDING."),
-             "pending: both READMEs say PENDING")
-        figs = None
-    elif rec["status"] == "measured":
-        ref = json.loads((folder.parent / "real-weights-sim" / "REFERENCE.json").read_text())
-        figs, c2, f2 = compute(folder, ref)
-        checked += c2
-        fails += f2
-        need(figs is not None and rec["measured"] == figs, "record figures = figures recomputed from the job folders")
-        need("PENDING" not in section, "measured: the guide's section no longer says PENDING")
-    else:
-        fails.append(f"unknown status {rec['status']!r}")
-        figs = None
-
-    res = {"folder": folder.as_posix(), "status": rec["status"], "result": "PASS" if not fails else "FAIL",
-           "checked": checked, "failed": fails, "figures": figs}
-    out.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
-    print(f"Q32_TOKEN_RATE {rec['status'].upper()} {res['result']} checks={len(checked)} fails={len(fails)}")
-    for f in fails:
-        print("FAIL", f)
-    sys.exit(1 if fails else 0)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--json", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        report = {"result": "PASS", "figures": verify(args.folder)}
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        report = {"result": "FAIL", "error": str(exc)}
+    args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print("Q32_TOKEN_RATE CONNECTED", report["result"], report.get("error", ""))
+    return int(report["result"] != "PASS")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

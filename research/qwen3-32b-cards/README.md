@@ -1,9 +1,10 @@
-# Qwen3-32B on encrypted multi-die cards: early evidence
+# Qwen3-32B on four encrypted cards
 
-**Status: IN PROGRESS, 2026-12-01.** This folder reports the first results of extending the
-[Qwen3-8B card](../qwen3-8b-cards/README.md) to a larger model, Qwen3-32B. It is a status report with receipts,
-not a release: the 32B die source, its images and the reference tools are not published here. The token rate is
-**PENDING** (see [Token rate](#token-rate)).
+**One connected RTL simulation produced token 25 at 45,727,903 management clocks.**
+The four cards passed live activations between them. Card 0 published the result
+after eight authenticated returns agreed. [Token rate](#token-rate) gives the
+measurement and a separate four-tape estimate. [Check the records](#check-the-receipts)
+with Python. The 32B die source, images and reference tools remain unpublished.
 
 ## Results at a glance
 
@@ -13,12 +14,13 @@ not a release: the 32B die source, its images and the reference tools are not pu
 | Q2 | Card 0 with the **real Qwen3-32B weights**, sealed under the published demonstration key: the 5,120-value token embedding is authenticated on all eight dies, and the residual after layer 0 equals the dense reference on every die, 1,132,945 clocks after STEP. | **Final** (simulation only) | [Real weights in simulation](#real-weights-in-simulation), `evidence/real-weights-sim/step-a-42412598/` |
 | Q3 | Card 0, real weights: the residual after **each of layers 0 to 14** equals the dense reference on all eight dies (boundary 14 at 11,352,895 clocks). Layer 15 ran, but its output was not compared (see the section). | **Final** for layers 0–14 (simulation only) | [Real weights in simulation](#real-weights-in-simulation), `evidence/real-weights-sim/step-b-42418348/` |
 | Q4 | Hand-off between cards, real weights: a one-layer card 0 sends its output (equal to the reference on all eight dies) as card OUT, in plaintext and over the authenticated, encrypted card link; card 1, given the reference output of layer 15 as card IN (in plaintext and over the card link), computes layer 16 equal to the reference on all eight dies. | **Final** for each side of the hand-off separately (simulation only) | [Hand-off between cards](#hand-off-between-cards), `evidence/real-weights-sim/handoff-*` |
-| Q5 | Token rate of the four-card pipeline (clocks per token for one user and with four tapes in flight), with card 3's greedy token checked against the reference. | **PENDING**: four simulations submitted to the cluster (queued, not yet started) | [Token rate](#token-rate), `evidence/token-rate/` |
+| Q5 | One STEP across four connected 8×8 cards with real weights. Card 0 published the reference token 25 once, after 45,727,903 clocks. | **Measured in RTL simulation** for one request. Four-tape throughput is an estimate. | [Token rate](#token-rate) · [Records](evidence/token-rate/README.md) |
 
-All clock counts are simulated management clocks of the cycle-accurate RTL (Verilator 5.050), counted from the
-card's STEP command. No chip clock frequency exists.
+The simulations use Verilator 5.050. Q5 measures global management clocks from
+card 0's STEP acceptance through its publication handshake. The local stage
+counters start immediately before APPEND. No chip frequency has been measured.
 
-## The plan: four cards in a layer pipeline
+## Four cards in a layer pipeline
 
 Qwen3-32B has the same tokenizer, vocabulary, operators, norms and head width as Qwen3-8B. Only the dimensions change:
 
@@ -113,8 +115,8 @@ reference.
 - **Layer 15.** This run's build had no card ports, so after its last layer the stage tried to go on to the final
   norm, which a card without the head does not have. The die refused the address and the card faulted at
   12,037,515 clocks, after layer 15's computation. Layer 15's output was therefore not compared. Card builds with
-  card ports send the residual out as card OUT instead (next section); the full 16-layer card-port run is one of
-  the pending token-rate runs.
+  card ports send the residual out as card OUT. The [connected run](#token-rate) checked the layer-15 output
+  and the input that card 1 consumed on all eight ranks.
 
 ## Hand-off between cards
 
@@ -142,36 +144,65 @@ Receipts: `evidence/real-weights-sim/`, described in [`evidence/real-weights-sim
 
 ## Token rate
 
-**PENDING. No Qwen3-32B token rate has been measured.** Four simulations, one per card, have been submitted to
-the cluster (queued, not yet started; cluster job IDs 42435983, 42435984, 42435985 and 42435986, about 12–14 hours
-each once started). Each will run one card's whole stage for token 9707 with its real stage image under the demonstration key, through the card-link
-build, so that card IN and card OUT cross encrypted frames:
+**One connected STEP took 45,727,903 management clocks.** On Dec 16, 2026, the
+simulated four-card system returned greedy token **25** for prompt token 9707 at
+position 0, matching the dense W8 reference. The reciprocal of this latency is
+**0.0218685 tokens/s/MHz**. This is a clock-normalized figure for a single request.
+There is no measured chip frequency.
 
-| Card | Cluster job ID | Layers | Ends with | Checked against |
-|---|---|---|---|---|
-| 0 | 42435983 | embedding + 0–15 | card OUT | reference after each layer |
-| 1 | 42435984 | 16–31 | card OUT | reference after each layer |
-| 2 | 42435985 | 32–48 | card OUT | reference after each layer |
-| 3 | 42435986 | 49–63 + head | the greedy token | reference after each layer; token 25 |
+Each card had eight dies with eight memory banks per die. Only card 0 embedded
+the prompt. At layers 15, 31 and 48 the sending card passed its live residual
+to the next compute group through the shared LKA1 and AES-256-GCM link circuits.
+Each of the eight rank pairs transferred 5,120 BF16 values in ten frames. The
+receiver held each vector until all ten frames authenticated. The simulator
+enabled the next card after the sender retired and all eight vectors were ready.
+Inactive compute clocks were gated. Link clocks continued to advance.
 
-Cards 1–3 each start from the reference output of the previous card, so the four runs time each stage separately.
-When they finish, this section and `evidence/token-rate/` will give each card's stage clocks, the clocks per token
-for one user (the sum of the four stages) and with four tapes in flight (the slowest stage), and tokens/s/MHz
-(one million divided by the clocks).
+| Event in the [global trace](evidence/token-rate/connected/fabric.log) | Management clock |
+|---|---:|
+| Card 0 accepts STEP | 0 |
+| Card 1 starts after layer 15 | 11,800,266 |
+| Card 2 starts after layer 31 | 22,904,383 |
+| Card 3 starts after layer 48 | 34,711,000 |
+| Card 3 accepts the collective winner | 45,727,756 |
+| All eight return lanes authenticate token 25 | 45,727,902 |
+| Card 0 publishes token 25 once | **45,727,903** |
 
-**Estimate, not a measurement.** Card 0's 16 layers ended about 12.04 million clocks after STEP in step (b),
-a build without card ports. If all 64 layers ran at that run's mean of about 730,000 clocks per layer after
-layer 0, the layers alone would take roughly 47 million clocks per token for one user, before the final norm, the
-head and the link transfers. This rests on one card's run and is not a token rate.
+Card 3 sent the same collective decision on eight independently authenticated
+lanes. Card 0 required agreement on all eight for tape 0, generation 0 and
+position 0. The return took **147 clocks**. Two overlapped the end of card 3's
+active interval. The total includes 45,725,951 active clocks, 1,807 clocks waiting
+for the three forward transfers to finish, and the remaining 145 return clocks.
+It excludes signed admission, the 245,708-clock link setup, APPEND and a further
+256 clocks of observation with no duplicate publication.
+
+All 480 internal layer/rank checks matched the reference. The 24 received
+vectors matched the corresponding transmitted bytes and reference hashes.
+All five simulator processes exited successfully. [Check the records](evidence/token-rate/README.md)
+using the [original result](evidence/token-rate/connected/result.json) and
+the [rate summary](evidence/token-rate/TOKEN-RATE.json).
+
+**Four-tape estimate.** Perfectly overlapping four independent sequences would
+give about **0.08529 tokens/s/MHz** if the slowest stage alone set the interval
+between outputs. This estimate divides one million by 11,724,206 clocks, the
+maximum of the [separate stage counts](evidence/token-rate/isolated-stages.txt)
+of 11,717,856, 11,021,707, 11,724,206 and 10,931,301. Those runs timed each
+stage from just before APPEND and supplied reference inputs to cards 1–3.
+The simulated link interface has a one-bit tape identifier. The connected
+run used a single tape and did not demonstrate four concurrent sequences
+or measure sustained throughput.
 
 ## What this does not show
 
-- **A Qwen3-32B token, on hardware or in simulation.** No 32B token has been produced yet. Card 3's token is
-  among the pending runs, and even then each card starts from the reference output of the previous one.
+- **Sustained throughput.** The timing covers one request at position 0. It does
+  not include overlapping tapes or generation at later positions.
+- **One signed deployment across all four cards.** Each compute group used a
+  separate signed permission fixture. The emulated links used placeholder
+  model and stage descriptors for key agreement. They authenticated the frames
+  in this test without binding the four real images into one signed deployment.
 - **32B weights on the FPGA.** The F2 run used the benches' demonstration seeds, not the weights, and checks
   control, keys, binding, links and erasure, not 32B arithmetic.
 - **A hardware result with real weights.** The real-weight evidence is simulation only.
-- **A token rate.** It is pending (Q5).
 - **A full 32B card, or the four-card pipeline, on FPGAs.** Only one four-bank die of card 0 was tested, on two
   FPGAs. A full card, and the four-card pipeline, would need many more FPGAs, and on AWS the links between dies
   and between cards would pass through the host.
@@ -186,7 +217,7 @@ head and the link transfers. This rests on one card's run and is not a token rat
 - **Reproduction from this repository.** The 32B die source, the stage images, the whole-die reference traces and
   the export and reference tools are not published here. A reader can check the receipts' consistency and the
   reference hashes, but cannot rerun the simulations or the F2 run from this folder.
-- **An independent review** of the 32B die changes. None has been recorded yet.
+- **Full design verification.** Independent review of the connected records and timing does not cover every RTL change.
 
 ## Check the receipts
 
@@ -210,8 +241,9 @@ expected sha256 of each JSON output, and `SHA256SUMS` lists every file of this f
 | `evidence/real-weights-sim/REFERENCE.json` | dense reference sha256 after every layer (0–63), the stage image and layout hashes, the reference token, and the upstream file hashes |
 | `evidence/real-weights-sim/<run>-<job>/` | per run: the simulation runner's log and the job's result lines |
 | `evidence/real-weights-sim/check_sim_receipts.py` | checks every printed hash against `REFERENCE.json` (step `sim-receipts`) |
-| `evidence/token-rate/` | the pending token-rate record and its checker (step `token-rate`) |
+| `evidence/token-rate/` | [connected logs, per-rank hashes, timing and the estimate](evidence/token-rate/README.md) |
 
 ## Changelog
 
+- On Dec 19, 2026, Q5 gained the connected Dec 16 measurement and a separate four-tape estimate.
 - 2026-12-01: first version: Q1–Q4 final, Q5 pending.
