@@ -69,6 +69,7 @@ the implementation, results and limits of each experiment.
 | Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks and routing tests |
 | Authenticate weights for a billion-parameter model | [4. Qwen3-1.7B](#4-qwen3-17b-on-aws-f2) | AWS F2 benchmarks |
 | Split each layer across four dies and protect the data they exchange | [5. Qwen3-8B](#5-qwen3-8b-on-four-dies-with-high-bandwidth-memory) | 36-layer RTL simulation and fault tests |
+| Pass live activations between four cards running a 64-layer model | [Qwen3-32B](#qwen3-32b-on-four-encrypted-cards) | One connected RTL prediction with authenticated token return |
 | Distribute a trillion-parameter mixture of experts across eight dies | [6. Ergo](#6-ergo-on-an-eight-die-encrypted-inference-card) | RTL simulations and throughput estimates |
 
 [Token interface](#token-interface) · [Benchmark conventions](#reading-the-benchmarks) · [Model guides](#model-guides) · [Run a demonstration](#run-a-demonstration) · [Technical documentation](#technical-documentation-and-licenses)
@@ -355,6 +356,21 @@ compute. The table above describes the original [nonrenewable sessions](research
 [Card guide](research/reusable-die/hbm-qwen-w4/protected/README.md) · [Performance and latency](research/reusable-die/hbm-qwen-w4/protected/RESULTS.md) · [Check the records without weights](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md#check-the-release-without-weights) · [Rebuild and simulate](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md)
 
 [Back to designs and evidence](#designs-and-evidence)
+
+### Qwen3-32B on four encrypted cards
+
+One [Qwen3-32B RTL simulation](research/qwen3-32b-cards/README.md#token-rate)
+ran all 64 layers with real weights across four cards of eight dies each.
+The cards passed live activations over encrypted links. Card 0 published
+**token 25** once, matching the dense reference, after all eight return
+lanes authenticated the decision.
+
+The [recorded interval](research/qwen3-32b-cards/evidence/token-rate/README.md)
+from STEP to publication was **45,727,903 management clocks** for one request
+at position 0. That corresponds to 0.0218685 tokens/s/MHz. The four-tape
+figure of **0.08529 tokens/s/MHz is an estimate** from separate stage runs.
+The simulation used demonstration keys and separate signed permissions.
+Sustained throughput and hardware performance remain unmeasured.
 
 <a id="ergo-on-an-eight-die-encrypted-inference-card"></a>
 
