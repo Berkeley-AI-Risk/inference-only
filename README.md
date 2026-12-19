@@ -26,6 +26,10 @@ We explore two architectures proposed in [Section 4.3 of
 computation an inference-only design can still contribute to training is a
 separate question measured by its [residual training factor](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design).*
 
+[**How far does the hardware evidence take us?**](docs/EVIDENCE.md)
+Compare measured performance, formal guarantees, scaling projections and
+the open question of how much training a physical owner could recover.
+
 ## What we are testing
 
 **Single-FPGA demonstrations.** Can these restrictions work on real hardware?
