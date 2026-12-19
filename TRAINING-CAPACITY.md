@@ -2,6 +2,9 @@
 
 Residual training analysis asks how much useful training arithmetic an adversary could obtain per unit of inference service. The estimates here are conditional engineering proxies; none of the demonstrations has a certified residual training factor or a demonstrated general training interface.
 
+See [how the estimates relate to the hardware and proof results](docs/EVIDENCE.md#4-how-much-training-could-an-owner-recover)
+and [how missing bounds affect fleet totals](docs/analysis/fleet/README.md).
+
 ## Model assessments
 
 | Demonstration | Detailed assessment | Scope |
