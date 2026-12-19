@@ -307,14 +307,22 @@ To check the release files locally without installing ACL2 or the vendor library
 run `python3 -I -S -B tools/verify_release.py --strict` from a clean checkout
 using Python 3.12.
 
-Set the installation paths and scratch-memory settings in the same shell you will use for the replay.
+From the repository root, set the installation paths and prepare the exact
+[netlist evidence snapshot](https://github.com/Berkeley-AI-Risk/inference-only/tree/0fa777596b4a7e229dbf151c942508427eebb77b/evidence/stories260k-fit14)
+pinned by the source replay. It checks all 1,044 files, including the
+netlist guide, which has since changed. Keep the RTL proof in the current
+checkout. In a shallow clone, fetch the pinned commit first with
+`git fetch --depth=1 origin 0fa777596b4a7e229dbf151c942508427eebb77b`.
+Use the same shell for the remaining steps.
 
 ```sh
 export ACL2=/absolute/path/to/saved_acl2
 export ACL2_SYSTEM_BOOKS=/absolute/path/to/acl2-8.7/books
 export GOWIN_PRIMITIVES=/absolute/path/to/IDE/simlib/gw5a/prim_sim.v
 export SBCL_USER_ARGS='--control-stack-size 2048 --dynamic-space-size 16384'
-FIT14="$PWD/evidence/stories260k-fit14"
+FIT14_REV=0fa777596b4a7e229dbf151c942508427eebb77b
+FIT14=$(mktemp -d /tmp/stories260k-netlist.XXXXXXXX)
+git archive "${FIT14_REV}:evidence/stories260k-fit14" | tar -x -C "$FIT14"
 RTL="$PWD/evidence/stories260k-fit14-rtl"
 ```
 
