@@ -12,7 +12,13 @@ cancels the request and no token comes back.
 A whole-device theorem would establish both guarantees for every sequence of
 host inputs on one fixed circuit, under explicit assumptions about the
 platform. Component proofs establish parts of this claim. Proving them
-together on the same hardware execution remains open.
+together on the same hardware execution remains open for the protected
+SimpleStories design considered here.
+
+The smaller hardwired stories260K designs have [end-to-end digital
+proofs](EVIDENCE.md#2-what-does-the-hardware-enforce). Their guarantees
+depend on the design, the starting state and which work the theorem observes.
+For SimpleStories, see also the [guarded cancellation theorems](../evidence/simplestories-g50-clear/THEOREMS.md).
 
 ## The target and its interfaces
 

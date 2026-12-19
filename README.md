@@ -26,6 +26,10 @@ We explore two architectures proposed in [Section 4.3 of
 computation an inference-only design can still contribute to training is a
 separate question measured by its [residual training factor](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design).*
 
+[**How far does the hardware evidence take us?**](docs/EVIDENCE.md)
+Compare measured performance, formal guarantees, scaling projections and
+the open question of how much training a physical owner could recover.
+
 ## What we are testing
 
 **Single-FPGA demonstrations.** Can these restrictions work on real hardware?
@@ -196,8 +200,9 @@ the post-reset and configured-power-up netlist theorems in fresh ACL2 processes.
 ### Formal verification with temperature-one sampling
 
 ACL2 proves two inference-only theorems for the temperature-one
-stories260K design. Both compare the implementation to the same seeded
-sampling specification.
+stories260K design. The fitted-netlist theorem checks the serial output
+on every clock from configured power-up. The source theorem also checks
+ordered work after reset.
 
 | Design and starting point | Formal statement | Proof guide and replay |
 | --- | --- | --- |

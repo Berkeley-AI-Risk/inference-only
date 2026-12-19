@@ -6,6 +6,10 @@ publication. Authenticated-weight designs (AWICs) check model weights against a
 hardware approval policy; hardwired-weight designs (HWICs) encode the weights
 in the circuit.
 
+The [evidence assessment](EVIDENCE.md) connects the stories260K hardwired
+proofs, measured FPGA designs and simulated Qwen and Ergo cards to the
+claims each can support.
+
 The [FPGA results](../README.md#the-demonstrated-designs-and-measurements) list the
 board-tested models and measured speeds. The [configurations below](#configurations)
 link each design to its hardware and evidence, including the HWIC work in RTL
