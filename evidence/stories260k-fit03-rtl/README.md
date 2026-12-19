@@ -32,7 +32,9 @@ The finite-history induction handles any number of subsequent requests and any
 finite prefix that ends while a request is still running.
 
 The [fit03 fitted-netlist proof](https://github.com/Berkeley-AI-Risk/inference-only/tree/cb08cb55394558a2b681625bd2a4c84483179346/evidence/stories260k-fit03)
-checks the fitted design against the same sampled service matcher.
+starts at configured power-up. Its top-level theorem compares the serial
+transmit trace on every clock. The ordered work comparison above belongs
+to the source RTL theorem.
 
 ## Source model
 

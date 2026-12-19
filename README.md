@@ -199,8 +199,9 @@ the post-reset and configured-power-up netlist theorems in fresh ACL2 processes.
 ### Formal verification with temperature-one sampling
 
 ACL2 proves two inference-only theorems for the temperature-one
-stories260K design. Both compare the implementation to the same seeded
-sampling specification.
+stories260K design. The fitted-netlist theorem checks the serial output
+on every clock from configured power-up. The source theorem also checks
+ordered work after reset.
 
 | Design and starting point | Formal statement | Proof guide and replay |
 | --- | --- | --- |
