@@ -18,6 +18,23 @@ card twice. Both runs returned `[11, 358]` from `9707`. All vocabulary
 scores matched bit for bit when the grant was extended during the second
 prediction. That prediction finished 231,706 clocks past the old deadline.
 
+In the [trained cutoff tests](cutoff/README.md), the first two
+renewals succeeded. Withholding renewal three or revoking permission
+on its expected verdict edge stopped the sixth reply. Revocation at
+the end of an output stall blocked transfer of a fifth reply that was
+already visible. All three fresh sessions needed a new prompt.
+
+The [controller proof](formal/README.md) covers arbitrary stalls and
+renewal schedules. A revoke suppresses the current transfer. Expiry
+allows the last authorized edge and blocks later output until a new
+admission. The proof assumes a correct authentication verdict for claims
+about who authorized a session.
+
+A separate [issuer prototype](live-issuer/README.md) requires a fresh
+authenticated report before releasing each extension. It reproduces all
+five messages in the eight-prediction run with simulated reports. The
+trained simulations use prepared messages.
+
 The controller tests below use simulated compute responses and public
 credentials. The [original protected benchmark](../protected/README.md)
 remains tied to its nonrenewable build.
@@ -132,7 +149,7 @@ still invalidates the session. Sequence wrap is forbidden.
 
 ## Trust boundary
 
-The [issuer example](issuer.hpp) is an in-memory simulator. It checks a
+The [fixture issuer](issuer.hpp) is an in-memory simulator. It checks a
 single monotone chain, including a conservative lower bound on active
 age for the horizon check. Early delivery beyond that horizon invalidates
 the session. In deployment, authenticate the device and live session,

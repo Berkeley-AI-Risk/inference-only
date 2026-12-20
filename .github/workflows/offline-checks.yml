@@ -53,6 +53,14 @@ jobs:
         run: |
           python -I -S -B check_eight.py
           python -I -S -B test_eight.py
+      - name: Check Qwen3-8B grant cutoffs, proof inputs and issuer decisions
+        working-directory: research/reusable-die/hbm-qwen-w4/renewal
+        run: |
+          python -I -S -B cutoff/check_cutoff.py
+          python -I -S -B cutoff/test_cutoff.py
+          python -I -S -B cutoff/test_prefix.py
+          (cd formal && sha256sum --check INPUTS.sha256)
+          python -I -S -B live-issuer/test_issuer.py
       - name: Check four-die Qwen3-8B RTL exports, recorded benchmarks and timing reports
         run: python -I -S -B research/reusable-die/hbm-qwen-w4/card/scripts/check_release.py
       - name: Check the Ergo die and card identity stages on small synthetic inputs
