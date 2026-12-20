@@ -18,7 +18,8 @@ SimpleStories design considered here.
 The smaller hardwired stories260K designs have [end-to-end digital
 proofs](EVIDENCE.md#2-what-does-the-hardware-enforce). Their guarantees
 depend on the design, the starting state and which work the theorem observes.
-For SimpleStories, see also the [guarded cancellation theorems](../evidence/simplestories-g50-clear/THEOREMS.md).
+For SimpleStories, see the [successful STEP theorem](../evidence/simplestories-g50-history/README.md)
+and [guarded cancellation theorems](../evidence/simplestories-g50-clear/THEOREMS.md).
 
 ## The target and its interfaces
 
@@ -114,6 +115,7 @@ Using Smtlink places its translation and Z3 within the trusted proof tools.
 | **Q projection on the baseline circuit.** From the hidden vector present when RMS normalization starts, the proof follows normalization, fixed-weight dot products and the unrotated query through writes and reads of query RAM. | This is part of the model computation in step 2. The caller must show that the starting vector comes from this request's token history. The attention proof must use the resulting query after position-dependent rotation, on the selected circuit. [Q operator](../demos/simplestories-v2-5m/formal/q-operator/THEOREM.md) · [Joined RMSNorm-to-Q proof](../demos/simplestories-v2-5m/formal/rms-q-segment/THEOREM.md) |
 | **Boot, reset, queues and memory writes.** The checked SimpleStories paths exclude writes to the model region after runtime lock, including writes queued during boot. Authentication and read-path proofs track checked words to named consumers. | These facts restrict which operands a host can cause the chip to use. The top-level proof must carry the model identity, address and request ownership through to the actual arithmetic. [Detailed implementation proof results](../demos/simplestories-v2-5m/FORMAL-STATUS.md#detailed-implementation-proof-results) · [Authentication and access](../demos/simplestories-v2-5m/formal/authentication-access/README.md) |
 | **K/V use after CLEAR.** Protected variants track session epochs, checked cache rows and selected attention inputs. | The target proof must connect an authorized writer to the matching attention input across a later read, cancellation or stall. Computing a digest correctly and consuming the right session's value are separate obligations. [Session and CLEAR results](../demos/simplestories-v2-5m/FORMAL-STATUS.md#working-memory-ownership-and-clear) |
+| **Guarded STEP history.** For a successful STEP, the RTL replays the outstanding tape suffix, appends the winner once and sends that token under the [specified clock and input conditions](../evidence/simplestories-g50-history/README.md#what-the-result-assumes). | The accepted winner must still be linked to the model computation on that history. The theorem allows a STEP to stall. |
 | **STEP and reply ownership on the baseline circuit.** An accepted request owns its candidate commit and reply capture. The proof allows any candidate token at the numerical core's output. | This supplies the control side of step 3. The numerical proof must establish that the candidate came from the vocabulary scores of that very request. [Control theorem](../demos/simplestories-v2-5m/formal/public-control-ownership/THEOREM.md) |
 
 For example, a correct Q projection of the **wrong token history** would still

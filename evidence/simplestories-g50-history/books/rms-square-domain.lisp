@@ -1,0 +1,33 @@
+(in-package "ACL2")
+(include-book "rms-root-domain" :uncertified-okp nil :skip-proofs-okp nil :defaxioms-okp nil :ttags :all)
+(local (include-book "arithmetic/top-with-meta" :dir :system))
+(defun rp-capturable-mantissas (xs)
+  (if (consp xs)
+      (and (integerp (car xs)) (ssv-i16-p (car xs))
+           (rp-capturable-mantissas (cdr xs)))
+    (equal xs nil)))
+(local (defthm rp-one-square-bound
+ (implies (and (integerp x) (ssv-i16-p x))
+          (and (natp (* x x)) (<= (* x x) 1073676289)))
+ :hints (("Goal" :nonlinearp t))
+ :rule-classes nil))
+(defthm rp-capturable-sum-bound
+ (implies (rp-capturable-mantissas xs)
+          (and (natp (ssv-sum-squares xs))
+               (<= (ssv-sum-squares xs) (* 1073676289 (len xs)))))
+ :hints (("Goal" :induct (rp-capturable-mantissas xs))
+         ("Subgoal *1/1" :use (:instance rp-one-square-bound (x (car xs)))))
+ :rule-classes nil)
+
+(defthm rp-captured-words-are-signed-sixteen
+ (implies (rp-capturable-mantissas xs) (cr-frame-mantissas-p xs))
+ :hints (("Goal" :induct (rp-capturable-mantissas xs)))
+ :rule-classes nil)
+(defthm rp-capturable-256-squares-fit
+ (implies (and (rp-capturable-mantissas xs) (equal (len xs) 256))
+          (and (unsigned-byte-p 38 (ssv-sum-squares xs))
+               (cr-frame-mantissas-p xs)))
+ :hints (("Goal" :use (rp-capturable-sum-bound rp-captured-words-are-signed-sixteen)
+                 :in-theory (e/d (unsigned-byte-p) (rp-capturable-mantissas cr-frame-mantissas-p ssv-sum-squares))
+                 :do-not-induct t))
+ :rule-classes nil)

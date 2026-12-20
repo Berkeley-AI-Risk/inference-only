@@ -45,13 +45,22 @@ checking internal work matters when a request is cancelled before a reply.
 These are digital models. They do not certify the programmed device, physical
 timing or resistance to modification by its owner.
 
-For the larger **guarded SimpleStories** design, [ACL2 proves a narrower
-result](../evidence/simplestories-g50-clear/THEOREMS.md). When CLEAR arrives
-during one qualifying, timely cache read, the circuit drains the request and
-rejects the stale payload. A serial-input proof derives the handshakes for
-one execution. The proof advances both clocks together and leaves the
-board’s 25 MHz to 100 MHz clock crossing open. The [end-to-end argument](FORMAL-ARGUMENT.md) still needs
-to cover arbitrary traffic on the same design.
+For the larger **guarded SimpleStories** design, ACL2 checks two parts of
+the service under explicit reset, signal and timing conditions.
+
+- [Successful STEP](../evidence/simplestories-g50-history/README.md).
+  The hardware reads the unretired tape suffix in order and appends the
+  selector's token once. With 10,855 further qualified clocks, the UART
+  frame returns that token to the host.
+- [Cancellation](../evidence/simplestories-g50-clear/THEOREMS.md).
+  When CLEAR arrives during one qualifying, timely cache read, the circuit
+  drains the request and rejects the stale payload. A serial-input proof
+  derives the handshakes for one execution.
+
+The [whole-device argument](FORMAL-ARGUMENT.md) still needs to establish
+the numerical winner and account for the internal work on the same
+execution. These results leave the board’s 25 MHz to 100 MHz clock
+crossing open.
 
 ## 3. Can it compete at scale?
 

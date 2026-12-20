@@ -15,3 +15,13 @@ evidence/stories260k-fit03/rtl/** -text -whitespace
 research/reusable-die/hbm-qwen-w4/protected/rtl/** -text
 research/reusable-die/hbm-qwen-w4/protected/rtl/*.v whitespace=-blank-at-eof
 research/reusable-die/hbm-qwen-w4/protected/rtl/*.vi whitespace=-blank-at-eof
+
+# Keep the exact Lisp sources whose hashes are checked by the G50 replay.
+evidence/simplestories-g50-history/books/beat-history.lisp -text whitespace=-blank-at-eof
+evidence/simplestories-g50-history/books/embedding-weight-accounting-edge.lisp -text whitespace=-blank-at-eof
+evidence/simplestories-g50-history/books/final-rms-normalizer-physical-history.lisp -text whitespace=-blank-at-eof
+evidence/simplestories-g50-history/books/projection-metadata-auth-step.lisp -text whitespace=-blank-at-eof
+evidence/simplestories-g50-history/books/projection-normalizer-find-invariant.lisp -text whitespace=-blank-at-eof
+evidence/simplestories-g50-history/books/projection-normalizer-record-ram-history.lisp -text whitespace=-blank-at-eof
+evidence/simplestories-g50-history/books/rms-divider-words.lisp -text whitespace=-blank-at-eof
+evidence/simplestories-g50-history/books/rms-root-library.lisp -text whitespace=-blank-at-eof,-blank-at-eol

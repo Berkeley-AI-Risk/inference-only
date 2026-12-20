@@ -248,6 +248,13 @@ The **reset-guarded greedy design** on Tang Mega matched all 256 reference outpu
 Both trials started from CLEAR and prompt token 378, then generated 128 tokens each.
 [Run image `0e9a1772`](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) · [Reset guard and board evidence](evidence/simplestories-tang-reset-guard/README.md#cached-generation)
 
+**Which STEP owns a reply?** In the guarded RTL model, a successful STEP
+replays the outstanding tape positions in order and appends the hardware
+winner once. With 10,855 further qualified clocks, the serial reply carries
+that same token. [The proof and replay](evidence/simplestories-g50-history/README.md)
+explain the reset and clock assumptions. Whether the winner is numerically
+correct for the model remains open.
+
 **What if CLEAR arrives during a read?** In an RTL model of the guarded
 design with both clocks advancing together, ACL2 proves that a qualifying
 outstanding K/V read retires without making the stale word

@@ -20,6 +20,8 @@ separate provenance or terms of:
   Apache-2.0 license.
 - The Qwen demonstrations' Berkeley HardFloat arithmetic modules and
   AWS integration files, under their retained BSD-style and AWS terms.
+- The [Intel arithmetic library](evidence/simplestories-g50-history/books/rms-root-library.lisp)
+  used by the G50 proof, under its retained MIT/X11 license.
 - The MIT-licensed BearSSL S-box adapted in the encrypted-memory AES circuits.
 - The adapted Sipeed/GOWIN board constraints and retained third-party notices.
 - Third-party elements embodied in the device-specific FPGA configurations and the stories260K [fit14 greedy](evidence/stories260k-fit14/replay/NOTICES.md) and [fit03 temperature-one](evidence/stories260k-fit03/README.md#provenance) proof netlists.

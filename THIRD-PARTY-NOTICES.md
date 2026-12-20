@@ -33,6 +33,14 @@ the original floating-point checkpoint can be fetched for reproduction.
 Their identities are in `MANIFEST.json`. Model derivation does not become
 wholly original project authorship merely because a file is small or generated.
 
+## G50 arithmetic library
+
+The [guarded history proof](evidence/simplestories-g50-history/README.md)
+includes [rms-root-library.lisp](evidence/simplestories-g50-history/books/rms-root-library.lisp),
+copyright 2022 Intel Corp. The source retains its MIT/X11 license and
+author notice. The replay regenerates model and ROM constants from the
+SimpleStories assets described above.
+
 ## Tang Mega board constraints
 
 `hardware/project/constraints/board1_fixed_product.cst` adapts
