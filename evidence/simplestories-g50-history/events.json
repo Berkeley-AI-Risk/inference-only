@@ -1,0 +1,271 @@
+{
+  "tape-interval": {
+    "tag": "FQ661",
+    "checks": {
+      "step-tape-phase-cases": [
+        "fq661-g50-shell-busy-phase-embed-result",
+        "fq661-g50-shell-busy-phase-layer-input",
+        "fq661-g50-shell-busy-phase-layer-result",
+        "fq661-g50-shell-busy-phase-rms-input",
+        "fq661-g50-shell-busy-phase-rms-result",
+        "fq661-g50-shell-busy-phase-head-input",
+        "fq661-g50-shell-busy-phase-otherwise",
+        "fq661-step-phase-probes-name-the-same-state"
+      ],
+      "step-tape-phase-edge": [
+        "fq661-g50-the-sampled-step-phase-continues-or-reaches-an-exit"
+      ],
+      "step-tape-interval": [
+        "fq661-g50-an-admitted-step-enters-the-pipeline-with-the-entry-count",
+        "fq661-step-cut-is-bounded",
+        "fq661-any-index-in-the-step-interval-has-a-qualified-shorter-cut",
+        "fq661-g50-admitted-step-derives-the-tape-window-to-its-first-exit"
+      ],
+      "step-tape-retirement": [
+        "fq661-g50-the-physical-retirement-count-is-the-admitted-step-entry-count",
+        "fq661-g50-any-retirement-sample-in-the-interval-has-the-entry-count",
+        "fq661-g50-the-derived-step-interval-qualifies-the-replay-or-rms-decision",
+        "fq661-g50-the-derived-step-interval-qualifies-final-rms-at-the-replay-tail"
+      ]
+    }
+  },
+  "replay-tail": {
+    "tag": "FQ672",
+    "checks": {
+      "replay-position-edge": [
+        "fq672-busy-replay-position-update",
+        "fq672-g50-busy-replay-position-update"
+      ],
+      "replay-position-window": [
+        "fq672-g50-replay-admission-puts-the-position-inside-the-tape",
+        "fq672-g50-a-retained-edge-preserves-the-strict-replay-bound",
+        "fq672-g50-replay-position-is-inside-the-tape-at-the-cut",
+        "fq672-g50-replay-position-is-inside-the-tape-at-every-retained-sample"
+      ],
+      "replay-rms-edge": [
+        "fq672-rms-start-transfer-algebra",
+        "fq672-g50-rms-start-transfer-from-shell-phase",
+        "fq672-g50-live-idle-rms-distinguishes-the-two-retirement-branches"
+      ],
+      "replay-tail": [
+        "fq672-g50-rms-entry-at-a-replay-commit-implies-the-exact-tape-count",
+        "fq672-g50-authenticated-replay-enters-final-rms-iff-the-tape-is-exhausted",
+        "fq672-g50-final-rms-start-transfer-iff-tape-count-is-position-plus-one",
+        "fq672-g50-the-replay-tail-supplies-the-publication-length-and-final-rms"
+      ]
+    },
+    "controls_sha256": "5e422a0448df6c81d40fe7eda48fa051415386e772e42c5f351672378aee470b"
+  },
+  "step-reachability": {
+    "tag": "FQ676",
+    "checks": {
+      "step-reachability-ports": [
+        "fq676-reset-algebra",
+        "fq676-g50-reset-initializes-the-shell-registers"
+      ],
+      "step-reachability-cases": [
+        "fq676-g50-shell-invariant-otherwise",
+        "fq676-g50-shell-invariant-publish",
+        "fq676-g50-shell-invariant-embed-result",
+        "fq676-g50-shell-invariant-layer-input",
+        "fq676-g50-shell-invariant-layer-result",
+        "fq676-g50-shell-invariant-rms-input",
+        "fq676-g50-shell-invariant-rms-result",
+        "fq676-g50-shell-invariant-head-input"
+      ],
+      "step-reachability-edge": [
+        "fq676-g50-board-reset-establishes-the-replay-invariant",
+        "fq676-g50-one-clock-preserves-the-invariant-and-classifies-step"
+      ],
+      "step-reachability-decode": [
+        "fq676-g50-actual-step-transfer-decode",
+        "fq676-g50-replay-entry-or-private-protocol-failure"
+      ],
+      "step-reachability-history": [
+        "fq676-g50-from-reset-idle-has-an-empty-tape-or-an-uncommitted-suffix",
+        "fq676-g50-no-step-transfer-from-reset-can-enter-direct-rms",
+        "fq676-g50-released-step-transfer-enters-replay-or-fails-on-a-private-fault",
+        "fq676-g50-every-admitted-step-from-reset-enters-replay"
+      ],
+      "step-reachability-tail": [
+        "fq676-g50-any-reached-admission-supplies-the-authenticated-replay-decision",
+        "fq676-g50-reached-step-at-the-replay-tail-supplies-final-rms",
+        "fq676-g50-reached-step-after-a-live-empty-epoch-determines-publication-length"
+      ]
+    },
+    "controls_sha256": "9831dc033c2d0d0fccbce7e3132d7629d646b91dd6328f4e56936e8950a43147"
+  },
+  "service-history": {
+    "tag": "FQ684",
+    "checks": {
+      "service-flow": [
+        "fq684-g50-flow-otherwise",
+        "fq684-g50-flow-publish",
+        "fq684-g50-flow-embed-result",
+        "fq684-g50-flow-layer-input",
+        "fq684-g50-flow-layer-result",
+        "fq684-g50-flow-rms-input",
+        "fq684-g50-flow-rms-result",
+        "fq684-g50-flow-head-input"
+      ],
+      "service-edge": [
+        "fq684-g50-reset-starts-idle",
+        "fq684-g50-clock-low",
+        "fq684-g50-one-clock-tracks-the-replay-frontier"
+      ],
+      "service-ram-edge": [
+        "fq684-ram-g50-completion-equations",
+        "fq684-ram-g50-ordinary-equations",
+        "fq684-ram-g50-actual-write-enables-and-count"
+      ],
+      "service-ram-word": [
+        "fq684-ram-g50-update-classification",
+        "fq684-ram-g50-every-write-and-retained-word",
+        "fq684-ram-g50-indexed-read"
+      ],
+      "service-ram-history": [
+        "fq684-ram-g50-one-clock-preserves-the-list-relation",
+        "fq684-ram-g50-every-window-preserves-the-list-relation",
+        "fq684-ram-g50-every-visible-slot-matches-its-reset-history",
+        "fq684-ram-g50-every-tape-read-loads-the-selected-history-word"
+      ],
+      "service-ram-bind": [
+        "fq684-ram-window-split",
+        "fq684-ram-run-split",
+        "fq684-ram-window-last",
+        "fq684-ram-from-reset-last",
+        "fq684-ram-run-advance",
+        "fq684-ram-g50-list-update-at-any-cut",
+        "fq684-ram-g50-run-advance"
+      ],
+      "service-winner-edge": [
+        "fq684-win-g50-closed-transfer",
+        "fq684-win-g50-register-equations",
+        "fq684-win-g50-terminal-equations",
+        "fq684-win-g50-transfer-is-once-at-terminals",
+        "fq684-win-g50-one-edge"
+      ],
+      "service-transcript": [
+        "fq684-transcript-induction-step",
+        "fq684-transcript-at-publication"
+      ],
+      "service-ledger": [
+        "fq684-tape-is-list",
+        "fq684-surviving-clock",
+        "fq684-g50-transfer-requires-no-latched-failure",
+        "fq684-g50-surviving-event"
+      ],
+      "service-replay": [
+        "fq684-time-zero",
+        "fq684-time-next",
+        "fq684-transcript-step",
+        "fq684-g50-prefix-step",
+        "fq684-qualified-shorter-prefix",
+        "fq684-g50-transcript-through-every-prefix",
+        "fq684-g50-every-held-token-has-the-exact-replayed-suffix"
+      ],
+      "service-uart-edge": [
+        "fq684-uart-g50-reset",
+        "fq684-uart-g50-live"
+      ],
+      "service-uart-history": [
+        "fq684-uart-shell-observers-agree",
+        "fq684-uart-reset-state",
+        "fq684-uart-live-step"
+      ],
+      "service-uart-rx": [
+        "fq684-uart-arbitrary-window",
+        "fq684-uart-inputs-determine-every-command-and-serialized-bit"
+      ],
+      "service-uart-events": [
+        "fq684-uart-g50-events",
+        "fq684-uart-physical-events",
+        "fq684-uart-step-wait-and-result-capture"
+      ],
+      "service-uart-reply": [
+        "fq684-uart-split-window",
+        "fq684-uart-emit-byte",
+        "fq684-uart-emit-step",
+        "fq684-uart-captured-step-returns-its-token-over-uart"
+      ],
+      "service-uart-owner": [
+        "fq684-uart-owner-aliases",
+        "fq684-uart-command-from-inputs",
+        "fq684-uart-capture-and-step-ownership",
+        "fq684-uart-reset-has-no-owner",
+        "fq684-uart-history-prefix",
+        "fq684-uart-history-previous"
+      ],
+      "service-owner": [
+        "fq684-winners-step",
+        "fq684-g50-winner-step",
+        "fq684-g50-winner-history",
+        "fq684-g50-held-token-is-its-own-unique-winner"
+      ],
+      "service-uart-origin": [
+        "fq684-uart-pending-has-accepted-origin"
+      ],
+      "service-uart-safety": [
+        "fq684-g50-facts-at-cut",
+        "fq684-g50-command-list-advance"
+      ],
+      "service-uart-reset": [
+        "fq684-uart-g50-boot",
+        "fq684-uart-starts-with-empty-shell",
+        "fq684-g50-boot-tape-is-empty"
+      ],
+      "service-uart-transaction": [
+        "fq684-shorter-history",
+        "fq684-g50-service-from-reset",
+        "fq684-g50-physical-tape-refines-service",
+        "fq684-history-prefix",
+        "fq684-g50-owned-opening"
+      ],
+      "service-uart-result": [
+        "fq684-g50-ready-delivers-and-capture-is-owned",
+        "fq684-g50-captured-step"
+      ],
+      "service-uart-exits": [
+        "fq684-g50-wait-release-and-cancel",
+        "fq684-g50-interruption-or-retirement",
+        "fq684-g50-step-decision-enters-replay-or-is-interrupted"
+      ],
+      "service-retirement": [
+        "fq684-g50-retire-counter-equation",
+        "fq684-g50-one-clock-counts-retirement",
+        "fq684-g50-committed-count-is-the-retirement-history"
+      ],
+      "service-fault-write": [
+        "fq684-g50-even-a-faulting-publication-has-its-own-winner"
+      ],
+      "service-uart-distinct": [
+        "fq684-uart-pending-origin-after-idle",
+        "fq684-g50-later-capture-requires-a-new-step"
+      ],
+      "service-embed-edge": [
+        "fq684-embed-token-is-tape-latch",
+        "fq684-g50-embed-valid",
+        "fq684-g50-embed-offer-and-latch",
+        "fq684-embed-g50-clock-low",
+        "fq684-g50-embed-edge",
+        "fq684-embed-g50-flow-otherwise",
+        "fq684-embed-g50-flow-publish",
+        "fq684-embed-g50-flow-embed-result",
+        "fq684-embed-g50-flow-layer-input",
+        "fq684-embed-g50-flow-layer-result",
+        "fq684-embed-g50-flow-rms-input",
+        "fq684-embed-g50-flow-rms-result",
+        "fq684-embed-g50-flow-head-input"
+      ],
+      "service-embed-history": [
+        "fq684-g50-embedding-through-every-prefix",
+        "fq684-g50-all-read-words-reach-embedding"
+      ],
+      "service-uart-final": [
+        "fq684-g50-reply-after-delivery",
+        "fq684-g50-last-word",
+        "fq684-g50-every-successful-step-refines-the-inference-service"
+      ]
+    }
+  }
+}
