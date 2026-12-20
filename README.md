@@ -360,10 +360,13 @@ can authenticate a longer deadline during inference without losing the session o
 its attention history. In [eight trained predictions with four renewals](research/reusable-die/hbm-qwen-w4/renewal/eight/README.md),
 all eight token IDs, all 1,215,488 vocabulary scores and the STEP timings
 matched uninterrupted generation. This extends the [single-renewal test](research/reusable-die/hbm-qwen-w4/renewal/trained/README.md).
-A separate
-[controller simulation](research/reusable-die/hbm-qwen-w4/renewal/README.md#what-changed-in-the-experiment)
-delivered four replies with renewal and three without it using modeled
-compute. The table above describes the original [nonrenewable sessions](research/reusable-die/hbm-qwen-w4/protected/session/README.md).
+In [three trained cutoff tests](research/reusable-die/hbm-qwen-w4/renewal/cutoff/README.md),
+withholding the third renewal stopped the sixth reply. A revoke on the renewal
+verdict edge also stopped it. During a stall, revocation blocked transfer of
+an already visible reply. A [controller proof](research/reusable-die/hbm-qwen-w4/renewal/formal/README.md)
+covers arbitrary stall and renewal timing. The [issuer prototype](research/reusable-die/hbm-qwen-w4/renewal/live-issuer/README.md)
+uses simulated device reports. The table above describes the original
+[nonrenewable sessions](research/reusable-die/hbm-qwen-w4/protected/session/README.md).
 
 [Card guide](research/reusable-die/hbm-qwen-w4/protected/README.md) · [Performance and latency](research/reusable-die/hbm-qwen-w4/protected/RESULTS.md) · [Check the records without weights](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md#check-the-release-without-weights) · [Rebuild and simulate](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md)
 
