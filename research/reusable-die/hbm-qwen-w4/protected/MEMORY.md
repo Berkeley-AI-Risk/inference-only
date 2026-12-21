@@ -1,6 +1,6 @@
-# Can more overlap alone reach 2,228 tokens/s?
+# Memory limits on decode throughput
 
-At 1 GHz the target allows **448,833 clocks** per STEP. The answer is no for the current memory interface, independently of the arithmetic schedule. The [calculation](limits.py) uses the simulator's fixed address layout and service rules. A different controller could change these limits.
+The ordered weight queue alone requires at least **493,008 clocks** per STEP. At an assumed 1 GHz, that limits throughput to **2,028.36 tokens/s** even if all arithmetic overlaps memory service. The [calculation](limits.py) uses the simulator's fixed address layout and service rules. A different controller could change these limits.
 
 ## Weight queue
 
@@ -27,7 +27,7 @@ Even if local fetches ran completely in parallel, a 4,096-position STEP would ne
 
 Each of the 36 layers has four key/value streams. Each channel reads 32 positions of each stream. The 4,608 reads cost five beats each. Together with external weights this requires at least 354,697 credit clocks, allowing a full initial credit. In a given layer and stream, those 32 positions occupy six different banks, with rows distinct from all other streams, layers and weights. Together there are at least 5,982 + 864 bank and row combinations. As before, allow 16 initially open. The compulsory misses add 122,940 clocks. This omits current writes, embedding traffic, refresh and contention costs.
 
-The corresponding ceiling is **2,093.64 tokens/s**. At long context, separating resident service alone would still leave at least 28,804 clocks to remove from the memory path. Reducing traffic, improving row locality or changing service is necessary. The [compute schedule](RESULTS.md#clock-accounting) places another independent limit.
+The corresponding ceiling is **2,093.64 tokens/s**. This bound already assumes parallel resident service. A higher rate would require less traffic, better row locality or a change in service. The [compute schedule](RESULTS.md#clock-accounting) places another independent limit.
 
 ## Direct controller probe
 

@@ -1,22 +1,22 @@
 # Qwen3-8B full-card measurements
 
-The retimed variant produced the two dependent predictions and matched all seeded long-context scores. At position 1 it needed **588,559 clocks**, a 29.3% throughput gain over serial authentication at the same clock. At position 4,095 it needed **886,524 clocks**, a 61.2% gain over the wide design without prefetch. The one-record-per-clock history port alone rules out 2,228 tokens/s at 1 GHz at position 4,095.
+The retimed variant produced the two dependent predictions and matched all seeded long-context scores. At position 1 it needed **588,559 clocks**, a 29.3% throughput gain over serial authentication at the same clock. At position 4,095 it needed **886,524 clocks**, a 61.2% gain over the wide design without prefetch.
 
 ## Measured clocks and projections
 
-| Design | Position | Input → output | STEP clocks | Tokens/s/MHz | At 1 GHz (tokens/s) | Share of 2,228 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Serial](evidence/p-short.json) | 0 | 9707 → 11 | 757,815 | 1.31958 | 1,319.58 | 59.2% |
-| [Serial](evidence/p-short.json) | 1 | 11 → 358 | 761,063 | 1.31395 | 1,313.95 | 59.0% |
-| [Wide](evidence/w-short.json) | 0 | 9707 → 11 | 653,743 | 1.52965 | 1,529.65 | 68.7% |
-| [Wide](evidence/w-short.json) | 1 | 11 → 358 | 654,072 | 1.52888 | 1,528.88 | 68.6% |
-| [Prefetch](evidence/f-short.json) | 0 | 9707 → 11 | 588,455 | 1.69937 | 1,699.37 | 76.3% |
-| [Prefetch](evidence/f-short.json) | 1 | 11 → 358 | 588,559 | 1.69907 | 1,699.07 | 76.3% |
-| [Retimed prefetch](evidence/r-short.json) | 0 | 9707 → 11 | 588,455 | 1.69937 | 1,699.37 | 76.3% |
-| [Retimed prefetch](evidence/r-short.json) | 1 | 11 → 358 | 588,559 | 1.69907 | 1,699.07 | 76.3% |
-| [Wide](evidence/w-long.json) | 4,095 | 9707 → 9707 | 1,428,999 | 0.69979 | 699.79 | 31.4% |
-| [Prefetch](evidence/f-long.json) | 4,095 | 9707 → 9707 | 886,524 | 1.12800 | 1,128.00 | 50.6% |
-| [Retimed prefetch](evidence/r-long.json) | 4,095 | 9707 → 9707 | 886,524 | 1.12800 | 1,128.00 | 50.6% |
+| Design | Position | Input → output | STEP clocks | Tokens/s/MHz | At 1 GHz (tokens/s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Serial](evidence/p-short.json) | 0 | 9707 → 11 | 757,815 | 1.31958 | 1,319.58 |
+| [Serial](evidence/p-short.json) | 1 | 11 → 358 | 761,063 | 1.31395 | 1,313.95 |
+| [Wide](evidence/w-short.json) | 0 | 9707 → 11 | 653,743 | 1.52965 | 1,529.65 |
+| [Wide](evidence/w-short.json) | 1 | 11 → 358 | 654,072 | 1.52888 | 1,528.88 |
+| [Prefetch](evidence/f-short.json) | 0 | 9707 → 11 | 588,455 | 1.69937 | 1,699.37 |
+| [Prefetch](evidence/f-short.json) | 1 | 11 → 358 | 588,559 | 1.69907 | 1,699.07 |
+| [Retimed prefetch](evidence/r-short.json) | 0 | 9707 → 11 | 588,455 | 1.69937 | 1,699.37 |
+| [Retimed prefetch](evidence/r-short.json) | 1 | 11 → 358 | 588,559 | 1.69907 | 1,699.07 |
+| [Wide](evidence/w-long.json) | 4,095 | 9707 → 9707 | 1,428,999 | 0.69979 | 699.79 |
+| [Prefetch](evidence/f-long.json) | 4,095 | 9707 → 9707 | 886,524 | 1.12800 | 1,128.00 |
+| [Retimed prefetch](evidence/r-long.json) | 4,095 | 9707 → 9707 | 886,524 | 1.12800 | 1,128.00 |
 
 ## Changes at the same workload and clock
 
@@ -70,7 +70,7 @@ The simulator uses one clock for four real RTL die instances and the package log
 - **Prefetch** adds the continuous erase address, explicit attention scrub, overlapping history reads, ordered retirement into a private banked buffer, paired Q/K normalization, the alternative ordered accumulator and quantizer, and a static resident-weight decoder. It keeps the same memory-service assumptions. The elapsed change is for the combination. The new buffer costs 4 MiB of data plus 128 KiB of parity per die. Each die also needs a 385,744,896-byte resident ciphertext copy, verification buffers, arithmetic state and ROMs. This is a substantial on-die memory assumption.
 - **Retimed prefetch** differs from Prefetch in one raw source file. Two intermediate normalization values are registered during existing clocks. [The isolated path](vector/timing/README.md) improved from 2,946.30 to 1,371.66 ps under a single-cycle constraint. The original sum can be stable for more than one clock. Neither measurement applies a multicycle exception. The retiming still misses 1 ns. The selected ordered sum also needs 1,913.82 ps. The [protected read boundary](prefetch/timing/README.md) met 1 ns on the tested slice with 94.56 ps setup margin, excluding full bus loading and SRAM delay.
 - The published [four-layer prototype](https://github.com/Berkeley-AI-Risk/inference-only/tree/aee77f737c1a6dbe83b2d6f71b5d1a3f955ba09b/research/reusable-die/hbm-qwen-w4) projected 1,703.78 tokens/s at 1 GHz from **4,096 positions**. Comparing that number with the similar short rate in this experiment would mix contexts. The complete seeded step includes operations that were previously scheduled in software, including authenticated link traffic, vector arithmetic and final release. It also uses different history traffic and HBM scheduling. No single difference explains the entire gap.
-- The [released eight-die card](https://github.com/Berkeley-AI-Risk/inference-only/tree/aee77f737c1a6dbe83b2d6f71b5d1a3f955ba09b/research/qwen3-8b-cards#8x8-full-card-position-1) used 12,482,001 management ticks for the same dependent step. The two clock domains, memory systems and protection assumptions differ. Their count ratio does not establish a hardware speedup. Our design target of 2,228 tokens/s at an assumed 1 GHz allows about 448,833 clocks per token at 4,096 positions (1,000,000,000 ÷ 2,228).
+- The [released eight-die card](https://github.com/Berkeley-AI-Risk/inference-only/tree/aee77f737c1a6dbe83b2d6f71b5d1a3f955ba09b/research/qwen3-8b-cards#8x8-full-card-position-1) used 12,482,001 management ticks for the same dependent step. The two clock domains, memory systems and protection assumptions differ. Their count ratio does not establish a hardware speedup. For the four-die card at 4,096 positions, the [history port](#limits-on-decode-throughput) alone caps throughput at about 1,695 tokens/s at an assumed 1 GHz.
 
 ## Clock accounting
 
@@ -78,11 +78,11 @@ The [non-driving monitor](sim/profile.svh) assigns every active clock to exactly
 
 The attention interval starts when the die requests attention after QKV and ends at the next exchange. Older history can already have been read, authenticated and buffered during embedding, O, MLP and QKV. Time hidden by this overlap stays in the other buckets. The exchange interval can include waiting for another die that made slower progress on memory. No hidden work is added a second time. Per-rank differences appear in the individual receipts.
 
-## Path toward 2,228 tokens/s
+## Limits on decode throughput
 
-At position 4,095 the gap is **437,691 clocks** at an assumed 1 GHz. Each die reads 589,824 history records and writes 144. At one issue per clock even a perfectly overlapped history port caps generation at **1,695 tokens/s** at that clock. A schedule-only optimization cannot meet the target. A next experiment should support two authenticated record transfers per clock, with independent credits and a bank-aware arbitration test under the same aggregate HBM service. Count both the extra cryptography and the storage ports. This would remove that lower bound without guaranteeing the target.
+At position 4,095 each die reads 589,824 history records and writes 144. The history port issues one record per clock. Even with perfect overlap, that limits throughput to about **1,695 tokens/s** at an assumed 1 GHz. Issuing two authenticated transfers per clock would relax this bound. Evaluating that change would require independent credits, bank-aware arbitration under the same aggregate HBM service, and accounting for the extra cryptography and storage ports.
 
-The short dependent step is 139,726 clocks over budget. Matrix issue and standalone vector work already occupy 397,202 clocks. That would leave just 51,631 for all other work if those categories stayed serial. Shortening the vector path through bit-exact overlap and starting protected transfers as soon as a row is committed are the next priorities. Keep equal residual, vocabulary and control checks and rerun local timing before inferring a hardware gain.
+On the short dependent step, matrix issue and standalone vector work occupy **397,202 clocks**. That is a lower bound on the step while those operations run serially. Any overlap must preserve bit-exact results. Keep the same residual, vocabulary and control checks and rerun local timing before inferring a hardware gain.
 
 ## Rechecking
 

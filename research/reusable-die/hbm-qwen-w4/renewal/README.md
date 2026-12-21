@@ -1,5 +1,7 @@
 # Renew a Qwen3-8B grant without dropping context
 
+> The published four-die Qwen3-8B experiment checks renewable grants in the package. That design has been superseded for future W4 development. The planned design moves admission and renewal checks into each die and uses the package only to carry messages. The issuer tests, controller proof and interruption simulations here cover the published design. They do not establish those properties for the planned design.
+
 The protected four-die card can extend a **live, renewable session** while
 a STEP is running or its reply is stalled. The issuer authorizes a new
 deadline. The card checks the message while the old clock continues to

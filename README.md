@@ -319,6 +319,8 @@ checks authenticated retained K/V and the operands used by the model.
 
 ## 5. Qwen3-8B on four dies with high-bandwidth memory
 
+We measured clocks per generated token in RTL simulation. The tokens/s column shows what those counts would imply at 1 GHz. We have not established an operating clock for this card.
+
 **Four dies share the work of generating one token.** In RTL simulation they ran all 36 layers
 of Qwen3-8B with signed eight-bit projection weights. Prompt token 9707 produced 11, then the card used
 11 to generate 358. Each die can send finished rows while computing the next ones.
@@ -329,7 +331,7 @@ Its peers wait for the package to verify agreement before using those results.
 
 ### Single-stream decode speed
 
-| Workload | Simulated core clocks | Tokens/s/MHz | Projected tokens/s at 1 GHz | Release or evidence |
+| Workload | Simulated core clocks | Tokens/s/MHz | Tokens/s at a hypothetical 1 GHz | Release or evidence |
 | --- | ---: | ---: | ---: | --- |
 | First prediction from a one-token prompt | 515,914 | 1.93831 | **1,938.31** | [First step](research/reusable-die/hbm-qwen-w4/protected/evidence/short.json) |
 | Next prediction using the first output | 515,790 | 1.93877 | **1,938.77** | [Dependent step](research/reusable-die/hbm-qwen-w4/protected/evidence/short.json) |
@@ -367,6 +369,8 @@ an already visible reply. A [controller proof](research/reusable-die/hbm-qwen-w4
 covers arbitrary stall and renewal timing. The [issuer prototype](research/reusable-die/hbm-qwen-w4/renewal/live-issuer/README.md)
 uses simulated device reports. The table above describes the original
 [nonrenewable sessions](research/reusable-die/hbm-qwen-w4/protected/session/README.md).
+
+> The published four-die Qwen3-8B experiment checks renewable grants in the package. That design has been superseded for future W4 development. The planned design moves admission and renewal checks into each die and uses the package only to carry messages. The issuer tests, controller proof and interruption simulations here cover the published design. They do not establish those properties for the planned design.
 
 [Card guide](research/reusable-die/hbm-qwen-w4/protected/README.md) · [Performance and latency](research/reusable-die/hbm-qwen-w4/protected/RESULTS.md) · [Check the records without weights](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md#check-the-release-without-weights) · [Rebuild and simulate](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md)
 
