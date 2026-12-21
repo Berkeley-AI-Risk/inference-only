@@ -9,7 +9,6 @@ TITLES=dict(p='Serial',w='Wide',f='Prefetch',r='Retimed prefetch')
 NAMES=['Matrix issue', 'Ready activation waiting on verified weights', 'Embedding',
        'Collective exchange', 'Exposed attention', 'Vector command',
        'Other projection work', 'Local movement', 'Command and commit', 'Wait for other dies']
-GOAL=2228
 
 def table(source):
     trials={k: json.loads((source/(k+'.json')).read_text()) for k in ORDER}
@@ -24,14 +23,14 @@ def table(source):
             for field in ['counters','rank0_residuals']:
                 require(group[0][field]==sample[field],field+' changed')
     print('## Measured clocks and projections\n')
-    print('| Design | Position | Input → output | STEP clocks | Tokens/s/MHz | At 1 GHz (tokens/s) | Share of 2,228 |')
-    print('| --- | ---: | ---: | ---: | ---: | ---: | ---: |')
+    print('| Design | Position | Input → output | STEP clocks | Tokens/s/MHz | At 1 GHz (tokens/s) |')
+    print('| --- | ---: | ---: | ---: | ---: | ---: |')
     for tag,trial in trials.items():
         title=TITLES[trial['design']]
         for x in trial['tokens']:
             rate=x['projected_at_1GHz']
             print(f"| [{title}](evidence/{tag}.json) | {x['position']:,} | {x['input']} → {x['prediction']} | "
-                  f"{x['clocks']:,} | {x['tokens_s_MHz']:.5f} | {rate:,.2f} | {100*rate/GOAL:.1f}% |")
+                  f"{x['clocks']:,} | {x['tokens_s_MHz']:.5f} | {rate:,.2f} |")
     print('\n## Changes at the same workload and clock\n')
     print('| Position | From → to | Clocks saved | Rate gain |')
     print('| ---: | --- | ---: | ---: |')

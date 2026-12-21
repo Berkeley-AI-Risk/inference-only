@@ -13,7 +13,9 @@ See the **[complete protected card](../protected/README.md)** for the current de
 | Dependent STEP, position 1 | 11 → 358 | 588,559 | 1.69907 | 1,699.07 | [Short run](evidence/r-short.json) |
 | Seeded history, position 4,095 | 9707 → 9707 | 886,524 | 1.12800 | 1,128.00 | [Long run](evidence/r-long.json) |
 
-The 1 GHz column is conditional. Several [routed arithmetic slices](vector/timing/README.md) miss that target. The full card has no measured operating frequency. These are individual decode steps, excluding local-store fill, authorization and any long-prompt prefill. The complete seeded step reaches **50.6%** of the 2,228 tokens/s goal at the assumed clock. The [four-layer study](../README.md) used modeled operations and extrapolated over the remaining layers.
+The 1 GHz column is conditional. Several [routed arithmetic slices](vector/timing/README.md) miss that target. The full card has no measured operating frequency. These are individual decode steps, excluding local-store fill, authorization and any long-prompt prefill.
+
+The [four-layer study](../README.md) used modeled operations and extrapolated the work of a partial schedule. Like the table above, the [protected card table](../../../../README.md#multi-die-performance) counts complete simulated decode steps.
 
 [Results and clock accounting](RESULTS.md) · [Trust assumptions and controls](CONTROLS.md) · [Reproduction instructions](REPRODUCE.md) · [Check without weights](REPRODUCE.md#check-the-release-without-weights)
 

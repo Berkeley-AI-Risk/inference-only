@@ -37,7 +37,9 @@ Projected clocks/token = 16,120 + 35 × (15,474 + 15,978 + 14,575) / 3 + 33,827
 Projected tokens/s/MHz = 1,000,000 / 586,928.67 = 1.70378
 ```
 
-This assumes those three layers represent the rest, including memory contention near the end of the four-layer run. The separate vocabulary test uses a cold projection with activation already loaded and no competing attention traffic. The estimate excludes the final down-shard exchange, final normalization and quantization, head activation loading, distributed argmax and output publication. The optimized design has no end-to-end token measurement, physical clock result or board benchmark. At an assumed 1 GHz the estimate falls 524.22 tokens/s short of the 2,228 design target. Clock rates in this table only rescale the core cycles. Real memory and link latencies can vary with frequency.
+This assumes those three layers represent the rest, including memory contention near the end of the four-layer run. The separate vocabulary test uses a cold projection with activation already loaded and no competing attention traffic. The estimate excludes the final down-shard exchange, final normalization and quantization, head activation loading, distributed argmax and output publication. The optimized design has no end-to-end token measurement, physical clock result or board benchmark. Clock rates in this table only rescale the core cycles. Real memory and link latencies can vary with frequency.
+
+This four-layer study extrapolated the work of a partial schedule. The [protected card table](../../../README.md#multi-die-performance) counts complete simulated decode steps.
 
 The [complete card simulations](../../qwen3-8b-cards/README.md#8x8-full-card-position-1) time a second, short-context token in management clocks. Their numbers cannot be divided into these rates to infer a speedup.
 
