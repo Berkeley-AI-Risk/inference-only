@@ -1,6 +1,6 @@
 // ergo_page_open: the hardened tree's AES-256-GCM weight page opener (qwen_weight_page_open, k3-lka1-z2s-fh r4,
-// byte-identical copy in ../copied/hardened/) adapted for the Ergo streaming die (revision 2,
-// the design team): the page length is a parameter, PAGE_BEATS (the hardened module is fixed at 1,024 beats =
+// byte-identical copy in ../copied/hardened/) adapted for the Ergo streaming die.
+// The page length is a parameter, PAGE_BEATS (the hardened module is fixed at 1,024 beats =
 // 64 KiB). The Ergo lanes use 68-beat (4,352 B) pages (revision 3; 34 beats until revision 3 C1). What follows the page length (ergo_page_open.diff records
 // the historical port before removal of the inherited identity defaults):
 //   * index widths (write/read beat, pipeline index, release count, plain_index): $clog2(PAGE_BEATS) bits;

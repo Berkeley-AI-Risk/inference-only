@@ -88,7 +88,7 @@ class DisclosureTests(unittest.TestCase):
         self.assertIn('**39 critical', block)
         CHECKER.check_block(block, 'CDC DISCLOSURE', block)
 
-    def test_both_packaged_designs_without_overclaiming(self):
+    def test_packaged_design_without_overclaiming(self):
         result = CHECKER.check()
         self.assertTrue(result['passed'])
         self.assertEqual(set(result['models']), set(CHECKER.MODELS))

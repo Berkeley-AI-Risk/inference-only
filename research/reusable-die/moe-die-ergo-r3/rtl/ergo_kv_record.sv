@@ -1,4 +1,4 @@
-// ergo_kv_record: K/V record protection for the Ergo streaming die (revision 2).
+// ergo_kv_record: K/V record protection for the Ergo streaming die.
 //
 // Derived from the hardened tree's rank_kv_history.sv (k3-lka1-z2s-fh r4, byte-identical copy in
 // ../copied/hardened/). The record scheme is the hardened one: AES-256-GCM per record under the on-die record
@@ -32,9 +32,8 @@
 //   bytes 304..319  zero
 //   nonce (96 bits) = "KV" || generation[31:0] || {0, position[19:16], rank[2:0]} || layer[7:0] || position[15:0] ||
 //                     slot[7:0] || kind[7:0]
-//   POSITION IS 20 BITS (revision 3, revision 3; Ergo's limit is 1,048,576 positions). Revision 2 had 15: its
-//   nonce byte 6 was {00000, rank} and bytes 8..9 {0, position[14:0]}, so every record of a position below
-//   32,768 has the same bytes as before. The fields of the nonce stay disjoint, so it is still one nonce per
+//   The 20-bit position covers 1,048,576 positions. For positions below 32,768, nonce byte 6
+//   is {00000, rank} and bytes 8..9 are {0, position[14:0]}. The disjoint fields give one nonce per
 //   (key, generation, rank, layer, kind, slot, position). The header's position word (bytes 300..303, little-
 //   endian u32) and the check block's Y0 and fold take the 20 bits as a number.
 //   GCM: J0 = nonce || 1; AAD 16 bytes; plaintext 272 bytes (row || check); lengths block {128, 2176}.

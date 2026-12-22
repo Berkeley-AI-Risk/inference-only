@@ -39,14 +39,11 @@ keep the model fixed while we compare two AWIC approval policies, measure
 the cost of protecting the attention cache and test what happens when
 permission to run expires.
 
-**High-performance multi-die cards.** Can we scale up inference without
-giving the host more control over the computation? Several chips on a card can
-read weights and compute different parts of a layer in parallel. We are designing
-such cards for
-[Qwen3-8B](#5-qwen3-8b-on-four-dies-with-high-bandwidth-memory),
-[Qwen3-32B](research/qwen3-32b-cards/README.md) and [Amazon Ergo](#6-ergo-on-an-eight-die-encrypted-inference-card),
-a model with **1.1 trillion parameters**. We use circuit simulations to study how much
-speed we gain and what it costs to protect the data exchanged between chips.
+**Multi-die inference.** Can we scale up inference without giving the host
+more control over the computation? [Amazon Ergo](#5-ergo-on-an-eight-die-encrypted-inference-card)
+is the full-scale design shown here. Eight dies share the work of running a
+model with **1.1 trillion parameters**. We use circuit simulations to study
+how memory timing and encrypted communication affect decode speed.
 
 **Inference-only theorems.** Can any input make the circuit depart from its
 fixed inference program? For the stories260K HWIC, we used ACL2 to prove that
@@ -72,9 +69,7 @@ the implementation, results and limits of each experiment.
 | Compare fixed commitments, signed updates and expiring permissions | [2. SimpleStories-V2-5M](#2-simplestories-v2-5m) | Tang Mega and AWS F2 benchmarks |
 | Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks and routing tests |
 | Authenticate weights for a billion-parameter model | [4. Qwen3-1.7B](#4-qwen3-17b-on-aws-f2) | AWS F2 benchmarks |
-| Split each layer across four dies and protect the data they exchange | [5. Qwen3-8B](#5-qwen3-8b-on-four-dies-with-high-bandwidth-memory) | 36-layer RTL simulation and fault tests |
-| Pass live activations between four cards running a 64-layer model | [Qwen3-32B](#qwen3-32b-on-four-encrypted-cards) | One connected RTL prediction with authenticated token return |
-| Distribute a trillion-parameter mixture of experts across eight dies | [6. Ergo](#6-ergo-on-an-eight-die-encrypted-inference-card) | RTL simulations and throughput estimates |
+| Distribute a trillion-parameter mixture of experts across eight dies | [5. Ergo](#5-ergo-on-an-eight-die-encrypted-inference-card) | RTL simulations and throughput estimates |
 
 [Token interface](#token-interface) · [Benchmark conventions](#reading-the-benchmarks) · [Model guides](#model-guides) · [Run a demonstration](#run-a-demonstration) · [Technical documentation](#technical-documentation-and-licenses)
 
@@ -313,87 +308,9 @@ checks authenticated retained K/V and the operands used by the model.
 
 [Back to designs and evidence](#designs-and-evidence)
 
-<a id="qwen3-8b-on-multi-die-encrypted-cards"></a>
-<a id="qwen3-8b-on-four-dies-with-high-bandwidth-memory"></a>
-<a id="multi-die-performance"></a>
-
-## 5. Qwen3-8B on four dies with high-bandwidth memory
-
-We measured clocks per generated token in RTL simulation. The tokens/s column shows what those counts would imply at 1 GHz. We have not established an operating clock for this card.
-
-**Four dies share the work of generating one token.** In RTL simulation they ran all 36 layers
-of Qwen3-8B with signed eight-bit projection weights. Prompt token 9707 produced 11, then the card used
-11 to generate 358. Each die can send finished rows while computing the next ones.
-Its peers wait for the package to verify agreement before using those results.
-
-<a href="research/reusable-die/hbm-qwen-w4/protected/card.svg#gh-light-mode-only"><img src="research/reusable-die/hbm-qwen-w4/protected/card.svg#gh-light-mode-only" alt="Four Qwen3-8B dies split each layer and the vocabulary. Each has 128 projection lanes, 128 modeled memory channels and two key/value heads. The package compares authenticated rows and releases one unanimous prediction." width="1180"></a>
-<a href="research/reusable-die/hbm-qwen-w4/protected/card-dark.svg#gh-dark-mode-only"><img src="research/reusable-die/hbm-qwen-w4/protected/card-dark.svg#gh-dark-mode-only" alt="Four Qwen3-8B dies split each layer and the vocabulary. Each has 128 projection lanes, 128 modeled memory channels and two key/value heads. The package compares authenticated rows and releases one unanimous prediction." width="1180"></a>
-
-### Single-stream decode speed
-
-| Workload | Simulated core clocks | Tokens/s/MHz | Tokens/s at a hypothetical 1 GHz | Release or evidence |
-| --- | ---: | ---: | ---: | --- |
-| First prediction from a one-token prompt | 515,914 | 1.93831 | **1,938.31** | [First step](research/reusable-die/hbm-qwen-w4/protected/evidence/short.json) |
-| Next prediction using the first output | 515,790 | 1.93877 | **1,938.77** | [Dependent step](research/reusable-die/hbm-qwen-w4/protected/evidence/short.json) |
-| One step with 4,095 seeded history positions | 722,240 | 1.38458 | **1,384.58** | [Full context](research/reusable-die/hbm-qwen-w4/protected/evidence/long.json) |
-
-Each STEP runs from command acceptance to a visible prediction. Including the initial APPEND,
-time to first token for a one-token prompt projects to **0.516 ms** on a ready card at 1 GHz.
-The last row restores synthetic history. It excludes the time to process a 4,096-token prompt.
-
-**The card has no measured hardware clock.** The [memory model](research/reusable-die/hbm-qwen-w4/protected/sim/q533_hbm.hpp)
-supplies HBM timing and about 386 MB of resident weights per die. Some
-[routed arithmetic blocks](research/reusable-die/hbm-qwen-w4/card/vector/timing/README.md) missed 1 GHz.
-Physical memory interfaces, the secure store and full layout still need implementation and qualification.
-
-### What protects a prediction
-
-Each die checks weight and embedding pages against fixed digests and checks retrieved
-attention history against its own commitments. The package compares the contents of authenticated
-messages across dies. A key ladder derives session keys from provisioned secrets.
-The simulator supplies public test values at the secure-store boundary.
-
-All four dies matched the reference after every layer. **All 151,936 vocabulary scores matched
-bit for bit** at each position. The card withheld output in the [fault and reset tests](research/reusable-die/hbm-qwen-w4/protected/CONTROLS.md).
-An inference-only theorem for this card remains open.
-
-**Renewable grants.** The [renewable card build](research/reusable-die/hbm-qwen-w4/renewal/README.md)
-can authenticate a longer deadline during inference without losing the session or
-its attention history. In [eight trained predictions with four renewals](research/reusable-die/hbm-qwen-w4/renewal/eight/README.md),
-all eight token IDs, all 1,215,488 vocabulary scores and the STEP timings
-matched uninterrupted generation. This extends the [single-renewal test](research/reusable-die/hbm-qwen-w4/renewal/trained/README.md).
-In [three trained cutoff tests](research/reusable-die/hbm-qwen-w4/renewal/cutoff/README.md),
-withholding the third renewal stopped the sixth reply. A revoke on the renewal
-verdict edge also stopped it. During a stall, revocation blocked transfer of
-an already visible reply. A [controller proof](research/reusable-die/hbm-qwen-w4/renewal/formal/README.md)
-covers arbitrary stall and renewal timing. The [issuer prototype](research/reusable-die/hbm-qwen-w4/renewal/live-issuer/README.md)
-uses simulated device reports. The table above describes the original
-[nonrenewable sessions](research/reusable-die/hbm-qwen-w4/protected/session/README.md).
-
-> The published four-die Qwen3-8B experiment checks renewable grants in the package. That design has been superseded for future W4 development. The planned design moves admission and renewal checks into each die and uses the package only to carry messages. The issuer tests, controller proof and interruption simulations here cover the published design. They do not establish those properties for the planned design.
-
-[Card guide](research/reusable-die/hbm-qwen-w4/protected/README.md) · [Performance and latency](research/reusable-die/hbm-qwen-w4/protected/RESULTS.md) · [Check the records without weights](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md#check-the-release-without-weights) · [Rebuild and simulate](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md)
-
-[Back to designs and evidence](#designs-and-evidence)
-
-### Qwen3-32B on four encrypted cards
-
-One [Qwen3-32B RTL simulation](research/qwen3-32b-cards/README.md#token-rate)
-ran all 64 layers with real weights across four cards of eight dies each.
-The cards passed live activations over encrypted links. Card 0 published
-**token 25** once, matching the dense reference, after all eight return
-lanes authenticated the decision.
-
-The [recorded interval](research/qwen3-32b-cards/evidence/token-rate/README.md)
-from STEP to publication was **45,727,903 management clocks** for one request
-at position 0. That corresponds to 0.0218685 tokens/s/MHz. The four-tape
-figure of **0.08529 tokens/s/MHz is an estimate** from separate stage runs.
-The simulation used demonstration keys and separate signed permissions.
-Sustained throughput and hardware performance remain unmeasured.
-
 <a id="ergo-on-an-eight-die-encrypted-inference-card"></a>
 
-## 6. Ergo on an eight-die encrypted inference card
+## 5. Ergo on an eight-die encrypted inference card
 
 [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details) uses 55 billion of its 1.1 trillion parameters for each token. Each mixture-of-experts layer selects eight of 256 routed experts and also uses one shared expert. The eight dies split the output rows of each matrix multiplication, so all eight contribute to each selected expert. The proposed memory system has four 24 GB HBM3E stacks per die, or 768 GB across the card.
 
@@ -435,8 +352,6 @@ physical-security certification.
 - **[Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md):** the billion-parameter
   hardware result, measured prompt/decode speeds, frozen-model boundary,
   installation, browser app, hardware sources and numerical reference.
-- **[Qwen3-8B / four-die encrypted card](research/reusable-die/hbm-qwen-w4/protected/README.md)** covers the complete
-  decoder RTL, the HBM model, the token interface, fault tests and benchmark replay.
 - **[Amazon Ergo / eight-die encrypted inference card](research/reusable-die/ergo-card/README.md)** (design release)
   covers the eight-die RTL, encrypted ring and planned HBM. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md)
   gives the decode estimates, simulation evidence and replay instructions.
@@ -457,9 +372,11 @@ FPGA is outside that assessment; resistance to other physical tampering is
 not established by this assumption.
 
 The F-AWIC designs check externally stored weights before use. The FPGA designs
-check data against fixed digests. The four-die Qwen3-8B card verifies each page
-against a fixed digest as well as a per-die authentication key. Its [trust assumptions](research/reusable-die/hbm-qwen-w4/protected/CONTROLS.md)
-include correct installation of the approved digest banks and device keys.
+check data against fixed digests. Each Ergo die checks authenticated weight
+pages before use. The [Ergo simulation](research/reusable-die/moe-die-ergo-r3/IDENTITY.md)
+uses synthetic admission roots and trusts the sealer to select approved weights.
+The card relies on the board for operating permission and keys
+([control assumptions](research/reusable-die/moe-die-ergo-r3/CONTROLS.md#3-deltas-forced-by-the-streaming-die)).
 
 Internal multiplication is not an exposed general-purpose service. Attention
 uses internally produced queries and probabilities, and sends its results to
@@ -471,7 +388,7 @@ impossible.
 The practical standard concerns **low residual training capacity even against
 an adversary with physical possession**. Demonstrating the restricted
 architecture is not the same as certifying that standard. External memory,
-test/debug/scan paths and any future inter-chip links require their own
+test/debug/scan paths and links between chips require their own
 assessment. The Qwen FPGA experiments also have AWS management and diagnostic
 facilities outside the token interface. Our inference-only assessment excludes the cloud platform.
 
@@ -482,7 +399,7 @@ results for its named configurations. [Qwen3-1.7B has separate component
 results](demos/qwen3-1.7b/FORMAL-STATUS.md), whose complete development solver
 bundle is not supplied.
 Work to extend the [existing SimpleStories ACL2 proofs](demos/simplestories-v2-5m/FORMAL-STATUS.md#acl2-results) to a whole-machine theorem is in progress.
-Whole-machine refinement remains open for the Qwen designs discussed here.
+Whole-machine refinement remains open for Qwen3-1.7B and Ergo.
 The stories260K proofs establish clock-by-clock agreement with fixed
 inference programs for the configured greedy and temperature-one digital
 circuits. [Greedy theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved) ·
@@ -587,7 +504,7 @@ those antecedents from directly reused components.
 
 ## Technical documentation and licenses
 
-Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), [Qwen3-8B on four dies with HBM](research/reusable-die/hbm-qwen-w4/protected/README.md), or [Ergo on an eight-die encrypted inference card](research/reusable-die/ergo-card/README.md). Each guide links to its implementation and evidence.
+Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), or [Ergo on an eight-die encrypted inference card](research/reusable-die/ergo-card/README.md). Each guide links to its implementation and evidence.
 
 ### Analysis
 
@@ -602,7 +519,7 @@ Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/
 
 A demonstration exercises an implementation on specified inputs, records the result, and provides a way to check it.
 In an RTL simulation, a simulator computes how the circuit described by the register-transfer-level (RTL) code responds clock by clock.
-In an FPGA test, the mapped circuit runs on a physical board. For multi-die designs, the table identifies which tests exercised a die and which exercised a full card.
+In an FPGA test, the mapped circuit runs on a physical board. For Ergo, the table distinguishes the die and card simulations.
 
 | Model | Run and install | Hardware | Evidence and reproduction |
 | --- | --- | --- | --- |
@@ -611,7 +528,6 @@ In an FPGA test, the mapped circuit runs on a physical board. For multi-die desi
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
-| Qwen3-8B / four-die card (RTL simulation) | [Rebuild and replay](research/reusable-die/hbm-qwen-w4/protected/REPRODUCE.md) | [Card RTL](research/reusable-die/hbm-qwen-w4/protected/rtl/q533_card.sv) · [Die RTL](research/reusable-die/hbm-qwen-w4/protected/rtl/q533_die.sv) | [Two dependent tokens and a seeded full-context step](research/reusable-die/hbm-qwen-w4/protected/RESULTS.md) · [Fault checks](research/reusable-die/hbm-qwen-w4/protected/CONTROLS.md) |
 | Amazon Ergo / eight-die card (RTL simulation) | [Replay the die and card simulations](research/reusable-die/moe-die-ergo-r3/REPLAY.md) | [Card RTL](research/reusable-die/ergo-card/rtl/ergo_card.sv), [die architecture](research/reusable-die/moe-die-ergo-r3/DESIGN.md) | [Eight-die simulation results](research/reusable-die/ergo-card/README.md#what-has-been-exercised), [64-layer single-die results](research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed) |
 
 The linked validation reports identify the circuit and workload behind each measurement. Where available, the formal-status pages list the supplied proofs, their assumptions and open obligations.
@@ -633,7 +549,5 @@ packaged SimpleStories model assets use the upstream MIT declaration.
 See [LICENSE](LICENSE), [NOTICE](NOTICE), [LICENSING.md](LICENSING.md) and
 [third-party notices](THIRD-PARTY-NOTICES.md). Qwen's upstream model is Apache-2.0;
 its [dependency notices](demos/qwen3-1.7b/NOTICES.md) distinguish project-owned
-code from AWS, FPGA-vendor and other third-party components. The
-[8B dependency notices](demos/qwen3-8b/NOTICES.md) identify its corresponding
-sources. The [TLM26 notices](demos/tlm26-moe/NOTICES.md) identify its upstream MIT declaration, board dependencies and SHA-256 source. The project license
+code from AWS, FPGA-vendor and other third-party components. The [TLM26 notices](demos/tlm26-moe/NOTICES.md) identify its upstream MIT declaration, board dependencies and SHA-256 source. The project license
 does not replace those components' terms.

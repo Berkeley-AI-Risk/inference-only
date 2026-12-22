@@ -2,8 +2,8 @@
   "schema": "fpga-common-speed-results-v1",
   "protocol": "one-token-128-host-v2",
   "timestamp_boundary": "generation_loop_validated_reply",
-  "complete_rows": 14,
-  "total_rows": 14,
+  "complete_rows": 13,
+  "total_rows": 13,
   "rows": [
     {
       "id": "simplestories-baseline",
@@ -1228,135 +1228,6 @@
       "attention_cache": "Authenticated external K/V"
     },
     {
-      "id": "qwen3-8b",
-      "label": "**Qwen3-8B \u2014 AWS F2**, **F-AWIC**",
-      "package_status": "[Runnable release](demos/qwen3-8b/INSTALL.md); public AWS FPGA image",
-      "identity": {
-        "checkpoint_sha256": "c16119f03177c4975be4bcc54e93cf54c290bb98079f2f8ddb2cc10bb4d07a9c",
-        "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-        "clock_scope": "Fixed released A0/B0/C2/H1 recipe. Clockgen probe unsupported (29); configured clock identity, not an independent frequency measurement.",
-        "clocks_mhz": {
-          "core": 100,
-          "memory_axi": 125,
-          "shell": 250
-        },
-        "collection_conditions": "One FPGA sequence; no competing FPGA workload. CPU routing finished and its final backup verified. Local Linux host monotonic generation-loop validated-return timing; no clock-setting changes.",
-        "fpga_image_global_id": "agfi-0b8b13da723c187a7",
-        "fpga_image_regional_id": "afi-0e6c7942e44ab3234",
-        "host_binary_sha256": "897e0f4604cf045f84a153cc5b9b37b2203481766ada2b5f1540c1d178eb3cae",
-        "host_platform": {
-          "kernel": "6.8.0-1021-aws",
-          "machine": "x86_64",
-          "sdk_commit": "b603a81f65666e0cf7a67ee5cf18b148eb6b08c3"
-        },
-        "host_protocol_sha256": "fc2c476fc5984dac0ea8e4cd17b4b605ca6d655e3b4fe8079150d885225baf46",
-        "host_source_sha256": "d32eea48183495ce035b21e1036b9eff33959324e30012ac3c351cc16c09c55b",
-        "loaded_image_record_sha256": "b4f199b12ef86758c72364d6fd6f818d9287cbf561664df83559977c5529b238",
-        "model": "qwen3-8b",
-        "model_image_sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
-        "model_ready_record_sha256": "59faf2fb00f3aebdce663557c6b50a5ed5bc318b3ff79b4e984193d96fa80bf3",
-        "runtime_clock_probe_supported": false
-      },
-      "eligible_trials": 2,
-      "complete": true,
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 226.426331573,
-        "cached_tokens_per_second": 1.1217776582584003,
-        "command_only_diagnostic_tokens_per_second": 1.1218040674095815,
-        "first_step_seconds": [
-          0.885920814,
-          0.885697971
-        ]
-      },
-      "missing": null,
-      "trials": [
-        {
-          "capture_sha256": "f60df41712e946521af2ea7e553dc81618b8c01d7dafdc3b9acc8aa9cec533b1",
-          "prompt_tokens": [
-            9707
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 113.221083501,
-          "cached_command_seconds": 113.218455156,
-          "first_step_seconds": 0.885920814,
-          "identity": {
-            "checkpoint_sha256": "c16119f03177c4975be4bcc54e93cf54c290bb98079f2f8ddb2cc10bb4d07a9c",
-            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-            "clock_scope": "Fixed released A0/B0/C2/H1 recipe. Clockgen probe unsupported (29); configured clock identity, not an independent frequency measurement.",
-            "clocks_mhz": {
-              "core": 100,
-              "memory_axi": 125,
-              "shell": 250
-            },
-            "collection_conditions": "One FPGA sequence; no competing FPGA workload. CPU routing finished and its final backup verified. Local Linux host monotonic generation-loop validated-return timing; no clock-setting changes.",
-            "fpga_image_global_id": "agfi-0b8b13da723c187a7",
-            "fpga_image_regional_id": "afi-0e6c7942e44ab3234",
-            "host_binary_sha256": "897e0f4604cf045f84a153cc5b9b37b2203481766ada2b5f1540c1d178eb3cae",
-            "host_platform": {
-              "kernel": "6.8.0-1021-aws",
-              "machine": "x86_64",
-              "sdk_commit": "b603a81f65666e0cf7a67ee5cf18b148eb6b08c3"
-            },
-            "host_protocol_sha256": "fc2c476fc5984dac0ea8e4cd17b4b605ca6d655e3b4fe8079150d885225baf46",
-            "host_source_sha256": "d32eea48183495ce035b21e1036b9eff33959324e30012ac3c351cc16c09c55b",
-            "loaded_image_record_sha256": "b4f199b12ef86758c72364d6fd6f818d9287cbf561664df83559977c5529b238",
-            "model": "qwen3-8b",
-            "model_image_sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
-            "model_ready_record_sha256": "59faf2fb00f3aebdce663557c6b50a5ed5bc318b3ff79b4e984193d96fa80bf3",
-            "runtime_clock_probe_supported": false
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        },
-        {
-          "capture_sha256": "c654b27574c54b4ba106ad0ca2938081b81f787e3893db65cad7220e655006dd",
-          "prompt_tokens": [
-            9707
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 113.205248072,
-          "cached_command_seconds": 113.202545961,
-          "first_step_seconds": 0.885697971,
-          "identity": {
-            "checkpoint_sha256": "c16119f03177c4975be4bcc54e93cf54c290bb98079f2f8ddb2cc10bb4d07a9c",
-            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-            "clock_scope": "Fixed released A0/B0/C2/H1 recipe. Clockgen probe unsupported (29); configured clock identity, not an independent frequency measurement.",
-            "clocks_mhz": {
-              "core": 100,
-              "memory_axi": 125,
-              "shell": 250
-            },
-            "collection_conditions": "One FPGA sequence; no competing FPGA workload. CPU routing finished and its final backup verified. Local Linux host monotonic generation-loop validated-return timing; no clock-setting changes.",
-            "fpga_image_global_id": "agfi-0b8b13da723c187a7",
-            "fpga_image_regional_id": "afi-0e6c7942e44ab3234",
-            "host_binary_sha256": "897e0f4604cf045f84a153cc5b9b37b2203481766ada2b5f1540c1d178eb3cae",
-            "host_platform": {
-              "kernel": "6.8.0-1021-aws",
-              "machine": "x86_64",
-              "sdk_commit": "b603a81f65666e0cf7a67ee5cf18b148eb6b08c3"
-            },
-            "host_protocol_sha256": "fc2c476fc5984dac0ea8e4cd17b4b605ca6d655e3b4fe8079150d885225baf46",
-            "host_source_sha256": "d32eea48183495ce035b21e1036b9eff33959324e30012ac3c351cc16c09c55b",
-            "loaded_image_record_sha256": "b4f199b12ef86758c72364d6fd6f818d9287cbf561664df83559977c5529b238",
-            "model": "qwen3-8b",
-            "model_image_sha256": "a1e8a91912dfa79fb602601e256a4a07da64c57dda146529c08886532d42f833",
-            "model_ready_record_sha256": "59faf2fb00f3aebdce663557c6b50a5ed5bc318b3ff79b4e984193d96fa80bf3",
-            "runtime_clock_probe_supported": false
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        }
-      ],
-      "attention_cache": "Unverified external K/V"
-    },
-    {
       "id": "tlm26-moe-overlap-r2-50mhz",
       "label": "**TLM26, overlapped schedule at 50 MHz \u2014 Tang Mega**, **F-AWIC**",
       "package_status": "[Runnable release](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md)",
@@ -1710,18 +1581,6 @@
     "demos/qwen3-1.7b/measurements.json": {
       "bytes": 146173,
       "sha256": "8266c1a3e9057302af4cc1cdf5085ca496d688541d04feffe07d041ab3b7140b"
-    },
-    "demos/qwen3-8b/evidence/common-speed-2026-10-26/capture.json": {
-      "bytes": 69934,
-      "sha256": "a8e899ef0c5019eb00782165bfa674006b919674002876b6943098189d1377a8"
-    },
-    "demos/qwen3-8b/evidence/common-speed-2026-10-26/source-review.json": {
-      "bytes": 6517,
-      "sha256": "17b9ab6c8e51bfc350b533bc735c12458953c97ff1fa9c3b635ad2412783e50d"
-    },
-    "demos/qwen3-8b/measurements.json": {
-      "bytes": 72476,
-      "sha256": "f888f5189b624931e539d9c160dbf761ac83289af996297287b9f3d6abc91d1b"
     },
     "demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/baseline-common-speed-20261026-r1/FINISHED.json": {
       "bytes": 33640,

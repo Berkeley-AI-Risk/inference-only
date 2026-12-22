@@ -1,7 +1,7 @@
-// ergo_stream_lane_open, revision 3 (revision 3). Changes against revision 2 (below):
-//   a. MAC. ergo_lane_mac replaces revision 1's moe_lane_mac. New ports: kind (3 bits, replaces int8_mode),
-//      blk_mode, int_lsb, bf_lsb, x (was act), xe, xetok, bad_weight; walk_kind is 3 bits (DESIGN.md section 5:
-//      0 INT8, 1 FP4, 2 data, 3 K/V record, 4 INT16, 5 BF16). ACC_BITS defaults to 48.
+// ergo_stream_lane_open on the Ergo die, revision 3.
+//   a. The MAC inputs include kind, blk_mode, int_lsb, bf_lsb, x, xe and xetok.
+//      The 3-bit walk_kind selects the region type.
+//      0 INT8, 1 FP4, 2 data, 3 K/V record, 4 INT16, 5 BF16. ACC_BITS defaults to 48.
 //   b. K/V record regions (walk_kind == 3) are a plain pass-through: no tag beat, no fold, no check, no MAC.
 //      ergo_kv_open verifies the records downstream. A record beat is written to the ring only when no page is
 //      in the opener (as before, item 4), so every earlier page has been released or has faulted the lane; the
@@ -9,11 +9,8 @@
 //      overflow check and the D6 consume check are about the lane's own flow control, for every kind).
 //      VERIFY_LAT is no longer used here (kept so that instantiations need not change).
 //   c. Responses are tied to requests (review of the die top, findings H-T1, M-T1, M-T2; acceptance list of revision 3).
-//      Revision 2 queued whatever arrived on rsp_* and popped its queues without testing that they held anything:
-//      one unrequested tag-flagged beat moved the group queue's read pointer one ahead for good (later pages were
-//      opened under the page number of a group requested 127 groups earlier), unrequested data beats could be
-//      released under a stale region entry, and `reqs - pops` wrapped so that the lane stopped requesting with no
-//      fault. Now:
+//      The queue checks prevent unsolicited responses from advancing the group read pointer,
+//      exposing stale region entries or wrapping the outstanding-request count.
 //        c1. Every request leaves its kind (tag or data) in a queue (ek). Requests are answered in order, so a
 //            response must be of the kind at the head of that queue. A response with no request outstanding, or
 //            of the other kind, is a lane fault and is not queued (rsp_unsol, rsp_miskind). A response must come
@@ -32,13 +29,10 @@
 //            region kind for data (2) and K/V record (3) beats too, not only for MAC beats.
 //      All of these are in `fault` and `fault_rx` (kind_bad: `fault` only, with the D6 consume check). The ports
 //      did not change.
-//   d. No divider and no modulo in the request path (review of the design review, A3): see the issue side. The tag request
-//      of a weight region comes one clock later than in revision 2.
+//   d. The request path uses no divider or modulo. A tag request waits one clock for the
+//      registered page number. See the issue side below.
 //
-// ergo_stream_lane_open: ergo_stream_lane with the real weight-page opener (revision 2).
-//
-// Copied from rtl/ergo_stream_lane.sv (revision 2, as of 2026-12-05 16:14Z). The issue side, the K/V record check
-// (still the harness fold, standing in for the K/V record opener), the D6 consume check and the MAC are that file's.
+// The lane opens weight pages with ergo_page_open and passes K/V records to ergo_kv_open.
 // The ports are ergo_stream_lane's plus the opener's key and session inputs, the page number base, the zeroize
 // sweep (wipe in, erase_done out) and one observation output. What changed:
 //
@@ -65,8 +59,7 @@
 //      is high and reports its two erase-complete lines; `wipe` also clears the lane's pointers. The opener's
 //      own state is erased by its session_n (asynchronous clear, hardened behaviour).
 //   6. Fault. Lane fault = queue overflow, an opener fault (latched here: the opener drops its own fault when
-//      its session ends), or the D6 consume check. (Revision 2 also had: a bad K/V record.) Revision 3 adds
-//      the checks of item c above.
+//      its session ends), a D6 consume failure or any check in item c above.
 module ergo_stream_lane_open #(
     parameter int BUF_BEATS   = 2048,
     parameter int PAGE_BEATS  = 68,       // 4,352 B: an FP4 expert region per lane is exactly 4 pages (revision 3 C1: 34 had 1.5% opener margin)
@@ -81,7 +74,7 @@ module ergo_stream_lane_open #(
     parameter int BF_FORM     = 2,        // r3: BF16 rounding form of the MAC: 0 floor, 1 rhu, 2 rhu2 (DESIGN.md section 3)
     parameter int RXQ         = 128,      // receive queue (beats): at least rate x latency (0.586 x 120 = 70) plus slack
     parameter bit VERIFY_BUFFER = 1,      // opener arm (see 1b)
-    parameter int ZEROIZE_CLOCKS = 8194,  // the die's erase hold (qwen_compute_die D1); bounds the ring sweep
+    parameter int ZEROIZE_CLOCKS = 8194,  // the die's erase hold bounds the ring sweep
     // Unbound until the build supplies the Ergo model and layout commitments.
     parameter logic [255:0] MODEL  = 256'b0,
     parameter logic [255:0] LAYOUT = 256'b0,
@@ -156,7 +149,7 @@ module ergo_stream_lane_open #(
     // by PAGE_BEATS that remains, walk_base / PAGE_BEATS, is a multiplication by a constant (exact for every 32-bit
     // base: DM = floor(2^DK / PAGE_BEATS) + 1, DK = 32 + clog2(PAGE_BEATS)) into a register, one clock after the
     // region comes to the head of the walk. Only a tag request waits for it, so a weight region's first request
-    // is one clock later than in revision 2; nothing else changes.
+    // waits one clock for the registered page number.
     localparam int GB = $clog2(4 * PAGE_BEATS);
     localparam int DK = 32 + $clog2(PAGE_BEATS);
     localparam logic [63:0] DM = (64'd1 << DK) / 64'(PAGE_BEATS) + 64'd1;
@@ -169,7 +162,7 @@ module ergo_stream_lane_open #(
     /* verilator lint_on UNUSEDSIGNAL */
     wire         at_group = goff == '0;
     wire  [31:0] beats_left = walk_beats - off;
-    // min(4, pages left) - 1; a region shorter than a page gives 3, as revision 2's 2'(0 - 1) did (weight regions are whole pages)
+    // min(4, pages left) - 1; a region shorter than a page gives 3 (weight regions are whole pages)
     wire  [1:0]  gpages_m1 = beats_left >= 32'(4 * PAGE_BEATS) ? 2'd3 : beats_left >= 32'(3 * PAGE_BEATS) ? 2'd2
                            : beats_left >= 32'(2 * PAGE_BEATS) ? 2'd1 : beats_left >= 32'(PAGE_BEATS) ? 2'd0 : 2'd3;
     wire         have = walk_idx != desc_count;     // the index wraps: equality, not order (review of the design review, D6)

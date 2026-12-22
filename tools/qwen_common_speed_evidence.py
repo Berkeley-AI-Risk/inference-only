@@ -46,33 +46,18 @@ def verify(root, row, capture, review):
          and reference['greedy_feedback_dependent'] is True, 'Wrong Qwen numerical reference')
     for name, pin in reference['source_sha256'].items():
         need(digest(read(root, name)) == pin, 'Changed Qwen numerical source: ' + name)
-    if review.get('reference_stdout'):
-        stdout = raw(review['reference_stdout'])
-        software = [json.loads(line) for line in stdout.decode().splitlines()]
-        exit_record = obj(review['reference_exit'])
-        need(exit_record['actual_exit'] == 0 and exit_record['timed_out'] is False
-             and exit_record['stdout_sha256'] == digest(stdout), 'Qwen reference process did not complete')
-        need(len(software) == 129 and [x['index'] for x in software[:-1]] == list(range(128))
-             and [x['token'] for x in software[:-1]] == reference['expected_tokens']
-             and software[-1]['passed'] is True and software[-1]['output_tokens'] == 128
-             and software[-1]['record_sha256'] == reference['original_record_sha256'],
-             'Qwen numerical-reference transcript differs')
-    else:
-        need(review.get('reference_completion') in files, 'Missing Qwen numerical completion record')
-        original = obj(review['reference_completion'])
-        need(original['passed'] is True and original['device'] == 'cpu'
-             and original['fpga_executed'] is False
-             and original['image_sha256'] == reference['model_image_sha256'],
-             'Wrong preserved Qwen CPU reference')
-        case = next(c for c in original['cases'] if c['name'] == 'single-token-128-output')
-        need(case['passed'] is True and case['prompt_tokens'] == [9707]
-             and case['max_new_tokens'] == 128 and case['stop_at_eos'] is False
-             and case['tokens'] == reference['expected_tokens'], 'Preserved Qwen reference IDs differ')
-        for name, member in review['reference_sources'].items():
-            need(digest(raw(member)) == original['source_sha256'][name], 'Preserved Qwen reference source differs')
-        need(raw(review['reference_sources']['dense_qwen_reference.py'])
-             == read(root, 'demos/' + row['id'] + '/reference/dense_qwen_reference.py'),
-             'Preserved Qwen numerical engine differs from release')
+    need(review.get('reference_stdout') in files and review.get('reference_exit') in files,
+         'Missing Qwen numerical completion record')
+    stdout = raw(review['reference_stdout'])
+    software = [json.loads(line) for line in stdout.decode().splitlines()]
+    exit_record = obj(review['reference_exit'])
+    need(exit_record['actual_exit'] == 0 and exit_record['timed_out'] is False
+         and exit_record['stdout_sha256'] == digest(stdout), 'Qwen reference process did not complete')
+    need(len(software) == 129 and [x['index'] for x in software[:-1]] == list(range(128))
+         and [x['token'] for x in software[:-1]] == reference['expected_tokens']
+         and software[-1]['passed'] is True and software[-1]['output_tokens'] == 128
+         and software[-1]['record_sha256'] == reference['original_record_sha256'],
+         'Qwen numerical-reference transcript differs')
     need(identity['clocks_mhz'] == {'core': 100, 'memory_axi': 125, 'shell': 250}
          and bool(identity['clock_scope']), 'Changed released Qwen clock recipe')
     for key, member in (('loaded_image_record_sha256', 'loaded_image'),

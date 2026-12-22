@@ -24,8 +24,8 @@
 #   SNAP      copy the sources from this folder (an earlier build's src) instead of the working tree
 #   OPT_FAST / OPT_SLOW   default -O2 / -O0
 #   UNOPTFLAT 1: Verilator warns on circular combinational logic (UNOPTFLAT, in build.log) instead of hiding it
-#   MUTANT    a control that a die-top test must catch, applied to BUILD_DIR/src only (never to rtl/), as revision
-#             2's build_die_top.sh: go_ungated (ergo_die_top: the core's go without run_enable; caught by
+#   MUTANT    a control that a die-top test must catch, applied to BUILD_DIR/src only (never to rtl/).
+#             go_ungated (ergo_die_top: the core's go without run_enable; caught by
 #             tb_top3 --scenario early_token) or rankless (ergo_die: page_base without the bound rank; caught at any
 #             rank but 0, -GREAL=3). The name is written to BUILD_DIR/mutant.txt.
 # Verilation stops if Verilator reports a USERFATAL (a module's parameter check), which -Wno-fatal would let through.
@@ -42,7 +42,7 @@ if [ "${SAVABLE:-1}" = 1 ]; then SAV="--savable"; SAVDEF="-DTB_SAVABLE=1"; else 
 mkdir -p "$B/src"
 if [ "$STEP" != make ]; then
   if [ -n "$SNAP" ]; then cp "$SNAP"/* "$B/src/"; else
-    cp "$HF"/*.v "$HF"/*.vi "$HF"/*.sv "$HERE/../../../qwen3-8b-cards/rtl/card/rtl/link_emulation_identity.svh" "$R"/*.sv "$R"/*.svh "$HERE/ergo_peer_stub.sv" "$HERE/die_top_ring3.sv" \
+    cp "$HF"/*.v "$HF"/*.vi "$HF"/*.sv "$HF/link_emulation_identity.svh" "$R"/*.sv "$R"/*.svh "$HERE/ergo_peer_stub.sv" "$HERE/die_top_ring3.sv" \
        "$HERE/tb_top3.cpp" "$B/src/"
   fi
   cp "$HF/softmax-exp2.hex" "$LUT" "$B/"

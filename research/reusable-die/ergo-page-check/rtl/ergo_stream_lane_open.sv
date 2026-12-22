@@ -16,7 +16,7 @@ module ergo_stream_lane_open #(
     parameter int BF_FORM     = 2,        // r3: BF16 rounding form of the MAC: 0 floor, 1 rhu, 2 rhu2
     parameter int RXQ         = 128,      // receive queue (beats): at least rate x latency (0.586 x 120 = 70) plus slack
     parameter bit VERIFY_BUFFER = 1,      // opener arm
-    parameter int ZEROIZE_CLOCKS = 8194,  // the die's erase hold (qwen_compute_die D1); bounds the ring sweep
+    parameter int ZEROIZE_CLOCKS = 8194,  // the die's erase hold bounds the ring sweep
     parameter logic [255:0] MODEL  = '0,
     parameter logic [255:0] LAYOUT = '0,
     parameter int unsigned PAGE_COUNT = 32'hFFFF_FFFF,
@@ -99,7 +99,7 @@ module ergo_stream_lane_open #(
     // by PAGE_BEATS that remains, walk_base / PAGE_BEATS, is a multiplication by a constant (exact for every 32-bit
     // base: DM = floor(2^DK / PAGE_BEATS) + 1, DK = 32 + clog2(PAGE_BEATS)) into a register, one clock after the
     // region comes to the head of the walk. Only a tag request waits for it, so a weight region's first request
-    // is one clock later than in revision 2; nothing else changes.
+    // waits one clock for the registered page number.
     localparam int GB = $clog2(4 * PAGE_BEATS);
     localparam int DK = 32 + $clog2(PAGE_BEATS);
     localparam logic [63:0] DM = (64'd1 << DK) / 64'(PAGE_BEATS) + 64'd1;
@@ -112,7 +112,7 @@ module ergo_stream_lane_open #(
     /* verilator lint_on UNUSEDSIGNAL */
     wire         at_group = goff == '0;
     wire  [31:0] beats_left = walk_beats - off;
-    // min(4, pages left) - 1; a region shorter than a page gives 3, as revision 2's 2'(0 - 1) did (weight regions are whole pages)
+    // min(4, pages left) - 1; a region shorter than a page gives 3 (weight regions are whole pages)
     wire  [1:0]  gpages_m1 = beats_left >= 32'(4 * PAGE_BEATS) ? 2'd3 : beats_left >= 32'(3 * PAGE_BEATS) ? 2'd2
                            : beats_left >= 32'(2 * PAGE_BEATS) ? 2'd1 : beats_left >= 32'(PAGE_BEATS) ? 2'd0 : 2'd3;
     wire         have = walk_idx != desc_count;     // the index wraps: equality, not order

@@ -7,13 +7,12 @@ hardware approval policy; hardwired-weight designs (HWICs) encode the weights
 in the circuit.
 
 The [evidence assessment](EVIDENCE.md) connects the stories260K hardwired
-proofs, measured FPGA designs and simulated Qwen and Ergo cards to the
+proofs, measured FPGA designs and the simulated Ergo card to the
 claims each can support.
 
-The [FPGA results](../README.md#the-demonstrated-designs-and-measurements) list the
-board-tested models and measured speeds. The [configurations below](#configurations)
-link each design to its hardware and evidence, including the HWIC work in RTL
-and physical design.
+The [configurations below](#configurations) list the board-tested models and
+measured speeds. They link each design to its hardware and evidence, including
+the HWIC work in RTL and physical design.
 
 ## Computation and trust boundaries
 
@@ -113,7 +112,6 @@ SDK did not provide a physical clock readback.
 | TLM26 · Tang | F-AWIC protected K/V, zero hold | Authenticated in external DDR (all five layers) | 50 | 10.71 | `08734ca67fd9` · [Runnable release](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Held control](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) | Board tests, DDR signoff open |
 | Qwen3-1.7B · F2 | F-AWIC | Unverified external K/V | 100 | 9.01 | [Runnable release](../demos/qwen3-1.7b/INSTALL.md) · public AWS FPGA image | Reported component proofs, routed clocks |
 | Qwen3-1.7B · F2 | F-AWIC protected K/V | Authenticated external K/V | 100 | 7.19 | [Board measured](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image | Board tests, routed clocks |
-| Qwen3-8B · F2 | F-AWIC | Unverified external K/V | 100 | 1.12 | [Runnable release](../demos/qwen3-8b/INSTALL.md) · public AWS FPGA image | Board tests, routed clocks |
 <!-- MEASURED-IMAGES:END -->
 
 Tang hashes identify individual bitstreams. A component proof covers the
@@ -133,8 +131,7 @@ Neither establishes complete timing closure or a whole-image proof.
   it. Use the linked held control to separate that change from the change
   in K/V storage. [Validation](../demos/tlm26-moe/VALIDATION.md) and
   [formal scope](../demos/tlm26-moe/FORMAL-STATUS.md) describe the limits.
-- **Qwen3.** The public [1.7B](../demos/qwen3-1.7b/HARDWARE.md) and
-  [8B](../demos/qwen3-8b/HARDWARE.md) images use private checked copies of
+- **Qwen3-1.7B.** The [public image](../demos/qwen3-1.7b/HARDWARE.md) uses private checked copies of
   HBM weight pages and plain K/V. The protected 1.7B board result uses
   a different, private image. Its published capture supports the recorded
   rate. The public image's source and proof claims stay with that image.
@@ -143,29 +140,20 @@ Neither establishes complete timing closure or a whole-image proof.
 
 | Configuration | Model admission | Mutable inference memory | Implementation and evidence |
 | --- | --- | --- | --- |
-| Qwen3-8B on four dies (RTL simulation) | Fixed image, independent page digests, time-limited grant | Authenticated K/V records checked against on-die commitments | [Card guide](../research/reusable-die/hbm-qwen-w4/protected/README.md), [tests and assumptions](../research/reusable-die/hbm-qwen-w4/protected/CONTROLS.md) |
+| Amazon Ergo on eight dies (RTL simulation) | Synthetic admission roots in the simulation, trusted sealer and board inputs | Encrypted K/V records, authenticated collective exchanges | [Card guide](../research/reusable-die/ergo-card/README.md), [simulation assumptions](../research/reusable-die/moe-die-ergo-r3/IDENTITY.md) |
 | SimpleStories HWIC research | Fixed ROM baseline and separately identified spatial implementations | Private dynamic K/V requiring a physical memory implementation | [Runnable RTL checkpoint](../research/hwic/simplestories-2026-10-27/README.md), [integrated regression](../research/hwic/PROGRESS-2026-11-04.md), [memory and performance assessment](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md) |
 
 The separate [Qwen3-1.7B protected K/V simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
 compares the plain and authenticated stores at the attention input and checks how
 each handles a corrupted K or V value. The simulation and both board captures are separate evidence.
 
-The separate [Qwen3-8B protected K/V component](../demos/qwen3-8b/variants/protected-kv-simulation/README.md)
-checks the first attention grouped-query pair at position zero across all 36
-layer identities, with separate K/V corruption controls and transport bounds.
-It has recorded same-clock simulation evidence; the measured 8B F2 image uses
-plain K/V. Full-model and physical implementation qualification remain open.
-
-The [four-die Qwen3-8B card](../research/reusable-die/hbm-qwen-w4/protected/README.md)
-runs all 36 layers in RTL simulation. Each die independently checks weight and
-embedding pages, K/V history and authenticated peer results. All four dies must agree before a token
-can be released. The [memory model](../research/reusable-die/hbm-qwen-w4/protected/sim/q533_hbm.hpp)
-supplies timing for the HBM and resident ciphertext. The demonstration keys are public.
-See [what the controller enforces](../research/reusable-die/hbm-qwen-w4/protected/CONTROLS.md).
+Ergo is the full-scale design shown here. The [64-layer simulation](../research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed)
+exercised one RTL die with seven reference peers and reused layer 1’s weights
+for layers 2–63. The [card tests](../research/reusable-die/ergo-card/README.md#what-has-been-exercised)
+exercised all eight RTL dies together for two layers on an earlier integrated
+version of the die. Sustained full-card throughput remains unmeasured.
 
 The [combined SimpleStories target](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) supplies full-datapath RTL simulation evidence, with an [eleven-case validation record](../demos/simplestories-v2-5m/variants/combined-security-simulation/VALIDATION.json).
-
-The [Qwen3-8B board measurements](../demos/qwen3-8b/measurements.json) provide a measured baseline for the [proposed reusable-die architecture](PROPOSED-REUSABLE-AWIC.md), whose Llama 8B and 405B deployments are proposals.
 
 The runnable HWIC ROM checkpoint and the later spatial regression are different
 RTL selections. Matching test-corpus counts do not transfer qualification
@@ -200,7 +188,7 @@ statements specify cryptographic, configuration and vendor assumptions.
 | Baseline command to token message | **Proved:** Under an accepted STEP, the shell can commit one candidate. An accepted CLEAR before bridge capture cancels it. Once the bridge captures the token, it fixes all five reply bytes. [Control-ownership theorem](../demos/simplestories-v2-5m/formal/public-control-ownership/THEOREM.md) | Open: which current-STEP head rows produced the candidate, their model-logit values, UART pin delivery and guaranteed completion. The candidate is arbitrary at the numerical-core boundary. |
 | Working-state ownership and CLEAR | **Proved component scopes:** [session and cancellation histories](../demos/simplestories-v2-5m/formal/session-isolation/README.md), [protected K/V checks](../demos/simplestories-v2-5m/formal/authentication-access/README.md) and [CLEAR epoch](../demos/simplestories-v2-5m/formal/kv-clear-epoch/README.md) | Accepted K/V record → checked message → numerical consumer composition remains open. Checked-copy/capture facts do not establish the writer's numerical meaning or whole-device post-CLEAR isolation |
 | Signed admission and permission | **Proved components:** Tang boot-page consistency and stream assembly; home permission/reset/startup controls. **Tested:** admission and permission campaigns. [Signed-update formal status](../demos/simplestories-v2-5m/variants/signed-update/tang/FORMAL-STATUS.md), [reauthorization formal status](../demos/simplestories-v2-5m/variants/home-authorization/FORMAL-STATUS.md) and their validation records | Complete cryptographic authorization and numerical composition, production key/entropy assumptions and physical implementation remain separate |
-| Qwen authentication and computation | **1.7B component results reported:** [formal status](../demos/qwen3-1.7b/FORMAL-STATUS.md) connects authentication and reader/queue properties to the token-machine model input; both models have finite reference/FPGA comparisons | The 1.7B development solver bundle is not included. Complete operand admission/use, numerical refinement and whole-device composition remain open; [8B has no supplied proof suite](../demos/qwen3-8b/FORMAL-STATUS.md) |
+| Qwen authentication and computation | **1.7B component results reported:** [formal status](../demos/qwen3-1.7b/FORMAL-STATUS.md) connects authentication and reader/queue properties to the token-machine model input. The FPGA comparisons cover finite test cases | The 1.7B development solver bundle is not included. Complete operand admission/use, numerical refinement and whole-device composition remain open |
 | Physical behavior | **Tested:** selected FPGA campaigns and native implementation reports; **HWIC research:** finite RTL and separately identified block studies | Full timing/reset/CDC, RTL-to-image equivalence and physical security are not established by component proofs or successful tokens |
 | Residual training capacity | [Methodology](analysis/RESIDUAL-TRAINING-METHODOLOGY.md) separates demonstrated access, proved bounds, conditional allowances and unresolved channels | No certified residual training fraction; permitted token-oracle use and physical access require their own analysis |
 
@@ -227,26 +215,14 @@ The home-authorization project
 also includes its authorization and entropy sources. Separately acquired
 vendor inputs are pinned by the build inventory.
 
-For Qwen, each demo's `SOURCE-INPUTS.json`, implementation inventory and
-`tools/prepare_hardware.py` identify and stage its selected source build.
-`hardware/build/scripts/qwen_sources.tcl` and its synthesis consumer select
-the compilation order, includes, defines and top. The
-[1.7B](../demos/qwen3-1.7b/HARDWARE.md#configuration-and-build-authority) and
-[8B](../demos/qwen3-8b/HARDWARE.md#configuration-and-build-authority) recipes
-have distinct source and qualification records. Their finite source checks
-are documented for [1.7B](../demos/qwen3-1.7b/REPRODUCE.md#source-selection-check)
-and [8B](../demos/qwen3-8b/REPRODUCE.md#source-selection-check).
-The [model-size reuse example](MODEL-SIZE-REUSE.md) shows what can be shared.
-One generator derives the model address decoder from the tensor layout. It
-reproduces the released 8B RTL byte for byte. For 1.7B, an induction proof
-shows that every decoder output matches the release on every cycle after reset.
-
-For a larger Qwen model, put layer count, dimensions and weight layout in the
-build profile. Choose memory banking, pipeline depth and the execution schedule
-from the required weight bandwidth, K/V traffic and cycles per token at the
-target clock. A weight reader can serve several schedules if its interface
-specifies when verified bytes become available and when a buffer can be reused
-after CLEAR.
+For [Qwen3-1.7B](../demos/qwen3-1.7b/HARDWARE.md#configuration-and-build-authority),
+`SOURCE-INPUTS.json`, the implementation inventory and `tools/prepare_hardware.py`
+identify and stage the selected source build. The [source checks](../demos/qwen3-1.7b/REPRODUCE.md#source-selection-check)
+follow the compilation order, includes, defines and top selected by
+`hardware/build/scripts/qwen_sources.tcl` and its synthesis consumer.
+The [address decoder comparison](MODEL-SIZE-REUSE.md) generates a decoder
+from the tensor layout. An induction proof shows that every decoder output
+matches the release on every cycle after reset.
 
 For the HWIC checkpoint, use its
 [configuration and evidence map](../research/hwic/simplestories-2026-10-27/README.md#configuration-and-evidence),
@@ -286,9 +262,9 @@ instead of deleting local work.
 | --- | --- | --- |
 | Recorded proof and board evidence | [SimpleStories reproduction](../demos/simplestories-v2-5m/REPRODUCE.md) and [CI](../.github/workflows/offline-checks.yml) | Integrity, recorded outcomes and the stated helper/fixture checks; a recorded-only command does not rerun a solver or FPGA |
 | Tang command and memory proofs | [STEP, commit and reply ownership](../demos/simplestories-v2-5m/formal/public-control-ownership/README.md) and [K/V CLEAR epoch](../demos/simplestories-v2-5m/formal/kv-clear-epoch/LINUX-REPLAY.md) ([strict replay example](../demos/simplestories-v2-5m/formal/kv-clear-epoch/REPLAY-EXAMPLE.md)) | Fresh RTL compilation and solver checks for baseline token publication and the protected K/V epoch invariant, each on its own configuration |
-| Qwen model-size reuse | [Run the address decoder comparison](MODEL-SIZE-REUSE.md#run-the-example) | Reproduce the 8B decoder source and prove that the generated 1.7B decoder matches every released module output after reset |
-| Fresh RTL components | [Tang loader and Qwen command checks](RTL-CI.md) | Digital lint, elaboration and behavior of two production interfaces across eight configurations; full-chip and physical timing qualification remain separate |
-| Numerical and hardware reproduction | [SimpleStories](../demos/simplestories-v2-5m/REPRODUCE.md), [Qwen 1.7B](../demos/qwen3-1.7b/REPRODUCE.md), [Qwen 8B](../demos/qwen3-8b/REPRODUCE.md) | Named reference, simulation or board checks; asset/tool and hardware prerequisites differ |
+| Qwen3-1.7B address decoder | [Run the address decoder comparison](MODEL-SIZE-REUSE.md#run-the-example) | Prove that the generated decoder matches every released module output after reset |
+| Fresh RTL components | [Tang loader and Qwen command checks](RTL-CI.md) | Digital lint, elaboration and behavior of two production interfaces across seven configurations; full-chip and physical timing qualification remain separate |
+| Numerical and hardware reproduction | [SimpleStories](../demos/simplestories-v2-5m/REPRODUCE.md), [Qwen 1.7B](../demos/qwen3-1.7b/REPRODUCE.md) | Named reference, simulation or board checks; asset/tool and hardware prerequisites differ |
 | HWIC full-model RTL | [Checkpoint replay](../research/hwic/simplestories-2026-10-27/README.md#reproduce) | Finite tensor/token comparisons against the independent reference, with a separate changed-weight rejection check |
 
 ## Engineering priorities

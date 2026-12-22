@@ -13,7 +13,7 @@
 //   - the per-lane drop mask: the newest record (it is not in memory yet) and the records past the region's
 //     length are dropped without a descriptor; nothing of a dropped beat is kept;
 //   - the bypass: the newest K and V rows come from the registers that qk_valid filled, in their ring place;
-//   - the two-slot staging (revision 2 had it in ergo_die.sv, with its fix for a partly used last row) that hands
+//   - the two-slot staging (including a partly used last row) that hands
 //     the attention unit AP records per clock: only rows that an opener verified, or the bypass rows;
 //   - the writer: the sealer's two records go out on the one K/V write bus. Record j of (layer, kind, user) is on
 //     lane j mod N_LANES at beat address wq_base(layer, kind, user) + 5 * (j div N_LANES) + beat. Every record is
@@ -553,7 +553,7 @@ module ergo_kv_path import ergo_kv_pkg::*; #(
             if (c_take) begin
                 begin : fill
                     // The attention unit takes ceil(n / AP) groups of a region, so the region's last row gives
-                    // ceil(its records / AP) groups, which can be fewer than NG (revision 2's review, H1).
+                    // ceil(its records / AP) groups, which can be fewer than NG (review H1).
                     logic [31:0] left;
                     left = 32'(c_len) - (32'(c_row) << LW);
                     slot_ng[fill_w] <= (left >= N_LANES) ? NGW'(NG) : NGW'((left + AP - 1) / AP);

@@ -1,4 +1,4 @@
-// controls_ring: eight ergo_controls on one board ring (revision 2), for test (b).
+// controls_ring: eight ergo_controls on one board ring, for test (b).
 // Die r: link lane 0 goes to rank r+1, lane 1 to rank r-1 (link_key_agreement's port convention), wired directly.
 // Admission uses a test root set (gen_controls_vectors.py): 8 pages, 4 roots per block, 2 blocks. Four lanes per die.
 // LINK_EMULATION=1: the published emulation identities of positions 0-7 (no secrecy; protocol and traces only).

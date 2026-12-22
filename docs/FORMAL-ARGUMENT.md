@@ -136,9 +136,9 @@ can share a component result where the implementations and hypotheses match.
 
 Qwen3-1.7B has a separate objective and reported proofs of its authenticated
 read and control paths. The release gives their statements and source
-identities. Qwen3-8B and the HWIC checkpoint provide engineering evidence on
-other implementations. Their proof obligations belong to those designs.
-[Qwen3-1.7B](../demos/qwen3-1.7b/FORMAL-STATUS.md) · [Qwen3-8B](../demos/qwen3-8b/FORMAL-STATUS.md) ·
+identities. The HWIC checkpoint provides engineering evidence for a different
+implementation with its own proof obligations.
+[Qwen3-1.7B](../demos/qwen3-1.7b/FORMAL-STATUS.md) ·
 [HWIC checkpoint](../research/hwic/simplestories-2026-10-27/README.md)
 
 ## Trust boundary and a reproducible starting point

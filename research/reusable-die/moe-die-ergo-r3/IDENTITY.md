@@ -22,7 +22,7 @@ python3 -I -S -B sim/test_identity_builds.py -v
 The first suite recomputes commitments, changes the rank assignment and
 region order, and compiles the runtime guard. The second invokes both build
 scripts through their identity stage and independently recomputes the two
-admission digests. The tests reject the old Qwen identifier, a card built
+admission digests. The tests reject a fixed test identifier, a card built
 against the single-die expectation and a changed rank 7 image.
 
 ## Version 1
@@ -67,7 +67,7 @@ The card's permission and keys remain trusted board inputs. The fixture
 identifiers do not establish a full checkpoint conversion, an approved
 sampling policy, hardware enforcement of image provenance or a training bound.
 
-Earlier simulation builds reused fixed Qwen labels for page authentication.
+The reported timings used fixed labels for page authentication.
 These were test constants. They do not identify the model weights that ran.
 The [isolated opener equivalence test](sim/open_equiv_top.sv) still sets the
 same legacy constants on both sides by design. Standalone controls use

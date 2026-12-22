@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Fixed-point golden model of the Ergo lane with per-32-block activation scales ( revision 2,
-the design team). Pure numpy; no weights, no repository data.
+"""Fixed-point golden model of the Ergo lane with per-32-block activation scales.
+Uses NumPy without weights or repository data.
 
 Derived from two models in  the arithmetic reference (analysis/trillion-scale/e2c/ at an earlier revision):
   stream64.fx_matmul   int16 activation codes with ONE power-of-two scale per token, MXFP4 weights,
                        a W-bit row accumulator top-aligned to the row's largest E8M0 scale, blocks
-                       below the LSB truncated (floor). This is revision 1's lane ( revision 1).
+                       below the LSB truncated (floor).
   noise_floor_blk.q16blk  the float version of per-block scales: int16 codes with one power-of-two
                        scale per 32-element block (aligned with the weights' E8M0 blocks), float64 sums.
 
@@ -13,7 +13,7 @@ Definitions (exact integers throughout; x is BF16, given as uint16 bit patterns)
 
   Quantizer.  E(x) is the biased BF16 exponent field, M(x) = 128 + mantissa (8-bit significand).
     Per block b of 32 elements: Eb = max E over the block (0 if the block is all zero).
-    Per token: Etok = max over blocks of Eb (= revision 1's emax).
+    Per token: Etok = max over blocks of Eb.
     code(x) = rint(M * 2^(E - Eref + 7)), half to even, Eref = Eb (per-block) or Etok (per-token).
     The code's unit is 2^(Eref - 141). For BF16 input this equals q16blk / fx_matmul's
     ex = ceil(log2(amax / 32767)), and |code| <= 32,640 (the clip at 32,767 never acts).
@@ -24,9 +24,9 @@ Definitions (exact integers throughout; x is BF16, given as uint16 bit patterns)
   Block product.  s[r, b] = sum_{i in block b} m[r, i] * code[i]   (exact, |s| < 2^24)
     Its real value is s * 2^(e8[r, b] - 128) * 2^(Eb - 141).
 
-  Accumulator (W = acc_bits, the same rule as revision 1, unchanged in both modes):
+  Accumulator (W = acc_bits, both modes):
     C = ceil(log2(nb) + log2(32 * 12 * 32767)) + 1          (33 for nb = 256, 32 for nb = 128)
-    lsb8[r] = max_b e8[r, b] + C - W                          (E8M0 units, as revision 1)
+    lsb8[r] = max_b e8[r, b] + C - W                          (E8M0 units)
     The accumulator's LSB is 2^(lsb8 - 128) * 2^(Etok - 141): top-aligned to the row's largest
     weight scale AND the token's largest activation scale. Since e8 + Eb <= max e8 + Etok, the
     worst-case sum still fits W bits (the same bound as per-token).

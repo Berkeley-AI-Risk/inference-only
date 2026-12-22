@@ -1,5 +1,5 @@
 // open_equiv_top: the hardened qwen_weight_page_open and ergo_page_open (PAGE_BEATS=1024) side by side on the same
-// inputs (revision 2, the design team). tb_open_equiv.cpp compares every output on every clock.
+// inputs. tb_open_equiv.cpp compares every output on every clock.
 module open_equiv_top #(parameter bit PRIVATE_VERIFY_BUFFER=1) (
     input logic clk, session_n,
     input logic key_valid, input logic [255:0] private_key,

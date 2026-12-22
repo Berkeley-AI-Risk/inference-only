@@ -18,7 +18,7 @@ separate provenance or terms of:
   [dependency notices](demos/tlm26-moe/NOTICES.md).
 - The Qwen checkpoint, tokenizer and model-derived data, under the upstream
   Apache-2.0 license.
-- The Qwen demonstrations' Berkeley HardFloat arithmetic modules and
+- The Qwen3-1.7B demonstration's Berkeley HardFloat arithmetic modules and
   AWS integration files, under their retained BSD-style and AWS terms.
 - The [Intel arithmetic library](evidence/simplestories-g50-history/books/rms-root-library.lisp)
   used by the G50 proof, under its retained MIT/X11 license.
@@ -30,7 +30,6 @@ separate provenance or terms of:
 - Separately installed Python packages and verification tools.
 
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the
-[Qwen3-1.7B notices](demos/qwen3-1.7b/NOTICES.md) and
-[Qwen3-8B notices](demos/qwen3-8b/NOTICES.md) identify these distinctions.
+[Qwen3-1.7B notices](demos/qwen3-1.7b/NOTICES.md) identify these distinctions.
 Nothing here decides the copyrightability of weights, numerical facts or
 cryptographic hashes, or grants rights in independently supplied vendor tools.

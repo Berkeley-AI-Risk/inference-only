@@ -15,12 +15,15 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import signal
+import subprocess
 import sys
 import time
 import traceback
 
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parents[1]
+QWEN_MODEL = 'qwen3-1.7b'
 QWEN_TOP = 'qwen_token_command_cdc'
 TANG_TOP = 'board1_qspi_async_word_fifo4'
 
@@ -43,6 +46,41 @@ def save(path, data):
         stream.write('\n')
 
 
+def run_command(argv, cwd, directory, timeout):
+    directory.mkdir()
+    started = datetime.now(timezone.utc).isoformat()
+    tick = time.monotonic()
+    timed_out = False
+    interruption = None
+    with (directory/'stdout.log').open('xb') as stdout, (directory/'stderr.log').open('xb') as stderr:
+        child = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                                 start_new_session=True)
+        try:
+            actual = child.wait(timeout=timeout)
+        except BaseException as error:
+            interruption = dict(type=type(error).__name__, message=str(error))
+            # Only this unreaped child group is owned by this runner.
+            if child.poll() is None:
+                require(os.getpgid(child.pid) == child.pid, 'Owned native group identity changed')
+                os.killpg(child.pid, signal.SIGTERM)
+                try:
+                    actual = child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    require(os.getpgid(child.pid) == child.pid, 'Owned native group identity changed')
+                    os.killpg(child.pid, signal.SIGKILL)
+                    actual = child.wait(timeout=5)
+            else:
+                actual = child.returncode
+            timed_out = True
+    record = dict(command=argv, started_utc=started, elapsed_seconds=time.monotonic()-tick,
+                  actual_child_exit=actual, interrupted_or_timed_out=timed_out,
+                  interruption=interruption,
+                  stdout=identity(directory/'stdout.log'), stderr=identity(directory/'stderr.log'))
+    save(directory/'EXIT.json', record)
+    require(actual == 0 and not timed_out, 'Native stage failed/interrupted; preserve its actual logs')
+    return record
+
+
 def load(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
@@ -53,7 +91,7 @@ def load(path, name):
 def authorities(repository):
     tang = load(repository/'demos/simplestories-v2-5m/tools/check_configuration_sources.py',
                 'hardware_ci_tang_authority')
-    qwen = load(repository/'demos/qwen3-1.7b/tools/check_configuration.py',
+    qwen = load(repository/'demos'/QWEN_MODEL/'tools/check_configuration.py',
                 'hardware_ci_qwen_authority')
     return tang, qwen
 
@@ -338,7 +376,8 @@ def main():
     args = parser.parse_args()
     repository = args.repository.resolve(strict=True)
     tang, qwen = authorities(repository)
-    names = ['tang/'+name for name in tang.CONFIGURATIONS]+list(qwen.MODELS)
+    # The pinned checker can read more profiles than we ship.
+    names = ['tang/'+name for name in tang.CONFIGURATIONS]+[QWEN_MODEL]
     selected_names = args.configuration or names
     require(len(set(selected_names)) == len(selected_names) and set(selected_names) <= set(names),
             'Unknown/duplicate selected configuration')
@@ -353,8 +392,7 @@ def main():
     executable = args.verilator or shutil.which('verilator')
     require(executable, 'Verilator is required; no automatic download or skip')
     verilator = Path(executable).resolve(strict=True)
-    common = load(repository/'demos/qwen3-8b/tests/rtl/run.py', 'hardware_ci_native_command')
-    command = common.command  # Reuse the existing bounded, owned-child runner.
+    command = run_command
     output.mkdir(parents=True)
     started = time.monotonic()
     record = dict(started_utc=datetime.now(timezone.utc).isoformat(), runner=identity(Path(__file__)),
@@ -362,7 +400,7 @@ def main():
                   declared_container_image=os.environ.get('HARDWARE_CI_CONTAINER'),
                   platform=dict(system=platform.system(), machine=platform.machine(),
                                 python=platform.python_version()),
-                  verilator=identity(verilator), command_runner=identity(Path(common.__file__)),
+                  verilator=identity(verilator), command_runner=identity(Path(__file__)),
                   repository=str(repository), selected_configurations=selected_names,
                   compiler_jobs=1, sequential=True, automatic_retry=False,
                   full_chip_compile=False, vendor_simulation=False, physical_CDC_or_timing=False,

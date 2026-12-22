@@ -215,7 +215,7 @@ Architectural research remains open: compare this reusable ROM baseline with
 constant-specialized and HNLPU-inspired grouped/bit-serial implementations under
 the same numerical contract, then evaluate spatial parallelism and batching
 separately. SimpleStories remains first; Qwen3-1.7B remains an active research
-target, and Qwen3-8B HWIC work is deferred while its AWIC improves.
+target.
 
 The project-owned source follows the existing AWIC Apache-2.0 licensing.
 Model-derived assets retain their original MIT provenance; they are not bundled.

@@ -1,1 +1,0 @@
-set sum {reg10 reg634 reg635 reg636 reg637 reg638 reg639 reg640 reg641 reg642 reg643 reg644 reg645 reg646 reg647 reg648 reg649 reg650 reg651 reg652 reg653 reg654 reg655 reg656 reg657 reg658 reg659 reg660 reg661 reg662 reg663 reg664 reg665 reg667 reg668 reg669}

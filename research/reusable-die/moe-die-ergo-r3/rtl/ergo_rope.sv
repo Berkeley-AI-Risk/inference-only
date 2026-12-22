@@ -1,11 +1,6 @@
-// RoPE angle unit (issues revision 2, revision 3). Revision 3 of the file (worker the design team): revision 2's
-// arithmetic with every step cut to one short operation per clock, a 20-bit position, and (parent's
-// comments on revision 3 of 2026-12-05 19:25Z and 19:45Z) the RELEASED code's rule: the 64 float32 inverse
-// frequencies of torch in the ROM, and float32 cos and sin out (no rounding to BF16).
-// Revision 2 did the float64 product and its rounding in one clock, a 154-bit add with a shifted
-// operand per multiplier step, and negate + leading-one + shift + two roundings in the output clock
-// (3,446 ps longest path; and synth's built-in `abc -fast` pass did not finish on it, which is why
-// revision 2 has no timing for it).
+// RoPE angle unit with a 20-bit position. Each pipeline step performs one short operation.
+// The ROM holds the 64 float32 inverse frequencies used by the model. The unit returns
+// float32 cosine and sine values without rounding them to BF16.
 //
 // For one position, computes Ergo's 64 interleaved-RoPE pairs (theta = 1e6, head dim 128) as the
 // released code gets them (analysis/trillion-scale/e2d/attn_released.py, rule "released"):

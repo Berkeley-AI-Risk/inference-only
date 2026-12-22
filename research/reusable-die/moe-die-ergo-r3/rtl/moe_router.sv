@@ -1,8 +1,7 @@
-// moe_router: Ergo's router on the MoE die (issues the first revision, revision 3). Revision 3 of the file, worker
-// the design team: revision 1's arithmetic with the same numbers, now (a) sv2v-safe (no signed
-// unpacked arrays: review D3 found the sv2v output zero-extending the lane sums and comparing scores
-// unsigned), (b) pipelined, (c) split into router_score (one die's own 32 experts) and router_top8
-// (the same top 8 on every die from the 256 exchanged pairs). router_select is the two together.
+// Ergo's pipelined router computes scores for the die's 32 experts in router_score.
+// Each die runs router_top8 on all 256 exchanged pairs. router_select combines the two.
+// Avoid signed unpacked arrays because sv2v can zero-extend sums and compare scores
+// as unsigned values (review D3).
 //
 // Ergo routes with sigmoid scores: logit_e = x . gate_kernel[:, e] (x = rmsnorm(h) in bf16, 8,192
 // wide; gate_kernel bf16 [8192, 256]); score_e = sigmoid(logit_e) + router_bias_e; the 8 largest
@@ -367,7 +366,7 @@ module router_top8 (
     end
 endmodule
 
-// router_score for all 256 experts and router_top8 together (revision 1's router_select, same numbers):
+// router_score for all 256 experts and router_top8 together:
 // logits one per clock in index order, then finish.
 module router_select #(
     parameter int AW = 72,

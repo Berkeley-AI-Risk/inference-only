@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Region layout of one Ergo die, revision 3 (revision 3).
 
-Derived from revision 2's sim/token_shapes.py (../moe-die-ergo-r2). What changed (DESIGN.md section 5):
+The layout follows these rules.
   * no gaps: a region starts when the vector path says its inputs are ready, so the layout holds sizes only;
   * region kinds 0 INT8, 1 FP4, 2 data, 3 K/V record, 4 INT16, 5 BF16; non-expert matrices are native BF16
     by default (--wfmt bf16: 32 weights per beat), int8 per row (--wfmt int8) or int16 per row (--wfmt int16);
@@ -26,7 +26,7 @@ Derived from revision 2's sim/token_shapes.py (../moe-die-ergo-r2). What changed
   * the embedding is F32 and sharded: TPP = PAGE * 64 / (CH * 4) token rows per page and lane, row t at
     byte (t mod TPP) * CH * 4 of page t div TPP (128 lanes, 68-beat pages: 136 rows per page, half a beat each);
   * pages are PAGE = 68 beats (4,352 B; --page, CONTROLS.md C1 of revision 3: the opener's margin is 27% at 68 beats and
-    1.5% at revision 2's 34); the die's PAGE_BEATS parameter must equal it;
+    1.5% at 34 beats); the die's PAGE_BEATS parameter must equal it;
   * every K/V record region is in one K/V area at KV_LO .. KV_HI (the write fence), outside the weight
     regions: per layer, per user, K then V; a sliding layer holds WIN records per user and kind (a ring),
     a global layer CTX records.

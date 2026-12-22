@@ -11,11 +11,6 @@ evidence/stories260k-fit03/netlist/stories260k.vg -text -whitespace linguist-gen
 evidence/stories260k-fit03/proof/** -text -whitespace
 evidence/stories260k-fit03/rtl/** -text -whitespace
 
-# Preserve the protected card's pinned source bytes and upstream HardFloat spacing.
-research/reusable-die/hbm-qwen-w4/protected/rtl/** -text
-research/reusable-die/hbm-qwen-w4/protected/rtl/*.v whitespace=-blank-at-eof
-research/reusable-die/hbm-qwen-w4/protected/rtl/*.vi whitespace=-blank-at-eof
-
 # Keep the exact Lisp sources whose hashes are checked by the G50 replay.
 evidence/simplestories-g50-history/books/beat-history.lisp -text whitespace=-blank-at-eof
 evidence/simplestories-g50-history/books/embedding-weight-accounting-edge.lisp -text whitespace=-blank-at-eof

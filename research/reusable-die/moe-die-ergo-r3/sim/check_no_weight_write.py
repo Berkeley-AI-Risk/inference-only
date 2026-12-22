@@ -1,6 +1,6 @@
-"""Test (c) of revision 2's controls (worker the design team): the datapath has no write path to memory.
+"""Check that the Ergo datapath has no write path to weight memory.
 
-Structural check of the revision-2 die top and lanes, read from the RTL text:
+Structural checks of the streaming core and lanes from the RTL source:
   W1 ergo_die's memory-side ports are exactly req_valid, req_tag, req_addr (out) and rsp_valid, rsp_tag, rsp_data
      (in): no write command, write data, write enable or byte mask leaves the die toward a pseudo-channel.
   W2 no output port of ergo_die, ergo_stream_lane, ergo_stream_lane_open or ergo_attention has a write-like name.

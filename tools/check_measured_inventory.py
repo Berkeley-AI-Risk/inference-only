@@ -76,7 +76,6 @@ GUIDES = {
         'F-AWIC protected K/V, zero hold', 'Board tests, DDR signoff open'),
     'qwen3-1.7b': Guide('F-AWIC', 'Reported component proofs, routed clocks'),
     'qwen3-1.7b-protected': Guide('F-AWIC protected K/V', 'Board tests, routed clocks'),
-    'qwen3-8b': Guide('F-AWIC', 'Board tests, routed clocks'),
 }
 
 
@@ -150,8 +149,10 @@ def tables(rows):
             model = 'SimpleStories'
         elif key.startswith('tlm26-'):
             model = 'TLM26'
+        elif key.startswith('qwen3-1.7b'):
+            model = 'Qwen3-1.7B'
         else:
-            model = 'Qwen3-1.7B' if key.startswith('qwen3-1.7b') else 'Qwen3-8B'
+            raise ValueError(f'Unknown benchmark family: {key}')
         platform = 'Tang' if guide.inputs or model == 'TLM26' else 'F2'
         status = row['package_status'].replace('](', '](../').replace('; ', ' · ')
         cache = row.get('attention_cache')

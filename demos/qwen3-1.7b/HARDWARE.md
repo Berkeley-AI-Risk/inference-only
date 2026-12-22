@@ -119,8 +119,8 @@ remain open; positive setup/hold slack does not discharge them.
 
 ## Configuration and build authority
 
-Build this **released 1.7B baseline** from its own source selection. The 8B
-overlay and separate protected-K/V candidate are different configurations.
+Build this **released 1.7B baseline** from its own source selection. The
+protected-K/V candidate has a separate configuration.
 
 | Field | Released selection |
 | --- | --- |

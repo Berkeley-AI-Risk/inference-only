@@ -30,7 +30,7 @@ jobs:
           RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
           docker pull "$RTL_CI_IMAGE"
           docker image inspect "$RTL_CI_IMAGE" > "$RUNNER_TEMP/rtl-image.json"
-      - name: Compile and simulate all eight selected component cases
+      - name: Compile and simulate all seven selected component cases
         run: |
           RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
           docker run --rm --network none --cpus 1 --memory 2g \

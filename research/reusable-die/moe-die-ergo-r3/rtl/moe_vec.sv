@@ -1,5 +1,5 @@
 // moe_vec: elementwise pieces of the Ergo MoE die that are bit-exact to the numerical reference's fixed-point golden
-// model (analysis/trillion-scale/e2c/stream64.py, fx_matmul and moe()). the first revision, the design team.
+// model (analysis/trillion-scale/e2c/stream64.py, fx_matmul and moe()).
 //
 //   act_quant_elem  bf16 activation -> int16 code, given the vector's largest exponent. stream64:
 //                   ex = ceil(log2(amax / 32767)), xq = rint(x / 2^ex). For a bf16 amax with biased
@@ -49,7 +49,7 @@ package moe_vec_pkg;
 endpackage
 
 // Revision 3 (revision 3): three registered stages (magnitude and leading one | normalize and round to f32 |
-// round to bf16), same results as revision 1's combinational unit. Needs moe_msb from moe_elem.sv.
+// round to bf16). Needs moe_msb from moe_elem.sv.
 module row_round #(parameter int AW = 48) (
     input  logic clk,
     input  logic signed [AW-1:0] a,
@@ -123,6 +123,5 @@ module relu2_bf16 (
     end
 endmodule
 
-// Revision 1's act_quant128 (128 quantizers and a running maximum taken by a serial chain over the 128
-// exponents: 22 ns in one clock) is not in revision 3: the die uses rtl/ergo_vec_blk.sv's act_quant_blk128.
+// The die uses act_quant_blk128 from rtl/ergo_vec_blk.sv.
 

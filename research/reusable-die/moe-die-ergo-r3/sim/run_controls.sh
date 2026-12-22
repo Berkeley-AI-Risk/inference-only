@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build and run every controls test of revision 2 (worker the design team), controls included.
+# Build and run the Ergo control suite, including its negative tests.
 #   sh run_controls.sh BUILD_ROOT RESULTS_DIR
 # BUILD_ROOT: an empty folder outside the repo (paths without spaces). RESULTS_DIR: where the logs and SUMMARY.txt go.
 # About 30 minutes on the main Studio under load; single-threaded runs, builds with JOBS (default 4) threads.

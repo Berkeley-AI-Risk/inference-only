@@ -1,4 +1,4 @@
-"""Test root set for tb_controls_ring (revision 2, the design team): 8 pages, 4 roots per block, 2 blocks.
+"""Test root set for tb_controls_ring: 8 pages, 4 roots per block, 2 blocks.
 Writes OUT/test-root-digests.hex (one 256-bit digest per block, $readmemh) and OUT/test-roots.hex (the blocks'
 512-bit beats in block order). Digest = SHA-256(header || roots), the message awic_root_block_verifier hashes:
 header = "AWIC-ROOTS-v1" padded to 16 B || MODEL_TAG || 0^32 || block (32) || root count (32) || roots per block (32),
