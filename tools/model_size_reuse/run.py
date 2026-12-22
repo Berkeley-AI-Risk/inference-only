@@ -1,4 +1,4 @@
-"""Generate two pinned private decoders and compare them with released RTL."""
+"""Compare the generated Qwen3-1.7B decoder with the released RTL."""
 
 if not __debug__:
     raise SystemExit("Verification requires Python assertions; do not use -O or -OO")
@@ -139,7 +139,7 @@ def main():
     assert not out.exists() and not out.is_relative_to(root), 'Use a new output outside the source layout'
     source = json.loads((HERE / 'SOURCE.json').read_text())
     assert source['schema'] == 'pinned-private-model-address-reuse-v1'
-    assert set(source['models']) == {'qwen3-1.7b', 'qwen3-8b'}
+    assert set(source['models']) == {'qwen3-1.7b'}
     generator_path = checked(root, source['generator_source'], source['generator_identity'])
     geometry_path = checked(root, source['geometry_source'], source['geometry_identity'])
     load('model_geometry', geometry_path)
@@ -166,28 +166,25 @@ def main():
             row = {'model': name, 'config': identity(config), 'released': identity(released),
                    'generated': identity(directory / 'generated.sv'),
                    'geometry': geometry.__dict__, 'generation': generated_receipt}
-            if name == 'qwen3-8b':
-                assert raw == released.read_bytes(), '8B generated source differs from the pinned release'
-                row['result'] = 'byte-identical'
-            else:
-                log, proof = run_yosys(tool, env, directory, 'equivalence', recipe('generated.sv', True))
-                assert 'Induction step proven: SUCCESS!' in log
-                assert re.search(r'Base case for induction length \d+ proven\.', log)
-                text = raw.decode()
-                anchor = 'decoded_address=codes_base+tile_offset;'
-                assert text.count(anchor) == 1
-                mutant = text.replace(anchor, "decoded_address=(codes_base+tile_offset) ^ 32'd32;")
-                (directory / 'mutant.sv').write_text(mutant)
-                broken_log, broken = run_yosys(tool, env, directory, 'mutant', recipe('mutant.sv', False))
-                assert 'SAT proof finished - model found: FAIL!' in broken_log
-                assert (directory / 'counterexample.json').is_file()
-                row.update(result='initial-reset-inductive-module-output-equivalence', proof=proof,
-                           compiling_mutant_counterexample=broken, witness=witness(broken_log))
+            assert profile['check'] == 'initial-reset-induction'
+            log, proof = run_yosys(tool, env, directory, 'equivalence', recipe('generated.sv', True))
+            assert 'Induction step proven: SUCCESS!' in log
+            assert re.search(r'Base case for induction length \d+ proven\.', log)
+            text = raw.decode()
+            anchor = 'decoded_address=codes_base+tile_offset;'
+            assert text.count(anchor) == 1
+            mutant = text.replace(anchor, "decoded_address=(codes_base+tile_offset) ^ 32'd32;")
+            (directory / 'mutant.sv').write_text(mutant)
+            broken_log, broken = run_yosys(tool, env, directory, 'mutant', recipe('mutant.sv', False))
+            assert 'SAT proof finished - model found: FAIL!' in broken_log
+            assert (directory / 'counterexample.json').is_file()
+            row.update(result='initial-reset-inductive-module-output-equivalence', proof=proof,
+                       compiling_mutant_counterexample=broken, witness=witness(broken_log))
             checked(root, profile['released_source'], profile['released_identity'])
             checked(HERE, profile['config'], profile['config_identity'])
             rows.append(row)
             print(json.dumps({'model': name, 'result': row['result']}), flush=True)
-        assert len(rows) == 2
+        assert len(rows) == len(source['models'])
         assert all(identity(path) == pin for path, pin in originals.items())
         assert identity(Path(tool_record['binary'])) == tool_record['identity']
         checked(root, source['generator_source'], source['generator_identity'])
@@ -197,7 +194,7 @@ def main():
                   'released_sources_unchanged': True, 'seconds': time.monotonic() - started,
                   'scope': 'Decoder source reuse; no complete FPGA build or physical qualification'}
         save(out / 'RESULT.json', result)
-        print(json.dumps({'passed': True, 'cases': 2, 'released_sources_unchanged': True}, indent=2))
+        print(json.dumps({'passed': True, 'cases': len(rows), 'released_sources_unchanged': True}, indent=2))
     except Exception as error:
         save(out / 'FAILURE.json', {'passed': False, 'error': str(error)})
         raise

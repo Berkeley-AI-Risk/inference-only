@@ -27,7 +27,7 @@ jobs:
           --model demos/simplestories-v2-5m --out "$RUNNER_TEMP/clear-epoch-linux"
           --tool-receipt "$RUNNER_TEMP/formal-tools/TOOLS.json"
           --workers 2 --memory-mb 4096 --timeout 120 --total-timeout 900
-      - name: Reproduce the two Qwen model-address decoders
+      - name: Prove Qwen3-1.7B address decoder equivalence after reset
         run: >-
           python3.12 -I -S -B tools/model_size_reuse/run.py
           --tool-receipt "$RUNNER_TEMP/formal-tools/TOOLS.json"

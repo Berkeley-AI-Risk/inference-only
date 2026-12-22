@@ -1,40 +1,38 @@
-// ergo_controls: the inference-only controls of the Ergo MoE die, revision 2 (revision 2).
+// Inference-only controls of the Ergo MoE die.
 //
 // Every control here is a module of the single-fault-hardened tree k3-lka1-z2s-fh (r4), instantiated UNCHANGED from
-// the byte-identical copies in ../copied/hardened/ (hardened-SHA256SUMS). The glue between them repeats, line for
-// line where it can, what qwen_compute_die.sv and card_rank_shape.sv (k3-lka1-z2s-fh) do around the same modules;
-// CONTROLS.md lists each place where it differs (deltas C1-C14) and why the streaming die forces it.
+// the byte-identical copies in ../copied/hardened/ (hardened-SHA256SUMS). CONTROLS.md describes
+// the logic that connects the modules in the streaming die, including the limits of the hardening.
 //
 //   hardened module                     role here
 //   qwen_rank_revocation (BANKS=N_LANES) operating permission: live pin, lane (port) faults, die fault -> permit,
-//                                        revoked, port_session_end (as card_rank_shape.sv)
-//   qwen_zeroize_hold x2                 the flush and its two erase-complete lines (qwen_compute_die D1-D3)
+//                                        revoked, port_session_end
+//   qwen_zeroize_hold x2                 the flush and its two erase-complete lines
 //   awic_root_block_verifier             admission: each root block of this die's pages is hashed (SHA-256) and
 //   + awic_root_digest_rom                compared with the build-time digest ROM before the die counts as
-//   + qwen_sha256_pipeline                admitted (as raw_bank.sv wires the verifier and its SHA service)
+//   + qwen_sha256_pipeline                admitted
 //   qwen_rank_weight_key_gate            the weight key reaches the lanes' openers once per session, only after
-//                                        the erase and (here) admission (card_rank_shape.sv)
+//                                        erasure and admission
 //   kv_record_kdf (kv_record_key.sv)     the K/V record key: KDF(entropy) at reset and at every revocation cause
 //   + kv_entropy_source                   (rank_authenticated_attention.sv wiring)
 //   link_identity, link_entropy_die,     LKA1: per-handshake link keys with both ring neighbours, the linked token
-//   link_key_agreement (+ lka_*)          pair (qwen_compute_die D5)
+//   link_key_agreement (+ lka_*)          pair
 //   gather_rank (gather_lane,            the die-link frames: AES-256-GCM sealed all-gather, session keys derived
-//   qwen_peer_gcm_frame)                  from the LKA1 masters, nonces from the schedule (die_exchange.sv wiring)
+//   qwen_peer_gcm_frame)                  from the LKA1 masters, nonces from the schedule
 //
-// The token egress gate and run_enable are qwen_compute_die's `allowed` expression (live && !fault), plus the
-// admission, weight-key and link conditions that qwen_compute_die enforces through its state machine (bind ->
-// LINKING -> READY; pages authenticated against admitted roots), plus !flush.
+// Token egress requires run_enable: live_q with no fault or flush, admission complete,
+// the weight key installed and both links established.
 //
 // PORTS (driver in brackets; "die" = the die top, "board" = the board / card controller):
 //   clk, rst_n                 [board]  clock; synchronous reset (asynchronous where the hardened module has one)
-//   live                       [board]  operating permission pin (card_rank: rank_live). Low = DENY, lease loss or
+//   live                       [board]  operating permission pin. Low = DENY, lease loss or
 //                                       CLEAR. Drives qwen_rank_revocation.session_n and the die's clear.
 //   die_fault                  [die]    any datapath fault (attention out_error, consumer faults); -> revocation
 //                                       arithmetic_error through `fault`
 //   lane_fault[N_LANES]        [die]    each lane's fault (opener, queue, K/V record check, D6) -> revocation
 //                                       port_error
 //   erase_done_in[1:0]         [die]    the die's sweeps complete (AND of every lane's erase_done and the die's
-//                                       SRAM sweeps), two independent lines (qwen_compute_die D4)
+//                                       SRAM sweeps), two independent lines
 //   run_enable                 [here]   the die may stream and compute: live, no fault, no flush, admitted, keyed,
 //                                       linked. AND it into the die top's `go`.
 //   dp_permit                  [here]   the datapath's permit (ergo_kv_path): run_enable without this clock's
@@ -47,7 +45,7 @@
 //                                       datapath in clear. At least ZEROIZE_CLOCKS+1 clocks per episode.
 //   erased, erased_b           [qwen_zeroize_hold + erase_done_in] erasure complete (two lines)
 //   permit, revoked, die_error [qwen_rank_revocation] permit; latched revocation; sticky error (board errors[r])
-//   fault                      [here]   this die's fault (qwen_compute_die `fault` terms that exist here)
+//   fault                      [here]   this die's fault
 //   adm_data_*                 [die->awic_root_block_verifier] the root blocks of this die's pages, in block
 //                                       order, ROOTS_PER_BLOCK/2 beats each (data_last on the last beat)
 //   admitted                   [here, from awic_root_block_verifier.verified] every root block verified this session
@@ -66,7 +64,7 @@
 //   kv_key_valid, kv_record_key [kv_record_kdf] the K/V record key for the K/V record unit; zero unless valid
 //                                       and not flushing. Rotated at reset and at every revocation cause.
 //   link_bind_valid/ready, link_bind_rank [board] bind this die to its ring rank; starts LKA1
-//   link_emu_material          [board]  FPGA/SIMULATION EMULATION ONLY (bind_peer_key in qwen_compute_die)
+//   link_emu_material          [board]  FPGA/SIMULATION EMULATION ONLY
 //   linked, link_busy          [link_key_agreement] linked = the D5 token pair says linked
 //   link_rank                  [here]   the rank taken at bind; the die top derives page_base from it (C3, C14)
 //   link_tx_*, link_rx_*       [link_key_agreement while linking, then gather_rank] the two die-link lanes
@@ -87,7 +85,7 @@ module ergo_controls import qwen_card_shape::*; #(
     parameter int LINK_MAX_WORDS   = 64,         // 32 B words per origin and direction, over all link units
     // Link units (revision 3, the die link's rate): LINK_UNITS hardened gather_rank endpoints side by side, each with
     // MAX_WORDS = LINK_MAX_WORDS / LINK_UNITS, on one physical link per direction (see "LINK UNITS" below).
-    // 1 = revision 2's single endpoint, cycle for cycle (the default, so every earlier test builds unchanged).
+    // The default configuration uses a single endpoint.
     parameter int LINK_UNITS       = 1,
     parameter int LINK_UB          = LINK_UNITS > 1 ? $clog2(LINK_UNITS) : 1   // derived: width of a unit tag
 )(
@@ -147,7 +145,7 @@ module ergo_controls import qwen_card_shape::*; #(
     if (LINK_EMULATION==1 && (LINK_POSITION<0 || LINK_POSITION>=CARD_RANKS)) begin: bad_position $fatal(1,"ergo_controls: set LINK_POSITION"); end
     localparam int ROOT_BLOCKS = (ROOT_PAGES + ROOTS_PER_BLOCK - 1) / ROOTS_PER_BLOCK;
 
-    // ---------------- operating permission (card_rank_shape.sv) ----------------
+    // ---------------- operating permission ----------------
     logic port_session_end;
     /* verilator lint_off UNUSEDSIGNAL */
     logic halted, group_fence, ent_seeded;   // observed by the card in the hardened tree; not used on this die
@@ -155,10 +153,10 @@ module ergo_controls import qwen_card_shape::*; #(
     qwen_rank_revocation #(.BANKS(N_LANES)) revocation(.clk, .rst_n, .session_n(live),
         .arithmetic_error(fault), .port_error(lane_fault), .halted, .revoked, .port_session_end, .group_fence,
         .permit, .error(die_error));
-    // qwen_compute_die: live = rst_n && !clear && permit, with clear = !rank_live (card_rank_shape.sv)
+    // The board's live pin and the revocation block must both grant permission.
     wire live_q = rst_n && live && permit;
 
-    // ---------------- flush and erase lines (qwen_compute_die D1-D4) ----------------
+    // ---------------- flush and erase lines ----------------
     (* keep = "true", dont_touch = "true" *) logic [3:0] failed_sticky;
     always_ff @(posedge clk)
         if (!live_q) failed_sticky <= 4'h0;
@@ -181,7 +179,7 @@ module ergo_controls import qwen_card_shape::*; #(
         .clk, .rst_n, .trigger(flush_request_b), .hold(zeroizing_b));
     assign erased_b = !(flush_request_b || zeroizing_b) && erase_done_in[1];
 
-    // ---------------- admission (awic_root_block_verifier, as raw_bank.sv wires it) ----------------
+    // ---------------- admission (awic_root_block_verifier) ----------------
     typedef enum logic [2:0] {A_IDLE, A_ROM, A_LOAD, A_WAIT, A_DONE, A_FAIL} adm_t;
     adm_t adm;
     logic [31:0] adm_idx;
@@ -224,7 +222,7 @@ module ergo_controls import qwen_card_shape::*; #(
         endcase
     end
 
-    // ---------------- weight key (card_rank_shape.sv) ----------------
+    // ---------------- weight key ----------------
     qwen_rank_weight_key_gate key_gate(.clk, .session_n(rst_n && !port_session_end),
         .erased(erased && admitted), .erased_b(erased_b && admitted),
         .all_banks_ready(&lane_key_ready), .provision_valid(wkey_valid), .provision_ready(wkey_ready), .keyed);
@@ -232,7 +230,7 @@ module ergo_controls import qwen_card_shape::*; #(
     assign lane_key_valid = wkey_valid && wkey_ready;
     assign lane_key = lane_key_valid ? wkey : '0;
 
-    // ---------------- bind and LKA1 (qwen_compute_die) ----------------
+    // ---------------- bind and LKA1 ----------------
     logic bound;
     logic [RANK_BITS-1:0] bound_rank;
     logic [255:0] peer_key;
@@ -282,7 +280,7 @@ module ergo_controls import qwen_card_shape::*; #(
     assign kv_key_valid = kdf_key_valid && live_q && !flush;
     assign kv_record_key = kv_key_valid ? kdf_key : '0;
 
-    // ---------------- fault, run enable, token egress (qwen_compute_die `fault`, `allowed`, token_valid) ----------------
+    // ---------------- fault, run enable, token egress ----------------
     logic [1:0] g_fault;
     assign fault = live_q && ((|failed_sticky) || (|failed_sticky_b) || lka_fault || lka_token_bad || adm_error || kv_entropy_fault ||
                               die_fault || (|g_fault));
@@ -294,7 +292,7 @@ module ergo_controls import qwen_card_shape::*; #(
     assign token_out = token_valid ? tok_in : '0;
     assign tok_in_ready = run_enable && token_ready;
 
-    // ---------------- die-link frames (gather_rank, as die_exchange.sv instantiates it) ----------------
+    // ---------------- die-link frames (gather_rank) ----------------
     // The frames' clear follows run_enable one clock late (gx_en_q): gather_rank's fault is part of `fault`, so a
     // clear taken from run_enable directly would be a combinational loop. Its lane outputs are masked by `allowed`
     // in the same clock (below), and gather_lane clears itself on its own fault.
@@ -371,7 +369,7 @@ module ergo_controls import qwen_card_shape::*; #(
             else sel_q[d] <= sel_nx[d];
         assign link_tx_unit[d] = !allowed || linking || !g_tx_valid[d] || LINK_UNITS == 1 ? '0 : sel;
     end
-    // While linking, the handshake owns both lanes; afterwards the frames do (qwen_compute_die).
+    // While linking, the handshake owns both lanes; afterwards the frames do.
     assign link_tx_valid = !allowed ? '0 : linking ? lka_tx_valid : g_tx_valid;
     assign link_tx_data  = !allowed ? '0 : linking ? lka_tx_data : g_tx_data;
     assign link_rx_ready = !allowed ? '0 : linking ? lka_rx_ready : g_rx_ready;

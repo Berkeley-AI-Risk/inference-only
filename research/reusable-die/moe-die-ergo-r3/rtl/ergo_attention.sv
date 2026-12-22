@@ -1,4 +1,4 @@
-// ergo_attention: one die's attention for one Ergo layer and one user (revision 2).
+// ergo_attention: one die's attention for one Ergo layer and one user.
 //
 // 8 query heads share the die's 1 K/V head of 128 (GQA 64:8 over W = 8 dies). One decode position
 // attends to n = 1..MAXCTX positions (512 on sliding layers, the whole context on global layers).
@@ -24,15 +24,15 @@
 //                        accumulator (group mod 2) in FP32; the two accumulators are added at the end and
 //                        rounded to BF16. golden/attn_fx.py defines this order; P = 1 is the old one.
 //
-// Simulation shortcut (as revision 1's MAC groups): heads >= CH are copies of the same datapath and
+// Simulation shortcut: heads >= CH are copies of the same datapath and
 // are not computed (their outputs read zero). Their timing is identical by construction.
 //
-// Revision 3 (revision 3; the review of revision 2, M3 and L2 to L6):
+// Attention checks and timing (M3 and L2 to L6)
 //   abort     new input (M3). It acts on this unit exactly as `clear` does: the run ends without an output,
 //             every pipeline register is zeroed in that clock, and the score and exponential stores are swept
 //             before start_ready returns (MAXCTX / P clocks). One clock of abort is enough. The K/V path raises
 //             it when a record fails (ergo_kv_path at_abort).
-//   L2        the three fault checks of qwen_softmax that revision 2 dropped are back, with the hardened rules:
+//   L2        the three qwen_softmax fault checks use the hardened rules.
 //             the distance stage's error flag (unless the distance is +infinity), the reciprocal divider's
 //             invalid / divide-by-zero / overflow flags, and an exponential above 1.0. None can fire without
 //             a hardware fault, so the golden model needs no rule for them.
@@ -624,7 +624,7 @@ endmodule
 
 // One output coordinate of one head in pass 3: the P products FP32(p x v) of a clock, their adjacent-pair
 // tree, the two accumulators (group parity; forwarding covers back-to-back groups of one parity), the final
-// add of the two and the BF16 rounding. Revision 2's logic, moved into a module so that a simulator can
+// add of the two and the BF16 rounding. A separate module lets the simulator
 // build it once (it is instantiated 8 x 128 times).
 module ergo_attn_av_coord #(parameter int P = 16) (
     input  logic clk, zero,

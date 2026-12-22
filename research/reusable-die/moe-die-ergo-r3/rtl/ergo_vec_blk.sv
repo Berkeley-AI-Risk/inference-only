@@ -1,15 +1,12 @@
-// ergo_vec_blk: the activation quantizer of the Ergo die, revision 2, with per-32-block scales
-// (revision 2).
-//
-// Derived from revision 1's act_quant128 (research/reusable-die/moe-die-ergo/rtl/moe_vec.sv, the first revision):
-// it reuses that file's act_quant_elem unchanged. What changed: each 32-element block also gets its
-// own reference exponent eb[b] (the BF16 exponent field of the block's largest |x|), and with
-// per_block = 1 each element is quantized under its block's eb instead of the vector's emax. Codes are
+// ergo_vec_blk quantizes activations using act_quant_elem from moe_vec.sv.
+// Each 32-element block gets its own reference exponent eb[b], the BF16 exponent
+// field of the block's largest |x|. With per_block = 1 each element is quantized
+// under its block's eb instead of the vector's emax. Codes are
 // then rint(x / 2^(eb - 141)), the fixed-point form of the numerical reference's q16blk (golden/blk_fx.py). The running
-// maximum etok (revision 1's emax) is still kept: the lane top-aligns its accumulator to it.
+// maximum etok is still kept: the lane top-aligns its accumulator to it.
 // eb is a packed vector (no unpacked ports: sv2v flattens them, see ergo_lane_mac.sv item 5).
 //
-//   per_block = 0: revision 1 exactly. Pass 1 (acc) folds every chunk into etok; pass 2 reads q.
+//   per_block = 0 uses per-token scaling. Pass 1 (acc) folds every chunk into etok; pass 2 reads q.
 //   per_block = 1: q and eb are valid in the same clock as xin (one pass); acc folds etok alongside.
 module act_quant_blk128 (
     input  logic clk, rst_n,
@@ -55,7 +52,7 @@ endmodule
 // element quantizers: in one clock the path was 1,631 ps (flow 2, results/20261205-r3-vec-timing); the tree is about
 // 900 ps and act_quant_elem 674 ps. q and eb belong to the xin of the clock before; etok folds the registered chunk
 // maximum when acc was high in that clock, and clear acts one clock later too: every output is the one-clock
-// form's output of the clock before. act_quant_blk128 is kept unchanged for revision 2's lane tests.
+// form's output of the clock before. act_quant_blk128 is used in the lane tests.
 // Zeroize: rst_n low clears every register.
 module act_quant_blk128_p (
     input  logic clk, rst_n,

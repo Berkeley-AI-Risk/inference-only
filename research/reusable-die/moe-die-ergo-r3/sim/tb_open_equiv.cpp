@@ -1,5 +1,5 @@
-// tb_open_equiv: ergo_page_open at PAGE_BEATS=1024 against the hardened qwen_weight_page_open (revision 2,
-// the design team). Same inputs, every output compared on every clock: 4 pages (honest, honest, a flipped
+// tb_open_equiv: ergo_page_open at PAGE_BEATS=1024 against the hardened qwen_weight_page_open.
+// Same inputs, every output compared on every clock: 4 pages (honest, honest, a flipped
 // tag bit, then after a new session one honest page), random gaps on beat_valid and plain_ready.
 // The hardened MODEL and LAYOUT defaults are used (both modules have the same defaults). Demo key only.
 // revision 3: ergo_page_open expands the key one round key per clock, so after each key load it becomes page-ready

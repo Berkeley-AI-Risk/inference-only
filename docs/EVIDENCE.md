@@ -64,26 +64,17 @@ crossing open.
 
 ## 3. Can it compete at scale?
 
-**RTL simulation and projections.** The simulations test how several dies
-could share a prediction. A projected rate divides an assumed clock frequency
-by a simulated cycle count. Neither design has a measured full-card rate.
+**Amazon Ergo is the full-scale design shown here.** The [64-layer simulation](../research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed)
+used one RTL die, seven reference peers and repeated weights. The
+[eight-die test](../research/reusable-die/ergo-card/README.md#what-has-been-exercised)
+covered two layers on an earlier build. The [physical F2 test](../research/reusable-die/ergo-card/README.md#clock-and-host-interface-test-on-one-fpga)
+exercised counters and the host interface only.
 
-- **Qwen3-8B.** [Four simulated dies](../research/reusable-die/hbm-qwen-w4/protected/README.md)
-  ran all 36 layers with eight-bit projection weights. The first prediction
-  took [515,914 clocks](../research/reusable-die/hbm-qwen-w4/protected/evidence/short.json).
-  That would give about 1,938 tokens/s at 1 GHz on that short workload.
-  [Some routed blocks](../research/reusable-die/hbm-qwen-w4/card/vector/timing/README.md)
-  missed that clock. In a [separate renewable build](../research/reusable-die/hbm-qwen-w4/renewal/eight/README.md),
-  four renewals preserved all eight predictions, all 1,215,488 scores and
-  the step timings compared with uninterrupted generation.
-- **Amazon Ergo.** The [64-layer simulation](../research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed)
-  used one RTL die, seven reference peers and repeated weights. The
-  [eight-die test](../research/reusable-die/ergo-card/README.md#what-has-been-exercised)
-  covered two layers on an earlier revision. With 16-bit non-expert weights at an assumed 565 MHz,
-  [modeling memory timing](../research/reusable-die/ergo-card/timing/README.md)
-  reduced the original 258.4 tokens/s estimate to 237.58 under nominal
-  assumptions and 192.38 under conservative ones. The [physical F2 test](../research/reusable-die/ergo-card/README.md#clock-and-host-interface-test-on-one-fpga)
-  exercised counters and the host interface only.
+**Projected decode speed.** Dividing an assumed clock frequency of 565 MHz
+by the simulated cycle count for one step with 16-bit non-expert weights gives
+258.4 tokens/s under the original memory assumptions. [Modeling memory timing](../research/reusable-die/ergo-card/timing/README.md)
+reduces that estimate to 237.58 under nominal assumptions and 192.38 under
+conservative ones. Full-card throughput remains unmeasured.
 
 A competitive comparison needs sustained service on a complete implementation
 and a conventional accelerator under matched workload, quality, latency,
@@ -101,9 +92,7 @@ cannot tell us how much of it an owner could direct toward training.
 For example, the [guarded SimpleStories inventory](../evidence/simplestories-g50-multiplier-inventory/README.md)
 counts 102 multiplier blocks. At least one port is tied on 75. Signals reach
 both ports on 27. That split alone establishes neither independent control
-of the operands nor access to useful results. The [four-die assessment](../research/reusable-die/hbm-qwen-w4/assessment/README.md)
-likewise identifies assumptions about installation, secure storage and wiring
-that simulation leaves to the physical implementation.
+of the operands nor access to useful results.
 
 **What would change the conclusion?** For one deployable design, establish
 which model and arithmetic are authorized, verify the work the device can

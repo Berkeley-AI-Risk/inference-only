@@ -2,12 +2,34 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 SPEC = importlib.util.spec_from_file_location('fresh_rtl_ci_runner', Path(__file__).with_name('runner.py'))
 RUNNER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RUNNER)
+
+
+class CommandTests(unittest.TestCase):
+    def test_owned_command_preserves_nonzero_exit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(ValueError):
+                RUNNER.run_command([sys.executable, '-I', '-S', '-B', '-c', 'raise SystemExit(7)'], root, root/'command', 5)
+            receipt = json.loads((root/'command/EXIT.json').read_text())
+            self.assertEqual(receipt['actual_child_exit'], 7)
+            self.assertFalse(receipt['interrupted_or_timed_out'])
+
+    def test_owned_timeout_preserves_actual_interruption(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(ValueError):
+                RUNNER.run_command([sys.executable, '-I', '-S', '-B', '-c', 'import time; time.sleep(10)'], root, root/'command', .03)
+            receipt = json.loads((root/'command/EXIT.json').read_text())
+            self.assertNotEqual(receipt['actual_child_exit'], 0)
+            self.assertTrue(receipt['interrupted_or_timed_out'])
+            self.assertEqual(receipt['interruption']['type'], 'TimeoutExpired')
 
 
 class CoverageTests(unittest.TestCase):

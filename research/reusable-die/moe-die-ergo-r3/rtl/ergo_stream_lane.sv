@@ -1,34 +1,22 @@
-// ergo_stream_lane, revision 3 (revision 3). Changes against revision 2 (below):
-//   a. MAC. ergo_lane_mac replaces revision 1's moe_lane_mac. New ports: kind (3 bits, replaces int8_mode),
-//      blk_mode, int_lsb, bf_lsb, x (was act), xe, xetok, bad_weight; walk_kind is 3 bits (DESIGN.md section 5:
-//      0 INT8, 1 FP4, 2 data, 3 K/V record, 4 INT16, 5 BF16). ACC_BITS defaults to 48.
+// ergo_stream_lane on the Ergo die, revision 3.
+//   a. The MAC inputs include kind, blk_mode, int_lsb, bf_lsb, x, xe and xetok.
+//      The 3-bit walk_kind selects the region type.
+//      0 INT8, 1 FP4, 2 data, 3 K/V record, 4 INT16, 5 BF16. ACC_BITS defaults to 48.
 //   b. K/V record regions (walk_kind == 3) are a plain pass-through: no tag beat, no fold, no check, no MAC.
 //      ergo_kv_open verifies the records downstream. A record beat is released VERIFY_LAT clocks after it
 //      arrives, the page check's latency, so that the ring releases in arrival order (a page that arrived
 //      earlier is released, or has faulted the lane, before any later beat). Nothing in a record beat can raise
-//      this lane's fault. Revision 2's item 2 below (the harness fold per 5-beat record) is gone.
+//      this lane's fault.
 //   c. No divider and no modulo in the request and receive paths (review of the design review, A3): see the issue side.
-//      The tag request of a weight region comes one clock later than in revision 2.
+//      The tag request waits for the registered page number.
 //   NOT in this file: the opener lane's item c (responses tied to requests, valid tests on the queues, a typed
 //   ring; die-top review H-T1, M-T1, M-T2). This lane is the test harness's stand-in (the fold is no security
 //   control); an unrequested beat can still shift its queues.
 //
-// ergo_stream_lane: revision 2 of moe_stream_lane (revision 2).
-// Copied from ../moe-die-ergo/rtl/moe_stream_lane.sv (earlier RTL). Two changes:
-//   1. head_beat: the released beat at the read pointer is an output, so the die top can hand K/V and
-//      embedding beats to the attention unit and the residual store.
-//   2. K/V record regions (walk_kind == 3). A K or V row is a 5-beat record (256 B of BF16 + a 64 B
-//      tag/nonce share, the memory architecture D9), checked per record, not per weight page: no tag beats are issued for
-//      such a region, and each record's 5 beats are released VERIFY_LAT clocks after its last beat if
-//      its check passes. The check is the harness fold (beat 4's low 128 bits = XOR fold of beats
-//      0-3), standing in for the K/V record opener as the page fold stands in for the page opener.
-//      This lets each user's K/V be its own region without padding it to 34-beat pages. The receive
-//      side follows region boundaries with a queue of the regions it has issued (kind, length).
-// Everything else (ring, page fold check, verify-before-release, D6 consume check, MAC) is unchanged.
+// The head_beat port exposes the released beat at the read pointer. The die top can hand
+// K/V and embedding beats to the attention unit and the residual store. Each lane serves one
+// HBM3E pseudo-channel and tracks issued regions by kind and length.
 //
-// moe_stream_lane: one HBM3E pseudo-channel's share of the Ergo MoE die (the first revision, the design team).
-//
-// Derived from the memory architecture's hbm_stream_lane.sv (copied/hbm_stream_lane.sv, commit earlier RTL). What changed:
 //   1. Issue. the memory architecture's lane streams one fixed sequence of beats. Here the lane walks a list of regions
 //      (descriptors) that the die's expert sequencer appends to: the layer's fixed regions (attention,
 //      router, shared expert) at once, and the routed experts' regions only when the router has decided.
@@ -36,7 +24,7 @@
 //      ahead as its ring allows, but never past the last appended region (desc_count).
 //   2. Tags. One tag beat precedes every group of up to 4 pages of a region (a region's last group may
 //      be short); the tag request address carries the group's first page and its page count.
-//   3. MAC. moe_lane_mac (FP4 or INT8 rows, scale beats) replaces the 64 int8 x int16 MACs.
+//   3. MAC. ergo_lane_mac processes the weights in each beat.
 // Unchanged: the ring, the page fold check and its release latency, verify-before-release, and the
 // D6 per-lane consume check (a consume strobe without a released beat faults and masks the MAC).
 //
@@ -102,7 +90,7 @@ module ergo_stream_lane #(
     // by PAGE_BEATS that remains, walk_base / PAGE_BEATS, is a multiplication by a constant (exact for every 32-bit
     // base: DM = floor(2^DK / PAGE_BEATS) + 1, DK = 32 + clog2(PAGE_BEATS)) into a register, one clock after the
     // region comes to the head of the walk. Only a tag request waits for it, so a weight region's first request
-    // is one clock later than in revision 2; nothing else changes.
+    // waits one clock for the registered page number.
     localparam int GB = $clog2(4 * PAGE_BEATS);
     localparam int DK = 32 + $clog2(PAGE_BEATS);
     localparam logic [63:0] DM = (64'd1 << DK) / 64'(PAGE_BEATS) + 64'd1;
@@ -115,7 +103,7 @@ module ergo_stream_lane #(
     /* verilator lint_on UNUSEDSIGNAL */
     wire         at_group = goff == '0;
     wire  [31:0] beats_left = walk_beats - off;
-    // min(4, pages left) - 1; a region shorter than a page gives 3, as revision 2's 2'(0 - 1) did (weight regions are whole pages)
+    // min(4, pages left) - 1; a region shorter than a page gives 3 (weight regions are whole pages)
     wire  [1:0]  gpages_m1 = beats_left >= 32'(4 * PAGE_BEATS) ? 2'd3 : beats_left >= 32'(3 * PAGE_BEATS) ? 2'd2
                            : beats_left >= 32'(2 * PAGE_BEATS) ? 2'd1 : beats_left >= 32'(PAGE_BEATS) ? 2'd0 : 2'd3;
     wire         have = walk_idx != desc_count;     // the index wraps: equality, not order (review of the design review, D6)

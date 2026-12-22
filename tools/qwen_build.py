@@ -21,7 +21,7 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TAGS = {'qwen3-1.7b': 'private_supported_c2_100', 'qwen3-8b': 'private_qwen8b_100'}
+TAGS = {'qwen3-1.7b': 'private_supported_c2_100'}
 CLOCKS = dict(a='A0', b='B0', c='C2', hbm='H1')
 
 
@@ -99,22 +99,17 @@ def checkpoint(path):
 
 
 def profile(repository, name):
+    require(name in TAGS, "Unsupported build profile")
     root = repository/'demos'/name
     source = root/'tools/prepare_hardware.py'
     spec = importlib.util.spec_from_file_location('qwen_build_prepare', source)
     prepare = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(prepare)
-    checked = prepare.verify(root)
-    if name == 'qwen3-1.7b':
-        inputs, selected = checked
-        version = selected['vivado_version']
-    else:
-        inputs, selected = checked['frozen_hardware_inputs'], checked
-        version = selected['tool_version']
+    inputs, selected = prepare.verify(root)
+    version = selected['vivado_version']
     require(selected['clock_recipes'] == CLOCKS, 'Different clock recipe selection')
     inventories = {'SOURCE-INPUTS.json': identity(root/'SOURCE-INPUTS.json')}
-    if name == 'qwen3-1.7b':
-        inventories['hardware/IMPLEMENTATION-INPUTS.json'] = identity(root/'hardware/IMPLEMENTATION-INPUTS.json')
+    inventories['hardware/IMPLEMENTATION-INPUTS.json'] = identity(root/'hardware/IMPLEMENTATION-INPUTS.json')
     return dict(name=name, root=root, inputs=inputs, selected=selected, version=version, prepare=prepare,
                 inventories=inventories)
 

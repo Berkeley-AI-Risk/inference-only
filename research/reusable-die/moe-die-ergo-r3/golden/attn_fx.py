@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixed-point golden model of the revision-2 attention unit ( revision 2, the design team).
+"""Fixed-point golden model of the Ergo attention unit.
 
 One die's share of one Ergo layer: 8 query heads sharing 1 K/V head of 128, one decode position
 attending to n positions. The arithmetic is the hardened tree's (k3-lka1-z2s-fh), position by position:
@@ -18,7 +18,7 @@ attending to n positions. The arithmetic is the hardened tree's (k3-lka1-z2s-fh)
 All FP32 operations are IEEE round-to-nearest-even with gradual underflow, as HardFloat computes them
 and as numpy float32 does. Bit-exactness of the RTL is checked against this model.
 
-Revision 3 ( revision 3, the design team; review L3 of revision 2). Two error rules now equal the RTL's:
+Two error rules match the RTL (review L3).
   - the exact sum of the exponentials may be exactly 2^164 units of 2^-149 (32,768 exponentials of 1.0): the
     hardened qwen_softmax accepts it and so does ergo_attention. The model used to flag it (S >= 2^164); the
     rule is now S > 2^164, which no fault-free run can reach.

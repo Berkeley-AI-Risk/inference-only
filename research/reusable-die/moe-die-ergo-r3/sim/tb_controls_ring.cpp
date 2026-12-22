@@ -1,4 +1,4 @@
-// tb_controls_ring: test (b) of revision 2's controls (worker the design team).
+// tb_controls_ring: test (b) of the Ergo controls.
 // Eight ergo_controls on one ring (controls_ring.sv). Every die is offered a token (tok_in_valid) on EVERY clock of
 // the run, so any clock on which the egress gate is open shows up as token_valid.
 //

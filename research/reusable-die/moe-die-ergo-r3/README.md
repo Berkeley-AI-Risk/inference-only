@@ -22,7 +22,7 @@ The longest measured path in the 16-lane integrated timing configuration was **1
 
 ## Checking the design
 
-The [control inventory](CONTROLS.md) gives the C1–C19 conditions, including admission, weight-page opening, link traffic, release and revocation. The [K/V record specification](KV-RECORD.md) describes the writable memory path. The historical [control summary](evidence/controls-summary.txt) includes tests designed to fail when a control is removed. Run the portable checks from the repository root using an empty build directory outside the checkout.
+The [control inventory](CONTROLS.md) gives the C1–C19 conditions, including admission, weight-page opening, link traffic, release and revocation. The [K/V record specification](KV-RECORD.md) describes the writable memory path. The [control summary](evidence/controls-summary.txt) includes tests designed to fail when a control is removed. Run the portable checks from the repository root using an empty build directory outside the checkout.
 
 ```sh
 cd research/reusable-die/moe-die-ergo-r3
@@ -30,13 +30,13 @@ python3 -B sim/check_no_weight_write.py rtl
 sh sim/run_controls.sh /tmp/ergo-build /tmp/ergo-results
 ```
 
-The structural check needs Python 3. The simulation suite uses Verilator, a C++ compiler, make and the Python generation tools. The [complete limitations](LIMITS.md) retain the historical test names. The [first revision](../moe-die-ergo/README.md) and [second revision](../moe-die-ergo-r2/README.md) preserve the preceding die RTL. This release omits raw tool logs, cluster launchers, proprietary tool outputs, downloaded weights and tensors derived from those weights. A numerical rerun requires the reader's own copy of the Ergo checkpoint.
+The structural check needs Python 3. The simulation suite uses Verilator, a C++ compiler, make and the Python generation tools. See the [test coverage and limitations](LIMITS.md) for the scope of each run. The [public link identities](copied/hardened/link_emulation_identity.svh) are emulation fixtures. This release omits raw tool logs, cluster launchers, proprietary tool outputs, downloaded weights and tensors derived from those weights. A numerical rerun requires the reader's own copy of the Ergo checkpoint.
 
 The [numerical replay instructions](REPLAY.md) cover the golden stream, image preparation, die harness and eight-real-die harness. All [48 control tests](evidence/controls-release-replay.txt) produced their expected outcomes in a fresh release-tree build.
 
 ## Simulation input identity
 
-The [fixture identity check](../moe-die-ergo-r3/IDENTITY.md) binds the
+The [fixture identity check](IDENTITY.md) binds the
 indexed rank images and numerical layout before page sealing. Earlier
 timings used fixed test labels. The ordinary build still trusts the sealer
 to select approved bytes. The admission roots in the functional simulation

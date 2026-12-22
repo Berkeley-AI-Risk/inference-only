@@ -1,5 +1,4 @@
-// Q/K preparation (revision 2; revision 3, revision 3, the design team:
-// built on revision 3's pipelined moe_elem.sv units, same port list and same results).
+// Q/K preparation using the pipelined units in moe_elem.sv.
 //
 // One head (128 BF16 values of the QKV projection) -> the head the attention unit reads:
 //   n = bf16(rmsnorm(x, w))                      w = q_norm.weight or k_norm.weight (128 f32)
@@ -7,10 +6,8 @@
 //                                                (cos, sin)[j] FLOAT32 from ergo_rope_angle for this position;
 //                                                float32 products, float32 sum, one rounding to BF16
 //   y = n                                        global layers (rope = 0)
-// the rotation as the RELEASED code computes it (revision 3, parent's comments of 2026-12-05 19:25Z and
-// 19:45Z; analysis/trillion-scale/e2d/attn_released.py rule "released"; model golden/rope_fx.py rotate()),
-// not E2b's rule with a BF16 rounding after each product, which revision 2 and this file's first
-// revision-3 form built. The RMSNorm is the die's (golden/elem_fx.py at n = 128: moe_vmax,
+// The rotation follows golden/rope_fx.py rotate() with float32 products.
+// The RMSNorm is the die's (golden/elem_fx.py at n = 128: moe_vmax,
 // moe_ssq, moe_rsqrt, moe_norm_mul of moe_elem.sv): exact sum of squares in its window, 1/sqrt to 48
 // bits, one rounding per element. It is therefore not bit-identical to float32 numpy (which rounds
 // three times); the test reports every difference. The rotation is the hardened FP32 stages

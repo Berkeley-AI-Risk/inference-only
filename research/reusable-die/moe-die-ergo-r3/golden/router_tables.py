@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Router constants for the the first revision RTL (the design team).
+"""Router constants for the Ergo RTL.
 
   python3 router_tables.py lut OUT.hex          sigmoid table: T[i] = round(sigmoid(i/1024) * 2^32), i = 0..32768
   python3 router_tables.py layer WDIR L OUTDIR  layer L's gate_kernel (bf16 bits, raw [8192, 256]),

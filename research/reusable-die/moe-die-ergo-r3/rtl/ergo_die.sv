@@ -1,6 +1,6 @@
 // ergo_die: the streaming core of one die of the 8-die Ergo board, revision 3 (revision 3).
 //
-// Derived from revision 2's ergo_die.sv (../moe-die-ergo-r2/rtl, earlier RTL). What changed (DESIGN.md):
+// Streaming schedule and lane interfaces (see DESIGN.md).
 //
 //   ready signals    A region no longer waits a fixed gap after an earlier region. The consumer shows the region at
 //                    its head (role, layer, slot, user) and starts it when the part that feeds it says it is ready:
@@ -26,8 +26,8 @@
 //                    loaded limit under the build's: it raises ctx_full and stops with nothing of that token
 //                    started (review M2, and the long-context note on revision 3).
 //
-// Unchanged from revision 2: the consumer's beat accounting (rows, row beats, passes, page padding), the ring, page
-// check or opener and verify before release in the lanes, the wrap-safe compares of region indexes.
+// The core handles the consumer's beat accounting (rows, row beats, passes, page padding), the ring, page
+// check or opener and verify before release in the lanes, and wrap-safe region-index comparisons.
 module ergo_token_seq #(
     parameter int DW = 8,                     // log2 of the region table: a window of regions between the consumer and the sequencer
     parameter int N_LANES = 128,
@@ -122,7 +122,7 @@ module ergo_token_seq #(
     assign ctx_max_o = ctx_lim[20:0];
     if (MAX_CTX < 1 || MAX_CTX > 1048576) $fatal(1, "ergo_token_seq: MAX_CTX must be 1..1,048,576");
 
-    // routing list of the current layer (revision 1)
+    // routing list of the current layer
     logic [7:0] rl_e [0:255];
     logic [7:0] rl_t [0:255];
     // rl_e / EPP and rl_e % EPP, made when the entry is written (route_expert is a register of ergo_vec). S_EC read
@@ -655,7 +655,7 @@ module ergo_die #(
     end
     assign erase_done = erase_and & tz_erase;
     assign lane_faults = lane_fault;
-    // INT rows are not shifted (revision 2's int_lsb = 0); a BF16 region's bound comes with its codes
+    // INT rows are not shifted (int_lsb = 0); a BF16 region's bound comes with its codes
     wire signed [5:0] int_lsb = 6'sd0;
     for (genvar l = 0; l < N_LANES; l++) begin : lanes
         logic signed [ACC_BITS-1:0] s;

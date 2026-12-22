@@ -30,7 +30,6 @@ separate provenance or terms of:
 - Separately installed Python packages and verification tools.
 
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the
-[Qwen3-1.7B notices](demos/qwen3-1.7b/NOTICES.md) and
-[Qwen3-8B notices](demos/qwen3-8b/NOTICES.md) identify these distinctions.
+[Qwen3-1.7B notices](demos/qwen3-1.7b/NOTICES.md) identify these distinctions.
 Nothing here decides the copyrightability of weights, numerical facts or
 cryptographic hashes, or grants rights in independently supplied vendor tools.

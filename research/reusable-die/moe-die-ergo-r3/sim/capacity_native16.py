@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""HBM capacity per die for Ergo on 8 dies with native BF16 non-expert weights (revision 2, worker
-the design team). The same formulas and constants as sim/capacity.py (revision 2, which runs only
-under Python >= 3.12), with the bytes of each 16-bit format written out:
+"""HBM capacity per die for eight Ergo dies with native BF16 non-expert weights.
+The calculation accounts for each 16-bit format separately.
 
   native BF16, header "mat"   2 B per weight; the header is one constant per matrix in the region table (0 B)
   native BF16, header "l1"    2 B per weight + 1 B per output row (the row header MSB)

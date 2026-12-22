@@ -1,36 +1,31 @@
-// ergo_lane_mac: one lane's MAC for the Ergo die (revision 2: revision 2;
-// revision 3: revision 3, items 7 and 8 below).
+// ergo_lane_mac implements one lane's multiply-accumulate datapath.
 //
-// Derived from revision 1's moe_lane_mac.sv (research/reusable-die/moe-die-ergo/rtl/, the first revision, commit
-// earlier RTL). What changed and why:
-//
-//   1. Per-32-block activation scales (mode bit blk_mode). Revision 1 quantizes a token's activation
-//      vector to int16 codes with ONE power-of-two scale (stream64.fx_matmul). the numerical reference measured that one
+//   1. Per-32-block activation scales (mode bit blk_mode). Per-token mode quantizes the activation
+//      vector to int16 codes with ONE power-of-two scale (stream64.fx_matmul). The numerical reference measured that one
 //      scale per 32-element block (q16blk, aligned with the MXFP4 E8M0 blocks) brings layer 1 to the
 //      float noise floor (1.2e-4 vs 4.3e-4 relative RMS). Each beat now also carries the block exponent
 //      fields xe[b] (the BF16 exponent of the block's largest |x|) and the token's maximum xetok; the
 //      block sum's shift gains d_b = xe[b] - xetok (<= 0). The accumulator LSB is unchanged: top-aligned
-//      to the row's largest weight scale and the token's largest activation scale, so revision 1's
+//      to the row's largest weight scale and the token's largest activation scale, so the
 //      40-bit worst-case bound still holds and the truncation rule (floor of every block below the
-//      LSB) is the same. With blk_mode = 0, d_b = 0 and the lane is revision 1's, bit for bit.
+//      LSB) is the same. With blk_mode = 0, d_b = 0 for every block.
 //      The golden model is golden/blk_fx.py.
 //   2. INT16 weights per row (fmt = 2: "two int8 halves"). A 64-byte beat holds 32 int16 weights
 //      (element j in w[16j +: 16], little endian: low byte unsigned, high byte signed). The same 128
 //      5-bit x int16 multipliers take the four nibbles of each weight (nibble 3 signed, 0-2 unsigned);
-//      nibble k's product is shifted left 4k. Revision 1's INT8 split (fmt = 1) is the two-nibble case
+//      nibble k's product is shifted left 4k. The INT8 split (fmt = 1) is the two-nibble case
 //      of the same structure.
 //   3. Block sums are formed from four sub-sums by nibble position (8 products each) and then
 //      shifted per format (FP4 0/0/0/0, INT8 0/4/0/4, INT16 0/4/8/12). This keeps the 32-input adder
 //      trees at 24 bits; only the final 4-input sum is wide (35 bits with INT16, 27 without).
 //   4. INT rows may also be shifted: shift = -int_lsb (+ d_b in per-block mode), floor below the LSB
-//      exactly as FP4 blocks. int_lsb = 0 with blk_mode = 0 is revision 1's INT8 (no shift).
+//      exactly as FP4 blocks. int_lsb = 0 with blk_mode = 0 gives unshifted INT8.
 //      Per-block d_b in the INT formats applies to the activation block of the beat's elements
 //      (INT8: bsums 0-1 -> xe[0], 2-3 -> xe[1]; INT16: all four -> xe[0]); floors act per bsum
 //      (16 INT8 or 8 INT16 elements), and the golden model (golden/int_ref.py) does the same.
 //
-//   6. Native BF16 weights (fmt = 3; added 2026-12-05 after Wes's decision on revision 2 that 16-bit non-expert
-//      weights as released are the default). 32 BF16 weights per beat; the golden model is the numerical reference's E2d
-//      fx_bf16.py (commit earlier RTL, see the bf16 results README). Each weight's signed 8-bit significand
+//   6. Native BF16 weights (fmt = 3, the default for non-expert weights). Each beat carries
+//      32 BF16 weights. The reference is fx_bf16.py. Each weight's signed 8-bit significand
 //      is two nibbles on the existing multipliers (64 of the 128), so the products are shared; added are
 //      32 per-element shift amounts and shifters, a 32-input sum and the row header bf_lsb (MSB - W).
 //      In the same module (not a sibling) because it shares the multipliers, the codes, the block
@@ -38,17 +33,15 @@
 //   5. (after the review of the design review, 2026-12-05) No unpacked or array ports or signals that are signed:
 //      sh is a packed 4 x 11-bit vector, xe a packed 4 x 8-bit vector, the block sums packed, each
 //      read with $signed(). sv2v (the area flow) flattens unpacked arrays into unsigned part-selects;
-//      in revision 1 that made `sh >= 0` always true and Yosys removed the floor path (review D3).
+//      without the cast this made `sh >= 0` always true and Yosys removed the floor path (review D3).
 //      The INT8-only block sum is 28 bits, not 27 (review D8; 16 x (-128) x (-32768) = 2^26).
 //
 //   7. (revision 3, revision 3) BF16 rounding forms of fx_bf16.py at earlier RTL,
 //      selected by BF_FORM (0 floor, 1 "rhu", 2 "rhu2"); bad_weight (a BF16 weight with exponent field 255
 //      in a MAC beat); ACC_BITS defaults to 48.
 //
-//   8. (revision 3, revision 3) Pipelined so that every stage meets 1 ns at synthesis level (ASAP7 RVT TT cell
-//      delays in the Yosys/ABC flow of sim/run_area_lane.sh with ABCDELAY=1; revision 2's group was one stage of
-//      2.4 to 4.5 ns in that script's ABCFAST mapping). Same function, bit for
-//      bit; only the latency changed. The MAC is now two parts:
+//   8. In the Yosys/ABC flow with ABCDELAY=1, every stage meets 1 ns at synthesis level
+//      (ASAP7 RVT TT cell delays). The pipelined MAC has two parts.
 //        ergo_lane_front  the weight side, ONE per lane however many groups share the lane's weight stream:
 //                         the scale unit, the decode of the beat into 128 multiplier operands (sign and 4-bit
 //                         magnitude), the BF16 per-element shifts (weight exponent and region bound), the
@@ -133,7 +126,7 @@ module ergo_csa_tree #(
 endmodule
 
 // ---------------------------------------------------------------------------------------------------------
-// ergo_lane_scale: the FP4 rows' scale table and row maximum (revision 1's moe_lane_scale, re-timed).
+// ergo_lane_scale: the FP4 rows' scale table and row maximum.
 // A scale beat writes its 64 E8M0 bytes into the table at once and registers four candidates of its largest
 // byte (stage A); the row maximum emax follows one clock later (stage B) and is final two clocks after the
 // row's last scale beat, which is the first data beat's S2. The row LSB is lsb8 = emax + cmw_h (cmw as given
@@ -221,7 +214,7 @@ module ergo_lane_front #(
     assign i16 = HAS_INT16 && (fmt == 2'd2);
     assign ibf = HAS_BF16  && (fmt == 2'd3);
 
-    // ---------------- multiplier operands: sign and magnitude (products are revision 2's, exactly) ----------------
+    // ---------------- multiplier operands: sign and magnitude ----------------
     //   FP4    nibble i: 2 x E2M1 magnitude (0,1,2,3,4,6,8,12), sign bit 3
     //   INT8   byte i/2: low nibble unsigned (even i), high nibble signed -8..7 (odd i)
     //   INT16  word i/4: nibbles 0-2 unsigned, nibble 3 signed
@@ -445,7 +438,7 @@ module ergo_lane_s2 #(
     localparam int PB = 25;
     // Block sum widths at the extremes of both operands (any weight bits, any int16 code, both signs):
     // INT16 8 x (-2^15)(-2^15) = 2^33 -> 35 bits; INT8 16 x (-2^7)(-2^15) = 2^26 -> 28 bits (27 is one short:
-    // review D8 of revision 1); FP4 32 x 12 x 2^15 < 2^24.
+    // review D8); FP4 32 x 12 x 2^15 < 2^24.
     localparam int SB = HAS_INT16 ? 35 : 28;
     // the constant the non-negative rows carry: 15 x 2^15 per product, 8 products per sub-sum, each sub-sum shifted
     localparam logic [SB-1:0] KSUB = SB'(8 * 15 * (1 << 15));
@@ -613,7 +606,7 @@ endmodule
 module ergo_lane_group #(
     parameter int ACC_BITS  = 48,
     parameter bit HAS_INT16 = 1,
-    parameter bit HAS_BLK   = 1,             // 0: per-token activation scales only (revision 1)
+    parameter bit HAS_BLK   = 1,             // 0: per-token activation scales only
     parameter bit HAS_BF16  = 1,             // native BF16 weights (fmt = 3)
     parameter int BF_FORM   = 2              // BF16 shift form (item 7): 0 one shift, floor; 1 one shift, round half up; 2 two stages, round half up
 )(
@@ -665,7 +658,7 @@ module ergo_lane_group #(
 endmodule
 
 // ---------------------------------------------------------------------------------------------------------
-// ergo_lane_mac: one front and one group. Ports as revision 2's, plus bad_weight.
+// ergo_lane_mac: one front and one group. The bad_weight port reports invalid weight data.
 module ergo_lane_mac #(
     parameter int ACC_BITS = 48,
     parameter int MAX_BLOCKS = 256,

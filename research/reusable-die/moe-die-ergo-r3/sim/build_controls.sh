@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the controls tests of revision 2 (worker the design team).
+# Build the Ergo control tests.
 #   sh build_controls.sh BUILD_DIR TARGET [MUTANT]
 # TARGET: lane1 | lane0 (ergo_stream_lane_open, VERIFY_BUFFER 1 or 0), equiv1 | equiv0 (ergo_page_open at 1,024 beats
 #         against the hardened opener), ring (eight ergo_controls on one board ring), lint (verilator --lint-only -Wall).
@@ -25,7 +25,7 @@ OSSL=${OSSL:-$(brew --prefix openssl@3 2>/dev/null || echo /opt/homebrew/opt/ope
 MODEL_HEX=3f1c8b86025f279bd109b74eeacba9f799029661ce1000ac03a1ece93cce19d0
 LAYOUT_HEX=e7127659a112aa4911bfe17ccff569dbd47665eba7a983358a0f30d4fca90c0e
 mkdir -p "$B/src"
-cp "$HERE/../../../qwen3-8b-cards/rtl/card/rtl/link_emulation_identity.svh" "$HF"/*.sv "$R/ergo_controls.sv" "$R/ergo_page_open.sv" "$R/ergo_stream_lane_open.sv" "$R/ergo_lane_mac.sv" \
+cp "$HF/link_emulation_identity.svh" "$HF"/*.sv "$R/ergo_controls.sv" "$R/ergo_page_open.sv" "$R/ergo_stream_lane_open.sv" "$R/ergo_lane_mac.sv" \
    "$HERE/open_equiv_top.sv" "$HERE/controls_ring.sv" "$HERE"/tb_controls_*.cpp "$HERE/tb_open_equiv.cpp" "$B/src/"
 mut() {   # mut FILE OLD NEW: replace exactly one occurrence, else stop
   python3 -B - "$B/src/$1" "$2" "$3" <<'PY'

@@ -120,14 +120,19 @@ class CommonSpeedTests(unittest.TestCase):
         for second in (self.make_trial(identity={'image':'different','clock_mhz':25}), self.make_trial(prompt=[379])):
             with self.assertRaises(ValueError):bench.pool([self.make_trial(),second])
 
-    def test_actual_three_output_qwen8b_replay_is_rejected(self):
-        name='demos/qwen3-8b/measurements.json'
-        data=json.loads((ROOT/name).read_text())
-        row={'format':'qwen_rows','source':name,'cases':['single-token-128-output-clear-replay'],
-             'prompt_tokens':[9707], 'identity':{'model_image_sha256':data['image_sha256'],
-             'checkpoint_sha256':data['checkpoint_sha256'],'core_clock_mhz':100}}
+    def test_short_qwen_replay_is_rejected(self):
+        name = 'short-replay'
+        identity = {'model_image_sha256': 'a' * 64, 'checkpoint_sha256': 'b' * 64}
+        case = {'name': name, 'prompt_tokens': [9707], 'expected_tokens': [1, 2, 3],
+                'raw_capture_sha256': 'c' * 64,
+                'rows': [{'index': i, 'token': i + 1, 'generation_elapsed_ns': (i+1)*1000,
+                          'step_ns': 1000} for i in range(3)]}
+        data = {'image_sha256': identity['model_image_sha256'],
+                'checkpoint_sha256': identity['checkpoint_sha256'], 'campaigns': [{'cases': [case]}]}
+        row = {'format': 'qwen_rows', 'source': name, 'cases': [name],
+               'prompt_tokens': [9707], 'identity': identity}
         with self.assertRaisesRegex(ValueError, '128 outputs'):
-            bench.selected_trials(row,{name:data},[])
+            bench.selected_trials(row, {name: data}, [])
 
     def canonical_fixture(self):
         identity={'model_image_sha256':'a'*64,'core_clock_mhz':100}
@@ -189,11 +194,14 @@ class CommonSpeedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Published Qwen image differs'):
             verifier.verify(ROOT,row,capture,review)
 
-    def test_recorded_qwen8_cpu_completion_cannot_be_omitted(self):
-        verifier,row,capture,review=self.qwen_recorded_review('qwen3-8b')
-        review=copy.deepcopy(review);review.pop('reference_completion')
-        with self.assertRaisesRegex(ValueError,'numerical completion'):
-            verifier.verify(ROOT,row,capture,review)
+    def test_recorded_qwen_cpu_completion_cannot_be_omitted(self):
+        for model in ('qwen3-1.7b', 'qwen3-1.7b-protected'):
+            verifier, row, capture, review = self.qwen_recorded_review(model)
+            for key in ('reference_stdout', 'reference_exit'):
+                incomplete = dict(review)
+                incomplete.pop(key)
+                with self.subTest(model=model, key=key), self.assertRaisesRegex(ValueError, 'numerical completion'):
+                    verifier.verify(ROOT, row, capture, incomplete)
 
     def test_changed_source_identity_rejected(self):
         selection=json.loads((ROOT/bench.SELECTION).read_text())
@@ -304,8 +312,9 @@ class CommonSpeedTests(unittest.TestCase):
                       'Authenticated in external DDR | 25 | 7.03 | 0.281 |', tables[0])
         self.assertIn('| AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | '
                       'Protected K/V | 75 | 10.83 | 0.144 | [Board measured]', tables[0])
-        qwen8 = next(row for row in result['rows'] if row['id'] == 'qwen3-8b')
-        self.assertAlmostEqual(qwen8['rate']['cached_tokens_per_second'], 1.12, places=2)
+        rates = {r['id']: round(r['rate']['cached_tokens_per_second'], 2)
+                 for r in result['rows'] if r['id'].startswith('qwen')}
+        self.assertEqual(rates, {'qwen3-1.7b': 9.01, 'qwen3-1.7b-protected': 7.19})
 
     def test_guarded_seeded_f2_capture(self):
         selection = json.loads((ROOT / bench.SELECTION).read_text())

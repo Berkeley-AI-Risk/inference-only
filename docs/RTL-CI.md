@@ -1,13 +1,13 @@
 # RTL checks for the Tang loader and Qwen command interface
 
-The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It compiles two production interfaces across eight FPGA configurations and checks their behavior with Verilator and C++ testbenches.
+The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It compiles two production interfaces across seven FPGA configurations and checks their behavior with Verilator and C++ testbenches.
 
 | Selected configurations | RTL under test | Behavior exercised |
 | --- | --- | --- |
 | Six SimpleStories Tang images | `board1_qspi_async_word_fifo4`, the four-entry, 256-bit loader FIFO | A stalled reader receives the original word. Words stay in order across full/empty transitions and pointer wrap. A coordinated reset clears queued words. |
-| Qwen3-1.7B and Qwen3-8B | `qwen_token_command_cdc` and its `qwen_async_stream_fifo` instances | A 72-bit command retains its owner through the 68-bit result path. A held result stays stable. CLEAR can replace a pending command and suppress a cancelled command’s response. |
+| Qwen3-1.7B | `qwen_token_command_cdc` and its `qwen_async_stream_fifo` instances | A 72-bit command retains its owner through the 68-bit result path. A held result stays stable. CLEAR can replace a pending command and suppress a cancelled command’s response. |
 
-Each test uses three clock schedules. Each Tang case checks at least 3,300 words. Each Qwen case checks 129 results, three active-command cancellations and three pending-command replacements. Qwen accepts one ordinary command and one following CLEAR under the protocol exercised here. CLEAR travels through the command interface. Fabric reset acts on both FIFO endpoints together.
+Each test uses three clock schedules. Each Tang case checks at least 3,300 words. The Qwen case checks 129 results, three active-command cancellations and three pending-command replacements. Qwen accepts one ordinary command and one following CLEAR under the protocol exercised here. CLEAR travels through the command interface. Fabric reset acts on both FIFO endpoints together.
 
 Two defect tests check the testbenches themselves. One flips a Tang output bit. The other bypasses Qwen’s discard of a cancelled response. After the matching production baseline passes, CI requires both modified scratch copies to compile and fail the corresponding named behavioral check. Compiler errors, timeouts, signals or unrelated failures do not satisfy these controls. Released RTL is unchanged.
 

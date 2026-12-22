@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODELS = ('qwen3-1.7b', 'qwen3-8b')
+MODELS = ('qwen3-1.7b',)
 FIELDS = (
     ('lifecycle_error_code', 4), ('clock_error_code', 4), ("2'b0", 2),
     ('clock_failed', 1), ('pcis_guard_error', 1), ('hbm_ready', 1),
@@ -118,10 +118,9 @@ def check(package=ROOT):
     for model in MODELS:
         demo = package / 'demos' / model
         manifest = json.loads((demo / 'SOURCE-INPUTS.json').read_text())
-        key = 'source_files' if model == 'qwen3-1.7b' else 'frozen_hardware_inputs'
         relative = 'hardware/design/cl_qwen.sv'
         source = (demo / relative).read_bytes()
-        verify_identity(source, manifest[key][relative], model + '/' + relative)
+        verify_identity(source, manifest['source_files'][relative], model + '/' + relative)
         bits = management_bits(source.decode('utf-8'))
         report = (demo / 'evidence/implementation/cdc.rpt').read_bytes()
         reports = json.loads((demo / 'evidence/implementation/REPORTS.json').read_text())

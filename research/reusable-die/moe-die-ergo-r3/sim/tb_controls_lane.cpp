@@ -1,4 +1,4 @@
-// tb_controls_lane: test (a) of revision 2's controls (worker the design team).
+// tb_controls_lane: test (a) of the Ergo controls.
 // One ergo_stream_lane_open (real AES-256-GCM page opener at 34-beat pages) on a modelled pseudo-channel.
 // Every weight page is sealed with OpenSSL AES-256-GCM exactly as ergo_page_open opens it:
 //   IV = 0^64 || page (big-endian), AAD = "NDIE-IMMUTABLE-PAGE-v1\0" || MODEL || LAYOUT || 0^64 || page,

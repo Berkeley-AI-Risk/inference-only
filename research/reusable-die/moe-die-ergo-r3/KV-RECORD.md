@@ -1,6 +1,6 @@
 # K/V record protection for the Ergo streaming die
 
-revision 2, "Attention in RTL": the K/V record write and read with the record protection, K and V as separate records (the memory architecture D9). Worker `the design team`, 2026-12-05.
+The attention datapath writes and reads K and V as separate protected records (memory architecture D9).
 
 Labels: [M] measured in this folder, [D] derived from measured numbers, [G] guess.
 

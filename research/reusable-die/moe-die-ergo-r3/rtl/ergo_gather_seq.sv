@@ -2,8 +2,8 @@
 // the design team). One per die. It drives the gx_* ports of ergo_controls, that is the hardened all-gather
 // endpoint gather_rank (copied/hardened/gather_rank.sv, gather_lane.sv, qwen_peer_gcm_frame.sv), which is NOT
 // changed. This module adds no security mechanism: frames, keys, nonces and every check on a received word are
-// gather_lane's. It re-expresses die_exchange.sv (k3-lka1-z2s-fh) for a payload that is read by index and a result
-// that is read by (origin, word), and it is plain single-rail glue (see "Single-rail" below).
+// gather_lane's. The sequencer reads the payload by index and makes a result available
+// by (origin, word). It uses single-rail logic (see "Single-rail" below).
 //
 // ONE COLLECTIVE (an all-gather of `req_words` 256-bit words from each of the eight dies):
 //   request   the vector path offers req_valid with (req_layer, req_stage, req_position, req_words) and holds them
@@ -66,7 +66,7 @@
 // ergo_controls; it takes run_enable away, and this module then drops to idle in the same clock edge: `done` is
 // never raised for that collective and rd_data is zero. gx_output_enable is high only in the result state.
 // gather_lane faults if it is raised before the CURRENT phase is complete (H-G3), but it does not count phases:
-// that all seven ran is this module's phase counter alone (as in die_exchange.sv).
+// that all seven ran is this module's phase counter alone.
 //
 // Single-rail (no duplicate, no encoded state): the state register, the phase counter, the latched request
 // fields, the refusal register and map, the time-out counter, and the read path (index arithmetic, the lane

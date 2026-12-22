@@ -20,15 +20,11 @@ security properties. Exact borrowed-file revisions and licenses remain in
   [*Parameterized Synthetic Text Generation with SimpleStories* (2025)](https://arxiv.org/abs/2504.09184).
   The checkpoint and our specified integer conversion, not the paper alone,
   define the exact model executed by this demonstration.
-- **Qwen3.** The second demonstration derives from the Qwen team's
+- **Qwen3-1.7B.** The FPGA demonstration derives from the Qwen team's
   [*Qwen3 Technical Report* (2025)](https://arxiv.org/abs/2505.09388) and the
   [pinned Qwen3-1.7B checkpoint](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e).
   Its quantized numerical reference and fixed greedy rule are documented
   [separately](../demos/qwen3-1.7b/reference/README.md).
-  The 8B demonstration uses the separate
-  [pinned Qwen3-8B checkpoint](https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218);
-  its fixed numerical conversion is documented in the
-  [8B model guide](../demos/qwen3-8b/README.md#what-is-fixed).
 - **Transformer attention:** Vaswani et al.,
   [*Attention Is All You Need* (NeurIPS 2017)](https://arxiv.org/abs/1706.03762).
   The demonstrations implement attention internally; they do not expose it
@@ -124,8 +120,7 @@ Memory integrity is not, by itself, an inference-only restriction. These
 demonstrations also fix the inference schedule, permitted model and private
 operand/result paths. Their particular guarantees and remaining assumptions
 are assessed in [INFERENCE-ONLY.md](../demos/simplestories-v2-5m/INFERENCE-ONLY.md) and the
-[Qwen3-1.7B interface assessment](../demos/qwen3-1.7b/README.md#interface-and-inference-only-scope)
-and [Qwen3-8B interface scope](../demos/qwen3-8b/README.md#inference-only-scope).
+[Qwen3-1.7B interface assessment](../demos/qwen3-1.7b/README.md#interface-and-inference-only-scope).
 
 ## Hardwired-weight architectural research
 

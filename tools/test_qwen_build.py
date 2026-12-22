@@ -115,12 +115,9 @@ class Controls(unittest.TestCase):
                 files[name] = build.identity(p)
             selected = dict(aws_hdk_revision=HDK_REV, aws_ip_revision=IP_REV, clock_recipes=build.CLOCKS,
                             shell_checkpoint_sha256=build.identity(dcp)['sha256'])
-            if profile == 'qwen3-1.7b':
-                selected.update(vivado_version='2025.2', source_bundle_manifest_sha256='0'*64, files={})
-                (base/'hardware/IMPLEMENTATION-INPUTS.json').write_text(json.dumps(selected))
-                record = dict(source_bundle_manifest_sha256='0'*64, source_files=files)
-            else:
-                record = dict(selected, tool_version='2025.2', frozen_hardware_inputs=files)
+            selected.update(vivado_version='2025.2', source_bundle_manifest_sha256='0'*64, files={})
+            (base/'hardware/IMPLEMENTATION-INPUTS.json').write_text(json.dumps(selected))
+            record = dict(source_bundle_manifest_sha256='0'*64, source_files=files)
             (base/'SOURCE-INPUTS.json').write_text(json.dumps(record))
         self.calls = self.root/'stub-calls.jsonl'
         self.invocation_count = 0
@@ -130,10 +127,7 @@ class Controls(unittest.TestCase):
     def stage(self, profile):
         data = build.profile(self.repo, profile)
         output = self.root/('staged-'+profile)
-        if profile == 'qwen3-1.7b':
-            data['prepare'].prepare(output, data['root'])
-        else:
-            data['prepare'].stage(output, data['root'])
+        data['prepare'].prepare(output, data['root'])
         return output
 
     def invoke(self, action='synth', profile='qwen3-1.7b', mode='zip', extra=(), staged=None):
@@ -297,18 +291,12 @@ class Controls(unittest.TestCase):
         self.assertEqual(environment['VIVADO_TOOL_VERSION'], '2025.2')
 
     def test_q17_success_requires_fresh_checkpoint(self): self.positive('qwen3-1.7b')
-    def test_q8_success_requires_fresh_checkpoint(self): self.positive('qwen3-8b')
 
     def test_q17_exit19_propagates(self):
         result, output, _ = self.invoke(mode='fail19')
         self.no_success(result, output)
         self.assertEqual(result.returncode, 19)
         self.assertEqual(json.loads((output/'CHILD-EXIT.json').read_text())['actual_child_exit'], 19)
-
-    def test_q8_exit19_propagates(self):
-        result, output, _ = self.invoke(profile='qwen3-8b', mode='fail19')
-        self.no_success(result, output)
-        self.assertEqual(result.returncode, 19)
 
     def test_nonzero_cannot_be_saved_by_an_artifact(self):
         result, output, _ = self.invoke(mode='fail19_with_zip')
@@ -386,7 +374,6 @@ class Controls(unittest.TestCase):
         self.assertEqual([json.loads(x)for x in self.calls.read_text().splitlines()], [['-version']])
 
     def test_q17_package_contract(self): self.package_positive('qwen3-1.7b')
-    def test_q8_package_contract(self): self.package_positive('qwen3-8b')
 
     def test_violated_checkpoint_refused(self):
         result, output, _ = self.package_case('qwen3-1.7b', suffix='route.VIOLATED.dcp')

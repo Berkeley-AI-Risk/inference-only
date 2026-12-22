@@ -42,19 +42,6 @@
       "recorded_hardware_measurements_included": true,
       "runnable_package_included": true
     },
-    "qwen3-8b": {
-      "clean_recipient_rehearsal_complete": true,
-      "common_speed_paired_record_included": true,
-      "exact_source_inputs_included": true,
-      "guide": "demos/qwen3-8b/README.md",
-      "implementation_reports_included": true,
-      "numerical_reference_included": true,
-      "package_status": "Runnable prototype; speed optimization in progress",
-      "platform": "AWS F2",
-      "public_aws_image_available": true,
-      "recorded_hardware_measurements_included": true,
-      "runnable_package_included": true
-    },
     "simplestories-v2-5m": {
       "guide": "demos/simplestories-v2-5m/README.md",
       "hardware_payload_scope": "Four selected fixed-model configurations with separate source/image and qualification records.",
@@ -146,8 +133,8 @@
       "sha256": "1120c207b059424e271f97cf44dde4e710bf1cdc075d44788c9459d0c65768f7"
     },
     "README.md": {
-      "bytes": 10144,
-      "sha256": "589fcfda62923d7323b74d5e0d23abdd22b7703068591a7b949efad4935e5fbd"
+      "bytes": 10103,
+      "sha256": "5fd955fef3682af42c0e0aa8af1e79e9ed229a917b98d4217a96a2e4f67a2f59"
     },
     "REPRODUCE.md": {
       "bytes": 16319,
@@ -506,8 +493,8 @@
       "sha256": "11bf7c3a0ab861ecccc20cd9c26a1b6302de140c1988e7828f53ae13729678dc"
     },
     "evidence/README.md": {
-      "bytes": 2694,
-      "sha256": "2439a8bc5e75d689a0c69a87d5573fe45727200fe2235aeedfd871f47a54707b"
+      "bytes": 2689,
+      "sha256": "35ead3269bfb5f57ea0bd37cfb111b507ced15b78b4573070aa1734c5105d780"
     },
     "evidence/authentication-access/INDEX.json": {
       "bytes": 3661401,
@@ -72696,7 +72683,7 @@
   "image_sha256_role": "Selected baseline prebuilt configuration; other variants have their own BUILD.json identities.",
   "installation_rehearsal_complete": true,
   "installation_rehearsal_scope": "The encrypted image has guarded matching backups, ciphertext installation/full-array readback, exact CLI/browser campaigns, plaintext restoration/full-array comparison and seeded inference reload/settling/known-answer/final CLEAR. Recovery payloads remain private. These records do not attest another board or establish complete physical timing.",
-  "legacy_metadata_scope": "Top-level model and Tang variant metadata apply to SimpleStories only; Qwen demonstrations have separate records.",
+  "legacy_metadata_scope": "Top-level model and Tang variant metadata apply to SimpleStories only. Qwen3-1.7B has a separate record.",
   "license_selected": true,
   "model": {
     "profile": "simplestories-w10-a16-kv16-bfp-v5",

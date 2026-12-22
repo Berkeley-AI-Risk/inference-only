@@ -2,9 +2,8 @@
 // the design team). Top: sim/die_top_ring3.sv = one ergo_die_top at rank R (controls, collective sequencer,
 // datapath with the AES-256-GCM page openers) and seven ergo_peer_stub at the other ranks on one board ring. R is the
 // build's REAL (default 0; the bench reads it from real_rank); the image must be die R's (build_image.py --die R).
-// Derived from sim/tb_func3.cpp (memory model over the golden image, K/V write bus with the fence check, token
-// feed, comparison with the golden stream; the design team) and from revision 2's sim/tb_die_top.cpp
-// (bring-up, page sealing; the design team).
+// The bench brings up the die, seals pages, models memory over the golden image, checks the
+// K/V write fence and compares the token stream against the golden stream.
 //
 // Bring-up (all eight dies, nothing forced): reset, zeroize, erase lines, admission of the test root blocks
 // (sim/gen_controls_vectors.py), weight key, bind, LKA1 with both neighbours. run_enable must be high on all eight.

@@ -88,7 +88,7 @@ fi
 
 if [ "$STEP" != make ]; then
   cp "$DIE"/copied/hardened/*.v "$DIE"/copied/hardened/*.vi "$DIE"/copied/hardened/*.sv \
-     "$HERE/../../../qwen3-8b-cards/rtl/card/rtl/link_emulation_identity.svh" \
+     "$DIE/copied/hardened/link_emulation_identity.svh" \
      "$DIE"/rtl/*.sv "$DIE"/rtl/*.svh \
      "$HERE/../rtl/ergo_card.sv" "$HERE/ergo_card_s8_tb.sv" "$HERE/tb_card_s8.cpp" \
      "$HERE/lint_card.vlt" "$B/src/"

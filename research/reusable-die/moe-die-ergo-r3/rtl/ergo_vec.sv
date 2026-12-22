@@ -472,7 +472,7 @@ module ergo_vec
         wire [31:0] f32u;
         wire [15:0] b, b1;
         wire re, re2;
-        // FP4 expert rows: F32, then BF16 (stream64 and revision 2's lane); BF16 lane rows: one rounding (fx_bf16)
+        // FP4 expert rows: F32, then BF16 (stream64); BF16 lane rows: one rounding (fx_bf16)
         row_round #(.AW(ACC_BITS)) rnd (.clk, .a(row_sums[ACC_BITS*l +: ACC_BITS]), .k(kk), .f32(f32u), .bf16(b),
                                         .bf16_once(b1), .range_err(re));
         // the same LAT_ROW_SCALE clocks for every row; INT rows: BF16(F32(row) x s_r) (ergo_row_scale)
@@ -982,7 +982,7 @@ module ergo_vec
 endmodule
 
 // This die's candidate for the token: the largest of its head accumulators (its eighth of the vocabulary),
-// lowest index on ties. Revision 2's unit, unchanged (ergo_die_top.sv there). All rows of the head region share
+// lowest index on ties. All rows of the head region share
 // their scale (one bound per region, one token exponent), so the largest signed accumulator is the largest logit.
 module ergo_head_argmax #(
     parameter int N_LANES  = 128,
@@ -1031,8 +1031,8 @@ module ergo_head_argmax #(
     always_ff @(posedge clk) begin
         if (!rst_n) begin pv <= '0; pl <= '0; best <= '0; tok_valid <= 0; tok <= '0; tok_sum <= '0; end
         else begin
-            // t[LV] is LV clocks after row_valid, as pv[LV-1] (revision 3 vector review H1: revision 2 read pv[LV], one
-            // clock late, which took the next row group's index and sums once the core's row queue advanced)
+            // t[LV] and pv[LV-1] both follow row_valid by LV clocks. Reading pv[LV] would
+            // select the next row group's index and sums once the core advances the queue.
             pv <= {pv[LV-2:0], row_valid && row_head};
             pl <= {pl[LV-2:0], row_valid && row_head && row_last};
             if (pv[LV-1]) begin

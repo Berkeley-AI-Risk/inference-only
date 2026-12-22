@@ -1,6 +1,6 @@
 # Evidence guide
 
-The current SimpleStories images, numerical model, source inventories and qualification scopes are described in [greedy qualification](../GREEDY-QUALIFICATION.md) and [seeded qualification](../CURRENT-QUALIFICATION.md). Qwen3-1.7B and Qwen3-8B have their own evidence within their [model directories](../../).
+The current SimpleStories images, numerical model, source inventories and qualification scopes are described in [greedy qualification](../GREEDY-QUALIFICATION.md) and [seeded qualification](../CURRENT-QUALIFICATION.md). The [Qwen3-1.7B evidence](../../qwen3-1.7b/evidence/) belongs to that demonstration.
 
 ## Greedy SimpleStories
 

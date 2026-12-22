@@ -39,6 +39,9 @@ class BuildTests(unittest.TestCase):
             self.assertFalse((out / 'src/test-root-digests.hex').exists())
             return
         self.assertEqual(result.returncode, 0, result.stderr)
+        header = 'link_emulation_identity.svh'
+        self.assertEqual((out / 'src' / header).read_bytes(),
+                         (SIM.parent / 'copied/hardened' / header).read_bytes())
         obj = json.loads((out / 'identity.json').read_bytes())
         model = obj['model_sha256']
         self.assertEqual(int(obj['model']['parameters']['ap']), 8 if '-GAP=8' in extra else 2)

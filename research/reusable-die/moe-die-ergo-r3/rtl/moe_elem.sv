@@ -1,9 +1,7 @@
-// moe_elem: Ergo's elementwise vector units (issues the first revision, revision 3). Revision 3 of the file, worker
-// the design team: the same arithmetic as revision 1's units (../moe-die-ergo/rtl/moe_elem.sv),
-// now (a) with f32 inputs for the sum of squares and the norm multiply (the residual stream h is
-// f32), (b) pipelined, and (c) written so that sv2v's output computes the same function: no unpacked
-// arrays, no signed values in arrays or through function ports (review M5: revision 1's align_sum
-// took `input int e [0:8]`, which sv2v flattens to unsigned part-selects).
+// Ergo's pipelined elementwise vector units use f32 inputs for the sum of squares
+// and the norm multiply because the residual stream h is f32. Avoid unpacked arrays
+// and signed values in arrays or function ports. sv2v flattens unpacked inputs to
+// unsigned part-selects, which would change the alignment calculation (review M5).
 //
 // The definition of every unit is the integer model golden/elem_fx.py; sim/tb_elemfx.cpp compares
 // this file (the SystemVerilog source and the sv2v output) with it value for value.

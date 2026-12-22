@@ -112,8 +112,7 @@ fully timing-closed; [validation](VALIDATION.md#recorded-negative-timing-slack)
 lists each image's endpoint counts and worst slacks. Scoped RTL proofs and
 finite model/board tests do not establish whole-machine numerical
 refinement, independent loaded-image attestation or physical-security certification.
-The [Qwen3-1.7B](../qwen3-1.7b/README.md) and [Qwen3-8B](../qwen3-8b/README.md)
-demonstrations have separate implementation and evidence.
+The [Qwen3-1.7B demonstration](../qwen3-1.7b/README.md) has its own implementation and evidence.
 
 ## Analysis
 
