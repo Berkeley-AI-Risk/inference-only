@@ -205,9 +205,8 @@ remain open. The earlier November 4 power figures belong to earlier netlists.
 SimpleStories first remains worthwhile because the complete memory binding,
 attention interfaces and verification methods can be reused on Qwen. Qwen needs
 its own capacity, context and bandwidth study before physical work; its much
-larger weights and KV do not inherit SimpleStories feasibility. Qwen 8B HWIC
-remains deferred. Reuse of AWIC/HWIC arithmetic, interfaces and tests remains
-a main goal.
+larger weights and KV do not inherit SimpleStories feasibility. Reuse of
+AWIC/HWIC arithmetic, interfaces and tests remains a main goal.
 
 The [compact metrics](evidence/memory-profile-2026-11-05/metrics.json) retain
 source/log identities and the arithmetic inputs. To recompute capacities,

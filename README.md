@@ -375,8 +375,8 @@ The F-AWIC designs check externally stored weights before use. The FPGA designs
 check data against fixed digests. Each Ergo die checks authenticated weight
 pages before use. The [Ergo simulation](research/reusable-die/moe-die-ergo-r3/IDENTITY.md)
 uses synthetic admission roots and trusts the sealer to select approved weights.
-The [card](research/reusable-die/ergo-card/README.md) relies on the board for
-operating permission and keys.
+The card relies on the board for operating permission and keys
+([control assumptions](research/reusable-die/moe-die-ergo-r3/CONTROLS.md#3-deltas-forced-by-the-streaming-die)).
 
 Internal multiplication is not an exposed general-purpose service. Attention
 uses internally produced queries and probabilities, and sends its results to
@@ -388,7 +388,7 @@ impossible.
 The practical standard concerns **low residual training capacity even against
 an adversary with physical possession**. Demonstrating the restricted
 architecture is not the same as certifying that standard. External memory,
-test/debug/scan paths and any future inter-chip links require their own
+test/debug/scan paths and links between chips require their own
 assessment. The Qwen FPGA experiments also have AWS management and diagnostic
 facilities outside the token interface. Our inference-only assessment excludes the cloud platform.
 
@@ -399,7 +399,7 @@ results for its named configurations. [Qwen3-1.7B has separate component
 results](demos/qwen3-1.7b/FORMAL-STATUS.md), whose complete development solver
 bundle is not supplied.
 Work to extend the [existing SimpleStories ACL2 proofs](demos/simplestories-v2-5m/FORMAL-STATUS.md#acl2-results) to a whole-machine theorem is in progress.
-Whole-machine refinement remains open for Qwen3-1.7B.
+Whole-machine refinement remains open for Qwen3-1.7B and Ergo.
 The stories260K proofs establish clock-by-clock agreement with fixed
 inference programs for the configured greedy and temperature-one digital
 circuits. [Greedy theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved) ·

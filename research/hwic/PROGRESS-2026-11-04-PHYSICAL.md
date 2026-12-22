@@ -71,8 +71,8 @@ The full-model memory organization has also been audited. Qualified large
 ROM/SRAM implementations, whole-chip area and floorplanning, detailed routing,
 extraction, corner timing, physical verification and manufacturing sign-off
 remain future work. Reuse of verified AWIC/HWIC arithmetic, interfaces and test
-infrastructure remains a main goal. SimpleStories remains first; Qwen 8B and
-optional FPGA component tests remain deferred.
+infrastructure remains a main goal. SimpleStories remains first; optional FPGA
+component tests remain deferred.
 
 The design study draws on the [HNLPU paper](https://arxiv.org/abs/2508.16151v2).
 It uses generated RTL and standard-cell implementations; HNLPU's custom physical

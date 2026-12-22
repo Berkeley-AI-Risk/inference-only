@@ -224,13 +224,6 @@ The [address decoder comparison](MODEL-SIZE-REUSE.md) generates a decoder
 from the tensor layout. An induction proof shows that every decoder output
 matches the release on every cycle after reset.
 
-For a larger Qwen model, put layer count, dimensions and weight layout in the
-build profile. Choose memory banking, pipeline depth and the execution schedule
-from the required weight bandwidth, K/V traffic and cycles per token at the
-target clock. A weight reader can serve several schedules if its interface
-specifies when verified bytes become available and when a buffer can be reused
-after CLEAR.
-
 For the HWIC checkpoint, use its
 [configuration and evidence map](../research/hwic/simplestories-2026-10-27/README.md#configuration-and-evidence),
 which distinguishes the public ROM baseline from the later spatial, split K/V
