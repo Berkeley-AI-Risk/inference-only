@@ -3,9 +3,16 @@
 The current digital RTL proves that, once runtime LOCK has been observed,
 commands issued at the vendor DDR application interface cannot write the model
 region until the common hard reset. This includes boot writes previously queued
-in the asynchronous transport. Permitted runtime writes stay in the design's
-K/V region. The proof joins the actual boot/source path, reset logic and full-size
-transport; it does not establish vendor DDR persistence or physical behavior.
+in the asynchronous transport. The proof joins the actual boot/source path,
+reset logic and full-size transport. It does not establish vendor DDR
+persistence or physical behavior.
+
+The proof also limits runtime writes to the K/V region. For the K/V-protected
+design the [checked upper limit](SOURCES.json) of that region is 472,832,
+which is 24,576 words above the [design's own limit](../../variants/kv-protected/hardware/project/arbiter.sv)
+of 448,256. Both limits are exclusive. The checked range starts at word
+227,072, above the [model image](../../HARDWARE.md). Every weight word is
+still outside the allowed range.
 
 These checks use Yosys, bounded model checking, unbounded induction, component
 reachability and deliberate semantic corruptions. Read-only monitors never

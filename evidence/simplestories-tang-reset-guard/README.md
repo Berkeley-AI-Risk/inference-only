@@ -97,7 +97,8 @@ The routed image used Gowin placement option 4. Reported setup/hold slack was
 endpoints and 10 failing hold/removal endpoints, all inside its DDR controller.
 The original image had 190 and 10 respectively. Each failing pin on the
 guarded image also failed on the original. The worst vendor setup slack
-changed from −5.699 to −6.379 ns.
+changed from −5.699 to −6.379 ns. The worst slack of any kind is −9.266 ns,
+on a reset-release path. The worst hold slack is −1.146 ns.
 
 The two routes retain the same two-stage synchronizers on all 38 FIFO pointer
 bits that cross clocks. Across those buses, the largest guarded bound on the

@@ -98,7 +98,11 @@ represented by this resource count.
 
 The [physical top](hardware/project/top.sv) connects this path
 to a flash boot loader, private model/KV memory system, thin DDR transport,
-and GOWIN DDR3 controller. Application semantics and memory-access policy
+and GOWIN DDR3 controller. The vendor ships this controller as encrypted
+source. In the designs without memory encryption, it carries all weights and
+K/V values unencrypted. Our proofs stop at its input port.
+
+Application semantics and memory-access policy
 remain in the 25 MHz core domain. The 100 MHz DDR application domain handles
 ordered transport and physical-controller handshakes, not model scheduling.
 

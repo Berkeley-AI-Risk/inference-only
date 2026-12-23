@@ -107,9 +107,11 @@ challenge/grant messages over UART. Neither adds a general weight-write or
 arithmetic command to the inference interface.
 
 These are functional demonstrations under the frozen-circuit assumption.
-All selected images have known negative vendor-DDR timing slack and are not
-fully timing-closed; [validation](VALIDATION.md#recorded-negative-timing-slack)
-lists each image's endpoint counts and worst slacks. Scoped RTL proofs and
+All supplied inference images have known negative timing slack inside the
+vendor's DDR controller and are not fully timing-closed. The periodic
+reauthorization image also has [hold failures outside the controller](variants/home-authorization/RESET-REVIEW.md).
+[Validation](VALIDATION.md#recorded-negative-timing-slack) lists endpoint
+counts and worst slacks for the images named there. Scoped RTL proofs and
 finite model/board tests do not establish whole-machine numerical
 refinement, independent loaded-image attestation or physical-security certification.
 The [Qwen3-1.7B demonstration](../qwen3-1.7b/README.md) has its own implementation and evidence.

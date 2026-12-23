@@ -13,6 +13,11 @@ covers the non-Pro GW5AST-138C with the tested 16-MiB flash. A board with the
 verified `cad8d015…` plaintext model at `0x801000` reuses that model. The
 new inference circuit goes into volatile FPGA SRAM.
 
+This image does not meet timing inside the FPGA vendor's memory controller.
+The report lists 145 failing setup or recovery endpoints and 10 failing hold
+endpoints. Memory replies could therefore be wrong. It shows no failure in
+our logic. The circuit is built to check every weight and K/V page before use.
+
 From the SimpleStories demo directory, verify the package. Use the guide's
 programmer variables and the cable index reported for that board (4 in the
 tested profile). In section 5, select the guarded image.
