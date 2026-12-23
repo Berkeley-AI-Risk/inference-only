@@ -1,6 +1,6 @@
 # Validation and limits
 
-All four supplied SimpleStories-V2-5M configurations have their own selected
+The four SimpleStories-V2-5M configurations below each have a selected
 image, source inventory and finite functional qualification. The three greedy
 designs share one numerical model and token interface; seeded sampling adds
 bounded temperature/seed settings and has no K/V integrity or encryption.
@@ -36,30 +36,43 @@ functional qualification is separate from the published common speed row.
 
 ## Recorded negative timing slack
 
-All four selected images have **known negative slack in vendor-DDR paths**;
-they are not fully timing-closed. The following counts are distinct failing
+The images in this table have **negative timing slack inside the vendor's
+DDR controller**. They are not fully timing-closed. The counts are distinct failing
 endpoints within each check category, with the worst reported negative slack
 in nanoseconds. They are recorded implementation results, not new timing runs.
 
 | Image | Setup: count (worst ns) | Hold: count (worst ns) | Recovery: count (worst ns) |
 | --- | ---: | ---: | ---: |
 | Authenticated weights | 36 (−6.847) | 2 (−1.056) | 109 (−9.095) |
-| K/V-protected | 36 (−5.699) | 10 (−1.096) | 154 (−9.192) |
+| K/V-protected, original (`90ac6815`) | 36 (−5.699) | 10 (−1.096) | 154 (−9.192) |
+| K/V-protected, reset-guarded (`0e9a1772`) | 36 (−6.379) | 10 (−1.146) | 109 (−9.266) |
 | K/V protection + encrypted memory | 36 (−6.305) | 10 (−1.112) | 109 (−8.451) |
 | Seeded sampling | 36 (−5.838) | 10 (−1.112) | 109 (−8.739) |
+| K/V-protected seeded sampling | 36 (−5.518) | 8 (−1.137) | 109 (−8.960) |
+| S-AWIC | 12 (−2.673) | 34 (−1.034) | 109 (−1.963) |
+| S-AWIC with periodic reauthorization | 12 (−2.261) | 55 (−1.115) | 109 (−2.547) |
 
-No negative removal endpoint is listed in these censuses. The listed negative
-paths lie within `u_raw_controller/u_ddr3/`, including controller/PHY
-initialization, calibration and reset paths between the reported board, app
-and memory clocks. The recorded nonvendor/custom-logic screen is clear; that
-does not waive the vendor failures or establish complete external-I/O signoff.
-The vendor report's global “setup” union also includes recovery endpoints, so
-these category counts must not be added as disjoint physical endpoints.
+The [periodic reauthorization image](variants/home-authorization/RESET-REVIEW.md)
+also has **hold failures outside the DDR controller**. Its row includes
+those paths. No negative removal endpoint is listed.
+These reports do not establish complete external-I/O timing signoff.
 
-[The generated timing disclosure](evidence/timing-disclosure.json) pins the four
-selected image identities and source censuses, including the
-[seeded native summary](evidence/seeded-sampling/current-native-summary-v8-baseline-selected-native.json).
-Reconstruct the disclosure without a compiler, solver or board:
+The [timing disclosure](evidence/timing-disclosure.json) identifies the eight
+inference images. The flash reader is a separate maintenance tool.
+The checker reads the original greedy censuses, the
+[seeded summary](evidence/seeded-sampling/current-native-summary-v8-baseline-selected-native.json)
+and the routed reports for [signed updates](variants/signed-update/tang/evidence/repair-native-2026-11-05/swic_product.tr)
+and [periodic reauthorization](variants/home-authorization/evidence/repair-native-2026-11-05/home_product.tr).
+
+The [reset-guarded](prebuilt/kv-protected-reset-guarded/RELEASE.json) and
+[protected seeded](../../evidence/simplestories-tang-protected-seeded-board/IMAGE-SOURCE.json)
+records give combined counts and report hashes. The checker uses the recorded
+breakdowns from section 3.1 of those reports. If you have the reports, add
+`--guarded-report PATH` and `--protected-seeded-report PATH` to verify the
+hashes and recount the endpoints.
+
+Run the check below to compare the disclosure with the evidence and the table
+with the disclosure. Add `--write` to regenerate both.
 
 ```sh
 python3.12 -I -S -B tools/check_timing_disclosure.py
@@ -83,9 +96,8 @@ controller does not inherit another image's whole-controller proof. Component
 simulation and finite model comparisons do not establish a universal numerical,
 whole-machine, SHA/AES or cryptographic-security theorem.
 
-Native implementation, positive reported custom-logic margins and successful
-board tests do not close the negative vendor-DDR paths listed above or provide
-complete external-I/O timing signoff. Build hashes identify
+Native implementation and successful board tests do not close the timing
+failures listed above or provide complete external-I/O timing signoff. Build hashes identify
 recorded inputs and files; they do not independently attest a loaded FPGA.
 The demonstration assumes a frozen, intact circuit and synchronous digital
 behavior. It does not certify invasive/side-channel resistance or a residual

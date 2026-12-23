@@ -49,7 +49,9 @@ The decoder/controller enforces these restrictions; replacing the Mac app
 does not change them. Framing, acknowledgements and invalid-command rejection
 are transport behavior around the three operations, not extra arithmetic
 services. `CLEAR` logically erases the tape and invalidates cached state; it
-does not zero every physical memory cell.
+does not zero every physical memory cell. In the designs without memory
+encryption, K/V pages can stay in external memory in plain form after CLEAR, after
+a fault and after the reset button, until they are overwritten or power is lost.
 
 The released baseline has a busy-`CLEAR` availability limitation at the decoded
 command/controller boundary. If CLEAR coincides with completion of a pending
