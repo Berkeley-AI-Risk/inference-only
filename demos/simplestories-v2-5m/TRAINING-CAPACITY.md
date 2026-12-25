@@ -51,15 +51,21 @@ has been established. A physical-owner bound must cover all access paths.
 
 ### What changes with access?
 
-| Assumption | Consequence for the reset-guarded image |
+#### Access the operator has
+
+| Access | Consequence for the reset-guarded image |
 | --- | --- |
 | **Only ordinary tokens, with both dense input matrices and their product explicitly represented on one tape.** | The completed-command wire limit gives at most about **40,145 useful ops/s** for this method, or **0.0000204** as a rounded-up proxy ceiling. This grants correct products and omits inference time. Other computations expressed through prompts need their own analysis. |
-| **The operator can read or alter external K/V memory while the circuit remains fixed.** | An altered or stale record must pass the guard's integrity and freshness checks before use. The contents of authentic plaintext records can still be observed. The evidence gives no aggregate training rate for this access assumption. |
-| **Every counted dynamic operation in a normal context-128 decode is useful for training.** | Crediting 801,272 operations per decode at the protected board rate gives **4.71 million ops/s**, or **0.00239**. This assumes useful operands and results throughout and a restriction to this schedule. The observed decode rate does not establish those assumptions. |
-| **The operator can obtain one useful multiply–accumulate internally every 25 core clocks.** | Crediting two operations per MAC gives **2.00 million ops/s**, or **0.001014**. This illustrates how much sustained access would matter. The chip measurements have not demonstrated such access. |
+| **The operator can read or alter external K/V memory while the circuit remains fixed.** | An altered or stale record must pass the guard's integrity and freshness checks before use. The contents of authentic plaintext records can still be observed. The evidence gives no aggregate training rate for this access. |
 
-The last two rows assume access that nobody has demonstrated.
-We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.
+#### Hypothetical cases with no known method
+
+We are not assuming that these cases are true. We know of no method that achieves them. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.
+
+| Hypothetical case | Consequence for the reset-guarded image |
+| --- | --- |
+| **Suppose every counted dynamic operation in a normal context-128 decode were useful for training.** | Crediting 801,272 operations per decode at the protected board rate would give **4.71 million ops/s**, or **0.00239**. This would need useful operands and results throughout and a restriction to this schedule. The observed decode rate does not show that either is possible. |
+| **Suppose the operator could obtain one useful multiply–accumulate internally every 25 core clocks.** | Crediting two operations per MAC would give **2.00 million ops/s**, or **0.001014**. This illustrates how much sustained access would matter. The chip measurements have not demonstrated such access. |
 
 The token calculation grants one 16-bit entry per token. With 2,049 tape
 slots the explicit square-matrix method gets at most
@@ -67,7 +73,7 @@ slots the explicit square-matrix method gets at most
 command needs a reply on the same transmitter. At 25 MHz, 217 clocks per bit,
 ten serial bits per byte and five bytes per frame, at most 2,304.15 such
 replies fit in a second. The dynamic-operation case uses the published model
-work count. The rows describe alternative assumptions and must not be added.
+work count. The rows describe alternative cases and must not be added.
 [Token interface and UART](HARDWARE.md) · [Protected UART source](variants/kv-protected/hardware/project/uart_core.sv) ·
 [Model work counts](../../docs/analysis/ARCHITECTURE-DEPENDENT-CAPACITY.md)
 
