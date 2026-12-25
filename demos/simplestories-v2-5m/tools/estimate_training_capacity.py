@@ -91,6 +91,30 @@ def model_work_counts(geometry, context):
     }
 
 
+def recorded_result(package, evidence=None):
+    """Check the frozen report, then bind just the two updated tool files for replay."""
+    if evidence is None:
+        record = package / 'evidence/training-capacity-estimates.json'
+        digest = 'b51ac5767cfa330b29a48a605360ceddb542418f72faf5c9d0089df73ff65304'
+        field = 'source_sha256'
+    else:
+        record = evidence / 'computed-results.json'
+        digest = 'f79d76ea292fb15c71fa24a03c8f9cbdf58795252973f65f72672aab20c31d5b'
+        field = 'small_capacity_source_sha256'
+    data = record.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError('Changed calculation record: ' + record.name)
+    expected = json.loads(data)
+    files = json.loads((package.parents[1] / 'tools/release-contract.json').read_bytes())['files']
+    # Compare the live calculators to their release pins. All other input
+    # digests and every calculated value must still match the original report.
+    for relative, path in ((SHARED_HELPER, 'tools/qwen_h100_results.py'),
+                           ('tools/estimate_training_capacity.py',
+                            'demos/simplestories-v2-5m/tools/estimate_training_capacity.py')):
+        expected[field][relative] = files[path]['sha256']
+    return expected
+
+
 def estimate(package, reference_rates=None):
     package = Path(package)
     spec = importlib.util.spec_from_file_location('h100_reference_check', package / 'tools/check_h100_reference.py')
@@ -383,8 +407,7 @@ def main():
         parser.error(str(error))
     encoded = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.check:
-        expected = args.package / 'evidence/training-capacity-estimates.json'
-        if expected.read_text() != encoded:
+        if result != recorded_result(args.package):
             parser.error('Packaged estimates do not match these inputs')
         check_document(args.package, result)
         print('Conditional capacity calculations match the packaged evidence; no hardware accessed.')

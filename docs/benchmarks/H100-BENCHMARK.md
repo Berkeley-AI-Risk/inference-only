@@ -10,14 +10,16 @@ This report describes single-H100 inference references for Qwen3-1.7B and Simple
 On one H100 SXM 80 GB, the selected repeated FP16 reference scores are **61,656 fixed-context evaluations/s for Qwen3-1.7B** and **2,951,333/s for SimpleStories-V2-5M**, both at 128 input positions. The standardized Qwen one-token, 128-output continuation achieves **62,538 generated tokens/s in aggregate across 2,048 independent sequences**, or **219.7 tokens/s at batch one**.
 
 <!-- capacity-comparison-summary:start -->
-With the selected shared references, Qwen's named scheduled-work proxy is
-about **16% lower** and its hypothetical every-cycle runtime-unit proxy
-is about **19% lower** than SimpleStories'. These are conditional calculations,
-not demonstrated training capabilities or certified residual training factors.
-The GPU parent models and FPGA numerical functions differ.
+**FPGA board timings.** At 128 positions we pool the last STEP from two runs of each K/V-protected image.
+SimpleStories on Tang Mega took 0.169938792 and 0.169980041 s (5.88376 evaluations/s).
+Qwen3-1.7B on AWS F2 took 0.141284626 and 0.141336305 s (7.07662 evaluations/s).
+One decode counts 801,272 dynamic operations for SimpleStories and 32,080,640 for Qwen.
+Both counts include attention, feed-forward gate products and normalization squares.
+Qwen’s count also includes normalization and projection output rescaling and softmax scaling.
+Using the SimpleStories rule, Qwen has 30,109,696 operations per decode.
 <!-- capacity-comparison-summary:end -->
 
-Measured October 25, 2026 Pacific (October 25–26 UTC). The evidence archive contains **897 files**, verified against its SHA-256 inventory, with **32 passing and five failed benchmark cases** and the associated numerical diagnostics.
+The H100 runs took place on October 25, 2026 Pacific (October 25–26 UTC). Their evidence archive contains **897 files**, verified against its SHA-256 inventory, with **32 passing and five failed benchmark cases** and the associated numerical diagnostics.
 
 ### Reference scores and workload
 
@@ -67,22 +69,51 @@ The GPU parent and quantized FPGA do not produce identical continuations. For th
 
 ### Conditional capacity comparison
 
-For the [Qwen analysis](../../demos/qwen3-1.7b/TRAINING-CAPACITY.md), use `phi_proxy = T*R/(989e12*F)`. The device rates use identified fixed-context STEP intervals: Qwen `F=1/0.112895146`; SimpleStories pools two matching 128-position intervals, giving `F=2/(0.101706167+0.101874708)`. Neither is a sustained peak rating. They are distinct from the headline growing-context averages.
-
-The following alternatives use the shared-method repeated H100 references above. Rows overlap and must not be added. Every-cycle rows grant useful operand control, readout and continuous utilization that have not been demonstrated. Narrow products, squares and standalone multiplication are generously credited as full MACs.
+The [capacity comparison](../../TRAINING-CAPACITY.md#conditional-comparison)
+uses the K/V-protected [SimpleStories](../../evidence/simplestories-tang-reset-guard/COMMON.json)
+and [Qwen](../../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json)
+trials above. For each model, divide two by the sum of its final STEP
+intervals to get the board rate `F`. These rates differ from growing-context
+averages. With the repeated H100 reference `R` and assumed training
+throughput `T`, the table gives `φ_proxy = T × R / (989 × 10¹² × F)`.
+We use the H100 rating of 989 × 10¹² dense 16-bit operations per second
+with 32-bit accumulation. A value of 0.01 would mean 1% of an H100’s
+training arithmetic per H100’s worth of inference under that assumption.
+The rows overlap. Do not add them.
 
 <!-- capacity-comparison-table:start -->
-| Hypothetical access and schedule | Qwen `phi_proxy` | SimpleStories `phi_proxy` | Qwen / SimpleStories |
-| --- | ---: | ---: | ---: |
-| Named dynamic work on the same decode schedule | 0.002 | 0.0024 | 0.84 |
-| Useful MAC every cycle from all named runtime/square units | 0.24 | 0.29 | 0.81 |
-| Useful MAC every cycle from all functional multipliers | 0.97 | 1.4 | 0.71 |
-| Chosen accepted weights make all counted matrix work useful | 0.22 | 0.034 | 6.3 |
+#### What ordinary tokens allow
+
+| Access assumption | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
+| --- | ---: | ---: |
+| Send both matrices as tokens and read their product back as tokens | 0.0000204 | — |
+
+This ceiling covers one method. It assumes correct products and ignores inference time.
+It does not bound every computation a prompt could express. We have no corresponding
+token rate bound for Qwen’s PCIe interface.
+
+#### Rates with no known method
+
+We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.
+
+| Access assumption | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
+| --- | ---: | ---: |
+| Use every counted dynamic product in a normal decode for training (each model’s own count) | 0.00239 | 0.00200 |
+| Get the chip to accept other weights and use all its scheduled matrix arithmetic for training | 0.0343 | 0.216 |
+| One useful multiply–accumulate per clock on each of the 27 blocks with signals on both inputs | 0.685 | — |
+| One useful multiply–accumulate per clock on all 102 multiplier blocks | 2.59 | — |
+
+The preliminary SimpleStories inventory counts wiring. Some blocks share inputs,
+and 75 have at least one input tied to a constant. Neither count establishes
+control of the operands or access to the results. There is no published multiplier
+inventory for the protected Qwen image, so we omit its per-clock estimates.
 <!-- capacity-comparison-table:end -->
 
-The counts in the named scheduled-work row are 32,080,640 and 801,272 operations/decode. Under that row's matched-workload assumption, `T=C*F` and device speed cancels. The every-cycle runtime row grants 33.4 billion operations/s for Qwen's 167 named units and 950 million/s for SimpleStories' 19 scheduled runtime-operand instances. Its inferred ratio depends on both the FPGA rate and GPU reference. A value near 0.24 describes credited training arithmetic per unit of inference service; it does not say one FPGA supplies 24% of an H100's raw training arithmetic.
-
-Qwen's smaller attention-work share is therefore an architectural advantage, but it does not establish a smaller whole-system residual training factor. The outcome depends on accessible arithmetic, its schedule, the reference implementation, workload and numerical-function standard. The one-token continuation's conditional named-work identity is separately 0.00111124, using 17,573,504 average operations per cached token; the matching FPGA measurement does not establish the assumed arithmetic access or a device-wide bound.
+For scheduled work, the number of operations per decode times `F` gives
+`T`, so the board rate cancels. The [per-clock cases](../../evidence/simplestories-g50-multiplier-inventory/README.md)
+grant two useful operations per multiply–accumulate (MAC) at 25 MHz.
+The [ordinary-token ceiling](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access)
+rounds up. The GPU parents and FPGA numerical functions differ.
 
 ### Evidence and reproduction
 
@@ -93,9 +124,9 @@ python3 -I -S -B tools/qwen_h100_results.py --check
 python3 -I -S -B tools/qwen_h100_results.py
 ```
 
-The checker verifies the complete archive against its independently recorded remote SHA-256 and checks every payload against the remote inventory. It binds the selected cases to their source snapshots and recomputes rates from the retained token counts and wall times before deriving the table. It performs no model execution, network or hardware access.
+The checker verifies the complete archive against its independently recorded remote SHA-256 and checks every payload against the remote inventory. It binds the selected cases to their source snapshots and recomputes rates from the retained token counts and wall times before deriving the table. The second command prints the protected calculations at full precision. The checker also verifies both saved calculation records by hash and reproduces their values with the current release’s calculator files. It performs no model execution, network or hardware access.
 
-[Selected cases](../../evidence/qwen-h100-2026-10-25/SELECTED-REFERENCES.json), [computed results](../../evidence/qwen-h100-2026-10-25/computed-results.json), [verified raw archive](../../evidence/qwen-h100-2026-10-25/raw-evidence.tar.gz), [backup verification](../../evidence/qwen-h100-2026-10-25/BACKUP-VERIFIED.json), [precision diagnostic](../../evidence/qwen-h100-2026-10-25/cache-precision-diagnostic.json), and [compiled rounding diagnostic](../../evidence/qwen-h100-2026-10-25/compiled-rounding-diagnostic.json) retain successes and failures.
+[Selected cases](../../evidence/qwen-h100-2026-10-25/SELECTED-REFERENCES.json), [plain-cache calculation record](../../evidence/qwen-h100-2026-10-25/computed-results.json), [verified raw archive](../../evidence/qwen-h100-2026-10-25/raw-evidence.tar.gz), [backup verification](../../evidence/qwen-h100-2026-10-25/BACKUP-VERIFIED.json), [precision diagnostic](../../evidence/qwen-h100-2026-10-25/cache-precision-diagnostic.json), and [compiled rounding diagnostic](../../evidence/qwen-h100-2026-10-25/compiled-rounding-diagnostic.json) retain successes and failures.
 
 The archive excludes models, environments and compiler caches. It includes the pinned acquisition helpers, benchmark source snapshots for every case, setup/controller logs, wheel-install reports, GPU identity and profiler traces. To reproduce a selected case, extract its archived source snapshot, install the recorded stack in an isolated environment, acquire its pinned public safetensors, expose one whole H100, and use the case's recorded workload arguments with a fresh output directory. The H100 was 132-SM/80-GB/700-W, MIG disabled, driver 580.105.08; the stack used Python 3.10.12, torch 2.10.0+cu126 and Transformers 5.17.0.
 

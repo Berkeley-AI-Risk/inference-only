@@ -51,7 +51,7 @@ class CapacityTests(unittest.TestCase):
         self.assertIsNone(result['certified_residual_training_factor'])
 
     def test_saved_result_reproduces(self):
-        saved = json.loads((HERE.parent / 'evidence/training-capacity-estimates.json').read_text())
+        saved = CAPACITY.recorded_result(HERE.parent)
         self.assertEqual(saved, CAPACITY.estimate(HERE.parent))
 
     def test_no_empty_reference_grid(self):

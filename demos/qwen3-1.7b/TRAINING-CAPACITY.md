@@ -1,5 +1,7 @@
 # Residual training capacity of Qwen3 1.7B on AWS F2
 
+This page describes the plain-cache design. The [protected comparison](../../TRAINING-CAPACITY.md#conditional-comparison) uses a different board image.
+
 The released 100 MHz Qwen3-1.7B circuit supplies about 9 cached tokens/s in the measured short-prompt continuations. The [H100 benchmark](../../docs/benchmarks/H100-BENCHMARK.md) measures an achieved FP16 parent-model reference: 61,655.709 fixed-context evaluations/s at 128 input positions. Its residual training factor is unassigned because useful adversarial access has not been demonstrated or bounded for the whole system, and the parent differs from the FPGA numerical function. The calculations below are conditional engineering proxies.
 
 Use the [shared methodology](../../docs/analysis/RESIDUAL-TRAINING-METHODOLOGY.md) for the definition, rating procedure and evidence requirements. [SimpleStories estimates](../simplestories-v2-5m/TRAINING-CAPACITY.md) use different hardware, arithmetic and measurements; its H100 rate and scoped formal proofs do not transfer to Qwen.
@@ -95,14 +97,11 @@ For explicit matrix entries encoded through tokens, the paper's conditional comm
 
 The [benchmark report](../../docs/benchmarks/H100-BENCHMARK.md) provides source snapshots, all trials, diagnostics and reproduction instructions. One whole 132-SM H100 SXM 80 GB was used, with MIG disabled and no other process on that GPU. Qwen and SimpleStories were measured on the same GPU, software stack and cache/timing core. Selected configurations were repeated in fresh processes with a second seed.
 
-| Alternative access assumption at context 128 | Qwen `phi_proxy` | SimpleStories `phi_proxy`, shared-method calibration |
-| --- | ---: | ---: |
-| Named useful work on the same decode schedule | 0.00199995 | 0.00239112 |
-| Useful MAC every cycle from all named runtime/square units | 0.235071 | 0.288571 |
-| Useful MAC every cycle from all functional multipliers | 0.974066 | 1.36691 |
-| Chosen accepted weights make all counted matrix work useful | 0.216341 | 0.0342843 |
-
-These overlapping hypothetical allowances do not establish an observed attack or a range for the actual factor. Both models use the same H100 benchmark method, with Transformers 5.17.0; the SimpleStories reference is 2,951,332.875 evaluations/s at context 128. The device rates come from the identified single FPGA steps at that context; neither is a repeated peak rating.
+For the two designs that check stored K/V, see the
+[comparison at 128 positions](../../TRAINING-CAPACITY.md#conditional-comparison).
+The [protected Qwen trials](evidence/protected-common-speed-2026-11-25/capture.json)
+supply the board rate there. The multiplier counts on this page belong
+only to the plain-cache image.
 
 The Qwen generation workload uses **one input token `[9707]` and 128 feedback-dependent outputs**. Its 127 timed cached intervals span input contexts 2 through 128. The repeated graph score is 219.743 tokens/s at batch one and 62,538.360/s in aggregate at batch 2,048, with independent K/V storage. These continuation scores are separate from `R128` above. The [matching FPGA pair](evidence/common-speed-2026-10-26/capture.json) uses the same input token and output counts and measures **9.00995 cached tokens/s** across two complete trials; all 256 outputs agree with the independent fixed-model CPU reference. The FPGA numerical function differs from the upstream FP16 GPU parent. The primary mean `C_named` is 17,573,504 operations/cached token, giving the conditional matched-schedule identity 0.00111124 with that aggregate GPU score, under the stated access and execution assumptions.
 

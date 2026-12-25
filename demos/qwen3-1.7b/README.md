@@ -49,8 +49,10 @@ There is no secret authentication key or manufacturer model-update command.
 The published FPGA circuit **does not authenticate K/V or encrypt weights**.
 A separate [protected K/V simulation target](variants/protected-kv-simulation/README.md)
 adds authenticated retained K/V and self-contained operand/fault controls. Its
-recorded model cost and simulation limits are documented with that target; the
-published board build and the measurements here use plain K/V storage.
+recorded model cost and simulation limits are documented with that target.
+The published board build uses plain K/V storage. So do the measurements on
+this page, except the protected result under
+[Availability and reproduction](#availability-and-reproduction).
 With physical access to external memory, modification of K/V and observation
 of later writes remain unresolved under the physical-possession assessment;
 the restricted application interface does not close that path.
@@ -251,7 +253,8 @@ running the tested prebuilt image.
 
 Further optimization targets faster generation without weakening consumed-weight
 authentication or adding general arithmetic commands. **Ten tokens/s remains
-a target, not a measured result.** The [protected K/V target](variants/protected-kv-simulation/README.md) exercises
-K/V integrity in RTL simulation. The measured F2 image uses plain K/V.
-Board validation of protected K/V and implementation of weight encryption
-remain future work for Qwen3-1.7B.
+a target, not a measured result.** The [protected K/V target](variants/protected-kv-simulation/README.md)
+checks K/V integrity in RTL simulation. A separate image with authenticated
+K/V [ran on the F2 board](evidence/protected-common-speed-2026-11-25/capture.json)
+at 7.19 cached tokens/s. That image is private. The runnable image on this
+page uses plain K/V. Weight encryption remains future work for Qwen3-1.7B.

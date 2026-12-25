@@ -4,6 +4,7 @@
 Standard library only. No GPU/model execution, network access or file writes.
 """
 import argparse
+import csv
 import hashlib
 import importlib.util
 import json
@@ -205,46 +206,153 @@ def analyze(package_root, evidence_root=None):
                             'The upstream floating-point parents differ from the FPGA numerical functions.']}
 
 
+SMALL = 'demos/simplestories-v2-5m'
+QWEN_CAPTURE = 'demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json'
+QWEN_SHA = '082a5bd3377212627fc9004df40c7b0fee6ef6261a4651553a50a52bd12953c7'
+
+
+def load_tool(path):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_recorded(package, evidence, result):
+    demo = package / SMALL
+    small = load_tool(demo / 'tools/estimate_training_capacity.py')
+    require(result == small.recorded_result(demo, evidence),
+            'Saved conditional calculations differ from the evidence')
+
+
+def qwen_trials(package):
+    rows = json.loads((package / 'benchmarks/fpga-speed/selection.json').read_bytes())['rows']
+    row, = [r for r in rows if r['id'] == 'qwen3-1.7b-protected']
+    data = (package / QWEN_CAPTURE).read_bytes()
+    require(row['source'] == QWEN_CAPTURE and hashlib.sha256(data).hexdigest() == QWEN_SHA,
+            'Expected the protected Qwen capture')
+    capture = json.loads(data)
+    review = json.loads((package / row['evidence_review']).read_bytes())
+    # Includes checkpoint and model identity, both raw logs and all STEP intervals.
+    load_tool(package / 'tools/qwen_common_speed_evidence.py').verify(package, row, capture, review)
+    require(row['cases'] == [c['name'] for c in capture['cases']] == ['trial-1', 'trial-2']
+            and all(len(c['generated_tokens']) == 128 and c['prompt_tokens'] == [9707]
+                    for c in capture['cases']), 'Expected two context-128 final STEPs')
+    return [positive(case['cached_command_seconds'][-1]) for case in capture['cases']]
+
+
+def protected_comparison(package, references):
+    """Use measured final STEPs, model-level counts and only the guarded G50 inventory."""
+    demo = package / SMALL
+    guard = load_tool(demo / 'tools/check_protected_capacity.py')
+    small = guard.capacity
+    s_times = guard.guarded_trials(demo)
+    q_times = qwen_trials(package)
+    s_rate, q_rate = 2 / sum(s_times), 2 / sum(q_times)
+    s_ref, q_ref = [positive(references[k]['rate']) for k in ('small_fixed', 'qwen_fixed')]
+    geometry = small.model_geometry((demo / small.GEOMETRY_FILE).read_text())
+    s = small.model_work_counts(geometry, 128)
+    q = load_tool(package / 'tools/estimate_qwen_training_capacity.py').work_counts(128)
+
+    folder = package / 'evidence/simplestories-g50-multiplier-inventory'
+    inventory = load_tool(folder / 'check_inventory.py')
+    with (folder / 'inventory.csv').open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    details = json.loads((folder / 'profiles.json').read_bytes())
+    inventory.check_tables(rows, details)
+    require(details['sha256']['shared_product.fs'] == guard.GUARDED,
+            'Multiplier inventory and timed image differ')
+    clock = json.loads((package / guard.SOURCE).read_bytes())['identity']['clock_hz']
+    project = demo / 'variants/kv-protected/hardware/project'
+    uart = (project / 'uart_core.sv').read_text()
+    require('.CLKS_PER_BIT(217)' in uart and clock == 25_000_000, 'Protected UART changed')
+    for name in ('around1', 'around2'):
+        log = package / Path(guard.SOURCE).parent / 'wire' / (name + '.json')
+        events = json.loads(log.read_bytes())['events']
+        require(len(events) == 131 and all(len(bytes.fromhex(e['rx'])) == 5 for e in events),
+                'Protected reply length changed')
+    tx = (project / 'fpga/token_only_model0_mac_uart0/rtl/fixed_uart_tx.sv').read_text()
+    require("shift_q <= {1'b1, byte_i, 1'b0};" in tx and "bit_q == 4'd9" in tx,
+            'Protected UART framing changed')
+    shell = (project / 'fpga/token_only_model0_ddr_board1/context2048_token_machine2'
+             / 'rtl/board1_context2048_token_shell.sv').read_text()
+    require("TAPE_CAPACITY = 12'd2049;" in shell and "MODEL_CONTEXT = 12'd2048;" in shell,
+            'Protected tape geometry changed')
+    # Every completed APPEND or STEP takes a five-byte reply on the same 8N1 TX.
+    wire = small.token_channel_ceiling(2049, clock / (217 * 10 * 5))
+
+    def scheduled(s_count, q_count):
+        return {'small_ops': s_count, 'qwen_ops': q_count,
+                'small': small.proxy_residual_training_factor(s_count * s_rate, s_rate, s_ref),
+                'qwen': small.proxy_residual_training_factor(q_count * q_rate, q_rate, q_ref)}
+
+    def every_cycle(count):
+        return {'instances': count,
+                'small': small.proxy_residual_training_factor(count * 2 * clock, s_rate, s_ref)}
+
+    return {'small_seconds': s_times, 'qwen_seconds': q_times,
+            'small_rate': s_rate, 'qwen_rate': q_rate,
+            'tokens': {'ops_per_second': wire,
+                       'small': small.proxy_residual_training_factor(wire, s_rate, s_ref)},
+            'dynamic': scheduled(s['scheduled_dynamic_mac_equivalent_operations_per_decode'],
+                                 q['named_dynamic_mac_equivalent_operations']),
+            'matched': scheduled(s['scheduled_dynamic_mac_equivalent_operations_per_decode'],
+                                 q['attention_gate_square_operations']),
+            'matrix': scheduled(s['dominant_matrix_operations_per_decode'], q['matrix_operations']),
+            'signals': every_cycle(details['signal_on_both']),
+            'all': every_cycle(details['instances'])}
+
+
 def comparison_summary(result):
-    rows = result['fixed_context_conditional_comparison']
-    scheduled = 100 * (1 - rows['named_schedule']['qwen_divided_by_simplestories'])
-    runtime = 100 * (1 - rows['all_named_runtime_units_every_cycle']['qwen_divided_by_simplestories'])
+    a, b = result['small_seconds']
+    c, d = result['qwen_seconds']
+    dynamic = result['dynamic']
     return (
-        f"With the selected shared references, Qwen's named scheduled-work proxy is\n"
-        f"about **{scheduled:.0f}% lower** and its hypothetical every-cycle runtime-unit proxy\n"
-        f"is about **{runtime:.0f}% lower** than SimpleStories'. These are conditional calculations,\n"
-        f"not demonstrated training capabilities or certified residual training factors.\n"
-        f"The GPU parent models and FPGA numerical functions differ."
+        f"**FPGA board timings.** At 128 positions we pool the last STEP from two runs of each K/V-protected image.\n"
+        f"SimpleStories on Tang Mega took {a:.9f} and {b:.9f} s ({result['small_rate']:.5f} evaluations/s).\n"
+        f"Qwen3-1.7B on AWS F2 took {c:.9f} and {d:.9f} s ({result['qwen_rate']:.5f} evaluations/s).\n"
+        f"One decode counts {dynamic['small_ops']:,} dynamic operations for SimpleStories "
+        f"and {dynamic['qwen_ops']:,} for Qwen.\n"
+        f"Both counts include attention, feed-forward gate products and normalization squares.\n"
+        f"Qwen’s count also includes normalization and projection output rescaling and softmax scaling.\n"
+        f"Using the SimpleStories rule, Qwen has {result['matched']['qwen_ops']:,} operations per decode."
     )
 
 
-def comparison_table(result, include_ratio=False):
-    header = '| Hypothetical access and schedule | Qwen `phi_proxy` | SimpleStories `phi_proxy` |'
-    divider = '| --- | ---: | ---: |'
-    if include_ratio:
-        header += ' Qwen / SimpleStories |'
-        divider += ' ---: |'
-    rows = [header, divider]
-    for key, label in (
-        ('named_schedule', 'Named dynamic work on the same decode schedule'),
-        ('all_named_runtime_units_every_cycle', 'Useful MAC every cycle from all named runtime/square units'),
-        ('all_functional_multipliers_every_cycle', 'Useful MAC every cycle from all functional multipliers'),
-        ('replace_accepted_weights_same_schedule', 'Chosen accepted weights make all counted matrix work useful'),
-    ):
-        row = result['fixed_context_conditional_comparison'][key]
-        values = [row['qwen_phi_proxy'], row['simplestories_phi_proxy']]
-        if include_ratio:
-            values.append(row['qwen_divided_by_simplestories'])
-        rows.append('| ' + label + ' | ' + ' | '.join(f'{v:.2g}' for v in values) + ' |')
-    return '\n'.join(rows)
+def comparison_table(result, level=3):
+    # Only the explicit-matrix ceiling is rounded up. Other entries are scenarios.
+    tokens = math.ceil(result['tokens']['small'] * 1e7) / 1e7
+    signals, all_blocks = result['signals'], result['all']
+    heading = '#' * level
+    header = '| Access assumption | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |\n| --- | ---: | ---: |'
+    lines = [heading + ' What ordinary tokens allow', '', header,
+             f'| Send both matrices as tokens and read their product back as tokens | {tokens:.7f} | — |',
+             '', 'This ceiling covers one method. It assumes correct products and ignores inference time.',
+             'It does not bound every computation a prompt could express. We have no corresponding',
+             'token rate bound for Qwen’s PCIe interface.', '',
+             heading + ' Rates with no known method', '',
+             'We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.',
+             '', header]
+    for key, label in [('dynamic', 'Use every counted dynamic product in a normal decode for training (each model’s own count)'),
+                       ('matrix', 'Get the chip to accept other weights and use all its scheduled matrix arithmetic for training')]:
+        row = result[key]
+        precision = 5 if key == 'dynamic' else 3
+        lines.append(f"| {label} | {row['small']:.3g} | {row['qwen']:.{precision}f} |")
+    lines.extend([
+        f"| One useful multiply–accumulate per clock on each of the {signals['instances']} blocks with signals on both inputs | {signals['small']:.3g} | — |",
+        f"| One useful multiply–accumulate per clock on all {all_blocks['instances']} multiplier blocks | {all_blocks['small']:.3g} | — |",
+        '', 'The preliminary SimpleStories inventory counts wiring. Some blocks share inputs,',
+        f"and {all_blocks['instances'] - signals['instances']} have at least one input tied to a constant. Neither count establishes",
+        'control of the operands or access to the results. There is no published multiplier',
+        'inventory for the protected Qwen image, so we omit its per-clock estimates.'])
+    return '\n'.join(lines)
 
 
 def check_documents(package, result):
-    for name, include_ratio in (('TRAINING-CAPACITY.md', False),
-                                ('docs/benchmarks/H100-BENCHMARK.md', True)):
+    for name in ('TRAINING-CAPACITY.md', 'docs/benchmarks/H100-BENCHMARK.md'):
         text = (Path(package) / name).read_text(encoding='utf-8')
         for start, end, expected in ((SUMMARY_START, SUMMARY_END, comparison_summary(result)),
-                                     (TABLE_START, TABLE_END, comparison_table(result, include_ratio))):
+                                     (TABLE_START, TABLE_END, comparison_table(result, 4 if name.startswith('docs/') else 3))):
             require(text.count(start) == text.count(end) == 1 and text.index(start) < text.index(end),
                     'Missing, duplicate or unordered comparison markers in ' + name)
             require(text.split(start, 1)[1].split(end, 1)[0].strip() == expected,
@@ -258,15 +366,15 @@ def main():
     p.add_argument('--check', action='store_true')
     args = p.parse_args()
     result = analyze(args.package_root, args.evidence_root)
+    comparison = protected_comparison(args.package_root, result['references'])
     if args.check:
         evidence = args.evidence_root or args.package_root / EVIDENCE
-        require(result == json.loads((evidence / 'computed-results.json').read_text()),
-                'Saved conditional calculations differ from the evidence')
-        check_documents(args.package_root, result)
+        check_recorded(args.package_root, evidence, result)
+        check_documents(args.package_root, comparison)
         print(json.dumps({'passed': True, 'verified_payload_files': result['verified_payload_files'],
                           'case_counts': result['case_counts'], 'references': result['references']}))
     else:
-        print(json.dumps(result, indent=2))
+        print(json.dumps(comparison, indent=2))
 
 
 if __name__ == '__main__':

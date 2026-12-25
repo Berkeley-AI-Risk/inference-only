@@ -12,7 +12,7 @@ import stat
 
 MODEL_MANIFEST = 'demos/simplestories-v2-5m/MANIFEST.json'
 ROOT_CONTRACT = 'tools/release-contract.json'
-ROOT_CONTRACT_SHA = '403761fea9bc45fbd7c070f5995104b7366355f4b18dfb48813f038652ef128f'
+ROOT_CONTRACT_SHA = 'cc035666db562f5329f075b41c659c60d543f38f937fbff9acca6c2c57bc14fb'
 
 ASSETS = {'prebuilt/protected-seeded-sampling/project/impl/pnr/shared_product.fs': (
               42303596, '490a58526e6a9593a07e5744779ab6f55d25a8fd4c192df86b34be55c9aee23f'),

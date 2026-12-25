@@ -83,13 +83,23 @@ use their own numerical functions and workloads.
 
 ## 4. How much training could an owner recover?
 
-**No demonstrated design has a certified residual training factor.** The
-[methodology](analysis/RESIDUAL-TRAINING-METHODOLOGY.md) compares a bound on
+**No demonstrated design has a certified residual training factor.**
+This is because the [methodology](analysis/RESIDUAL-TRAINING-METHODOLOGY.md)
+for assigning a certified factor to a design is itself research in progress.
+
+The method compares a bound on
 useful training arithmetic with the licensed inference rating, each in
 equivalent accelerator units. Counting arithmetic used during inference
 cannot tell us how much of it an owner could direct toward training.
 
-For example, the [guarded SimpleStories inventory](../evidence/simplestories-g50-multiplier-inventory/README.md)
+For **stories260K**, the [theorems in section 2](#2-what-does-the-hardware-enforce)
+show that the digital models follow their fixed inference programs for every
+finite history of reset and serial inputs, under the stated assumptions.
+The seeded netlist theorem covers serial output only. They say nothing about
+opened or modified chips, larger models, or what someone could compute
+through the permitted token service.
+
+The [guarded SimpleStories inventory](../evidence/simplestories-g50-multiplier-inventory/README.md)
 counts 102 multiplier blocks. At least one port is tied on 75. Signals reach
 both ports on 27. That split alone establishes neither independent control
 of the operands nor access to useful results.

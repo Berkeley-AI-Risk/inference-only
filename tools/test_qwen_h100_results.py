@@ -53,8 +53,11 @@ class EvidenceChecks(unittest.TestCase):
 
     def test_complete_archive_and_comparison_reproduce(self):
         actual = results.analyze(ROOT, EVIDENCE)
-        expected = json.loads((EVIDENCE / 'computed-results.json').read_text())
-        self.assertEqual(actual, expected)
+        results.check_recorded(ROOT, EVIDENCE, actual)
+        stale = copy.deepcopy(actual)
+        stale['small_capacity_source_sha256']['../../tools/qwen_h100_results.py'] = '0' * 64
+        with self.assertRaises(ValueError):
+            results.check_recorded(ROOT, EVIDENCE, stale)
         self.assertEqual(actual['verified_payload_files'], 897)
         self.assertEqual(actual['case_counts'], {'total': 37, 'pass': 32, 'failed': 5})
 
@@ -68,15 +71,65 @@ class EvidenceChecks(unittest.TestCase):
         self.assertEqual(saved['measured_reference']['member_sha256'], measured['selection']['cases']['small_fixed']['sha256'])
         self.assertEqual(saved['measured_reference']['archive_sha256'], measured['receipt']['sha256'])
 
+    def protected(self):
+        recorded = json.loads((EVIDENCE / 'computed-results.json').read_bytes())
+        return results.protected_comparison(ROOT, recorded['references'])
+
+    def test_protected_arithmetic(self):
+        actual = self.protected()
+        self.assertEqual(actual['small_seconds'], [0.169938792, 0.169980041])
+        self.assertEqual(actual['qwen_seconds'], [0.141284626, 0.141336305])
+        self.assertAlmostEqual(actual['tokens']['small'], 0.0000203608778515, places=13)
+        self.assertAlmostEqual(actual['signals']['small'], 0.68470090789765)
+        self.assertAlmostEqual(actual['all']['small'], 2.58664787428)
+        for key in ('tokens', 'signals', 'all'):
+            self.assertNotIn('qwen', actual[key])
+        self.assertEqual(actual['dynamic']['qwen_ops'], 32_080_640)
+        self.assertEqual(actual['dynamic']['small_ops'], 801_272)
+        self.assertEqual(actual['matched']['qwen_ops'], 30_109_696)
+        self.assertEqual(actual['matched']['small'], actual['dynamic']['small'])
+        self.assertAlmostEqual(actual['matrix']['qwen'], 0.21634123563752)
+        self.assertAlmostEqual(actual['matrix']['small'], 0.03428430605384)
+
+    def test_protected_wire_and_tape(self):
+        read = Path.read_text
+        for filename, token in [('fixed_uart_tx.sv', "4'd9"), ('board1_context2048_token_shell.sv', "12'd2049")]:
+            def change(path, *args, **kwargs):
+                text = read(path, *args, **kwargs)
+                return text.replace(token, '0') if path.name == filename else text
+            with self.subTest(filename=filename), mock.patch.object(Path, 'read_text', change):
+                with self.assertRaisesRegex(ValueError, 'Protected (UART framing|tape geometry)'):
+                    self.protected()
+
+    def test_protected_image_or_capture_substitution(self):
+        read = Path.read_bytes
+        for name in ('benchmarks/fpga-speed/selection.json', results.QWEN_CAPTURE,
+                     str(Path(results.QWEN_CAPTURE).parent / 'raw/trial-1.log')):
+            def substitute(path):
+                data = read(path)
+                if path != ROOT / name:
+                    return data
+                if name.endswith('selection.json'):
+                    selected = json.loads(data)
+                    rows = {r['id']: r for r in selected['rows']}
+                    rows['qwen3-1.7b-protected']['identity'] = rows['qwen3-1.7b']['identity']
+                    return json.dumps(selected).encode()
+                return data + b' '
+            with self.subTest(name=name), mock.patch.object(Path, 'read_bytes', substitute):
+                with self.assertRaises(ValueError):
+                    results.qwen_trials(ROOT)
+
     def test_comparison_documents_and_negative_prose_drift(self):
-        actual = results.analyze(ROOT, EVIDENCE)
+        actual = self.protected()
         results.check_documents(ROOT, actual)
         names = ('TRAINING-CAPACITY.md', 'docs/benchmarks/H100-BENCHMARK.md')
         originals = {name: (ROOT / name).read_text(encoding='utf-8') for name in names}
         for target in names:
             text = originals[target]
-            mutations = (text.replace('19% lower', 'twice as high'),
-                         text.replace('0.29 |', '0.10 |'),
+            mutations = (text.replace('0.141284626', '0.112895146'),
+                         text.replace('0.0000204 |', '0.10 |'),
+                         text.replace('0.685 | —', '0.685 | 0.24'),
+                         text.replace('no method', 'a method'),
                          text.replace(results.SUMMARY_START, ''), text + results.TABLE_END)
             for altered in mutations:
                 self.assertNotEqual(altered, text)

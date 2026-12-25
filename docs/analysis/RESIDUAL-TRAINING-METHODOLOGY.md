@@ -1,5 +1,9 @@
 # Method for residual training factor analysis
 
+**No demonstrated design has a certified residual training factor.**
+This is because the methodology for assigning a certified factor to a design
+is itself research in progress.
+
 A residual training assessment needs two kinds of evidence: how an adversary could obtain useful training arithmetic, and how much inference service the same hardware supplies. An arithmetic inventory answers only part of the first question. GPU benchmarking supplies the inference reference; it does not demonstrate or exclude a training attack.
 
 Use this method for each released circuit and numerical model separately. The [Qwen3 1.7B assessment](../../demos/qwen3-1.7b/TRAINING-CAPACITY.md) applies it to AWS F2. The [SimpleStories assessment](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md) states its measurements and access assumptions. The [H100 benchmark report](../benchmarks/H100-BENCHMARK.md) describes the reference measurements and numerical acceptance policies for both models.

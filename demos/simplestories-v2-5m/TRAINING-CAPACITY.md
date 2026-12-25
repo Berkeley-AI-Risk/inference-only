@@ -30,7 +30,7 @@ averages many steps and answers a different question.
 <!-- protected-budget:start -->
 FP16 parent reference **R = 2,951,332.875 evaluations/s** (rounded).
 
-| Protected greedy image | Final STEP 1 (s) | Final STEP 2 (s) | F (evaluations/s) | T at φ = 0.001 (ops/s) |
+| Protected greedy image | Final STEP 1 (s) | Final STEP 2 (s) | F (evaluations/s) | T at φ_proxy = 0.001 (ops/s) |
 | --- | ---: | ---: | ---: | ---: |
 | Reset-guarded `0e9a1772` | 0.169938792 | 0.169980041 | 5.88376 | 1,971,663.81 |
 | Original `90ac6815` | 0.169531958 | 0.169748334 | 5.89483 | 1,975,374.57 |
@@ -47,7 +47,7 @@ greedy-token differences from eager FP16. The FPGA runs integer arithmetic
 on a single feedback-dependent tape. Histories and timing boundaries differ.
 
 For useful training throughput `T`, the illustrative proxy is
-`φ = T × R / (989 × 10¹² × F)`. Using unrounded rates, the last column
+`φ_proxy = T × R / (989 × 10¹² × F)`. Using unrounded rates, the last column
 gives the budget at equality. A factor below 0.001 requires throughput below
 that budget. Neither the useful throughput nor a licensed inference rating
 has been established. A physical-owner bound must cover all access paths.
@@ -61,6 +61,9 @@ has been established. A physical-owner bound must cover all access paths.
 | **The operator can read or alter external K/V memory while the circuit remains fixed.** | An altered or stale record must pass the guard's integrity and freshness checks before use. The contents of authentic plaintext records can still be observed. The evidence gives no aggregate training rate for this access assumption. |
 | **Every counted dynamic operation in a normal context-128 decode is useful for training.** | Crediting 801,272 operations per decode at the protected board rate gives **4.71 million ops/s**, or **0.00239**. This assumes useful operands and results throughout and a restriction to this schedule. The observed decode rate does not establish those assumptions. |
 | **The operator can obtain one useful multiply–accumulate internally every 25 core clocks.** | Crediting two operations per MAC gives **2.00 million ops/s**, or **0.001014**. This illustrates how much sustained access would matter. The chip measurements have not demonstrated such access. |
+
+The last two rows assume access that nobody has demonstrated.
+We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.
 
 The token calculation grants one 16-bit entry per token. With 2,049 tape
 slots the explicit square-matrix method gets at most
