@@ -180,8 +180,107 @@ def qwen_trials(package):
     return [positive(case['cached_command_seconds'][-1]) for case in capture['cases']]
 
 
+QWEN_COUNTS = 'demos/qwen3-1.7b/evidence/protected-dsp-counts.json'
+
+
+def token_work_ceiling(tape_slots):
+    """Each ordered pair of sent matrices once, with explicit inputs and outputs."""
+    require(type(tape_slots) is int and tape_slots >= 2, 'Expected at least two tape slots')
+    # A single scalar and its square are the only two-entry case.
+    if tape_slots == 2:
+        return 2
+    # For T input and Z output entries, 2T sqrt(Z) peaks at Z = (T + Z)/3.
+    return 4 * (tape_slots / 3) ** 1.5
+
+
+def weight_feed_ceiling(tape_slots, clock_hz, clocks_per_position):
+    """All entries except the final output must pass through the layers.
+
+    The rate factor s^(3/2)/(s-1) is nondecreasing for s >= 3. The
+    two-entry square gets the same rate bound as three entries.
+    """
+    useful_ops = token_work_ceiling(tape_slots)
+    require(type(clocks_per_position) is int and clocks_per_position > 0, 'Invalid position schedule')
+    require(type(clock_hz) is int and clock_hz > 0, 'Invalid clock')
+    min_clocks = (tape_slots - 1) * clocks_per_position
+    return useful_ops * clock_hz / min_clocks
+
+
+def ceiling_text(value):
+    """Round upward to three significant digits for the ordinary-token rows."""
+    exponent = math.floor(math.log10(positive(value)))
+    hundredths = math.ceil(value * 10 ** (2 - exponent))
+    if hundredths == 1000:
+        hundredths, exponent = 100, exponent + 1
+    superscript = str(exponent).translate(str.maketrans('-0123456789', '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'))
+    return f'{hundredths / 100:.2f} × 10{superscript}'
+
+
+def small_weight_clocks(project, geometry):
+    """Count all 16 slices for the last column, including partial row groups."""
+    rtl = project / 'fpga/token_only_model0_ddr_board1'
+    stages = rtl / 'context2048_token_machine0/rtl'
+    sequence = (stages / 'board1_context2048_semantic_sequence.sv').read_text()
+    engine = (project / 'cluster-engine.sv').read_text()
+    tile = (project / 'cluster-tile.sv').read_text()
+    require("layer_q == 3'd5" in sequence and "stage_q <= stage_q + 1'b1" in sequence
+            and '0,3,6: descriptor_groups = 4;' in engine
+            and '1,2: descriptor_groups = 2;' in engine
+            and '4,5: descriptor_groups = 11;' in engine
+            and "descriptor_columns = (fixed_job_i == 6) ? 10'd682 : 10'd256;" in engine
+            and "weight_pause_q <= 4'd15;" in engine and 'product_group_q == 15' in tile,
+            'Protected SimpleStories weight schedule changed')
+    width = geometry['hidden_size']
+    kv = geometry['num_key_value_heads'] * geometry['head_dim']
+    ff = geometry['intermediate_size']
+    # One 64-row group per column, padded even for the last 42 rows of gate/up.
+    groups = [(rows + 63) // 64 for rows in (width, kv, kv, width, ff, ff, width)]
+    require(groups == [4, 2, 2, 4, 11, 11, 4], 'SimpleStories projection groups changed')
+    return geometry['num_hidden_layers'] * 16 * (sum(groups[:6]) * width + groups[6] * ff)
+
+
+def protected_qwen_limits(package):
+    """Fixed weight schedule and routed counts for the same protected selection."""
+    demo = package / 'demos/qwen3-1.7b'
+    inputs, build = load_tool(demo / 'tools/prepare_hardware.py').verify(demo)
+    identity = json.loads((package / QWEN_CAPTURE).read_bytes())['identity']
+    require(build['source_bundle_manifest_sha256'] == identity['source_manifest_sha256']
+            and identity['kv_protected'] is True, 'Qwen source and trials differ')
+    clocks = identity['clocks_mhz']
+    require(clocks['core'] == 100 and clocks['shell'] == 250, 'Qwen clocks changed')
+    clock = clocks['core'] * 1_000_000
+
+    # Pin the source used for the timing argument as well as checking its geometry.
+    def source(name):
+        path = 'hardware/design/' + name + '.sv'
+        data = (demo / path).read_bytes()
+        require(hashlib.sha256(data).hexdigest() == inputs[path]['sha256'],
+                'Changed Qwen source: ' + name)
+        return data.decode()
+
+    seq = source('fixed_qwen_sequencer')
+    require('parameter integer CAPACITY = 32768' in seq
+            and 'fixed_qwen_sequencer sequencer(' in source('qwen_token_machine')
+            and 'state == IDLE && !reply_pending' in seq
+            and 'tape_count == LIMIT' in seq, 'Changed Qwen tape or command rule')
+    require("last_group=long_vector ? 10'd767 : 10'd255" in source('qwen_projection_engine')
+            and "7: last_tile=13'd4747" in source('qwen_projection_engine')
+            and "op_layer < 27" in seq
+            and "projection_output_count!=projection_rows" in source('qwen_fixed_core'),
+            'Changed Qwen projection schedule')
+
+    # The short and long inputs share one weight port. Discard head and other costs.
+    per_position = 28 * ((64 + 32 + 32 + 64 + 192 + 192) * 256 + 64 * 768)
+    raw = (package / QWEN_COUNTS).read_bytes()
+    counts = {'routed_dsp_blocks': 1000}
+    require(raw == (json.dumps(counts, indent=2) + '\n').encode(),
+            'Unexpected protected Qwen DSP inventory')
+    return {'tape_slots': 32768, 'clock_hz': clock, 'clocks_per_position': per_position,
+            'instances': counts['routed_dsp_blocks']}
+
+
 def protected_comparison(package, references):
-    """Use measured final STEPs, model-level counts and only the guarded G50 inventory."""
+    """Use the protected images for timing, command limits and block counts."""
     demo = package / SMALL
     guard = load_tool(demo / 'tools/check_protected_capacity.py')
     small = guard.capacity
@@ -191,7 +290,10 @@ def protected_comparison(package, references):
     s_ref, q_ref = [positive(references[k]['rate']) for k in ('small_fixed', 'qwen_fixed')]
     geometry = small.model_geometry((demo / small.GEOMETRY_FILE).read_text(encoding='utf-8'))
     s = small.model_work_counts(geometry, 128)
-    q = load_tool(package / 'tools/estimate_qwen_training_capacity.py').work_counts(128)
+    qwen = load_tool(package / 'tools/estimate_qwen_training_capacity.py')
+    q = qwen.work_counts(128)
+    limits = protected_qwen_limits(package)
+    q_feed = weight_feed_ceiling(limits['tape_slots'], limits['clock_hz'], limits['clocks_per_position'])
 
     folder = package / 'evidence/simplestories-g50-multiplier-inventory'
     inventory = load_tool(folder / 'check_inventory.py')
@@ -199,6 +301,11 @@ def protected_comparison(package, references):
         rows = list(csv.DictReader(stream))
     details = json.loads((folder / 'profiles.json').read_bytes())
     inventory.check_tables(rows, details)
+    require(details['primitive_counts']['MULTALU27X18'] == 99
+            and details['primitive_counts']['MULT12X12'] == 3
+            and all(details['parameters'][row['parameters']]['MULT12X12_EN'] == 'FALSE'
+                    for row in rows if row['cell'] == 'MULTALU27X18'),
+            'Changed SimpleStories multiplier configuration')
     require(details['sha256']['shared_product.fs'] == guard.GUARDED,
             'Multiplier inventory and timed image differ')
     clock = json.loads((package / guard.SOURCE).read_bytes())['identity']['clock_hz']
@@ -218,7 +325,10 @@ def protected_comparison(package, references):
     require("TAPE_CAPACITY = 12'd2049;" in shell and "MODEL_CONTEXT = 12'd2048;" in shell,
             'Protected tape geometry changed')
     # Every completed APPEND or STEP takes a five-byte reply on the same 8N1 TX.
-    wire = small.token_channel_ceiling(2049, clock / (217 * 10 * 5))
+    wire = token_work_ceiling(2049) / 2049 * clock / (217 * 10 * 5)
+    position = small_weight_clocks(project, geometry)
+    s_feed = weight_feed_ceiling(2049, clock, position)
+    require(s_feed < wire, 'Revisit the tighter SimpleStories throughput limit')
 
     def scheduled(s_count, q_count):
         return {'small_ops': s_count, 'qwen_ops': q_count,
@@ -231,15 +341,20 @@ def protected_comparison(package, references):
 
     return {'small_seconds': s_times, 'qwen_seconds': q_times,
             'small_rate': s_rate, 'qwen_rate': q_rate,
-            'tokens': {'ops_per_second': wire,
-                       'small': small.proxy_residual_training_factor(wire, s_rate, s_ref)},
+            'tokens': {'ops_per_second': s_feed, 'small_wire_ops_per_second': wire,
+                       'small_clocks_per_position': position,
+                       'small': small.proxy_residual_training_factor(s_feed, s_rate, s_ref),
+                       'qwen': small.proxy_residual_training_factor(q_feed, q_rate, q_ref),
+                       'qwen_ops_per_second': q_feed, 'qwen_limits': limits},
             'dynamic': scheduled(s['scheduled_dynamic_mac_equivalent_operations_per_decode'],
                                  q['named_dynamic_mac_equivalent_operations']),
             'matched': scheduled(s['scheduled_dynamic_mac_equivalent_operations_per_decode'],
                                  q['attention_gate_square_operations']),
             'matrix': scheduled(s['dominant_matrix_operations_per_decode'], q['matrix_operations']),
             'signals': every_cycle(details['signal_on_both']),
-            'all': every_cycle(details['instances'])}
+            'all': {**every_cycle(details['instances']), 'qwen_instances': limits['instances'],
+                    'qwen': small.proxy_residual_training_factor(
+                        limits['instances'] * 2 * limits['clock_hz'], q_rate, q_ref)}}
 
 
 def comparison_summary(result):
@@ -260,15 +375,19 @@ def comparison_summary(result):
 
 def comparison_table(result, level=3):
     # Only the explicit-matrix ceiling is rounded up. Other entries are scenarios.
-    tokens = math.ceil(result['tokens']['small'] * 1e7) / 1e7
+    tokens = ceiling_text(result['tokens']['small'])
+    q_tokens = ceiling_text(result['tokens']['qwen'])
     signals, all_blocks = result['signals'], result['all']
     heading = '#' * level
     header = '| {} | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |\n| --- | ---: | ---: |'
     lines = [heading + ' What ordinary tokens allow', '', header.format('Access'),
-             f'| Send both matrices as tokens and read their product back as tokens | {tokens:.7f} | — |',
-             '', 'This ceiling covers one method. It assumes correct products and ignores inference time.',
-             'It does not bound every computation a prompt could express. We have no corresponding',
-             'token rate bound for Qwen’s PCIe interface.', '',
+             f'| Send matrices as tokens and read their products back as tokens | {tokens} | {q_tokens} |',
+             '', 'These limits grant correct products and count only the time needed to feed',
+             'the weights. They cover products of the matrices sent on one tape at one',
+             '16-bit entry per token, with each product read back separately. Squares and',
+             'shared inputs are included. Sums of several products and convolutions can',
+             'reuse entries further and are not covered. Nor are products of earlier',
+             'outputs. These limits do not bound every computation a prompt could express.', '',
              heading + ' Hypothetical rates with no known method', '',
              'We are not assuming that these cases are true. We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.',
              '', header.format('Hypothetical case')]
@@ -278,12 +397,33 @@ def comparison_table(result, level=3):
         precision = 5 if key == 'dynamic' else 3
         lines.append(f"| {label} | {row['small']:.3g} | {row['qwen']:.{precision}f} |")
     lines.extend([
-        f"| One useful multiply–accumulate per clock on each of the {signals['instances']} blocks with signals on both inputs | {signals['small']:.3g} | — |",
-        f"| One useful multiply–accumulate per clock on all {all_blocks['instances']} multiplier blocks | {all_blocks['small']:.3g} | — |",
-        '', 'The preliminary SimpleStories inventory counts wiring. Some blocks share inputs,',
-        f"and {all_blocks['instances'] - signals['instances']} have at least one input tied to a constant. Neither count establishes",
-        'control of the operands or access to the results. There is no published multiplier',
-        'inventory for the protected Qwen image, so we omit its per-clock estimates.'])
+        f"| One useful multiply–accumulate per clock on each block with signals on both inputs | {signals['small']:.3g} | — |",
+        f"| One useful multiply–accumulate per clock on every counted block | {all_blocks['small']:.3g} | {all_blocks['qwen']:.3g} |",
+        '', 'At a fixed arithmetic rate, a slower board gives a larger value.',
+        f"The {all_blocks['qwen']:.3g} and {all_blocks['small']:.3g} figures therefore do not rank the designs.",
+        '',
+        f"SimpleStories has {all_blocks['instances']} blocks at 25 MHz. Of these, {signals['instances']} have signals on both inputs",
+        f"and {all_blocks['instances'] - signals['instances']} have at least one input tied to a constant. Some share operands.",
+        f"Qwen has {all_blocks['qwen_instances']:,} blocks at 100 MHz. Its routed total does not tell us how",
+        'many have signals on both inputs, so we leave that cell blank.',
+        '',
+        'Blocks also differ in how useful they could be. Of the 27, 16 compute',
+        'attention, where both inputs come from values computed as the chip runs.',
+        'Four multiply by model weights. As long as the chip accepts only approved',
+        'weights, those four can apply no others, which makes them much less useful',
+        'for training a different model. The other seven handle embedding,',
+        'normalization, scaling, an elementwise product and addressing. The Qwen',
+        'count cannot be split this way.',
+        '',
+        'The first two rows of the table follow the same distinction. The first',
+        'counts only products of two values computed at run time. The second',
+        'includes products with model weights and requires the check on weights to',
+        'fail.',
+        '',
+        'For both designs we grant two useful operations per counted block per clock,',
+        'even for blocks used as adders or as part of a wider product. We give no',
+        'extra credit for packed products or for multipliers in ordinary logic.',
+        'Block counts alone cannot establish control of operands or access to results.'])
     return '\n'.join(lines)
 
 
