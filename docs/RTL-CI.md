@@ -46,3 +46,42 @@ python3.12 -I -S -B -m unittest discover -s tools/hardware_ci -p 'test_runner.py
 ```
 
 CI uploads the commands, compiled-source identities, elaboration records, compiler and simulator logs, and execution results. These artifacts show which cases ran and where a failure occurred.
+
+## Long simulations
+
+The [long simulations workflow](../.github/workflows/long-simulations.yml)
+decides separately whether to run the [Qwen paired prefetch comparison](../demos/qwen3-1.7b/variants/protected-kv-simulation/prefetch/README.md)
+and the [combined SimpleStories replay](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md).
+The quick component workflow above still runs on every pull request and
+push to `main`. A manual run of **Long RTL simulations** and the weekly
+run on Saturday at 05:17 UTC select both simulations.
+
+On a pull request the [selector](../tools/hardware_ci/select_simulations.py)
+compares the [proposed merge](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
+with the pull request's base commit. On a push to `main` it compares the
+new tree with the tip before the entire push, including for merge commits.
+It uses Git locally, with no file-count cutoff. It treats a rename as a
+deletion and an addition.
+
+| Simulation | Changes that select the job |
+| --- | --- |
+| Qwen | Anything in the prefetch folder, files listed in [INPUTS.json](../demos/qwen3-1.7b/variants/protected-kv-simulation/prefetch/INPUTS.json), compiler sources in the two other directories the runner scans, or the [Verilator pin](../tools/hardware_ci/toolchain.json). |
+| SimpleStories | Anything in the combined simulation folder, including its toolchain, or a file listed in [SOURCE-INPUTS.json](../demos/simplestories-v2-5m/variants/combined-security-simulation/SOURCE-INPUTS.json). |
+| Both | A change to the long workflow or selector, or a comparison with no usable base. |
+
+An unreadable input list selects its simulation. If selection fails or a
+decision is missing, the affected jobs run. Only an explicit skip from
+a successful selection can omit a job. The run summary says
+**not run: no input changed since** and gives both commit IDs. A skipped job supplies
+no new simulation result. See the job logs and artifacts for actual runs.
+
+Qwen keeps its 23 paired cases and 180-minute limit. SimpleStories has
+300 minutes for all 11 cases. [Case 6 uses case 3's authenticated output](../demos/simplestories-v2-5m/variants/combined-security-simulation/scripts/replay.py#L166-L174).
+They run together so the same replay can check the captured bytes, builds
+and receipts and reject any missing case.
+
+Run the selection tests locally without starting either simulation.
+
+```sh
+python3 -I -S -B tools/hardware_ci/test_select_simulations.py -v
+```
