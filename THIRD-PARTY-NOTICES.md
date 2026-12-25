@@ -118,6 +118,11 @@ upstream model license, BSD-style arithmetic license, Amazon Software License
 files and separately installed vendor dependencies. In particular, the project's
 Apache-2.0 grant does not override Amazon-platform-use restrictions in AWS files.
 
+## Ergo die
+
+The [Ergo die](research/reusable-die/ergo-die/README.md) includes Berkeley HardFloat modules (`copied/hardened/*.v` and
+`*.vi`). Each file keeps its copyright notice and BSD-style license.
+
 ## TLM26 MoE / Tang Mega
 
 The [TLM26 dependency notices](demos/tlm26-moe/NOTICES.md) preserve the upstream

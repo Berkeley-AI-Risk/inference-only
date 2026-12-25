@@ -7,7 +7,8 @@ hardware approval policy; hardwired-weight designs (HWICs) encode the weights
 in the circuit.
 
 The [evidence assessment](EVIDENCE.md) connects the stories260K hardwired
-proofs and measured FPGA designs to the claims each can support.
+proofs, measured FPGA designs and the simulated Ergo die to the
+claims each can support.
 
 The [configurations](#configurations) below identify the measured images
 and their [source and build records](#source-and-build-authority).
@@ -110,7 +111,13 @@ Neither establishes complete timing closure or a whole-image proof.
 
 | Configuration | Model admission | Mutable inference memory | Implementation and evidence |
 | --- | --- | --- | --- |
+| Ergo die (RTL simulation) | Every weight page compared with fingerprints fixed in the die. The weight key enters unencrypted | Attention rows checked against a hash of their history kept on the die. Their encryption uses a test key in this release | [Die guide](../research/reusable-die/ergo-die/README.md), [limits](../research/reusable-die/ergo-die/LIMITS.md) |
 | SimpleStories HWIC research | Fixed ROM baseline and separately identified spatial implementations | Private dynamic K/V requiring a physical memory implementation | [Runnable RTL checkpoint](../research/hwic/simplestories-2026-10-27/README.md), [integrated regression](../research/hwic/PROGRESS-2026-11-04.md), [memory and performance assessment](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md) |
+
+The [Ergo die](../research/reusable-die/ergo-die/README.md) is designed for a model with 1.1 trillion
+parameters, split over eight dies. One complete die has run in simulation with
+two of the 64 layers. The eight-die card is still being tested, and we make no
+claim about speed.
 
 The [protected Qwen simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
 compares protected readers. The [SimpleStories P16 experiment](../demos/simplestories-v2-5m/simulation/protected-two-tape-p16/README.md)

@@ -143,6 +143,14 @@ jobs:
         run: |
           python -I -S -B research/hwic/evidence/configuration-map-2026-11-06/check_rows.py
           python -I -S -B -m unittest discover -s research/hwic/tools -p 'test_configuration_rows.py' -v
+      - name: Check the Ergo die's test-input records and source rules (no simulation)
+        working-directory: research/reusable-die/ergo-die
+        run: |
+          python -I -S -B sim/test_ergo_identity.py -v
+          python -I -S -B sim/check_no_weight_write.py rtl
+          python -I -S -B sim/check_fault_line.py rtl
+          python -I -S -B sim/patch_gather_lane.py --check
+          (cd copied/hardened && sha256sum --quiet -c ../hardened-SHA256SUMS)
       - name: Check selected documentation links
         run: python -I -S -B tools/check_release_hygiene.py --root . --contract tools/release-contract.json --output "$RUNNER_TEMP/release-links.json" --links-only --fail-on-findings
       - name: Confirm that the checks left the release unchanged

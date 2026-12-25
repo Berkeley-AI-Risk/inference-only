@@ -1,0 +1,7 @@
+`verilator_config
+// the share binding, the directed upset test of sim/tb_gather_code.cpp: the bench may invert a bit of the sequencer's state
+// and phase registers for one clock (Verilator makes <name>__VforceEn / __VforceVal for each). No source is changed.
+forceable -module "ergo_gather_seq" -var "state"
+forceable -module "ergo_gather_seq" -var "state_n"
+forceable -module "ergo_gather_seq" -var "phase_q"
+forceable -module "ergo_gather_seq" -var "phase_n"

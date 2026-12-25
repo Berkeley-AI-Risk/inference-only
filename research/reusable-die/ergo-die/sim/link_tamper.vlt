@@ -1,0 +1,19 @@
+`verilator_config
+// the share binding, the detection tests of sim/tb_link_ring.cpp: the bench may read and write a lane's scratch memory
+// through Verilator's VPI (it plays one compromised die). No source is changed; a build without this file has no
+// such access.
+public_flat_rw -module "gather_lane" -var "scratch" @(posedge clk)
+// with OVERLAP the bench also reads the lane's sender state, to alter a relayed word after the die's read window
+public_flat_rd -module "gather_lane" -var "tx"
+// One single-event upset of the binding's rr_cceq (tb_link_ring.cpp SEU=1)
+public_flat_rw -module "link_share_bind_ov" -var "rr_cceq" @(posedge clk)
+public_flat_rd -module "link_share_bind_ov" -var "rr_o"
+public_flat_rd -module "link_share_bind_ov" -var "rr_ver"
+public_flat_rw -module "ergo_gather_seq" -var "words_q" @(posedge clk)
+// upsets of the registers that bound the reads (tb_link_ring.cpp parseu)
+public_flat_rw -module "ergo_gather_seq" -var "half_q" @(posedge clk)
+public_flat_rw -module "ergo_gather_seq" -var "hw_q" @(posedge clk)
+public_flat_rw -module "ergo_gather_seq" -var "use_q" @(posedge clk)
+// the zero-word alterations (fill, padding) are timed by the compromised die's sequencer
+public_flat_rd -module "ergo_gather_seq" -var "state"
+public_flat_rd -module "ergo_gather_seq" -var "phase_q"

@@ -1,0 +1,158 @@
+Which check each control has to fail: "NAME | TEXT". The log NAME.log must hold the text, else the runner reports the
+control as unexpected (control_result.sh). Several lines for one name: all of them.
+
+run_controls.sh
+---------------
+ctl-wkey-kdf-kdf_bypass | geometries failing: 4; tests failing in them: A B B2 C D E
+ctl-wkey-kdf-no_wipe | geometries failing: 4; tests failing in them: A D
+ctl-wkey-kdf-no_salt | geometries failing: 4; tests failing in them: A B B2 C D E
+ctl-wkey-kdf-fold_stall | geometries failing: 3; tests failing in them: B2
+ctl-wkey-kdf-no_build | geometries failing: 4; tests failing in them: A E
+ctl-equiv1-xrot | MISMATCH at clock
+ctl-equiv1-xnowait | MISMATCH at clock
+ctl-early-tag | CHECK FAIL: no beat of the tampered page (or a later page) reached a MAC
+ctl-early-model | CHECK FAIL: no beat of the tampered page (or a later page) reached a MAC
+ctl-early-layout | CHECK FAIL: no beat of the tampered page (or a later page) reached a MAC
+ctl-ring-egress_open | E1 token released without admission, key, link and permission
+ctl-ring-run_admit_only | E1 token released without admission, key, link and permission
+ctl-ring-key_no_admit | E2 weight key offered before admission and erase
+ctl-ring-kdf_bypass | E3 lane key differs from the derived key
+ctl-ring-dp_permit_rune | P4 dp_permit depends on die_fault in the same clock
+ctl-ring-dp_permit_nolink | P2 dp_permit differs from run_enable with no fault
+ctl-ring-dp_permit_late | X1 the dp_permit pair's rails agree
+ctl-ring-dp_permit_zero | P1 dp_permit high while zeroize is high
+ctl-ring-pin_run_early | X4 run_enable_q rose before clock PIN_RUN_AT + 2 of the session
+ctl-ring-end_no_fault | X4 fault_out low in an ended session (fault)
+ctl-ring-end_no_hold | X4 fault_out low in an ended session (not erased at PIN_ERASE_AT)
+ctl-ring-pin_old_fault | X4 fault_out low in an ended session (not erased at PIN_ERASE_AT)
+ctl-harden-run_f_from_t | : Q0 just out of reset (zeroizing)
+ctl-harden-dp_f_from_t | : Q0 just out of reset (zeroizing)
+ctl-harden-eg_ignore_f | : Q0 just out of reset (zeroizing)
+ctl-harden-adm_f_from_a | : Q8 erased, not admitted
+ctl-harden-limiter_one_counter | : Q2 running; rate limiter closed (tokens only)
+ctl-harden-twin_off | an upset of a revocation latch undid the revocation
+ctl-harden-lease_any_tag | : L3 replayed tag
+ctl-harden-lease_one_compare | : ok_1
+ctl-harden-lease_no_expire | H1 token released without a lease with budget left
+ctl-harden-lease_fixed_e | L3 the challenge is fresh
+ctl-harden-lease_no_bind | dies did not link
+ctl-harden-limiter_off | H1 token released inside the rate limiter's interval
+ctl-harden-limiter_flush_clear | H1 token released inside the rate limiter's interval
+ctl-harden-fc_no_count | one count per faulted session
+ctl-harden-fc_no_stop | the die stops at the limit
+ctl-harden-fc_no_backoff | back-off length
+ctl-harden-fc_no_arm | another die shows a fault
+ctl-harden-fault_line_partial | Y1 fault_out low in an ended session (back-off)
+ctl-harden-live_unreg | R1b every fault is counted (1 + 6)
+ctl-harden-fault_out_comb | R1b fault_out is a register: the fault does not change it before the edge
+ctl-harden-clk_mon_off | : (b) board clock 25% fast
+ctl-harden-tick_limiter_off | (e) the gap in board clocks follows the reference
+ctl-harden-lease_board_clock | L7 exactly LEASE_TOKENS tokens
+ctl-harden-expiry_no_hold | a lease that ran out ends the live session
+ctl-harden-num_as_d | a numeric range error is one class L event, no class D event
+ctl-harden-num_one_cone | a numeric range error is in both fault cones in its own clock
+ctl-harden-end_no_expiry | Y1 fault_out low in an ended session (lease ran out)
+ctl-harden-end_no_ready | Y1 fault_out low in an ended session (not ready at PIN_RUN_AT)
+ctl-harden-end_no_erase | Y1 fault_out low in an ended session (not erased at PIN_ERASE_AT)
+ctl-harden-sc_reads_die | Y1 sc_q 0 differs from the clocks since
+ctl-harden-pin_run_early | Y1 run_enable_q rose before clock PIN_RUN_AT + 2 of the session
+ctl-harden-end_no_fault | Y1 fault_out low in an ended session (fault)
+ctl-harden-end_no_hold | Y1 fault_out low in an ended session (not ready at PIN_RUN_AT)
+ctl-harden-pin_old_fault | Y1 fault_out low in an ended session (lease ran out)
+ctl-harden-zeroize_a_only | side B alone wipes, drops the keys and masks the link
+ctl-harden-link_mask_a | side B alone wipes, drops the keys and masks the link
+ctl-harden-kv_key_a | side B alone wipes, drops the keys and masks the link
+ctl-harden-sess_a | side B alone ends the lane session
+ctl-harden-ent_no_end | E1 an entropy fault ends the session
+ctl-harden-ent_keep_seed | E3 after the restart the unit and the arbiter are in their reset state
+ctl-harden-ent_same_label | E6 a GEN word of this epoch was published in an earlier epoch
+ctl-harden-ent_restart_early | E2 the unit restarts only after its fault is counted
+ctl-harden-ent_restart_unrec | E2 the unit restarts only after its fault is counted
+ctl-harden-ent_restart_open | E2 the unit restarts only after its fault is counted
+ctl-harden-ent_no_mask | E2 the unit restarts only after its fault is counted
+ctl-harden-ent_seen_no_fd | E2 the unit restarts only after its fault is counted
+ctl-harden-ent_seen_open_only | E11 class D, once
+ctl-harden-ent_seen_backoff | E11 class D, once
+ctl-harden-ent_no_restart | E9 the counter reopened its pair
+ctl-harden-ent_restart_single | E10 one upset of either restart register does not restart a healthy unit
+ctl-harden-ent_keep_seed_gen | E4 a GEN word was published before a SEED of this epoch
+ctl-frames-frames_true_rail | run_f inverted: frames not closed or not counted
+ctl-fcunit-fc_no_arm-tear | U1 the pair is open while the cell does not show armed = 1
+ctl-fcunit-fc_nv_nocheck-corrupt-down | U8 a word that fails its check stops the die
+ctl-fcunit-fc_nv_nocheck-corrupt-copy | U8 a word that fails its check stops the die
+ctl-fcunit-fc_open_early-open | U1 not before the arm write
+ctl-fcunit-fc_hit_ignores-queue | U10 every fault counted and written
+ctl-fcunit-fc_hitc_open-queue | U10 the pair stays closed until the fault is written
+ctl-fcunit-fc_no_timeout-timeout | U11 the write's time-out stops the counter
+ctl-fcunit-fc_unclean_d-tear | U3 counted once (an unclean end, class L)
+ctl-eshare-done_both | C1 user A gets a done with no command
+ctl-eshare-ready_both | C1 both users see ready in one clock
+ctl-eshare-word_both | C1 user B sees a word outside its done clock
+ctl-eshare-busy_no_clear | C5 user A request not accepted
+ctl-eshare-busy_no_done | C5 user A request not accepted
+ctl-eshare-no_drop | C1 user B gets a done with no command
+ctl-eshare-unit_clear_b | C5 user A command not done
+ctl-eshare-done_in_clear | C6 user A sees a done in its clear clock
+ctl-eshare-b_done_in_clear | C6 user B sees a done in its clear clock
+ctl-eshare-a_first | C5 user B request not accepted
+ctl-fault-line-lane_port | FAIL: F2 lane_faults is a port
+ctl-fault-line-detail_port | FAIL: F3 output fc_l_count carries fault detail
+ctl-fault-line-wide_fault | FAIL: F1 fault_out is not a one-bit output
+ctl-fault-line-single_rail_go | FAIL: F5 expected 1 of .go(go && run_en_i), .go_n(!go || run_enable_n), found 0
+ctl-fault-line-single_rail_seq | FAIL: F5 expected 1 of .run_enable(run_en_i), .run_enable_n(run_enable_n), found 0
+ctl-fault-line-single_rail_permit | FAIL: F5 expected 1 of .permit(dp_permit), .permit_n(dp_permit_n), found 0
+ctl-fault-line-prot_status_port | FAIL: F2 prot_status is a port
+ctl-fault-line-cause_port | FAIL: F2 root_cause is a port
+ctl-fault-line-comb_pins | FAIL: F5 expected 1 of .run_enable_q(run_enable), .zeroize_q(zeroize),, found 0
+ctl-nowrite-write_port | W1 the die's memory-side ports are not exactly the read interface
+ctl-nowrite-write_port | W2 ergo_die has write-like outputs ['req_write', 'req_wdata']
+ctl-nowrite-data_addr | W3 ergo_stream_lane_open: req_addr depends on ['rsp_data']
+ctl-nowrite-second_bus | W5 ergo_die_top has write-like outputs ['aux_wr_valid', 'aux_wr_data']
+ctl-nowrite-kv_unfenced | W6 bt_a's condition is not a conjunction with the term beat_in_fence
+ctl-nowrite-kv_unfenced | W6 bt_b's condition is not a conjunction with the term beat_in_fence_b
+ctl-nowrite-kv_unfenced_b | W6 bt_b's condition is not a conjunction with the term beat_in_fence_b
+ctl-nowrite-kv_token_decoy | W6 the token constant YES_A is defined more than once
+ctl-nowrite-kv_fence_port | W5 ergo_die_top: the fence is reachable from a port
+
+run_link_bind.sh
+----------------
+control-hash-rpc1-tight | FAIL: digest differs
+control-ring0-relay-detect | result word differs from the origin's payload
+control-ring1-parseu-control | control: the die faulted
+control-ring1-scrseu-control | control: the die faulted
+mutant-sgen-gen_nostep | M generation 0, model 1
+mutant-code-bind_nocheck-sweep | an altered share or commitment was accepted
+mutant-code-code_nocheck-upset | upset: fault is not high in the clock of the upset
+mutant-unit-no_refuse | R the endpoint left clear after a refused request
+mutant-unit-early_done | P done without seven finished phases
+mutant-unit-no_clear | P a frame field changed while the endpoint was enabled
+mutant-unit-read_unmasked | D read data not zero while no result is held
+mutant-unit-state_unmasked | D read data not zero while no result is held
+mutant-unit-no_timeout | T no fault COL_TIMEOUT + 2 clocks after the request was accepted
+mutant-ring1-bind_nocheck-relay-detect | result word differs from the origin's payload
+mutant-ring1-bind_nocheck-commit-detect | a die that holds an altered word did not fault and revoke
+mutant-ring1-bind_nocheck-stale-detect | result word differs from the origin's payload
+mutant-ring1-bind_nocheck-oneword-detect | result word differs from the origin's payload
+mutant-ring1-bind_nocheck-token-detect | token: every die must fault and revoke
+mutant-ring1-bind_nocheck-forge-detect | result word differs from the origin's payload
+mutant-ring1-verdict_one_rail-forgeseu-detect | result word differs from the origin's payload
+mutant-ring16-verdict_one_rail-forgeseu-detect | result word differs from the origin's payload
+mutant-ring1-fill_unhashed-oneword-detect | a die that holds an altered word did not fault and revoke
+mutant-ring1-par_one_rail-parseu-detect | the die did not fault
+mutant-ring1-fold_nocheck-scrseu-detect | the die did not fault
+mutant-ring2-pad_nocheck-pad-detect | a die that holds an altered word did not fault and revoke
+mutant-ring1-chain_notoken-token-detect | T the die's transcript differs from the model's
+mutant-ring1-chain_notoken-token-control | T the die's transcript differs from the model's
+mutant-ring1-chain_notoken-pos | T the die's transcript differs from the model's
+mutant-ring1-no_commit_first-pos | C a data flit is offered before the commitments of phase 0 were exchanged
+mutant-ring1-early_done-timing | timing collective did not finish
+mutant-ring1-cap_short-timing | timing collective did not finish
+mutant-ring1-no_refuse-repeat | R1: a repeated collective ran
+mutant-ring1-kdf_offer-timing | gather_lane: tx_valid while the key schedule is not ready
+mutant-ring1-tx_ungated-timing | gather_lane: tx_data not zero while no keyed flit is offered
+mutant-ring1-link_data_ungated-timing | ergo_controls: link_tx_data[0] not zero while no flit is offered
+mutant-ring1-no_clear-timing | timing collective did not finish
+mutant-ring1-read_unmasked-timing | Z read data not zero outside a finished collective
+mutant-ring1-no_timeout-cut | time-out: not exactly the waiting dies raised the sequencer fault
+mutant-ring1-no_timeout_b-replay | time-out: not exactly the waiting dies raised the sequencer fault
+mutant-ring2-no_tag_fault-utag | utag: a tag that names no unit must fault the receiving die at once

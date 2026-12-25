@@ -68,6 +68,11 @@ crossing open.
 model can select experts and generate tokens on an FPGA. That does
 not establish the speed or cost of serving a frontier-size model.
 
+The [Ergo die](../research/reusable-die/ergo-die/README.md) is designed for a model with 1.1 trillion
+parameters, split over eight dies. One complete die has run in simulation with
+two of the 64 layers. The eight-die card is still being tested, and we make no
+claim about speed.
+
 A competitive comparison needs sustained service on a complete implementation
 and a conventional accelerator under matched workload, quality, latency,
 power and cost assumptions. The [GPU references](benchmarks/H100-BENCHMARK.md)

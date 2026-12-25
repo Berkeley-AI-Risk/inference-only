@@ -1,0 +1,4 @@
+`verilator_config
+// The hardened sweep (copied/hardened/qwen_zeroize.sv, never edited) compares its address with DEPTH - 1; with a
+// power-of-two DEPTH (the core's region table) the compare is always true, which is what is wanted.
+lint_off -rule CMPCONST -file "*qwen_zeroize.sv"
