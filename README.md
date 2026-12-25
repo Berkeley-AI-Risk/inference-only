@@ -27,7 +27,7 @@ computation an inference-only design can still contribute to training is a
 separate question measured by its [residual training factor](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design).*
 
 [**How far does the hardware evidence take us?**](docs/EVIDENCE.md)
-Compare measured performance, formal guarantees, scaling projections and
+Compare measured performance, formal guarantees, the limits of scaling and
 the open question of how much training a physical owner could recover.
 
 ## What we are testing
@@ -38,12 +38,6 @@ and HWICs. With [SimpleStories](#2-simplestories-v2-5m), for example, we can
 keep the model fixed while we compare two AWIC approval policies, measure
 the cost of protecting the attention cache and test what happens when
 permission to run expires.
-
-**Multi-die inference.** Can we scale up inference without giving the host
-more control over the computation? [Amazon Ergo](#5-ergo-on-an-eight-die-encrypted-inference-card)
-is the full-scale design shown here. Eight dies share the work of running a
-model with **1.1 trillion parameters**. We use circuit simulations to study
-how memory timing and encrypted communication affect decode speed.
 
 **Inference-only theorems.** Can any input make the circuit depart from its
 fixed inference program? For the stories260K HWIC, we used ACL2 to prove that
@@ -69,7 +63,6 @@ the implementation, results and limits of each experiment.
 | Compare fixed commitments, signed updates and expiring permissions | [2. SimpleStories-V2-5M](#2-simplestories-v2-5m) | Tang Mega and AWS F2 benchmarks |
 | Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks and routing tests |
 | Authenticate weights for a billion-parameter model | [4. Qwen3-1.7B](#4-qwen3-17b-on-aws-f2) | AWS F2 benchmarks |
-| Distribute a trillion-parameter mixture of experts across eight dies | [5. Ergo](#5-ergo-on-an-eight-die-encrypted-inference-card) | RTL simulations and throughput estimates |
 
 [Token interface](#token-interface) · [Benchmark conventions](#reading-the-benchmarks) · [Model guides](#model-guides) · [Run a demonstration](#run-a-demonstration) · [Technical documentation](#technical-documentation-and-licenses)
 
@@ -284,6 +277,12 @@ The greedy F2 image matched 1,026 reference tokens across two passes of six prom
 
 <!-- COMMON-FPGA-SPEED:END -->
 
+[TLM26](demos/tlm26-moe/README.md) is a small mixture-of-experts model
+with about 1.6 million parameters. For each token, the FPGA selects two
+of eight experts in each layer.
+This shows that a fixed circuit can route tokens among experts. It does
+not establish how a frontier-size model would perform.
+
 The [50 MHz overlapped schedule](demos/tlm26-moe/variants/overlap-r2-50mhz/README.md) fetches the next operands while the current product accumulates. The [TLM26 guide](demos/tlm26-moe/README.md) covers the earlier same-clock comparison, reproduction and timing limits.
 
 Both TLM26 rows use validated generation-loop replies. The five-layer release omits the diagnostic first-weight-return hold. Its [matched held control and complete-frame results](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) are recorded separately.
@@ -308,29 +307,14 @@ checks authenticated retained K/V and the operands used by the model.
 
 [Back to designs and evidence](#designs-and-evidence)
 
-<a id="ergo-on-an-eight-die-encrypted-inference-card"></a>
+## Work in progress
 
-## 5. Ergo on an eight-die encrypted inference card
-
-[Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details) uses 55 billion of its 1.1 trillion parameters for each token. Each mixture-of-experts layer selects eight of 256 routed experts and also uses one shared expert. The eight dies split the output rows of each matrix multiplication, so all eight contribute to each selected expert. The proposed memory system has four 24 GB HBM3E stacks per die, or 768 GB across the card.
-
-<a href="research/reusable-die/ergo-card/ergo-card.svg#gh-light-mode-only"><img src="research/reusable-die/ergo-card/ergo-card.svg#gh-light-mode-only" alt="Eight Ergo dies share an encrypted ring. Each die has four planned 24 GB HBM3E stacks, for 768 GB across the card." width="1180"></a>
-<a href="research/reusable-die/ergo-card/ergo-card-dark.svg#gh-dark-mode-only"><img src="research/reusable-die/ergo-card/ergo-card-dark.svg#gh-dark-mode-only" alt="Eight Ergo dies share an encrypted ring. Each die has four planned 24 GB HBM3E stacks, for 768 GB across the card." width="1180"></a>
-
-### Estimated single-stream decode speed
-
-| Configuration | Clocks per token at position 0 | Estimated tokens/s/MHz | Estimated tokens/s at 565 MHz | Release or evidence |
-| --- | ---: | ---: | ---: | --- |
-| 16-bit non-expert weights, original memory model | 2,186,754 (RTL simulation) | 0.4573 | 258.4 | [Full-depth token and word counts](research/reusable-die/moe-die-ergo-r3/evidence/bf16-word-counts.md) |
-| 8-bit non-expert weights | 1,942,970 (derived) | 0.5147 | 290.8 | [Datapath simulation and handshake adjustment](research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed) |
-
-The 16-bit run exercised one complete RTL die with seven reference peers across 64 layers. It reused layer 1’s weights for layers 2–63. The token and all 242,207 received link words matched the numerical reference. The 8-bit estimate adjusts a datapath simulation by one clock per layer for handshaking. Tokens/s/MHz equals one million divided by the clocks per token. The 565 MHz clock assumes pre-layout cell delays. Physical card throughput remains unmeasured.
-
-**How much does memory timing matter?** With the same 16-bit die RTL and workload, modeling HBM commands, queues and refresh lowers the projection to **237.58 tokens/s** under nominal assumptions and **192.38 tokens/s** under conservative assumptions. Both fall short of 250 tokens/s at 565 MHz before adding transport and commit delays. The [timing study](research/reusable-die/ergo-card/timing/README.md) includes the counters, a checker and a separate estimate of communication costs.
-
-The [card guide](research/reusable-die/ergo-card/README.md) describes the eight instantiated dies and the card tests. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md) gives the counters, timing assumptions and coverage of the controls.
-
-[Back to designs and evidence](#designs-and-evidence)
+We are designing a new inference-only chip for
+[Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details),
+a model with 1.1 trillion parameters. The chip will check every block of
+weights it reads against digests of the approved model. We will publish
+the chip design after we have tested it. A card that joins eight of these
+chips will follow.
 
 ## Model guides
 
@@ -352,9 +336,6 @@ physical-security certification.
 - **[Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md):** the billion-parameter
   hardware result, measured prompt/decode speeds, frozen-model boundary,
   installation, browser app, hardware sources and numerical reference.
-- **[Amazon Ergo / eight-die encrypted inference card](research/reusable-die/ergo-card/README.md)** (design release)
-  covers the eight-die RTL, encrypted ring and planned HBM. The [die guide](research/reusable-die/moe-die-ergo-r3/README.md)
-  gives the decode estimates, simulation evidence and replay instructions.
 
 <img src="demos/simplestories-v2-5m/fpga.jpeg" alt="The Tang Mega 138K board used for the SimpleStories inference-only demonstration, connected by USB." width="720">
 
@@ -371,12 +352,7 @@ application-specific integrated circuit (ASIC). Reprogramming the development
 FPGA is outside that assessment; resistance to other physical tampering is
 not established by this assumption.
 
-The F-AWIC designs check externally stored weights before use. The FPGA designs
-check data against fixed digests. Each Ergo die checks authenticated weight
-pages before use. The [Ergo simulation](research/reusable-die/moe-die-ergo-r3/IDENTITY.md)
-uses synthetic admission roots and trusts the sealer to select approved weights.
-The card relies on the board for operating permission and keys
-([control assumptions](research/reusable-die/moe-die-ergo-r3/CONTROLS.md#3-deltas-forced-by-the-streaming-die)).
+The F-AWICs check externally stored weights against fixed digests before use.
 
 Internal multiplication is not an exposed general-purpose service. Attention
 uses internally produced queries and probabilities, and sends its results to
@@ -399,7 +375,7 @@ results for its named configurations. [Qwen3-1.7B has separate component
 results](demos/qwen3-1.7b/FORMAL-STATUS.md), whose complete development solver
 bundle is not supplied.
 Work to extend the [existing SimpleStories ACL2 proofs](demos/simplestories-v2-5m/FORMAL-STATUS.md#acl2-results) to a whole-machine theorem is in progress.
-Whole-machine refinement remains open for Qwen3-1.7B and Ergo.
+Whole-machine refinement remains open for Qwen3-1.7B.
 The stories260K proofs establish clock-by-clock agreement with fixed
 inference programs for the configured greedy and temperature-one digital
 circuits. [Greedy theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved) ·
@@ -504,7 +480,7 @@ those antecedents from directly reused components.
 
 ## Technical documentation and licenses
 
-Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), or [Ergo on an eight-die encrypted inference card](research/reusable-die/ergo-card/README.md). Each guide links to its implementation and evidence.
+Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), or [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md). Each guide links to its implementation and evidence.
 
 ### Analysis
 
@@ -519,7 +495,7 @@ Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/
 
 A demonstration exercises an implementation on specified inputs, records the result, and provides a way to check it.
 In an RTL simulation, a simulator computes how the circuit described by the register-transfer-level (RTL) code responds clock by clock.
-In an FPGA test, the mapped circuit runs on a physical board. For Ergo, the table distinguishes the die and card simulations.
+In an FPGA test, the mapped circuit runs on a physical board.
 
 | Model | Run and install | Hardware | Evidence and reproduction |
 | --- | --- | --- | --- |
@@ -528,7 +504,6 @@ In an FPGA test, the mapped circuit runs on a physical board. For Ergo, the tabl
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
-| Amazon Ergo / eight-die card (RTL simulation) | [Replay the die and card simulations](research/reusable-die/moe-die-ergo-r3/REPLAY.md) | [Card RTL](research/reusable-die/ergo-card/rtl/ergo_card.sv), [die architecture](research/reusable-die/moe-die-ergo-r3/DESIGN.md) | [Eight-die simulation results](research/reusable-die/ergo-card/README.md#what-has-been-exercised), [64-layer single-die results](research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed) |
 
 The linked validation reports identify the circuit and workload behind each measurement. Where available, the formal-status pages list the supplied proofs, their assumptions and open obligations.
 

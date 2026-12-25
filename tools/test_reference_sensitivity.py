@@ -13,7 +13,7 @@ EVIDENCE = paired.ROOT / paired.h100.EVIDENCE
 class ReferenceTests(unittest.TestCase):
     def test_paired_replay(self):
         table = paired.check()
-        for value in ('16.36%', '18.54%', '0.98%', '3.56%'):
+        for value in ('16.36%', '0.0000204', '0.98%', '0.0000156', '21.5%', '7.1%'):
             self.assertIn(value, table)
 
     def test_missing_duplicate_failed_or_mislabeled(self):

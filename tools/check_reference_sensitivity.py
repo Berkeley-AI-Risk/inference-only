@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check the plain-cache comparison against two accepted H100 reference pairs."""
+"""Check the K/V-protected comparison against two accepted H100 reference pairs."""
 import importlib.util
 import json
+import math
 from pathlib import Path
 import tarfile
 
@@ -41,29 +42,35 @@ def strict_rates(result, evidence):
     return rates
 
 
-def table(result, strict):
+def table(result, comparison, strict):
     selected = [result['references'][role]['rate'] for role in STRICT]
-    lines = ['| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled work | Every-cycle runtime units |',
+    gaps = []
+    lines = ['| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled dynamic work | SimpleStories explicit tokens |',
              '| --- | ---: | ---: | ---: | ---: |']
     for label, rates in [('Selected compiled graph', selected), ('Strict-greedy graph', strict)]:
         columns = [label, *(f'{v:,.3f}' for v in rates)]
-        for key in ('named_schedule', 'all_named_runtime_units_every_cycle'):
-            row = result['fixed_context_conditional_comparison'][key]
-            # phi = T * R / (989e12 * F). Only the reference rate R changes here.
-            q = row['qwen_phi_proxy'] * rates[0] / selected[0]
-            s = row['simplestories_phi_proxy'] * rates[1] / selected[1]
-            columns.append(f'{q:.6f} vs {s:.6f} ({100 * (1 - q / s):.2f}%)')
+        row = comparison['dynamic']
+        q = row['qwen'] * rates[0] / selected[0]
+        s = row['small'] * rates[1] / selected[1]
+        matched = comparison['matched']['qwen'] * rates[0] / selected[0]
+        gaps.append(100 * (1 - matched / s))
+        tokens = comparison['tokens']['small'] * rates[1] / selected[1]
+        columns.append(f'{q:.6f} vs {s:.6f} ({100 * (1 - q / s):.2f}%)')
+        columns.append(f'{math.ceil(tokens * 1e7) / 1e7:.7f}')
         lines.append('| ' + ' | '.join(columns) + ' |')
+    lines.extend(['', 'The percentages use each model’s own count. Qwen includes more kinds of',
+                  'operation, which narrows the gap. Counting both the SimpleStories way,',
+                  f'Qwen’s value is {gaps[0]:.1f}% lower with the selected pair and {gaps[1]:.1f}% lower with the strict pair.'])
     return '\n'.join(lines)
 
 
 def check(root=ROOT):
     evidence = root / h100.EVIDENCE
     actual = h100.analyze(root)
-    h100.require(actual == json.loads((evidence / 'computed-results.json').read_bytes()),
-                 'Saved comparison does not reproduce')
-    h100.check_documents(root, actual)
-    expected = table(actual, strict_rates(actual, evidence))
+    h100.check_recorded(root, evidence, actual)
+    comparison = h100.protected_comparison(root, actual['references'])
+    h100.check_documents(root, comparison)
+    expected = table(actual, comparison, strict_rates(actual, evidence))
     text = (root / 'TRAINING-CAPACITY.md').read_text()
     h100.require(text.count(START) == text.count(END) == 1 and text.index(START) < text.index(END)
                  and text.split(START)[1].split(END)[0].strip() == expected,

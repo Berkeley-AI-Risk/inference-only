@@ -45,6 +45,7 @@ def work_counts(context):
         "context_including_current_input": context,
         "fixed_projection_and_head_macs": projection_macs,
         "attention_operations": 2 * attention_macs,
+        "attention_gate_square_operations": 2 * (attention_macs + gate + norm_elements),
         "matrix_operations": 2 * (projection_macs + attention_macs),
         "named_dynamic_mac_equivalent_operations": 2 * (
             attention_macs + gate + 2 * norm_elements + projection_rows + softmax_products),

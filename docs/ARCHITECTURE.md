@@ -7,8 +7,7 @@ hardware approval policy; hardwired-weight designs (HWICs) encode the weights
 in the circuit.
 
 The [evidence assessment](EVIDENCE.md) connects the stories260K hardwired
-proofs, measured FPGA designs and the simulated Ergo card to the
-claims each can support.
+proofs and measured FPGA designs to the claims each can support.
 
 The [configurations below](#configurations) list the board-tested models and
 measured speeds. They link each design to its hardware and evidence, including
@@ -140,18 +139,11 @@ Neither establishes complete timing closure or a whole-image proof.
 
 | Configuration | Model admission | Mutable inference memory | Implementation and evidence |
 | --- | --- | --- | --- |
-| Amazon Ergo on eight dies (RTL simulation) | Synthetic admission roots in the simulation, trusted sealer and board inputs | Encrypted K/V records, authenticated collective exchanges | [Card guide](../research/reusable-die/ergo-card/README.md), [simulation assumptions](../research/reusable-die/moe-die-ergo-r3/IDENTITY.md) |
 | SimpleStories HWIC research | Fixed ROM baseline and separately identified spatial implementations | Private dynamic K/V requiring a physical memory implementation | [Runnable RTL checkpoint](../research/hwic/simplestories-2026-10-27/README.md), [integrated regression](../research/hwic/PROGRESS-2026-11-04.md), [memory and performance assessment](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md) |
 
 The separate [Qwen3-1.7B protected K/V simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
 compares the plain and authenticated stores at the attention input and checks how
 each handles a corrupted K or V value. The simulation and both board captures are separate evidence.
-
-Ergo is the full-scale design shown here. The [64-layer simulation](../research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed)
-exercised one RTL die with seven reference peers and reused layer 1’s weights
-for layers 2–63. The [card tests](../research/reusable-die/ergo-card/README.md#what-has-been-exercised)
-exercised all eight RTL dies together for two layers on an earlier integrated
-version of the die. Sustained full-card throughput remains unmeasured.
 
 The [combined SimpleStories target](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) supplies full-datapath RTL simulation evidence, with an [eleven-case validation record](../demos/simplestories-v2-5m/variants/combined-security-simulation/VALIDATION.json).
 

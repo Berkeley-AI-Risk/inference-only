@@ -84,7 +84,7 @@ def protected_table(demo, baseline):
     original = [json.loads(checked_bytes(folder / f'trial-{n}.json', digest))['cached_command_seconds'][-1]
                 for n, digest in enumerate(ORIGINAL_TRIALS, 1)]
     lines = [f'FP16 parent reference **R = {rate:,.3f} evaluations/s** (rounded).', '',
-             '| Protected greedy image | Final STEP 1 (s) | Final STEP 2 (s) | F (evaluations/s) | T at φ = 0.001 (ops/s) |',
+             '| Protected greedy image | Final STEP 1 (s) | Final STEP 2 (s) | F (evaluations/s) | T at φ_proxy = 0.001 (ops/s) |',
              '| --- | ---: | ---: | ---: | ---: |']
     for label, (a, b) in [('Reset-guarded `0e9a1772`', guarded_trials(demo)),
                           ('Original `90ac6815`', original)]:
@@ -96,7 +96,7 @@ def protected_table(demo, baseline):
 
 def check(demo=DEMO):
     baseline = capacity.estimate(demo)
-    require(baseline == json.loads((demo / 'evidence/training-capacity-estimates.json').read_bytes()),
+    require(baseline == capacity.recorded_result(demo),
             'Baseline estimates changed')
     capacity.check_document(demo, baseline)
     table = protected_table(demo, baseline)
