@@ -1,0 +1,6 @@
+`verilator_config
+// Test aid for a prefilled context (sim/kv_record_model.h, rule 5): the sealer's position counters become writable
+// from the C++ bench. Simulation only; the RTL is unchanged and has no port for this.
+public_flat_rw -module "ergo_kv_seal" -var "next_position"
+// Only the PREFILL=1 simulation builds load the reference history at startup.
+public_flat_rw -module "ergo_kv_digest" -var "root_q"

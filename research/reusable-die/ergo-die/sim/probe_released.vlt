@@ -1,0 +1,5 @@
+`verilator_config
+// build_top3.sh PROBE=1: make each lane's count of beats released to its MAC readable by tb_top3
+// (VerilatedScope varFind), to show that pages sealed under the wrong key release nothing. Read-only; no effect on
+// the design's behaviour or clocks.
+public_flat_rd -module "ergo_stream_lane_open" -var "released"

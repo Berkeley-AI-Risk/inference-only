@@ -42,6 +42,12 @@ attention cache and run a chip that needs regular renewal of its permission.
 A [simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md)
 tests what happens when that permission expires.
 
+**Multi-die inference.** Can we scale up inference without giving the host
+more control over the computation? The [Ergo die](#5-ergo-die) is designed for
+a model with **1.1 trillion parameters**. Eight of these dies would share the
+work. One complete die has run in simulation with two of Ergo's 64 layers, and
+the eight-die card is still being tested.
+
 **Inference-only theorems.** Can any input make the circuit depart from its
 fixed inference program? For the stories260K HWIC, we used ACL2 to prove that
 the modeled circuit sends exactly the serial bit the program specifies on every clock,
@@ -66,6 +72,7 @@ the implementation, results and limits of each experiment.
 | Compare fixed commitments, signed updates and expiring permissions | [2. SimpleStories-V2-5M](#2-simplestories-v2-5m) | Tang Mega and AWS F2 benchmarks, and a simulation of expiry and model replacement |
 | Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks, and routing tests in simulation |
 | Authenticate weights for a billion-parameter model | [4. Qwen3-1.7B](#4-qwen3-17b-on-aws-f2) | AWS F2 benchmarks |
+| Check every weight page of a trillion-parameter model before use | [5. Ergo die](#5-ergo-die) | Simulation of the check |
 
 [Token interface](#token-interface) · [Benchmark conventions](#reading-the-benchmarks) · [Model guides](#model-guides) · [Run a demonstration](#run-a-demonstration) · [Technical documentation](#technical-documentation-and-licenses)
 
@@ -305,14 +312,24 @@ This design accepts one fixed model with about 1.7 billion parameters. It keeps 
 
 [Back to designs and evidence](#designs-and-evidence)
 
-## Work in progress
+<a id="ergo-die"></a>
 
-We are designing a new inference-only chip for
-[Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details),
-a model with 1.1 trillion parameters. The chip will check every block of
-weights it reads against digests of the approved model. We will publish
-the chip design after we have tested it. A card that joins eight of these
-chips will follow.
+## 5. Ergo die
+
+[Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details) uses 55 billion of its 1.1 trillion parameters for each token. This is a design for a die that runs it. Eight of these dies would share the work of each token.
+
+**The die compares every weight page with a fingerprint built into the chip before it uses the page.** If the owner of the board encrypts other weights with a key they chose, the die refuses them. It also refuses attention rows that were changed in outside memory.
+
+This is a design in simulation. One complete die has run with the first two layers of Ergo's weights. What to know first:
+
+- Some protections need secrets that a real chip would make or store itself. The files here use published test keys instead. So they don't keep the attention cache private, prove which die is a neighbor, or limit who may grant permission.
+- The weight key enters the chip unencrypted.
+- Protection against power measurement and deliberate faults isn't finished.
+- The card that joins eight dies is still being tested and isn't included.
+
+The [die guide](research/reusable-die/ergo-die/README.md) explains what the die enforces, what the board supplies and which tests you can run.
+
+[Back to designs and evidence](#designs-and-evidence)
 
 ## Model guides
 
@@ -335,6 +352,8 @@ The board tests do not establish physical security.
 - The [Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md) covers the
   private board measurement, protected source, model preparation and
   software reference.
+- **[Ergo die](research/reusable-die/ergo-die/README.md)** (design in simulation)
+  covers the page check, the board's inputs, the unfinished parts and the tests.
 
 <img src="demos/simplestories-v2-5m/fpga.jpeg" alt="The Tang Mega 138K board used for the SimpleStories inference-only demonstration, connected by USB." width="720">
 
@@ -352,6 +371,8 @@ FPGA is outside that assessment; resistance to other physical tampering is
 not established by this assumption.
 
 The F-AWICs check externally stored weights against fixed digests before use.
+The Ergo die does the same for every weight page. The board still supplies its
+weight key unencrypted ([what the board supplies](research/reusable-die/ergo-die/README.md#what-the-board-supplies)).
 The S-AWICs check them against a signed commitment. The designs in the tables
 above either keep their K/V on the chip or check them when they come back from
 external memory.
@@ -470,7 +491,7 @@ those antecedents from directly reused components.
 
 ## Technical documentation and licenses
 
-Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), or [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md). Each guide links to its implementation and evidence.
+Start with the guide for [SimpleStories on Tang Mega](demos/simplestories-v2-5m/README.md), [TLM26 MoE on Tang Mega](demos/tlm26-moe/README.md), [Qwen3-1.7B on AWS F2](demos/qwen3-1.7b/README.md), or the [Ergo die](research/reusable-die/ergo-die/README.md). Each guide links to its implementation and evidence.
 
 ### Analysis
 
@@ -494,6 +515,7 @@ In an FPGA test, the mapped circuit runs on a physical board.
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [model preparation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
+| Ergo die (RTL simulation) | [Tests you can run](research/reusable-die/ergo-die/REPLAY.md) | [Top module](research/reusable-die/ergo-die/rtl/ergo_die_top.sv), [how it works](research/reusable-die/ergo-die/DESIGN.md) | [Controls](research/reusable-die/ergo-die/CONTROLS.md), [limits](research/reusable-die/ergo-die/LIMITS.md) |
 
 The linked validation reports identify the circuit and workload behind each measurement. Where available, the formal-status pages list the supplied proofs, their assumptions and open obligations.
 

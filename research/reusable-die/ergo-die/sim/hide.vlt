@@ -1,0 +1,10 @@
+`verilator_config
+// sim/tb_hide.cpp reads these signals of the core: the consumer's mac strobe and region index and the
+// sequencer's table write, for its check that no beat of an unchosen expert's region is used. Simulation only.
+public_flat_rd -module "ergo_die" -var "mac"
+public_flat_rd -module "ergo_die" -var "c"
+public_flat_rd -module "ergo_die" -var "d_we"
+public_flat_rd -module "ergo_die" -var "d_idx"
+public_flat_rd -module "ergo_die" -var "d_role"
+public_flat_rd -module "ergo_die" -var "d_layer"
+public_flat_rd -module "ergo_die" -var "d_expert"

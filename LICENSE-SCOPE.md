@@ -13,6 +13,8 @@ separate provenance or terms of:
   [dependency notices](demos/tlm26-moe/NOTICES.md).
 - The Qwen checkpoint, tokenizer and model-derived data, under the upstream
   Apache-2.0 license.
+- The Berkeley HardFloat arithmetic modules in the [Ergo die](research/reusable-die/ergo-die/README.md#guide),
+  under their retained BSD-style terms.
 - The Qwen3-1.7B demonstration's Berkeley HardFloat arithmetic modules and
   AWS integration files, under their retained BSD-style and AWS terms.
 - The [Intel arithmetic library](evidence/simplestories-g50-history/books/rms-root-library.lisp)

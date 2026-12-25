@@ -1,0 +1,6 @@
+`verilator_config
+// Hierarchical Verilation of the attention unit (sim/build_kv_path.sh with HIER=1):
+// each of these modules is verilated and compiled once. One score, one exponential, one head of pass 3.
+hier_block -module "ergo_attn_dot128"
+hier_block -module "ergo_attn_exp1"
+hier_block -module "ergo_attn_av_head"
