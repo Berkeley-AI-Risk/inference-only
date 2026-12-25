@@ -107,7 +107,7 @@ class SeededBackendTests(unittest.TestCase):
             def send(self, frame, label): self.sent.append((frame, label))
             def next(self, timeout): return self.event
         link = backend.LiveUART(lambda event: None)
-        link.profile = {'variant': 'seeded-sampling'}
+        link.profile = {'variant': 'protected-seeded-sampling'}
         link.channel = Channel({'kind': 'normal', 'response': 0x83, 'token': 2})
         self.assertTrue(link.configure('1', sampling.SEED_A))
         frame, label = link.channel.sent[0]
@@ -121,7 +121,7 @@ class SeededBackendTests(unittest.TestCase):
             link.channel = Channel(event)
             with self.assertRaises(backend.BoardError): link.configure('1', 1)
             self.assertEqual(len(link.channel.sent), 1)
-        link.profile = {'variant': 'baseline'}
+        link.profile = {'variant': 'kv-protected-reset-guarded'}
         link.channel = Channel(None)
         self.assertFalse(link.configure('0', 0))
         with self.assertRaises(backend.BoardError): link.configure('2', 1)

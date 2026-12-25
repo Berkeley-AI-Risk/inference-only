@@ -37,35 +37,12 @@ class AccountingChecks(unittest.TestCase):
         self.assertEqual(counts.work_counts(1)["fixed_projection_and_head_macs"] + unique_rms,
                          1720574976)
 
-    def test_verified_evidence_and_disjoint_inventory(self):
-        result = counts.estimate(ROOT)
-        c = result["inventory"]
-        self.assertEqual(c["functional_multiplier_instances"], 692)
-        self.assertEqual(c["integer_product_sites"] + c["integer_adder_dsp_blocks"]
-                         + 2 * c["floating_multiplier_instances"], c["total_dsp_blocks"])
-        self.assertIsNone(result["reference_measured_tps"])
-        self.assertNotIn("sensitivity_only", result)
-
-    def test_fixed_context_is_not_continuation_average(self):
-        r = counts.estimate(ROOT)["fpga_measured_rates"]["raw_story"]
-        self.assertEqual(r["context128_output_index"], 124)
-        self.assertEqual(r["context128_step_seconds"], 0.112895146)
-        self.assertEqual(r["sustained_contexts"], [5, 131])
-        self.assertEqual(r["named_ops_per_cached_token_mean"], 18264320)
-        self.assertNotEqual(r["context128_single_step_tps"], r["sustained_cached_tps"])
-
-    def test_sensitivity_and_matched_schedule_identity(self):
-        result = counts.estimate(ROOT, 1234)
-        proxy = result["sensitivity_only"]["phi_proxy"]["named_schedule_context128"]
-        c = counts.work_counts(128)["named_dynamic_mac_equivalent_operations"]
-        for device_rate in (1, 9, 100):
-            self.assertAlmostEqual(proxy, (c * device_rate) * 1234 / (counts.H100_OPS * device_rate))
-
-    def test_changed_report_rejected(self):
-        text = (ROOT / counts.REPORT).read_text()
-        with self.assertRaises(ValueError):
-            counts.mapped_inventory(text.replace("private_dot8_accumulator", "changed_module"))
+    def test_context_dependent_work(self):
+        short, long = [counts.work_counts(n) for n in (1, 128)]
+        self.assertEqual(short['fixed_projection_and_head_macs'], long['fixed_projection_and_head_macs'])
+        self.assertEqual(long['attention_operations'], short['attention_operations'] * 128)
+        self.assertEqual(long['attention_gate_square_operations'], 30_109_696)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

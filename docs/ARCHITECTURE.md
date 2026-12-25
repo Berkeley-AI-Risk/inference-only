@@ -9,9 +9,8 @@ in the circuit.
 The [evidence assessment](EVIDENCE.md) connects the stories260K hardwired
 proofs and measured FPGA designs to the claims each can support.
 
-The [configurations below](#configurations) list the board-tested models and
-measured speeds. They link each design to its hardware and evidence, including
-the HWIC work in RTL and physical design.
+The [configurations](#configurations) below identify the measured images
+and their [source and build records](#source-and-build-authority).
 
 ## Computation and trust boundaries
 
@@ -34,7 +33,8 @@ flowchart LR
     B --> D
     R["HWIC fixed weights alternative"] --> D
     D --> K["Owned K/V and workspace"]
-    K --> D
+    K --> G["Check external K/V before use"] --> D
+    K -->|On-chip data| D
     P["Optional current home permission"] -. gates operation .-> S
     P -. gates publication .-> O
 ```
@@ -45,34 +45,10 @@ connections have proofs and which still need to be composed.
 
 The public surface also includes configuration-specific provisioning and
 observations. Seeded sampling accepts settings only on an empty, idle tape.
-Plain Tang S-AWIC reads a signed admission package from its private flash boot
-path, installed through a separate programming workflow. Periodic
-reauthorization adds UART challenge/grant traffic. Qwen includes a
-restricted startup loader, status registers and a management display.
-These surfaces belong in the security contract alongside token commands.
-
-CLEAR revokes logical state authority and coordinates cancellation or draining
-of accepted work. It is not RAM zeroization, a hard reset, or permission to
-forget an outstanding memory transaction. External memory trust is
-configuration-specific: the unprotected K/V variants do not establish correct
-inference under arbitrary hostile K/V changes.
-
-| Platform | Arithmetic contract | Clock and memory organization |
-| --- | --- | --- |
-| SimpleStories on Tang Mega | Fixed W10/A16/KV16 BFP-v5 operators; greedy selection or the specified seeded sampler | 25 MHz core, 100 MHz DDR application, 400 MHz memory PLL and 12.5 MHz trusted domain; boot/admission clocking is configuration-specific; external model and K/V regions |
-| Qwen on AWS F2 | Fixed int8-weight, integer/FP32/BF16 operations and rounding; model-specific geometry | 100 MHz core, 125 MHz memory interface and 250 MHz host domain; HBM plus private verified-page storage |
-| HWIC research | Named checkpoint preserves its selected fixed numerical contract | RTL memory services and block implementation studies; no qualified whole-chip memory, clock or token rate |
-
-The [SimpleStories hardware guide](../demos/simplestories-v2-5m/HARDWARE.md)
-and [Qwen hardware guide](../demos/qwen3-1.7b/HARDWARE.md) contain detailed
-datapath diagrams and implementation boundaries. Their numerical references
-specify the implemented function; agreement with that function is distinct
-from measuring model-quality loss relative to the original floating-point model.
-
-On Tang, the trusted divider supplies reset and flash-side transport. The
-signed-update admission/readback hashing and LMS verifier, and the home
-permission logic and timers, run in the 25 MHz core domain. The selected top
-connections and constraints determine each variant's actual clock boundaries.
+SimpleStories on F2 checks signed model admission and periodic authorization.
+The Qwen design has a restricted model loader, status registers and a
+[management display](../demos/qwen3-1.7b/README.md#management-display).
+The host and platform have capabilities outside the inference command set.
 
 ## Configurations
 
@@ -84,9 +60,9 @@ and trusted on-chip state form part of the root of trust.
 
 ### Measured FPGA images
 
-The table covers the [benchmark selection](../benchmarks/fpga-speed/selection.json),
-the two supplemental SimpleStories F2 captures in the [results](../benchmarks/fpga-speed/results.json)
-and the earlier protected greedy Tang image for comparison. Each rate pools
+The table covers the [benchmark selection](../benchmarks/fpga-speed/selection.json)
+and the two supplemental SimpleStories F2 captures in the
+[results](../benchmarks/fpga-speed/results.json). Each rate pools
 254 cached intervals from two 128-output board trials. The greedy F2 S-AWIC
 uses UTC timestamps before reference comparison. See the [benchmark protocol](benchmarks/FPGA-SPEED-BENCHMARK.md)
 for timing boundaries. MHz denotes the configured inference clock. The F2
@@ -95,22 +71,16 @@ SDK did not provide a physical clock readback.
 <!-- MEASURED-IMAGES:START -->
 | Model · board | Configuration | K/V | MHz | Cached tokens/s | Image or evidence | Proof and timing scope |
 | --- | --- | --- | --- | --- | --- | --- |
-| SimpleStories · Tang | F-AWIC baseline | Unverified external DDR | 25 | 10.04 | `01b040cb830c` · [Runnable release](../demos/simplestories-v2-5m/PROGRAMMING.md) | Baseline component proofs, DDR signoff open |
 | SimpleStories · Tang | F-AWIC protected K/V, reset-guarded greedy | Authenticated in external DDR | 25 | 7.05 | `0e9a17722a3e` · [Runnable release](../demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) | Reset simulation and board tests, DDR violations |
-| SimpleStories · Tang | F-AWIC protected K/V, original greedy (historical) | Authenticated in external DDR | 25 | 7.03 | `90ac68150d0c` · [Earlier bitstream and capture](../demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/FINISHED.json) | Cache component proofs, DDR violations |
 | SimpleStories · Tang | F-AWIC encrypted memory | Authenticated and encrypted in external DDR | 25 | 6.04 | `cfc8a3d8832b` · [Runnable release](../demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys | Attention bridge only, DDR signoff open |
-| SimpleStories · Tang | F-AWIC seeded, temperature 1 | Unverified external DDR | 25 | 9.93 | `d271626a7fb9` · [Runnable release](../demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md#load-and-check-the-seeded-image) | Sampler component proofs, DDR signoff open |
 | SimpleStories · Tang | F-AWIC protected K/V and seeded, temperature 1 | Authenticated in external DDR | 25 | 7.03 | `490a58526e6a` · [Runnable release](../demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) | Board tests, DDR violations |
-| SimpleStories · Tang | S-AWIC signed updates | Unverified external DDR | 25 | 10.10 | `8472e592c68a` · [Runnable release](../demos/simplestories-v2-5m/variants/signed-update/tang/README.md) · public demonstration keys | Boot component proofs, DDR signoff open |
-| SimpleStories · Tang | S-AWIC periodic reauthorization | Unverified external DDR | 25 | 7.64 | `92b334d6f160` · [Runnable token-ID demonstration](../demos/simplestories-v2-5m/variants/home-authorization/INSTALL.md) · public demonstration keys | Permission component proofs, timing violations |
-| SimpleStories · F2 | S-AWIC periodic reauthorization, greedy (UTC) | Protected K/V | 75 | 10.83 | [Board measured](../evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image | Board tests, routed clocks |
-| SimpleStories · F2 | S-AWIC periodic reauthorization, guarded seeded, temperature 1 | Protected K/V | 75 | 10.79 | [Board measured](../evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image | Board tests, routed clocks |
+| SimpleStories · F2 | S-AWIC periodic reauthorization, greedy (UTC) | Protected K/V | 75 | 10.83 | [Board measured](../evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image | Board tests, private image |
+| SimpleStories · F2 | S-AWIC periodic reauthorization, guarded seeded, temperature 1 | Protected K/V | 75 | 10.79 | [Board measured](../evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image | Board tests, private image |
 | TLM26 · Tang | F-AWIC original schedule | On-chip scratch RAM | 12.5 | 1.61 | `87af51485847` · Buildable source and board records | Board tests, DDR signoff open |
 | TLM26 · Tang | F-AWIC overlapped schedule | On-chip scratch RAM | 12.5 | 3.10 | `aeccf667a14c` · Source delta and board records | Board tests, DDR signoff open |
 | TLM26 · Tang | F-AWIC overlapped schedule | On-chip scratch RAM | 50 | 9.08 | `4da8188c7c27` · [Runnable release](../demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | Board tests, DDR signoff open |
-| TLM26 · Tang | F-AWIC protected K/V, zero hold | Authenticated in external DDR (all five layers) | 50 | 10.71 | `08734ca67fd9` · [Runnable release](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Held control](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) | Board tests, DDR signoff open |
-| Qwen3-1.7B · F2 | F-AWIC | Unverified external K/V | 100 | 9.01 | [Runnable release](../demos/qwen3-1.7b/INSTALL.md) · public AWS FPGA image | Reported component proofs, routed clocks |
-| Qwen3-1.7B · F2 | F-AWIC protected K/V | Authenticated external K/V | 100 | 7.19 | [Board measured](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image | Board tests, routed clocks |
+| TLM26 · Tang | F-AWIC protected K/V, zero hold | Authenticated in external DDR (all five layers) | 50 | 10.71 | `08734ca67fd9` · [Runnable release](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Comparison with a 20 ms pause](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) | Board tests, DDR signoff open |
+| Qwen3-1.7B · F2 | F-AWIC protected K/V | Authenticated external K/V | 100 | 7.19 | [Board measured](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image | Board tests, private image |
 <!-- MEASURED-IMAGES:END -->
 
 Tang hashes identify individual bitstreams. A component proof covers the
@@ -118,22 +88,23 @@ named RTL and assumptions. A board test covers only the recorded workloads.
 Neither establishes complete timing closure or a whole-image proof.
 
 - **SimpleStories on Tang.** The [build inventory](../demos/simplestories-v2-5m/REPRODUCE.md#configuration-and-build-authority)
-  distinguishes seven selected images and the older protected greedy image.
-  See [K/V integrity](../demos/simplestories-v2-5m/KV-PROTECTION.md),
-  [encryption](../demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md),
-  [seeded sampling](../demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md),
-  [signed boot](../demos/simplestories-v2-5m/variants/signed-update/tang/HARDWARE.md)
-  and [periodic permission](../demos/simplestories-v2-5m/variants/home-authorization/HARDWARE.md).
+  covers [reset-guarded greedy](../demos/simplestories-v2-5m/KV-PROTECTION.md),
+  [encrypted memory](../demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md) and
+  [protected seeded sampling](../demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md).
+- **SimpleStories on F2.** The [greedy](../evidence/simplestories-combined-sawic-f2/README.md)
+  and [seeded](../evidence/simplestories-guarded-seeded-sawic-f2/README.md)
+  designs use signed admission and renewable permission. Both images are private.
 - **TLM26.** A private digest ROM authenticates DDR weight pages.
-  The [on-chip schedules](../demos/tlm26-moe/README.md#faster-measured-schedule)
+  The [on-chip schedules](../demos/tlm26-moe/README.md#on-chip-kv-schedules)
   retain a 20 ms diagnostic hold. The five-layer external K/V image removes
-  it. Use the linked held control to separate that change from the change
+  it. Use [Comparison with a 20 ms pause](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) to separate that change from the change
   in K/V storage. [Validation](../demos/tlm26-moe/VALIDATION.md) and
   [formal scope](../demos/tlm26-moe/FORMAL-STATUS.md) describe the limits.
-- **Qwen3-1.7B.** The [public image](../demos/qwen3-1.7b/HARDWARE.md) uses private checked copies of
-  HBM weight pages and plain K/V. The protected 1.7B board result uses
-  a different, private image. Its published capture supports the recorded
-  rate. The public image's source and proof claims stay with that image.
+- **Qwen3-1.7B.** The [protected board design](../demos/qwen3-1.7b/HARDWARE.md)
+  checks weights and external K/V in HBM. The FPGA image is private.
+- **stories260K.** The [greedy](../evidence/stories260k-fit14/README.md) and
+  [temperature-one](../evidence/stories260k-fit03/README.md) HWICs use
+  on-chip weights and memory. Their board trials and proofs have separate scopes.
 
 ### Separate research configurations
 
@@ -141,123 +112,42 @@ Neither establishes complete timing closure or a whole-image proof.
 | --- | --- | --- | --- |
 | SimpleStories HWIC research | Fixed ROM baseline and separately identified spatial implementations | Private dynamic K/V requiring a physical memory implementation | [Runnable RTL checkpoint](../research/hwic/simplestories-2026-10-27/README.md), [integrated regression](../research/hwic/PROGRESS-2026-11-04.md), [memory and performance assessment](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md) |
 
-The separate [Qwen3-1.7B protected K/V simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
-compares the plain and authenticated stores at the attention input and checks how
-each handles a corrupted K or V value. The simulation and both board captures are separate evidence.
-
-The [combined SimpleStories target](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) supplies full-datapath RTL simulation evidence, with an [eleven-case validation record](../demos/simplestories-v2-5m/variants/combined-security-simulation/VALIDATION.json).
-
-The runnable HWIC ROM checkpoint and the later spatial regression are different
-RTL selections. Matching test-corpus counts do not transfer qualification
-between them.
-
-For the signed SimpleStories images, model admission
-and permission to continue running are separate mechanisms. In the
-reauthorization design, withholding renewal or losing access to home base
-expires permission; offline rollback prevention independent of home policy is
-not supplied. Its public test keys and entropy qualification limits are stated
-in the [variant guide](../demos/simplestories-v2-5m/variants/home-authorization/README.md).
+The [protected Qwen simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
+compares protected readers. The [SimpleStories P16 experiment](../demos/simplestories-v2-5m/simulation/protected-two-tape-p16/README.md)
+compares schedules for two logical tapes. The
+[combined SimpleStories simulation](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md)
+checks model admission, renewal, replacement and cache handling. Its inputs
+are independent of the F2 images.
 
 ## Evidence and open joins
 
-The end-to-end objective is that accepted operations implement the prescribed
-model on their authorized logical state, and that usable computation and
-observations remain confined to the specified service. Determinism alone does
-not establish this. Token-value safety, authorization, session isolation,
-completion under service assumptions, and physical implementation are distinct
-obligations. The [formal argument and dependency map](FORMAL-ARGUMENT.md)
-state the target and the provider-to-consumer obligations in more detail.
-
-Read the evidence by scope: **proved** results apply to the source and
-assumptions named in their theorem; **tested** results are finite simulation or
-board observations; **open** obligations are not yet established. The linked
-statements specify cryptographic, configuration and vendor assumptions.
-
-| Obligation | Established evidence | Remaining join or condition |
-| --- | --- | --- |
-| Fixed model and checked-copy use | **Proved in named SimpleStories scopes:** native SHA compression/chaining, admission, sealed-copy ownership and selected consumption in [authentication and access](../demos/simplestories-v2-5m/formal/authentication-access/README.md); model-write exclusion in [implementation assurance](../demos/simplestories-v2-5m/formal/implementation-assurance/README.md) | Cryptographic resistance is assumed; complete startup-to-every-numerical-consumer composition and physical correspondence remain open |
-| Baseline numerical meaning | **Proved segment:** [model reads](../demos/simplestories-v2-5m/formal/upstream-model-values/THEOREM.md), [Q computation](../demos/simplestories-v2-5m/formal/q-operator/THEOREM.md), and [RMSNorm through Q and query RAM](../demos/simplestories-v2-5m/formal/rms-q-segment/THEOREM.md) | Earlier activation meaning, remaining operators, graph sequencing and final token-publication joins remain open |
-| Baseline command to token message | **Proved:** Under an accepted STEP, the shell can commit one candidate. An accepted CLEAR before bridge capture cancels it. Once the bridge captures the token, it fixes all five reply bytes. [Control-ownership theorem](../demos/simplestories-v2-5m/formal/public-control-ownership/THEOREM.md) | Open: which current-STEP head rows produced the candidate, their model-logit values, UART pin delivery and guaranteed completion. The candidate is arbitrary at the numerical-core boundary. |
-| Working-state ownership and CLEAR | **Proved component scopes:** [session and cancellation histories](../demos/simplestories-v2-5m/formal/session-isolation/README.md), [protected K/V checks](../demos/simplestories-v2-5m/formal/authentication-access/README.md) and [CLEAR epoch](../demos/simplestories-v2-5m/formal/kv-clear-epoch/README.md) | Accepted K/V record → checked message → numerical consumer composition remains open. Checked-copy/capture facts do not establish the writer's numerical meaning or whole-device post-CLEAR isolation |
-| Signed admission and permission | **Proved components:** Tang boot-page consistency and stream assembly; home permission/reset/startup controls. **Tested:** admission and permission campaigns. [Signed-update formal status](../demos/simplestories-v2-5m/variants/signed-update/tang/FORMAL-STATUS.md), [reauthorization formal status](../demos/simplestories-v2-5m/variants/home-authorization/FORMAL-STATUS.md) and their validation records | Complete cryptographic authorization and numerical composition, production key/entropy assumptions and physical implementation remain separate |
-| Qwen authentication and computation | **1.7B component results reported:** [formal status](../demos/qwen3-1.7b/FORMAL-STATUS.md) connects authentication and reader/queue properties to the token-machine model input. The FPGA comparisons cover finite test cases | The 1.7B development solver bundle is not included. Complete operand admission/use, numerical refinement and whole-device composition remain open |
-| Physical behavior | **Tested:** selected FPGA campaigns and native implementation reports; **HWIC research:** finite RTL and separately identified block studies | Full timing/reset/CDC, RTL-to-image equivalence and physical security are not established by component proofs or successful tokens |
-| Residual training capacity | [Methodology](analysis/RESIDUAL-TRAINING-METHODOLOGY.md) separates demonstrated access, proved bounds, conditional allowances and unresolved channels | No certified residual training fraction; permitted token-oracle use and physical access require their own analysis |
-
-The [SimpleStories formal-status guide](../demos/simplestories-v2-5m/FORMAL-STATUS.md)
-is the detailed index for its proof scopes. Overlapping assertion counts are
-not additive progress measures. A safety proof that permits waiting or
-fail-closed termination does not establish liveness, timing noninterference,
-or that every failure decision is authorized.
+The [whole-device argument](FORMAL-ARGUMENT.md) distinguishes the
+[guarded STEP result](../evidence/simplestories-g50-history/README.md)
+from a proof of the numerical winner. The [CLEAR theorem](../evidence/simplestories-g50-clear/README.md)
+covers a pending read under explicit service assumptions. A complete proof
+must show that the right model weights and authenticated state reach every
+arithmetic consumer for the request that receives the reply.
 
 ## Source and build authority
 
-A supported configuration is determined by its selected top, source contents,
-compile order, parameters/defines, model assets, constraints and tool inputs.
-Names such as `candidate`, `probe` or a historical board number do not determine
-whether a file participates in the current circuit.
-
-For Tang, follow the selected qualification record and
-[build authority](../demos/simplestories-v2-5m/REPRODUCE.md#configuration-and-build-authority)
-and [source-selection check](../demos/simplestories-v2-5m/REPRODUCE.md#source-selection-check).
-The native project and Tcl settings select the physical build, including top,
-constraints and options. An inherited source list may describe only members
-or a base subset; matching member order alone is not a complete build recipe.
-The home-authorization project
-also includes its authorization and entropy sources. Separately acquired
-vendor inputs are pinned by the build inventory.
-
-For [Qwen3-1.7B](../demos/qwen3-1.7b/HARDWARE.md#configuration-and-build-authority),
-`SOURCE-INPUTS.json`, the implementation inventory and `tools/prepare_hardware.py`
-identify and stage the selected source build. The [source checks](../demos/qwen3-1.7b/REPRODUCE.md#source-selection-check)
-follow the compilation order, includes, defines and top selected by
-`hardware/build/scripts/qwen_sources.tcl` and its synthesis consumer.
-The [address decoder comparison](MODEL-SIZE-REUSE.md) generates a decoder
-from the tensor layout. An induction proof shows that every decoder output
-matches the release on every cycle after reset.
-
-For the HWIC checkpoint, use its
-[configuration and evidence map](../research/hwic/simplestories-2026-10-27/README.md#configuration-and-evidence),
-which distinguishes the public ROM baseline from the later spatial, split K/V
-and attention-reuse selections.
-
-Frozen proof bundles, source snapshots and failed experiments preserve the
-meaning of earlier results. They are not alternate current build targets.
-New shared modules or changed source require explicit configuration bindings
-and appropriate validation; renaming files or updating hashes cannot confer
-the previous image's qualification on a successor.
+The Tang [configuration checker](../demos/simplestories-v2-5m/tools/check_configuration_sources.py)
+checks the guarded recipe and encrypted project against the pinned inputs.
+The protected seeded image supplies input hashes and a bitstream. The
+[Qwen checker](../demos/qwen3-1.7b/tools/check_configuration.py) follows the
+synthesis list for the protected board design. The [HWIC evidence map](../research/hwic/simplestories-2026-10-27/README.md#configuration-and-evidence)
+identifies its separate builds.
 
 ## Reproduce representative results
 
-Start from a clean release with Python 3.12. These root-level commands inspect
-the delivered inventory and recompute the recorded benchmark:
+From a clean checkout, run these offline checks.
 
 ```sh
 python3.12 -I -S -B tools/verify_release.py --strict
 python3.12 -I -S -B tools/fpga_speed_benchmark.py --check
 python3.12 -I -S -B tools/check_measured_inventory.py
-python3.12 -I -S -B -m unittest discover -s tools -p test_measured_inventory.py -v
+python3.12 -I -S -B tools/check_qwen_package.py
+python3.12 -I -S -B demos/simplestories-v2-5m/tools/check_timing_disclosure.py
 ```
-
-The [inventory check](../tools/check_measured_inventory.py) compares the
-measured-image tables here and in the SimpleStories reproduction and greedy
-qualification guides with the benchmark records and the historical greedy
-capture. Use `--show` to print the expected Markdown. The benchmark checker
-independently recomputes the selected rates. Proof and timing summaries
-require review against the linked guides when an image changes.
-
-Strict checking rejects extra files. Keep environments and generated output
-outside the release; on a working tree, follow the documented non-strict mode
-instead of deleting local work.
-
-| What to reproduce | Entry point | What the result establishes |
-| --- | --- | --- |
-| Recorded proof and board evidence | [SimpleStories reproduction](../demos/simplestories-v2-5m/REPRODUCE.md) and [CI](../.github/workflows/offline-checks.yml) | Integrity, recorded outcomes and the stated helper/fixture checks; a recorded-only command does not rerun a solver or FPGA |
-| Tang command and memory proofs | [STEP, commit and reply ownership](../demos/simplestories-v2-5m/formal/public-control-ownership/README.md) and [K/V CLEAR epoch](../demos/simplestories-v2-5m/formal/kv-clear-epoch/LINUX-REPLAY.md) ([strict replay example](../demos/simplestories-v2-5m/formal/kv-clear-epoch/REPLAY-EXAMPLE.md)) | Fresh RTL compilation and solver checks for baseline token publication and the protected K/V epoch invariant, each on its own configuration |
-| Qwen3-1.7B address decoder | [Run the address decoder comparison](MODEL-SIZE-REUSE.md#run-the-example) | Prove that the generated decoder matches every released module output after reset |
-| Fresh RTL components | [Tang loader and Qwen command checks](RTL-CI.md) | Digital lint, elaboration and behavior of two production interfaces across seven configurations; full-chip and physical timing qualification remain separate |
-| Numerical and hardware reproduction | [SimpleStories](../demos/simplestories-v2-5m/REPRODUCE.md), [Qwen 1.7B](../demos/qwen3-1.7b/REPRODUCE.md) | Named reference, simulation or board checks; asset/tool and hardware prerequisites differ |
-| HWIC full-model RTL | [Checkpoint replay](../research/hwic/simplestories-2026-10-27/README.md#reproduce) | Finite tensor/token comparisons against the independent reference, with a separate changed-weight rejection check |
 
 ## Engineering priorities
 

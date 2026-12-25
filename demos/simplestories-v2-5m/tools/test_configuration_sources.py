@@ -24,75 +24,58 @@ class SourceListControls(unittest.TestCase):
         ET.ElementTree(root).write(self.root / 'product.gprj')
         (self.root / 'production_sources.f').write_text('\n'.join(verilog if members is None else members) + '\n')
 
-    def home(self, extra=(), omit_home=(), omit_vhdl=()):
-        home = sorted(check.HOME_ADDITIONS - set(omit_home))
-        vhdl = sorted(check.HOME_VHDL - set(omit_vhdl))
-        self.fixture(['defines.v', 'base.sv'] + home + list(extra), ['defines.v', 'base.sv'], vhdl)
-
     def test_complete_members_and_order(self):
         self.fixture(['defines.v', 'top.sv'])
-        row = check.source_lists(self.root, 'baseline')
+        row = check.source_lists(self.root, 'encrypted-memory')
         self.assertEqual(row['source_list_scope'], 'complete-verilog-members')
         self.assertTrue(row['common_members_same_order'])
 
     def test_complete_members_are_not_an_ordered_build(self):
         self.fixture(['defines.v', 'one.sv', 'two.sv'], ['defines.v', 'two.sv', 'one.sv'])
-        row = check.source_lists(self.root, 'signed-update')
+        row = check.source_lists(self.root, 'kv-protected-reset-guarded')
         self.assertFalse(row['common_members_same_order'])
         self.assertEqual(row['project_only_verilog'], [])
 
     def test_blank_lines_do_not_count_as_source_order_changes(self):
         self.fixture(['defines.v', 'top.sv'])
         (self.root / 'production_sources.f').write_text('defines.v\n\n  top.sv  \n\n')
-        row = check.source_lists(self.root, 'signed-update')
+        row = check.source_lists(self.root, 'kv-protected-reset-guarded')
         self.assertTrue(row['common_members_same_order'])
 
-    def test_home_base_list_has_exact_explicit_supplements(self):
-        self.home()
-        row = check.source_lists(self.root, 'home-authorization')
-        self.assertEqual(set(row['project_only_verilog']), check.HOME_ADDITIONS)
-        self.assertEqual(set(row['vhdl']), check.HOME_VHDL)
-        self.assertIn('incomplete', row['source_list_scope'])
+    def test_missing_member_or_extra_vhdl_is_rejected(self):
+        self.fixture(['top.sv', 'other.sv'], ['top.sv'])
+        with self.assertRaises(ValueError):
+            check.source_lists(self.root, 'encrypted-memory')
+        self.fixture(['top.sv'], vhdl=['extra.vhd'])
+        with self.assertRaises(ValueError):
+            check.source_lists(self.root, 'encrypted-memory')
 
-    def test_missing_home_module_is_not_accepted_as_base_scope(self):
-        self.home(omit_home={'home/nonce_frontend.sv'})
-        with self.assertRaisesRegex(ValueError, 'home base-list'):
-            check.source_lists(self.root, 'home-authorization')
-
-    def test_missing_physical_entropy_source_is_rejected(self):
-        self.home(omit_vhdl={'home/entropy_source.vhd'})
-        with self.assertRaisesRegex(ValueError, 'VHDL selection'):
-            check.source_lists(self.root, 'home-authorization')
-
-    def test_unreviewed_project_addition_is_rejected(self):
-        self.home(extra={'new_controller.sv'})
-        with self.assertRaisesRegex(ValueError, 'home base-list'):
-            check.source_lists(self.root, 'home-authorization')
-
-    def test_inherited_list_cannot_silently_become_complete(self):
-        self.home()
-        with (self.root / 'production_sources.f').open('a') as stream:
-            stream.write('\n'.join(sorted(check.HOME_ADDITIONS)) + '\n')
-        with self.assertRaisesRegex(ValueError, 'home base-list'):
-            check.source_lists(self.root, 'home-authorization')
+    def test_guarded_changes_are_exact(self):
+        result = check.check_configuration(Path(__file__).resolve().parents[1], 'kv-protected-reset-guarded')
+        self.assertEqual(result['selected_input_count'], 93)
+        self.assertEqual(result['build_options']['place_option'], '4')
+        self.assertEqual(len(result['guarded_changes']), 2)
+        for value in [b'', b'if (!kv_read_valid_q) begin' * 2]:
+            with self.assertRaises(ValueError):
+                check.guarded_source('datapath.sv', value)
 
     def test_list_cannot_enable_an_absent_project_member(self):
         self.fixture(['defines.v', 'top.sv'], ['defines.v', 'top.sv', 'alternate.sv'])
         with self.assertRaisesRegex(ValueError, 'disabled or absent'):
-            check.source_lists(self.root, 'baseline')
+            check.source_lists(self.root, 'encrypted-memory')
 
     def test_duplicate_project_and_list_members_are_rejected(self):
         self.fixture(['top.sv', 'top.sv'])
         with self.assertRaisesRegex(ValueError, 'Duplicate enabled'):
-            check.source_lists(self.root, 'baseline')
+            check.source_lists(self.root, 'encrypted-memory')
         self.fixture(['top.sv'], ['top.sv', 'top.sv'])
         with self.assertRaisesRegex(ValueError, 'Duplicate source-list'):
-            check.source_lists(self.root, 'baseline')
+            check.source_lists(self.root, 'encrypted-memory')
 
     def test_input_cannot_escape_project(self):
         self.fixture(['../outside.sv'])
         with self.assertRaisesRegex(ValueError, 'Unsafe relative'):
-            check.source_lists(self.root, 'baseline')
+            check.source_lists(self.root, 'encrypted-memory')
 
     def test_linked_project_is_not_followed(self):
         self.fixture(['top.sv'])
@@ -100,7 +83,7 @@ class SourceListControls(unittest.TestCase):
         (self.root / 'product.gprj').rename(original)
         (self.root / 'product.gprj').symlink_to(original)
         with self.assertRaisesRegex(ValueError, 'Linked input'):
-            check.source_lists(self.root, 'baseline')
+            check.source_lists(self.root, 'encrypted-memory')
 
     def test_supplied_vendor_bytes_are_checked_without_changes(self):
         deps = {}

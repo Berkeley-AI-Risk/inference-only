@@ -43,7 +43,7 @@ The [recorded expert-dispatch result](evidence/expert-dispatch/README.md) checks
 python -B scripts/check_dispatch.py --trace evidence/expert-dispatch/stdout.log --expected evidence/expert-dispatch/expected.json --physical evidence/physical.json
 ```
 
-The copied demo uses the two shared UART sources from the original release checkout. `--source-root` points to that checkout for the source-pin check.
+The dispatch check uses the two UART files in [shared-board](shared-board/). The `--source-root` option points to the release checkout that contains them.
 
 ```sh
 python -B scripts/reproduce.py dispatch-sources --source-root "$DEMO/../.."
@@ -57,7 +57,7 @@ python -B scripts/reproduce.py dispatch /tmp/tlm26-expert-dispatch --source-root
 
 `dispatch` checks the published source and runtime hashes, builds the passive observer with the existing product testbench, then checks the full trace chronology. It retains build and native logs in the chosen directory and refuses an existing destination. Add `--prepare-only` to stage and inspect the commands without compiling or running them. Run native jobs only under your usual local resource supervision. No FPGA programming or cloud operation is involved.
 
-The `stage` destination must be new. Staging fetches the pinned board dependencies and separately supplied vendor inputs and verifies all 28 native input hashes. Obtain vendor tools and IP under their applicable terms. Run `gw_sh build.tcl` in the staged directory with the tool installation described in the [build guide](README.md#tang-build-and-provisioning). A new native route needs its own timing review.
+The `stage` destination must be new. Staging copies the pinned board sources from [shared-board](shared-board/), fetches the separately supplied vendor inputs and verifies all 28 native input hashes. Obtain vendor tools and IP under their applicable terms. Run `gw_sh build.tcl` in the staged directory with the tool installation described in the [build guide](README.md#tang-build-and-provisioning). A new native route needs its own timing review.
 
 For a physical replay, follow the [provisioning and recovery instructions](README.md#tang-build-and-provisioning) on a reserved board. The commands above do not load an FPGA image or program flash.
 

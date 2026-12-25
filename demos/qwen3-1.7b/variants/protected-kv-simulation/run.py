@@ -20,7 +20,7 @@ import time
 HERE = Path(__file__).resolve().parent
 MODEL = HERE.parents[1]
 DESIGN = MODEL / 'hardware/design'
-CONFIGURATIONS = ('plain', 'protected')
+CONFIGURATIONS = ('protected',)
 
 
 def need(condition, message):
@@ -45,18 +45,14 @@ def check_sources():
         need(identity(HERE / name) == pin, 'Variant source differs: ' + name)
     for name, pin in manifest['shared_public_files'].items():
         need(identity(MODEL / name) == pin, 'Shared public dependency differs: ' + name)
-    plain = (DESIGN / 'qwen_verified_machine.sv').read_text()
-    protected = (HERE / 'rtl/qwen_protected_machine.sv').read_text()
-    # Compare every functional line. Only the module name and store selection differ.
-    functional = lambda text: '\n'.join(line for line in text.splitlines()
-                                        if not line.lstrip().startswith('//'))
-    expected = plain.replace('module qwen_verified_machine #(', 'module qwen_protected_machine #(')
-    expected = expected.replace(
-        'qwen_kv_plain_store #(.CACHE_GROUPS(KV_CACHE_GROUPS),\n        .PREFETCH_GROUPS(KV_PREFETCH_GROUPS))',
-        'qwen_kvp_store #(.CACHE_GROUPS(KV_CACHE_GROUPS),\n        .AUTH_SLOTS(KV_AUTH_SLOTS),.PREFETCH_GROUPS(KV_PREFETCH_GROUPS))')
-    need(functional(protected) == functional(expected), 'Protected machine differs beyond its declared selection')
-    need('qwen_kv_plain_store.sv' in (MODEL / 'hardware/build/scripts/qwen_sources.tcl').read_text(),
-         'Published FPGA source selection is not plain')
+    wrapper = (DESIGN / 'qwen_hbm_cdc_verified_machine.sv').read_text()
+    need(wrapper.count('    qwen_protected_machine #(') == 1, 'Wrong protected machine selection')
+    reader = 'qwen_kvp_reader.sv'
+    for path in sorted((HERE / 'rtl').glob('*.sv')):
+        expected = HERE / 'prefetch/baselines/baseline' / reader if path.name == reader else path
+        need(identity(DESIGN / path.name) == identity(expected), 'Board module differs: ' + path.name)
+    need(identity(HERE / 'rtl' / reader)['sha256'] == manifest['reader_selection']['sha256'],
+         'Wrong simulation reader')
     return manifest
 
 
@@ -107,12 +103,11 @@ def build(output):
     save(output / 'STARTED.json', {'public_base': manifest['public_base'], 'sources': identity(HERE / 'SOURCE-INPUTS.json'),
          'verilator': version, 'started_utc': datetime.now(timezone.utc).isoformat(),
          'compile_workers': 1, 'simulator_threads': 1, 'downloads': False, 'vendor_or_cloud_jobs': False})
-    search = ['-I' + str(DESIGN), '-y', str(DESIGN), '-y', str(HERE / 'rtl'), '+libext+.sv+.v']
+    search = ['-I' + str(DESIGN), '-y', str(HERE / 'rtl'), '-y', str(DESIGN), '+libext+.sv+.v']
     # HardFloat keeps multiple differently named modules in several .v files.
     # A filename-based -y search alone cannot resolve those grouped modules.
     hardfloat = [str(path) for path in sorted(DESIGN.glob('*.v'))]
-    for top, source in (('qwen_verified_machine', DESIGN / 'qwen_verified_machine.sv'),
-                        ('qwen_protected_machine', HERE / 'rtl/qwen_protected_machine.sv')):
+    for top, source in (('qwen_protected_machine', HERE / 'rtl/qwen_protected_machine.sv'),):
         command([tool, '--lint-only', '--assert', '-Wno-fatal', '--top-module', top,
                  *search, *hardfloat, str(source)], HERE, output / ('elaborate-' + top), 600)
     binaries = {}
@@ -131,6 +126,8 @@ def build(output):
         for directory in (DESIGN, HERE / 'rtl', HERE / 'tests'):
             for path in sorted(directory.iterdir()):
                 if path.is_file() and path.suffix in ('.sv', '.v', '.vi', '.vh', '.cpp', '.hpp', '.h'):
+                    if directory == DESIGN and (HERE / 'rtl' / path.name).is_file():
+                        continue
                     target = source / path.name
                     need(not target.exists(), 'Duplicate selected source name: ' + path.name)
                     shutil.copyfile(path, target)
@@ -138,12 +135,10 @@ def build(output):
                     copies[path.name] = identity(path)
         source_copies[configuration] = {'directory': str(source), 'files': copies}
         local_search = ['-I' + str(source), '-y', str(source), '+libext+.sv+.v']
-        flags = '-std=c++17 -O2 -ffp-contract=off -DPROTECTED_BUILD=' + str(int(configuration == 'protected'))
+        flags = '-std=c++17 -O2 -ffp-contract=off'
         argv = [tool, '--cc', '--exe', '--build', '--assert', '-Wno-fatal', '-j', '1', '--threads', '1',
                 '--output-split', '12000', '--top-module', 'operand_test', *local_search,
                 '-Mdir', str(work / 'obj'), '-o', 'operand-test', '-CFLAGS', flags]
-        if configuration == 'protected':
-            argv.append('+define+KV_PROTECTED')
         argv += [*[str(path) for path in sorted(source.glob('*.v'))], str(source / 'top.sv'), str(source / 'test.cpp')]
         command(argv, work, output / ('build-' + configuration), 1800)
         for name, pin in copies.items():
@@ -157,7 +152,7 @@ def build(output):
              'Feedback or duplicate module warning in ' + str(log))
     check_sources()
     save(output / 'BUILT.json', {'passed': True, 'binaries': binaries, 'source_copies': source_copies,
-         'sources': identity(HERE / 'SOURCE-INPUTS.json'), 'both_machine_tops_elaborated': True})
+         'sources': identity(HERE / 'SOURCE-INPUTS.json'), 'protected_machine_elaborated': True})
 
 
 def checked_binary(output, configuration):
@@ -170,35 +165,30 @@ def checked_binary(output, configuration):
     return binary
 
 
-def review_logs(plain_log, protected_log):
+def review_logs(protected_log):
     results = {}
-    for configuration, log in (('plain', plain_log), ('protected', protected_log)):
+    for configuration, log in (('protected', protected_log),):
         lines = log.read_text().splitlines()
-        need(lines[-1:] == ['PASS operand_integrity_observation protected=' + str(int(configuration == 'protected'))],
+        need(lines[-1:] == ['PASS operand_integrity_observation protected=1'],
              'Original terminal PASS absent: ' + configuration)
         events = [json.loads(line) for line in lines if line.startswith('{')]
         rows = [row for row in events if row['event'] == 'result']
         need([row['scenario'] for row in rows] == list(range(5)), 'Incomplete or duplicate scenarios')
         for row in rows:
-            need(row['protected_build'] == (configuration == 'protected'), 'Wrong compiled configuration')
+            need(row['protected_build'] is True, 'Wrong compiled configuration')
             scenario = row['scenario']
             need(row['actual_writes'] == (2 if scenario == 4 else 1), 'Actual writer publication coverage')
-            need(row['independent_roots'] == (row['actual_writes'] if configuration == 'protected' else 0), 'Root coverage')
+            need(row['independent_roots'] == row['actual_writes'], 'Root coverage')
             if scenario in (1, 2):
-                wanted = 'fault_prevents_target_use' if configuration == 'protected' else 'changed_operand_used'
+                wanted = 'fault_prevents_target_use'
                 need(row['outcome'] == wanted, 'Mutation control did not reach expected boundary')
                 fault = [event for event in events if event['scenario'] == scenario and event['event'] == 'fault_edge']
                 consumed = [event for event in events if event['scenario'] == scenario and event['event'] == 'operand_handshake']
                 role = scenario - 1
-                if configuration == 'protected':
-                    need(row['target_valid_seen'] is False, 'Affected protected operand asserted valid')
-                    need(len(fault) == 1 and fault[0]['auth_error'] and fault[0]['key_valid' if role == 0 else 'value_valid'] is False,
-                         'Authentication fault did not block the affected valid signal')
-                    need(not any(event['role'] == role for event in consumed), 'Affected protected operand was consumed')
-                else:
-                    need(row['target_valid_seen'] is True, 'Plain mutation control did not observe target valid')
-                    need(not fault and any(event['role'] == role and event['changed'] for event in consumed),
-                         'Plain mutation did not reach the real attention handshake')
+                need(row['target_valid_seen'] is False, 'Affected protected operand asserted valid')
+                need(len(fault) == 1 and fault[0]['auth_error'] and fault[0]['key_valid' if role == 0 else 'value_valid'] is False,
+                     'Authentication fault did not block the affected valid signal')
+                need(not any(event['role'] == role for event in consumed), 'Affected protected operand was consumed')
             else:
                 need(row['outcome'] == 'original_operand_used' and row['fault_cycle'] == 0
                      and not row['changed_key_used'] and not row['changed_value_used'], 'Honest/captured/recovery mismatch')
@@ -216,7 +206,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--build-only', action='store_true')
     group.add_argument('--exec', choices=CONFIGURATIONS, help='Exec one already-built simulator for an external direct-child guard')
-    group.add_argument('--verify-logs', type=Path, nargs=2, metavar=('PLAIN', 'PROTECTED'))
+    group.add_argument('--verify-logs', type=Path, metavar='PROTECTED')
     args = parser.parse_args()
     output = args.output.resolve()
     if args.exec:
@@ -225,13 +215,13 @@ def main():
         os.execv(binary, [str(binary)])
     if args.verify_logs:
         check_sources()
-        result = review_logs(*args.verify_logs)
+        result = review_logs(args.verify_logs)
         save(output / 'VERIFIED.json', result)
-        print(json.dumps({'passed': True, 'configurations': 2, 'cases_per_configuration': 5}))
+        print(json.dumps({'passed': True, 'configurations': 1, 'cases_per_configuration': 5}))
         return
     build(output)
     if args.build_only:
-        print(json.dumps({'built': True, 'machine_tops': 2, 'component_configurations': 2}))
+        print(json.dumps({'built': True, 'machine_tops': 1, 'component_configurations': 1}))
         return
     logs = []
     for configuration in CONFIGURATIONS:
@@ -242,7 +232,7 @@ def main():
         logs.append(directory / 'stdout.log')
     result = review_logs(*logs)
     save(output / 'VERIFIED.json', result)
-    print(json.dumps({'passed': True, 'machine_tops': 2, 'configurations': 2, 'cases_per_configuration': 5}))
+    print(json.dumps({'passed': True, 'machine_tops': 1, 'configurations': 1, 'cases_per_configuration': 5}))
 
 
 if __name__ == '__main__':

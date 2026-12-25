@@ -14,7 +14,6 @@ FOUNDATIONS = {
     name: f"simplestories-g50-clear/books/{name}.lisp"
     for name in ("g50-checked-solver", "g50-elaboration", "g50-input-pins", "g50-reset-edge")
 }
-FOUNDATIONS["g50-file-digests"] = "simplestories-kv-record/proof/kv-joined-book-checked-sat/kv-joined-pins.lisp"
 FOUNDATIONS["ssv-spec"] = "stories260k-fit14/sources/engine-math/first-value-numeric/ssv-spec.lisp"
 # First model word and number of words in each region, in 256-bit units.
 REGIONS = {

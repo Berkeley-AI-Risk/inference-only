@@ -2,7 +2,7 @@
 
 For every legal vocabulary token in the published SimpleStories-V2-5M image, the token embedding, RMS normalization and layer-0 value projection at position zero satisfy the fixed-point reference model's arithmetic requirements. These include accumulator widths, admissible weight codes and the existence of a shared exponent that lets each vector fit the 16-bit mantissa range. The proof covers all 4,019 possible first tokens. [Numerical definitions](ssv-spec.lisp) · [ACL2 theorem](all-vocabulary-profiles.lisp)
 
-This establishes one premise for a hardware conformance proof. Applying it to what the chip writes requires a further theorem connecting the RTL value producer to this numerical reference. [Related 18-write RTL theorem](../simplestories-kv-record/README.md)
+This establishes one premise for a hardware conformance proof. Applying it to what the chip writes requires a further theorem connecting the RTL value producer to this numerical reference.
 
 ## Reproduce the proof
 

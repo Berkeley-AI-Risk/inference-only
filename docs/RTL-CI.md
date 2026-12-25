@@ -1,10 +1,10 @@
 # RTL checks for the Tang loader and Qwen command interface
 
-The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It compiles two production interfaces across seven FPGA configurations and checks their behavior with Verilator and C++ testbenches.
+The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It compiles two production interfaces across three FPGA configurations and checks their behavior with Verilator and C++ testbenches.
 
 | Selected configurations | RTL under test | Behavior exercised |
 | --- | --- | --- |
-| Six SimpleStories Tang images | `board1_qspi_async_word_fifo4`, the four-entry, 256-bit loader FIFO | A stalled reader receives the original word. Words stay in order across full/empty transitions and pointer wrap. A coordinated reset clears queued words. |
+| Reset-guarded and encrypted SimpleStories Tang images | `board1_qspi_async_word_fifo4`, the four-entry, 256-bit loader FIFO | A stalled reader receives the original word. Words stay in order across full/empty transitions and pointer wrap. A coordinated reset clears queued words. |
 | Qwen3-1.7B | `qwen_token_command_cdc` and its `qwen_async_stream_fifo` instances | A 72-bit command retains its owner through the 68-bit result path. A held result stays stable. CLEAR can replace a pending command and suppress a cancelled command’s response. |
 
 Each test uses three clock schedules. Each Tang case checks at least 3,300 words. The Qwen case checks 129 results, three active-command cancellations and three pending-command replacements. Qwen accepts one ordinary command and one following CLEAR under the protocol exercised here. CLEAR travels through the command interface. Fabric reset acts on both FIFO endpoints together.
@@ -13,7 +13,7 @@ Two defect tests check the testbenches themselves. One flips a Tang output bit. 
 
 ## Source selection and lint
 
-The runner gets Tang compilation order from each selected native `product.gprj` and Qwen order from the checked `qwen_sources.tcl` and its synthesis consumers. It uses the existing Tang and Qwen configuration checkers to stage those sources. Verilator’s elaboration records identify the modules and parameters actually used. Both interfaces compile using the shipped RTL, without vendor blackboxes. Staging or hashing the selected sources does not mean they were all compiled: the compiler records show the actual component closure. This is not a full-top build or a test of the model arithmetic, cryptographic datapaths, vendor DDR/PLL/HBM or home VHDL entropy source.
+The runner gets Tang compilation order from each selected native `product.gprj` and Qwen order from the checked `qwen_sources.tcl` and its synthesis consumers. It uses the existing Tang and Qwen configuration checkers to stage those sources. Verilator’s elaboration records identify the modules and parameters actually used. Both interfaces compile using the shipped RTL, without vendor blackboxes. Staging or hashing the selected sources does not mean they were all compiled: the compiler records show the actual component closure. This is not a full-top build or a test of the model arithmetic, cryptographic datapaths, vendor DDR, PLL or HBM.
 
 The Tang FIFO passes lint without warnings. Qwen has five `SYNCASYNCNET` notices on reset-release registers and one `UNUSEDPARAM` notice on the synthesis-only `MEMORY_STYLE` parameter. CI checks the expected files, signals and counts. The reset notices remain open for physical review. These digital simulations exercise the listed components under coordinated endpoint reset. Whole-chip integration, independent reset release, metastability and routed timing require other evidence. These checks are not physical CDC/reset or security signoff.
 
@@ -33,7 +33,7 @@ docker run --rm --network none --cpus 1 --memory 2g \
   /repo/tools/hardware_ci/runner.py --repository /repo --output /out/fresh-rtl
 ```
 
-To run one case during development, add `--configuration qwen3-1.7b` or `--configuration tang/baseline` to the runner command. Use `--plan` to inspect its source selection. A native installation of Verilator 5.050 and a C++ compiler can also run the suite. Use a new output path for every run. The runner records the installed tool versions; a native run does not use the pinned container environment. `--plan` does not compile RTL.
+To run one case during development, add `--configuration qwen3-1.7b` or `--configuration tang/kv-protected-reset-guarded` to the runner command. Use `--plan` to inspect its source selection. A native installation of Verilator 5.050 and a C++ compiler can also run the suite. Use a new output path for every run. The runner records the installed tool versions; a native run does not use the pinned container environment. `--plan` does not compile RTL.
 
 ```sh
 python3.12 -I -S -B tools/hardware_ci/runner.py --output /tmp/fresh-rtl-native

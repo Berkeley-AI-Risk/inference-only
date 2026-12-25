@@ -57,10 +57,9 @@ before reprogramming. [Host guide and recovery steps](../../host-app/README.md)
 
 ## Evidence and attribution
 
-The reader registration passed on Tang hardware with the shipped image and
-verified model. All 45 command/reply pairs and 19 expected outputs matched.
-The prior signed SRAM image returned its two expected tokens and acknowledged
-final CLEAR after restoration. [Reader smoke record](BOARD-SMOKE.json)
+The [reader smoke record](BOARD-SMOKE.json) reports 45 command/reply pairs
+and 19 matching outputs for this bitstream. It identifies the host inputs
+used during that trial. The current browser fixtures are offline checks.
 
 This release uses the existing MIT-attributed SimpleStories model and tokenizer.
 The device-specific bitstream retains its original GOWIN notice and is

@@ -5,49 +5,6 @@
   "repetitions": 2,
   "rows": [
     {
-      "artifact": "demos/simplestories-v2-5m/prebuilt/inference/project/impl/pnr/shared_product.fs",
-      "cases": [
-        "one-token-128-trial1",
-        "one-token-128-trial2"
-      ],
-      "format": "canonical",
-      "id": "simplestories-baseline",
-      "identity": {
-        "clock_hz": 25000000,
-        "collector": {
-          "bytes": 12527,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/collect_common_greedy_speed_v1.py",
-          "sha256": "0e0e0260b441a5e354da11793bc4120cd59b0fdc36f9228dd13902e6d958c08f"
-        },
-        "fpga_image_sha256": "01b040cb830cd4c5343f0666568213d433442c6937e711751a79847d492b4a57",
-        "greedy_link": {
-          "bytes": 11486,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/greedy_board_campaign.py",
-          "sha256": "9d7a8dc5fbed495b73e6b85f99acc94c7fbbc9fc74177046a0f8925d792c9dcb"
-        },
-        "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-        "python_executable": "/opt/homebrew/bin/python3.12",
-        "python_version": "3.12.12 (main, Oct  9 2025, 11:07:00) [Clang 17.0.0 (clang-1700.4.4.1)]",
-        "token_machine_uart": {
-          "bytes": 25318,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/token_machine_uart.py",
-          "sha256": "00d18e9411d52f7d7414b96cbf28d29db38d1c5008705dfb4194f268cbb11cbf"
-        },
-        "uart_channel": {
-          "bytes": 1939,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/uart_channel.py",
-          "sha256": "b56f591d546bbc55ad0b8de3d6a5aa179206a3b5c813a6da1ce86aca4a2e3c0e"
-        }
-      },
-      "label": "Same model, **F-AWIC**, with unverified external K/V",
-      "prompt_tokens": [
-        378
-      ],
-      "source": "demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/baseline-common-speed-20261026-r1/FINISHED.json",
-      "status": "[Runnable release](demos/simplestories-v2-5m/PROGRAMMING.md)"
-    },
-    {
       "artifact": "demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/project/impl/pnr/shared_product.fs",
       "attention_cache": "Authenticated in external DDR",
       "cases": [
@@ -209,28 +166,6 @@
       "status": "[Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore); public demonstration keys"
     },
     {
-      "artifact": "demos/simplestories-v2-5m/prebuilt/seeded-sampling/project/impl/pnr/shared_product.fs",
-      "cases": [
-        "matched128/around128-t2-run1",
-        "matched128/around128-t2-run2"
-      ],
-      "decoding": "seeded-sampling",
-      "format": "seeded_timing",
-      "id": "simplestories-seeded-sampling",
-      "identity": {
-        "core_clock_mhz": 25,
-        "fpga_image_sha256": "d271626a7fb9ce1debdf7a9cd847125ec7eb4c907fa9d06af9d5f8146cecc725"
-      },
-      "label": "Same model, **F-AWIC with seeded sampling at temperature 1**, with unverified external K/V",
-      "prompt_tokens": [
-        378
-      ],
-      "reference_source": "demos/simplestories-v2-5m/reference/seeded-sampling/goldens/around128-t2-seed-a.json",
-      "source": "demos/simplestories-v2-5m/evidence/seeded-sampling/current-timing-v8-baseline-selected-native.json",
-      "status": "[Runnable release](demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md#load-and-check-the-seeded-image)",
-      "temperature": 1
-    },
-    {
       "artifact": "demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/project/impl/pnr/shared_product.fs",
       "attention_cache": "Authenticated in external DDR",
       "cases": [
@@ -254,112 +189,6 @@
       "source": "evidence/simplestories-tang-protected-seeded-board/COMMON-SPEED.json",
       "status": "[Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md)",
       "temperature": 1
-    },
-    {
-      "artifact": "demos/simplestories-v2-5m/variants/signed-update/tang/prebuilt/swic_product.fs",
-      "cases": [
-        "one-token-128-trial1",
-        "one-token-128-trial2"
-      ],
-      "evidence_review": "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/RAW-REVIEW.json",
-      "format": "canonical",
-      "id": "simplestories-signed-update",
-      "identity": {
-        "admission_slot_sha256": "16f77107fc975b49dee3a4bc36b93ab02cdec8492eacac75b6301e026f3cdb38",
-        "baud_rate": 115200,
-        "board_result_sha256": "2546a893646f1435c4337a7271a64b366f51e144d37511f6acdf634567506ad9",
-        "clock": "time.monotonic_ns",
-        "clock_hz": 25000000,
-        "collector_sha256": "9afbcd4318754c5c2c2e7dab1b3b84ccbee171783cc25f1f238d3e202ee7cab6",
-        "fpga_image_sha256": "8472e592c68a4b2425be4ecb8f57bde855d3be5df140f96bbe417226d1dca370",
-        "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-        "model": "SimpleStories-V2-5M",
-        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-        "python_version": "3.8.10 (v3.8.10:3d8993a744, May  3 2021, 09:09:08) \n[Clang 12.0.5 (clang-1205.0.22.9)]",
-        "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-        "signed_manifest_version": 1,
-        "timestamp_boundary": "generation_loop_validated_reply",
-        "uart_client_sha256": "425f30ae33bebaa8e3c8c0321911687aace4e0c2258ce3822bdd593fa50216ac",
-        "variant": "S-AWIC"
-      },
-      "label": "Same model, **S-AWIC**, with unverified external K/V",
-      "prompt_tokens": [
-        378
-      ],
-      "reference_source": "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/reference.json",
-      "source": "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/FINISHED.json",
-      "status": "[Runnable release](demos/simplestories-v2-5m/variants/signed-update/tang/README.md); public demonstration keys"
-    },
-    {
-      "artifact": "demos/simplestories-v2-5m/variants/home-authorization/prebuilt/home_product.fs",
-      "cases": [
-        "one-token-128-trial1",
-        "one-token-128-trial2"
-      ],
-      "evidence_review": "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/EVIDENCE-AUDIT.json",
-      "format": "canonical",
-      "id": "simplestories-home-authorization",
-      "identity": {
-        "clock": "time.monotonic_ns",
-        "clock_hz": 25000000,
-        "collector_sha256": "f6007c55b5a414dd3bcfce515cdf2c928bbb035fe2ce39d2ffc043535f9b6337",
-        "fpga_image_sha256": "92b334d6f160511542b1889df5f88ac1770c2fd0289e6ff707cf88d6a84f2323",
-        "model": "SimpleStories-V2-5M",
-        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-        "model_root": "5c3db7c87d70bca2aa1249edebaa8b797c9519606f865a6b0544374b2c0946dc",
-        "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-        "timestamp_boundary": "generation_loop_validated_reply",
-        "variant": "S-AWIC with renewable home authorization"
-      },
-      "label": "Same model, **S-AWIC with periodic reauthorization**, with unverified external K/V",
-      "prompt_tokens": [
-        378
-      ],
-      "reference_source": "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/common-reference.json",
-      "source": "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/COMMON-SPEED.json",
-      "status": "[Runnable token-ID demonstration](demos/simplestories-v2-5m/variants/home-authorization/INSTALL.md); public demonstration keys"
-    },
-    {
-      "attention_cache": "Unverified external K/V",
-      "cases": [
-        "trial-1",
-        "trial-2"
-      ],
-      "evidence_review": "demos/qwen3-1.7b/evidence/common-speed-2026-10-26/source-review.json",
-      "format": "canonical",
-      "id": "qwen3-1.7b",
-      "identity": {
-        "checkpoint_sha256": "e8a1143e44bdc65fd1da76d7faeac236e59c49ccd4d5ce004a3b962ce6b5c98d",
-        "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-        "clock_scope": "Fixed released A0/B0/C2/H1 recipe. Clockgen probe unsupported (29); configured clock identity, not an independent frequency measurement.",
-        "clocks_mhz": {
-          "core": 100,
-          "memory_axi": 125,
-          "shell": 250
-        },
-        "collection_conditions": "One FPGA sequence; no competing FPGA workload. CPU routing finished and its final backup verified. Local Linux host monotonic generation-loop validated-return timing; no clock-setting changes.",
-        "fpga_image_global_id": "agfi-0d92b2f41b8f8b620",
-        "fpga_image_regional_id": "afi-04aa2e77774fbba29",
-        "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
-        "host_platform": {
-          "kernel": "6.8.0-1021-aws",
-          "machine": "x86_64",
-          "sdk_commit": "b603a81f65666e0cf7a67ee5cf18b148eb6b08c3"
-        },
-        "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9",
-        "host_source_sha256": "409158fa229338fdc76a2646bd943b1af4ff63cde97a3b68c1f91efad9fc9136",
-        "loaded_image_record_sha256": "0b12c7c6e9ae096266670071db2942eb6f89f15d4142db6ff8b25972bff4c89d",
-        "model": "qwen3-1.7b",
-        "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
-        "model_ready_record_sha256": "d250f8dd0436256651ccabab652dd6dab6c418834189a9b3f0c14517d2d0a089",
-        "runtime_clock_probe_supported": false
-      },
-      "label": "**Qwen3-1.7B \u2014 AWS F2**, **F-AWIC**",
-      "prompt_tokens": [
-        9707
-      ],
-      "source": "demos/qwen3-1.7b/evidence/common-speed-2026-10-26/capture.json",
-      "status": "[Runnable release](demos/qwen3-1.7b/INSTALL.md); public AWS FPGA image"
     },
     {
       "id": "qwen3-1.7b-protected",
@@ -477,7 +306,7 @@
         1
       ],
       "source": "demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/READER-CAPTURE.json",
-      "status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) \u00b7 [Held control](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control)"
+      "status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) \u00b7 [Comparison with a 20 ms pause](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control)"
     }
   ],
   "schema": "fpga-common-speed-selection-v1",
@@ -590,14 +419,6 @@
       "bytes": 31792,
       "sha256": "6ad53d82563ef647c035cf13f64e53ea834b0e35260ff7c04dfed7e7d2dd7c9c"
     },
-    "demos/qwen3-1.7b/evidence/common-speed-2026-10-26/capture.json": {
-      "bytes": 69517,
-      "sha256": "b33978a728384295eff34b7bd35f9f4bd093c80c12b5790c6c91b426dc7ecdec"
-    },
-    "demos/qwen3-1.7b/evidence/common-speed-2026-10-26/source-review.json": {
-      "bytes": 5802,
-      "sha256": "d8911fd9119ff8fcdf0b08138bde93f0412e15f753417357fb138c2e9f35109b"
-    },
     "demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json": {
       "bytes": 69661,
       "sha256": "082a5bd3377212627fc9004df40c7b0fee6ef6261a4651553a50a52bd12953c7"
@@ -606,21 +427,9 @@
       "bytes": 6452,
       "sha256": "6a106b0bacdc65bb2827ad986eeb3b3d9f44a559d35313632bd5406260f87b04"
     },
-    "demos/qwen3-1.7b/measurements.json": {
-      "bytes": 146173,
-      "sha256": "8266c1a3e9057302af4cc1cdf5085ca496d688541d04feffe07d041ab3b7140b"
-    },
-    "demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/baseline-common-speed-20261026-r1/FINISHED.json": {
-      "bytes": 33640,
-      "sha256": "cbe112e9d6b6a6f2390b04383cd4d630185e12c9053ab0824cd7c35112fd71d0"
-    },
     "demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/encrypted-common-speed-20261026-r1/FINISHED.json": {
       "bytes": 33722,
       "sha256": "d811ba7de040ad0357a02247b0a8e8cfdb4d7aaa2f4754316f9096b766dd922a"
-    },
-    "demos/simplestories-v2-5m/evidence/seeded-sampling/current-timing-v8-baseline-selected-native.json": {
-      "bytes": 206176,
-      "sha256": "ae81f740b937068d4dd111010871c557dfa28b62b44a6f95de5a155607bc1bdf"
     },
     "demos/simplestories-v2-5m/reference/seeded-sampling/goldens/around128-t0-seed-a.json": {
       "bytes": 11047,
@@ -633,66 +442,6 @@
     "demos/simplestories-v2-5m/tests/reference-cases.json": {
       "bytes": 13049,
       "sha256": "a236c9912e5da9f12412c3f91f3d619a574fd5dce41f0c630fb78cb6c7dc7fa4"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v8/COMMON-SPEED.json": {
-      "bytes": 31146,
-      "sha256": "199cb3170cc8b42a751a9b11f55ad3c9230c6aa90554ad2db683bd8f8c864b4b"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v8/EVIDENCE-AUDIT.json": {
-      "bytes": 5335,
-      "sha256": "a1f36b020880f3b976db7e8e243cd5c1fee45a97889833180298c10c57e12a59"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v8/common-reference.json": {
-      "bytes": 2267,
-      "sha256": "ffb2b78f4b1b1c19a2500dfc834ed9bef9e5959928c16a196f1fd06559968a18"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v9/COMMON-SPEED.json": {
-      "bytes": 31150,
-      "sha256": "32df19d58983620a9a517df8859eb07305dad72ff25ed786f24e445f1931f4b2"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v9/EVIDENCE-AUDIT.json": {
-      "bytes": 5340,
-      "sha256": "72d34d5d96ea607a9040ee474f07d871ff0c17d6477ce70cfb594afd3b519014"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v9/common-reference.json": {
-      "bytes": 2267,
-      "sha256": "ffb2b78f4b1b1c19a2500dfc834ed9bef9e5959928c16a196f1fd06559968a18"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/COMMON-SPEED.json": {
-      "bytes": 30826,
-      "sha256": "d4ff280ef00a68f7e095df62248b08a40c78fe3a285af37fb085de57c9c57a47"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/EVIDENCE-AUDIT.json": {
-      "bytes": 3140,
-      "sha256": "5accb696b36c654f8d37a9c4c04a0ff85b0c0c27af95a68fff258b4f0f8d18a8"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/common-reference.json": {
-      "bytes": 2273,
-      "sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/common-speed-20261103/FINISHED.json": {
-      "bytes": 30948,
-      "sha256": "c3bfe64c344fd4fa60c475e1cc15902de1b6b9fec38d340dc62ef11d48105edc"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/common-speed-20261103/RAW-REVIEW.json": {
-      "bytes": 586,
-      "sha256": "fa6b1e3b48e69f687c8cca0dae4b79969ce0afd50c8351731539f9c73fef36b9"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/common-speed-20261103/reference.json": {
-      "bytes": 2267,
-      "sha256": "ffb2b78f4b1b1c19a2500dfc834ed9bef9e5959928c16a196f1fd06559968a18"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/FINISHED.json": {
-      "bytes": 30907,
-      "sha256": "c363930c7791c05058a769311de3641eefe6583d5981878bd1ee0820e7235db9"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/RAW-REVIEW.json": {
-      "bytes": 593,
-      "sha256": "a6523e4bed902d2460ab1190c166df78b526ffd46a625fcd112d659afe9031ee"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/reference.json": {
-      "bytes": 2273,
-      "sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9"
     },
     "demos/tlm26-moe/evidence/physical.json": {
       "bytes": 7864,

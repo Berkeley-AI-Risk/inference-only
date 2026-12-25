@@ -36,14 +36,7 @@ class SeededProfileTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix='seeded-profile-offline-')
         self.root = Path(self.directory.name)
         self.active = self.root / 'local/board-profile.json'
-        self.receipt = self.root / 'build/BUILD.json'
-        image = self.root / 'build/project/impl/pnr/shared_product.fs'
-        profile.private_write(image, b'SYNTHETIC OFFLINE IMAGE')
-        profile.private_write(self.receipt, profile.encode(dict(schema=profile.BUILD_SCHEMA,
-            variant='seeded-sampling', flow_completed=True, source_inputs_verified=True,
-            source_inputs_unchanged=True, timing_qualified=False,
-            hardware_inputs_sha256=profile.VARIANTS['seeded-sampling']['inputs_sha256'],
-            image_relative_path='project/impl/pnr/shared_product.fs', image_sha256=profile.sha(image.read_bytes()))))
+        self.receipt = Path(__file__).resolve().parent.parent / 'prebuilt/protected-seeded-sampling/RELEASE.json'
         self.identity = dict(path='/dev/EXPLICIT_OFFLINE_FIXTURE', rdev=1, stat_dev=2, inode=3)
         self.links = []
         self.mocks = [patch.object(profile, 'PROFILE', self.active),
@@ -75,7 +68,7 @@ class SeededProfileTests(unittest.TestCase):
     def test_extended_qualification_exact_fixtures_and_profile(self):
         record = self.qualify()
         self.assertEqual(profile.load_checked(), record)
-        self.assertEqual(profile.configured_variant_id(), 'seeded-sampling')
+        self.assertEqual(profile.configured_variant_id(), 'protected-seeded-sampling')
         self.assertEqual(record['known_answer']['exact_token_checks'], 19)
         calls = self.links[0].calls
         self.assertEqual(len(calls), 45)
@@ -102,17 +95,19 @@ class SeededProfileTests(unittest.TestCase):
         self.assertEqual(record['known_answer']['exact_token_checks'], 19)
         self.assertEqual(len(self.links[0].calls), 45)
 
-    def test_protected_prebuilt_rejects_plain_seeded_image_and_changed_receipt(self):
+    def test_protected_prebuilt_rejects_swapped_image_and_changed_receipt(self):
         source = (Path(__file__).resolve().parent.parent /
                   'prebuilt/protected-seeded-sampling/RELEASE.json')
         data = source.read_bytes()
+        self.receipt = self.root / 'build/RELEASE.json'
+        self.receipt.parent.mkdir()
         self.receipt.write_bytes(data + b' ')
         with self.assertRaisesRegex(ValueError, 'released prebuilt image'):
             profile.check_build(self.receipt)
         self.receipt.write_bytes(data)
         image = self.receipt.parent / 'project/impl/pnr/shared_product.fs'
-        image.unlink()
-        copyfile(source.parent.parent / 'seeded-sampling/project/impl/pnr/shared_product.fs', image)
+        image.parent.mkdir(parents=True)
+        copyfile(source.parent.parent / 'kv-protected-reset-guarded/project/impl/pnr/shared_product.fs', image)
         with self.assertRaisesRegex(ValueError, 'board-tested prebuilt image changed'):
             profile.check_build(self.receipt)
 

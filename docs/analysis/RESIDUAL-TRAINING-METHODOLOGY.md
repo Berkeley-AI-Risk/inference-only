@@ -29,7 +29,10 @@ Specify the inference task before measuring it: checkpoint, numerical operations
 
 ## Freeze the evaluated system
 
-The [SimpleStories approval example](simplestories-approval/README.md) binds one seeded image, its integer model and a proposed subset of its decoding settings. Its offline check distinguishes the permitted family from the choices still accessible on the board. A capacity assessment must account for every reachable choice under its access assumptions.
+Include every setting the hardware can reach in a capacity assessment, and
+state which ones count toward licensed inference. For example, the
+[protected seeded image](../../demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md)
+accepts several sampling temperatures, while a licence might count only one.
 
 Bind the assessment to model and source hashes, hardware image/checkpoint, mapped reports, clocks, reset assumptions and measurements. List the included processors, external memory and communication paths. Account for host CPU training separately if the licensed boundary excludes it.
 

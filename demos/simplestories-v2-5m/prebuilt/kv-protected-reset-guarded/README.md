@@ -1,7 +1,7 @@
 # Run the reset-guarded four-bank greedy image
 
-This Tang Mega 138K F-AWIC uses the same plaintext model and UART token client
-as the original protected release. The [release record](RELEASE.json) identifies
+The Tang Mega 138K uses the plaintext model and UART token client.
+The [release record](RELEASE.json) identifies
 the exact bitstream, model, client and clock domains. The [board capture](../../../../evidence/simplestories-tang-reset-guard/README.md)
 contains 18 dependent tokens across three functional trials. The separate
 [speed benchmark](../../../../evidence/simplestories-tang-reset-guard/README.md#cached-generation)
@@ -31,7 +31,7 @@ After successful SRAM programming, allow at least 120 seconds for startup.
 From the same directory, run the short token-ID trial with the selected UART.
 It clears the current conversation, appends token 27, requests two dependent
 tokens and clears the tape again. Expect STEP replies **85, 393** and an
-acknowledgment for each CLEAR. The original image also produces these tokens.
+acknowledgment for each CLEAR.
 Identify the programmed configuration by checking the bitstream bytes before
 loading and retaining the programming receipt.
 
@@ -61,5 +61,3 @@ UART collector exercised the corresponding tokens on the physical board.
 Enter `around` and request four new tokens to compare with the qualification
 sequence. The configured context limit is 2,048 input positions. The short
 board capture here covers the recorded prompts.
-
-The existing [historical release](https://github.com/Berkeley-AI-Risk/inference-only/tree/5f4d209a4452fb40a78dde5d3f845dfbec15e773/demos/simplestories-v2-5m/prebuilt/kv-protected) and its [speed record](https://github.com/Berkeley-AI-Risk/inference-only/blob/5f4d209a4452fb40a78dde5d3f845dfbec15e773/demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/FINISHED.json) identify the original unguarded `90ac6815…` image.

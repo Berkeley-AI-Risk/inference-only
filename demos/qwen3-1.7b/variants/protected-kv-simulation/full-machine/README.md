@@ -32,12 +32,9 @@ first STEP is included in the total and also reported separately. Initialization
 wall time was not independently timestamped for the baseline. Host process
 runtimes are recorded separately and do not establish hardware throughput.
 
-The [baseline receipt](../references/portable-long18-20261110.json) retains its
-original reader and execution identities. The [baseline replay instructions at
-commit 9b3078d](https://github.com/Berkeley-AI-Risk/inference-only/blob/9b3078dbb1dd75445f9b7a84344727cfce0cda15/demos/qwen3-1.7b/variants/protected-kv-simulation/full-machine/README.md)
-use that reader and its original source pins. Run those commands from a checkout
-of that commit with fresh oracle and run directories. The table above reports
-the saved matched executions; a new run produces its own receipts.
+The baseline reader is the one in the [measured board design](../../../hardware/design/qwen_kvp_reader.sv). The selected reader has been simulated only, so the board result does not include this 9.2% reduction.
+The [baseline receipt](../references/portable-long18-20261110.json) records the
+reader and execution identities. The table above reports the saved matched executions. A new run of the selected reader produces its own receipts.
 The selected reader's source-bound
 oracle must be prepared against the selected source set; an old source manifest
 cannot be silently reused. The numerical tensor commitments remain unchanged.
@@ -73,10 +70,8 @@ ordered tensor identities and hashes, including the original three-step prefix.
 Every regenerated fixture must match those commitments before it can be used.
 The fixtures only monitor RTL results; they never drive numerical operands.
 
-`prepare` creates a sealed source stage from public RTL. Only that stage's
-wrapper instance selects `qwen_protected_machine` instead of the plain machine.
-The source tree, existing board inventory and published FPGA image stay plain.
-The stage uses the production prefetch setting and a simulated 100:125 MHz
+`prepare` creates a sealed source stage from the protected RTL. The stage
+uses the [paired prefetch reader](../rtl/qwen_kvp_reader.sv) and a simulated 100:125 MHz
 core/memory ratio. Neither staging nor compilation executes token inference.
 
 ## Run the full simulation

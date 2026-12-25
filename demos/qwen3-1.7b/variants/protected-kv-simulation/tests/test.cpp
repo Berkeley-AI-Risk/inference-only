@@ -11,7 +11,7 @@
 #include <vector>
 #include "reference.hpp"
 
-static constexpr bool protected_build=PROTECTED_BUILD;
+static constexpr bool protected_build=true;
 static constexpr uint64_t PAYLOAD=1ULL<<32,DIGESTS=1ULL<<33;
 static uint16_t source_word(unsigned role,unsigned head,unsigned coordinate,unsigned generation) {
     unsigned m=(head*53+coordinate*17+role*67+generation*29)&511;
@@ -215,14 +215,11 @@ struct Probe {
         bool target_changed=target?value_changed:key_changed;
         uint64_t target_edges=target?value_edges:key_edges;
         if(scenario==1 || scenario==2) {
-            if(protected_build) {
+            {
                 require(fault_logged && target_blocked_on_fault && !target_valid_seen && !target_edges && !target_changed,
                     "Protected mutation was not rejected before the affected operand handshake");
                 require(scenario==1 ? (key_edges==0 && value_edges==0) : (key_edges==1 && value_edges==0),
                     "Protected K/V fault control reached an unexpected consumer boundary");
-            } else {
-                require(!fault_logged && target_changed && key_edges==1 && value_edges==2,
-                    "Plain control did not consume the independently selected mutated bytes");
             }
         }
         std::string outcome=target_changed?"changed_operand_used":target_edges?"original_operand_used":fault_logged?"fault_prevents_target_use":"no_target_use";

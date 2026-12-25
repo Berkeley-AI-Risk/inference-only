@@ -94,7 +94,7 @@ module qwen_hbm_cdc_verified_machine #(
     wire kv_read_error /* verilator public_flat_rd */;
     wire kv_read_abort /* verilator public_flat_rd */;
     wire kv_read_quiescent /* verilator public_flat_rd */;
-    qwen_verified_machine #(.MODEL_PREFETCH_PAGES(MODEL_PREFETCH_PAGES),
+    qwen_protected_machine #(.MODEL_PREFETCH_PAGES(MODEL_PREFETCH_PAGES),
         .KV_CACHE_GROUPS(KV_CACHE_GROUPS),.KV_AUTH_SLOTS(KV_AUTH_SLOTS),.KV_PREFETCH_GROUPS(KV_PREFETCH_GROUPS),
         .SILU_ROM_FILE(SILU_ROM_FILE),.EXP_ROM_FILE(EXP_ROM_FILE),.ROOT_FILE(ROOT_FILE)) verified(.clk(core_clk),.rst_n(core_reset_n),.cmd_clear_valid(cmd_clear_valid),.*);
     qwen_model_hbm_cdc_reader model_transport(

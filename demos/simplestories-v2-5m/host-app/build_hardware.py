@@ -21,7 +21,7 @@ GW_SHA256 = '1a2497e6752a4561b64f620e0aa68ae5da599b118f8d723ca70c491f6688678e'
 VENDOR_NAMES = {'ddr3_memory_interface.v', 'gowin_pll.v', 'gowin_pll_mod.v', 'pll_init.v'}
 
 
-def collect(package: Path, vendor: Path, variant: str = 'baseline') -> dict[str, bytes]:
+def collect(package: Path, vendor: Path, variant: str = 'encrypted-memory') -> dict[str, bytes]:
     sources = {}
     selected = profile.variant_settings(variant)
     for name, digest in profile.hardware_inputs(variant).items():
@@ -37,7 +37,7 @@ def collect(package: Path, vendor: Path, variant: str = 'baseline') -> dict[str,
 
 
 def build(package: Path, vendor: Path, ide: Path, output: Path, *,
-          acknowledge_terms: bool, preflight_only: bool = False, variant: str = 'baseline') -> dict:
+          acknowledge_terms: bool, preflight_only: bool = False, variant: str = 'encrypted-memory') -> dict:
     if not acknowledge_terms:
         raise ValueError('Confirm you are entitled to use the separately acquired GOWIN tool/IP; this script does not accept terms for you.')
     selected = profile.variant_settings(variant)
@@ -123,8 +123,8 @@ def build(package: Path, vendor: Path, ide: Path, output: Path, *,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--package', type=Path, default=Path(__file__).resolve().parent.parent)
-    parser.add_argument('--variant', choices=tuple(profile.VARIANTS), default='baseline',
-        help='Explicit source variant; baseline remains the default. This does not program a board.')
+    parser.add_argument('--variant', choices=tuple(profile.VARIANTS), default='encrypted-memory',
+        help='Build the encrypted-memory sources. This does not program a board.')
     parser.add_argument('--vendor-dir', type=Path, required=True, help='Directory containing the four lawfully acquired, pinned .v dependencies.')
     parser.add_argument('--gowin-ide', type=Path, required=True, help='The GOWIN IDE directory containing bin/gw_sh and lib/.')
     parser.add_argument('--output', type=Path, required=True)

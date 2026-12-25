@@ -12,42 +12,33 @@ import stat
 
 MODEL_MANIFEST = 'demos/simplestories-v2-5m/MANIFEST.json'
 ROOT_CONTRACT = 'tools/release-contract.json'
-ROOT_CONTRACT_SHA = '7a8737f7e7aad58daeb024050932be13814dc5bef294569b8f7e5f9ebbecf740'
+ROOT_CONTRACT_SHA = '669e3e2531691248c28470f52bbe1e35c96f7c1156a20c2a66fd4aa3c05e25ab'
 
 ASSETS = {'prebuilt/protected-seeded-sampling/project/impl/pnr/shared_product.fs': (
               42303596, '490a58526e6a9593a07e5744779ab6f55d25a8fd4c192df86b34be55c9aee23f'),
- 'prebuilt/seeded-sampling/project/impl/pnr/shared_product.fs': (42070540,
-                                                                 'd271626a7fb9ce1debdf7a9cd847125ec7eb4c907fa9d06af9d5f8146cecc725'),
  'prebuilt/encrypted-memory/project/impl/pnr/shared_product.fs': (42303596,
                                                                   'cfc8a3d8832b4a2959606f0e9f01c511357ec68380f521b5f28a4fc737edf1d2'),
  'assets/board1-encrypted-model2048.bin': (7265984,
                                            '88da38f3eb64bacc21aa472666b0cc8ea1e516cb04c80e0678f768425e6390eb'),
- 'prebuilt/inference/project/impl/pnr/shared_product.fs': (42197772,
-                                                           '01b040cb830cd4c5343f0666568213d433442c6937e711751a79847d492b4a57'),
- 'prebuilt/kv-protected/project/impl/pnr/shared_product.fs': (42303596,
-                                                              '90ac68150d0c297b666bc1963d05e32d1d2d0d7d69706593e58d48d5ab2e79e2'),
+ 'prebuilt/kv-protected-reset-guarded/project/impl/pnr/shared_product.fs': (
+              42303596, '0e9a17722a3e9ab1336e27bbe25b576bddbc4a2ca3c507286665a8aa9a76468f'),
  'prebuilt/flash-reader/readonly_flash_reader.fs': (34668952,
                                                     '5c0736fff07d5550dc2b563df009bc9f8922a100b38cbb93db5cf2a7eb7824c9'),
  'assets/board1-real-semantic-image2048.bin': (7265984,
                                                'cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0'),
  'host-app/assets/tokenizer.json': (86463,
                                     '01b6553da99789d461cec48eed624684a803f259a5177616a67f7391700acf51')}
-VARIANTS = {'seeded-sampling': ('prebuilt/seeded-sampling',
-                     'variants/seeded-sampling/hardware',
-                     'hardware-inputs-seeded-sampling.json',
-                     91,
-                     'bd6979971359e5a18e0736ef5771ae9074ef9719d32e75970577eba9bb9d8c30'),
+RECEIPTS = {
+    'kv-protected-reset-guarded': '148eb1a9d3c488cdf9c683ccbccd4c9a6665cd00f64c5710653f2dce9698ddd8',
+    'protected-seeded-sampling': '88c664709c8ac7c6c3b435c0368c773bee3838ed121df816be5659cb2eb85f51',
+}
+VARIANTS = {
  'encrypted-memory': ('prebuilt/encrypted-memory',
                       'variants/encrypted-memory/hardware',
                       'hardware-inputs-encrypted-memory.json',
                       100,
                       '3361bbe05cd8ea087553a674ef0b3bcf2071d5131ef0b2f84bff150a1a4ba86b'),
- 'baseline': ('prebuilt/inference',
-              'hardware',
-              'hardware-inputs.json',
-              90,
-              '4f4cbc54676e9d976af7358386c19d8befdab34d819de30e4fb3e42beb3362fd'),
- 'kv-protected': ('prebuilt/kv-protected',
+ 'kv-protected-reset-guarded': ('prebuilt/kv-protected-reset-guarded',
                   'variants/kv-protected/hardware',
                   'hardware-inputs-kv-protected.json',
                   93,
@@ -139,20 +130,38 @@ def verify(package, strict=False):
             raise ValueError('Missing or unexpected selected asset: ' + name)
     counts = {}
     vendor = json.loads((package / 'VENDOR-DEPENDENCIES.json').read_text())['not_included']
+    for variant, expected_hash in RECEIPTS.items():
+        prebuilt = 'prebuilt/' + variant
+        raw = checked_path(package, prebuilt + '/RELEASE.json').read_bytes()
+        receipt = json.loads(raw)
+        path = 'project/impl/pnr/shared_product.fs'
+        model = 'assets/board1-real-semantic-image2048.bin'
+        if (hashlib.sha256(raw).hexdigest() != expected_hash
+                or receipt.get('schema') != 'fixed-fpga-board-tested-prebuilt-v1'
+                or receipt.get('variant') != variant or receipt.get('image_relative_path') != path
+                or receipt['image'] != manifest['files'][prebuilt + '/' + path]
+                or receipt.get('model_relative_path', receipt['model'].get('path')) != model
+                or {k: receipt['model'][k] for k in ('bytes', 'sha256')} != manifest['files'][model]):
+            raise ValueError('Incorrect board-tested image association: ' + variant)
     for variant, (prebuilt, hardware, inventory_name, count, inventory_sha) in VARIANTS.items():
-        receipt = json.loads((package / prebuilt / 'BUILD.json').read_text())
-        if not all(receipt.get(k) is True for k in ('flow_completed', 'source_inputs_verified', 'source_inputs_unchanged')):
-            raise ValueError('Unsuccessful prebuilt build receipt: ' + variant)
-        expected = ASSETS[prebuilt + '/project/impl/pnr/shared_product.fs']
-        if (receipt['schema'] != 'fixed-fpga-local-build-v1' or receipt['image_sha256'] != expected[1]
-                or receipt.get('variant', 'baseline') != variant
-                or receipt.get('timing_qualified') is not False
-                or receipt['image_relative_path'] != 'project/impl/pnr/shared_product.fs'):
-            raise ValueError('Incorrect prebuilt image association: ' + variant)
+        if variant == 'kv-protected-reset-guarded':
+            release = json.loads((package / prebuilt / 'RELEASE.json').read_bytes())
+            path = 'host-app/' + inventory_name
+            if release['original_inputs'] != {'path': path, 'sha256': manifest['files'][path]['sha256']}:
+                raise ValueError('Reset-guarded inventory differs from receipt')
+        else:
+            receipt = json.loads((package / prebuilt / 'BUILD.json').read_text())
+            if not all(receipt.get(k) is True for k in ('flow_completed', 'source_inputs_verified', 'source_inputs_unchanged')):
+                raise ValueError('Unsuccessful prebuilt build receipt: ' + variant)
+            expected = ASSETS[prebuilt + '/project/impl/pnr/shared_product.fs']
+            if (receipt['schema'] != 'fixed-fpga-local-build-v1' or receipt['image_sha256'] != expected[1]
+                    or receipt.get('variant') != variant or receipt['hardware_inputs_sha256'] != inventory_sha
+                    or receipt.get('timing_qualified') is not False
+                    or receipt['image_relative_path'] != 'project/impl/pnr/shared_product.fs'):
+                raise ValueError('Incorrect prebuilt image association: ' + variant)
         inputs = json.loads((package / 'host-app' / inventory_name).read_text())
         canonical = (json.dumps(inputs, sort_keys=True, separators=(',', ':')) + '\n').encode()
-        if (hashlib.sha256(canonical).hexdigest() != inventory_sha
-                or receipt['hardware_inputs_sha256'] != inventory_sha or len(inputs) != count):
+        if hashlib.sha256(canonical).hexdigest() != inventory_sha or len(inputs) != count:
             raise ValueError('Hardware source identity mismatch: ' + variant)
         external = {}
         for name, digest in inputs.items():

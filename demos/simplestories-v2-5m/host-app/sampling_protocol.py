@@ -11,7 +11,7 @@ SEED_B = 0xfefdfcfbfaf9f8f70102030405060708
 SEQUENCES = {1: (247, 130, 32), 2: (357, 3898, 104), 3: (3436, 4007, 141)}
 CHANGED_FIRST = {1: 13, 2: 13, 3: 2}
 CODEC_SHA256 = '6e2f5cf5310700888187d3d4d9af1921e2150adbe865773874bdbe7eaecc326a'
-_path = Path(__file__).resolve().parent.parent / 'variants/seeded-sampling/tools/settings_codec.py'
+_path = Path(__file__).resolve().parent.parent / 'reference/seeded-sampling/settings_codec.py'
 if _path.is_symlink() or hashlib.sha256(_path.read_bytes()).hexdigest() != CODEC_SHA256:
     raise RuntimeError('The bounded settings codec changed.')
 _spec = importlib.util.spec_from_file_location('_fpga_seeded_settings_codec', _path)

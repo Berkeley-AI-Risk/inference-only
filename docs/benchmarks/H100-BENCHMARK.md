@@ -49,7 +49,10 @@ Qwen's primary continuation starts with the single token `[9707]` and produces a
 
 At batch 2,048, the repeat supplies 30.536 tokens/s per sequence. Row zero uses `[9707]`; the other rows have independently generated one-token prompts and disjoint caches. All 262,144 primary output-token comparisons against eager execution agree in the aggregate repeat; the separate changed-prefix trajectory check also passes. The batch-one GPU first-output median is 19.8 ms and the full 128-output median is 0.597 s, with preloaded weights and no CPU token delivery.
 
-The three recorded FPGA prompts pass full GPU eager/graph trajectory comparisons at about 219 tokens/s each. The [common FPGA benchmark](../../demos/qwen3-1.7b/evidence/common-speed-2026-10-26/capture.json) uses one token `[9707]`, 128 outputs and two complete trials. Its pooled host-loop cached rate is **9.00995 tokens/s**, with all 256 outputs matching the independent CPU reference for the FPGA numerical function. The common protocol aligns workload geometry; the FPGA fixed numerical function and host timing boundary differ from the FP16 GPU reference and its timing boundary.
+The [protected FPGA benchmark](../../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json)
+uses one token `[9707]`, 128 outputs and two trials. Its pooled host rate
+is **7.19 cached tokens/s**. All 256 replies matched the independent CPU
+reference for the fixed FPGA function. GPU and FPGA timing boundaries differ.
 
 Longer-context graph panels pass separately: 24,676.920 evaluations/s at context 512/batch 512; 7,301.526/s at 2,048/batch 128; and 1,893.382/s at 8,192/batch 32. These GPU panels do not extend FPGA hardware qualification or establish a maximum over attacker workloads.
 
@@ -65,7 +68,9 @@ The compiled diagnostic reproduced a top-two FP16 tie on a Qwen changed-prefix r
 
 The evidence archive includes every benchmark outcome and setup diagnostic. The parent configuration permits 40,960 positions; the FPGA tape and benchmark admission limit are 32,768 positions.
 
-The GPU parent and quantized FPGA do not produce identical continuations. For the three recorded 128-output prompts, first divergence occurs at outputs 4 (story), 34 (geography) and 32 (chat), counting from one. Positionwise matches are respectively 3/128, 51/128 and 31/128. After divergence the models receive different generated histories, so these are not teacher-forced per-step accuracy rates or model-quality scores. They establish why the inference denominator remains a parent-model proxy; an exact quantized-function comparison or an agreed equivalence standard is still needed.
+The floating-point GPU parent and quantized FPGA use different numerical
+functions. The H100 denominator is a parent-model proxy. The comparison
+requires a separate equivalence argument for a licensed rating.
 
 ### Conditional capacity comparison
 
@@ -124,9 +129,9 @@ python3 -I -S -B tools/qwen_h100_results.py --check
 python3 -I -S -B tools/qwen_h100_results.py
 ```
 
-The checker verifies the complete archive against its independently recorded remote SHA-256 and checks every payload against the remote inventory. It binds the selected cases to their source snapshots and recomputes rates from the retained token counts and wall times before deriving the table. The second command prints the protected calculations at full precision. The checker also verifies both saved calculation records by hash and reproduces their values with the current release’s calculator files. It performs no model execution, network or hardware access.
+The checker verifies the complete archive against its independently recorded remote SHA-256 and checks every payload against the remote inventory. It binds the selected cases to their source snapshots and recomputes rates from the retained token counts and wall times before deriving the table. The second command prints the protected calculations at full precision. It checks the reference summary by digest, reproduces it from the archive and compares the published tables with the protected calculations. It performs no model execution, network or hardware access.
 
-[Selected cases](../../evidence/qwen-h100-2026-10-25/SELECTED-REFERENCES.json), [plain-cache calculation record](../../evidence/qwen-h100-2026-10-25/computed-results.json), [verified raw archive](../../evidence/qwen-h100-2026-10-25/raw-evidence.tar.gz), [backup verification](../../evidence/qwen-h100-2026-10-25/BACKUP-VERIFIED.json), [precision diagnostic](../../evidence/qwen-h100-2026-10-25/cache-precision-diagnostic.json), and [compiled rounding diagnostic](../../evidence/qwen-h100-2026-10-25/compiled-rounding-diagnostic.json) retain successes and failures.
+[Selected cases](../../evidence/qwen-h100-2026-10-25/SELECTED-REFERENCES.json), [reference summary](../../benchmarks/h100/references.json), [verified raw archive](../../evidence/qwen-h100-2026-10-25/raw-evidence.tar.gz), [backup verification](../../evidence/qwen-h100-2026-10-25/BACKUP-VERIFIED.json), [precision diagnostic](../../evidence/qwen-h100-2026-10-25/cache-precision-diagnostic.json), and [compiled rounding diagnostic](../../evidence/qwen-h100-2026-10-25/compiled-rounding-diagnostic.json) retain successes and failures.
 
 The archive excludes models, environments and compiler caches. It includes the pinned acquisition helpers, benchmark source snapshots for every case, setup/controller logs, wheel-install reports, GPU identity and profiler traces. To reproduce a selected case, extract its archived source snapshot, install the recorded stack in an isolated environment, acquire its pinned public safetensors, expose one whole H100, and use the case's recorded workload arguments with a fresh output directory. The H100 was 132-SM/80-GB/700-W, MIG disabled, driver 580.105.08; the stack used Python 3.10.12, torch 2.10.0+cu126 and Transformers 5.17.0.
 
@@ -143,11 +148,9 @@ result within 0.02%. The batch-one compiled microbenchmark measured about
 6,500 evaluations/s. These are different capacity/latency measurements, not
 a claim that one chat produces a million tokens each second.
 
-This older reference is retained as a measured sensitivity in the
-[conditional training-capacity analysis](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md),
-not its current default reference. The current calculations use the selected
-Transformers 5.17.0 shared-method repeat above.
-It is **not bit-exact FPGA W10/A16/KV16 inference**, an end-to-end chat-service
+The current [training-capacity calculations](../../TRAINING-CAPACITY.md) use the selected
+Transformers 5.17.0 result above, not this one.
+This benchmark is **not bit-exact FPGA W10/A16/KV16 inference**, an end-to-end chat-service
 benchmark, or a certified peak H100 rating. FPGA and host measurements are
 documented in [VALIDATION.md](../../demos/simplestories-v2-5m/VALIDATION.md).
 
@@ -246,12 +249,11 @@ for a cross-format comparison. A closer reference would benchmark the exact
 integer model under matched timing boundaries, or quantify and justify an
 explicit numerical-equivalence criterion.
 
-The default benchmark policy remains strict. The alternative needs
-`--allow-greedy-rounding`, and the JSON records that choice. The original
-failures were not overwritten or reclassified. Within this historical campaign,
-the explicitly qualified compiled result was faster than the strict reference.
-The current default is the separately identified, faster Transformers 5.17.0
-shared-method repeat, not either historical rate.
+The default benchmark policy is strict. The alternative needs
+`--allow-greedy-rounding`, and the JSON records that choice. In this
+campaign the compiled result was faster than the strict reference. The
+training-capacity pages use the faster Transformers 5.17.0 shared-method
+repeat instead.
 
 Additional batch-16 GPU checks in both modes passed: changed tokens and
 changed prompts agreed with uncached inference within tolerance and in
@@ -307,11 +309,9 @@ python3.12 -I -S -B demos/simplestories-v2-5m/tools/estimate_training_capacity.p
 ### Performance headroom
 
 An achieved rate is evidence that this workload can run at least that fast,
-not proof of the hardware's absolute maximum. The
-[capacity analysis](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md#limits-and-reproduction)
-derives an ideal minimum-K/V-traffic bandwidth roof of 8.52 million
-evaluations/s, and a looser arithmetic-only roof of 86.08 million/s. Neither
-is achieved performance or a prediction of a particular optimized kernel.
+and leaves the absolute maximum open. The
+[capacity analysis](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access)
+uses measured reference scores.
 
 Useful-work and minimum-traffic ratios to peak specifications are not
 profiled arithmetic/bandwidth utilization. The saved matrix-multiplication

@@ -2,12 +2,7 @@
 
 Copyright 2026 Wes Holliday.
 
-The project-owned custom hardware implementation, reference/quantization code,
-host applications, tests, proof infrastructure, documentation, supplied board
-photograph and demonstration videos are licensed under the
-[Apache License, Version 2.0](LICENSE).
-Personal metadata was removed from the photograph and videos; their inclusion in the owner's grant is
-separate from that privacy treatment. See [NOTICE](NOTICE).
+The project-owned custom hardware implementation, reference/quantization code, host applications, tests, proof infrastructure, documentation and supplied board photograph are licensed under the [Apache License, Version 2.0](LICENSE). Personal metadata was removed from the photograph. Its inclusion in the owner's grant is separate from that privacy treatment. See [NOTICE](NOTICE).
 
 This grant applies to the project-owned portions. It does not replace the
 separate provenance or terms of:

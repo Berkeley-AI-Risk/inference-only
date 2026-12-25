@@ -30,7 +30,7 @@ jobs:
           RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
           docker pull "$RTL_CI_IMAGE"
           docker image inspect "$RTL_CI_IMAGE" > "$RUNNER_TEMP/rtl-image.json"
-      - name: Compile and simulate all seven selected component cases
+      - name: Compile and simulate all three selected component cases
         run: |
           RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
           docker run --rm --network none --cpus 1 --memory 2g \
@@ -39,7 +39,7 @@ jobs:
             --env "HARDWARE_CI_CONTAINER=$RTL_CI_IMAGE" \
             --entrypoint python3 "$RTL_CI_IMAGE" -I -S -B \
             /repo/tools/hardware_ci/runner.py --repository /repo --output /out/fresh-rtl
-      - name: Elaborate both Qwen 1.7B targets and check protected K/V operands
+      - name: Elaborate protected Qwen 1.7B and check K/V operands
         run: |
           RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
           docker run --rm --network none --cpus 1 --memory 4g \

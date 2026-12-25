@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="950" viewBox="0 0 880 950" role="img" aria-labelledby="title desc">
   <title id="title">The inference-only machine</title>
-  <desc id="desc">The host converts text to tokens and displays replies; the FPGA runs the model. APPEND, STEP and CLEAR reach a token controller that owns the tape and fixed inference sequence. All six transformer layers run through shared hardware, with greedy next-token selection. One external DDR memory contains separate weight and attention-cache regions. Weight pages are copied into private on-chip buffers and verified against fixed model digests before use. The K/V-protected version also verifies cache data. No host command exposes memory addresses or arithmetic units. The assessment assumes a frozen configuration; private does not mean immune to physical tampering. The flash boot path and fixed coefficient ROMs are omitted.</desc>
+  <desc id="desc">The host converts text to tokens and displays replies; the FPGA runs the model. APPEND, STEP and CLEAR reach a token controller that owns the tape and fixed inference sequence. All six transformer layers run through shared hardware, with greedy next-token selection. One external DDR memory contains separate weight and attention-cache regions. Weight pages are copied into private on-chip buffers and verified against fixed model digests before use. The controller checks cached keys and values before use. No host command exposes memory addresses or arithmetic units. The assessment assumes a frozen configuration; private does not mean immune to physical tampering. The flash boot path and fixed coefficient ROMs are omitted.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#48647a"/></marker>
     <style>
@@ -21,7 +21,7 @@
   </defs>
   <rect width="880" height="950" fill="#ffffff"/>
   <text class="title" x="32" y="44">The inference-only machine</text>
-  <text class="body muted" x="32" y="74">Runtime overview of the baseline and K/V-protected designs</text>
+  <text class="body muted" x="32" y="74">Reset-guarded greedy decoding with K/V protection</text>
   <rect class="node" x="130" y="108" width="620" height="88" rx="10"/>
   <text class="heading" x="440" y="143" text-anchor="middle">Host application</text>
   <text class="body" x="440" y="172" text-anchor="middle">Converts text to tokens and displays replies; does not run the model</text>
@@ -52,8 +52,8 @@
   <text class="body" x="234" y="613" text-anchor="middle">Fixed model digests on chip</text>
   <rect class="private" x="500" y="520" width="292" height="119" rx="10"/>
   <text class="heading" x="646" y="553" text-anchor="middle">Private K/V controller</text>
-  <text class="body" x="646" y="584" text-anchor="middle">Extra integrity check</text>
-  <text class="body" x="646" y="613" text-anchor="middle">in the K/V-protected version</text>
+  <text class="body" x="646" y="584" text-anchor="middle">Checks keys and values</text>
+  <text class="body" x="646" y="613" text-anchor="middle">before use</text>
   <path class="flow" d="M234 758 V639"/>
   <path class="flow both" d="M674 639 V758"/>
   <rect class="node" x="70" y="758" width="740" height="108" rx="10"/>

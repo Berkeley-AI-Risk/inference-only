@@ -19,7 +19,7 @@ class ReferenceTests(unittest.TestCase):
     def test_missing_duplicate_failed_or_mislabeled(self):
         for role, entry in paired.STRICT.items():
             for fault in ('missing', 'duplicate', 'status', 'model', 'rate', 'workload'):
-                result = json.loads((EVIDENCE / 'computed-results.json').read_bytes())
+                result = json.loads((paired.ROOT / 'benchmarks/h100/references.json').read_bytes())
                 rows = result['all_cases']
                 row, = [r for r in rows if r['member'] == entry['member']]
                 if fault == 'missing':

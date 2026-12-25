@@ -7,8 +7,7 @@ import struct
 from pathlib import Path
 
 EVIDENCE = Path(__file__).resolve().parents[2]
-EXP_TABLE = (EVIDENCE.parents[1] / "demos/simplestories-v2-5m/hardware/project"
-             / "model_rtl_evidence/attention_sublayer/exp_neg_q30.memh")
+EXP_TABLE = EVIDENCE.parents[1] / "demos/simplestories-v2-5m/reference/seeded-sampling/exp_neg_q30.memh"
 
 LAYOUT = (
     ("emb", (1, 512, 64), 256), ("an", (5, 1, 64), 64),

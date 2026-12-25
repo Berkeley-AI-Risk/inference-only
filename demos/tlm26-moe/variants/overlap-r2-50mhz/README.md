@@ -20,6 +20,6 @@ The [native route summary](evidence/route-50mhz.json) reports core setup **+2.86
 
 The [K/V lifecycle review](KV-LIFECYCLE.md) traces the current on-chip cache and reports the first finite clean-versus-reused-history regression. Its exact test source and results are in `tests/`; it is not an unbounded noninterference proof or physical fault certification.
 
-Run `python3 -I -S -B demos/tlm26-moe/variants/overlap-r2-50mhz/verify_measurement.py --package .` from the repository root. This read-only verifier checks the six raw histories, saved restoration and image identities, references, and exact frame/timestamp boundaries. It pins the common benchmark calculator and checks its rates independently. The calculator retains its numerical rules and all earlier result rows; its presentation now uses a separate table for each model. This rate rounds to **9.1** in that table format.
+Run `python3 -I -S -B demos/tlm26-moe/variants/overlap-r2-50mhz/verify_measurement.py --package .` from the repository root. This read-only verifier checks the six raw histories, saved restoration and image identities, references, and exact frame/timestamp boundaries. It pins the common benchmark calculator and checks its rates independently. The README table shows this rate as **9.08**.
 
-See [NOTICE.md](NOTICE.md) and [PROVENANCE.json](PROVENANCE.json). Historical restoration records contain successful signed-image `[108,32]` checks; they confer no current device custody or programming authorization.
+See [NOTICE.md](NOTICE.md) and [PROVENANCE.json](PROVENANCE.json).

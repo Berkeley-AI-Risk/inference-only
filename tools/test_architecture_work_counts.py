@@ -47,15 +47,12 @@ class ArchitectureCountsTests(unittest.TestCase):
 
     def test_document_table_reproduces(self):
         COUNTS.check_document(HERE.parent / 'docs/analysis/ARCHITECTURE-DEPENDENT-CAPACITY.md')
-        self.assertAlmostEqual(COUNTS.cycle_fraction(HERE.parent),
-                               801_272 / (0.1017904375 * 950_000_000))
+        self.assertAlmostEqual(COUNTS.capacity_facts(HERE.parent)['proxy'], 0.0023911227453088323)
 
     def test_document_table_drift_is_rejected(self):
         original = (HERE.parent / 'docs/analysis/ARCHITECTURE-DEPENDENT-CAPACITY.md').read_text(encoding='utf-8')
         for text in (original.replace('7.73%', '7.74%'),
-                     original.replace('0.00829.', '0.01451.'),
-                     original.replace('Here `u_dynamic` is approximately ', 'Missing cycle fraction '),
-                     original+'\nHere `u_dynamic` is approximately 0.00829.', original+COUNTS.END,
+                     original.replace('4.714 |', '4.000 |'), original+COUNTS.END,
                      original+COUNTS.START, COUNTS.START+original, 'missing table',
                      original.replace(COUNTS.END, '| 1 | 0% | 0% |\n'+COUNTS.END),
                      original.replace(COUNTS.START, '').replace(COUNTS.END, COUNTS.END+COUNTS.START)):
@@ -67,8 +64,8 @@ class ArchitectureCountsTests(unittest.TestCase):
 
     def test_workload_table_drift_is_rejected(self):
         original = (HERE.parent / 'docs/analysis/ARCHITECTURE-DEPENDENT-CAPACITY.md').read_text(encoding='utf-8')
-        self.assertEqual(original.count('0.004988 |'), 1)
-        for text in (original.replace('0.004988 |', '0.004989 |'),
+        self.assertEqual(original.count('0.002391 |'), 1)
+        for text in (original.replace('0.002391 |', '0.002392 |'),
                      original+COUNTS.WORKLOAD_START, original+COUNTS.WORKLOAD_END,
                      original.replace(COUNTS.WORKLOAD_START, ''),
                      original.replace(COUNTS.WORKLOAD_END, '| extra row |\n'+COUNTS.WORKLOAD_END)):
@@ -179,7 +176,7 @@ class ArchitectureCountsTests(unittest.TestCase):
         self.assertEqual(dynamic, 801_272)
         self.assertEqual(total, 11_503_608)
         rate = report['measured_reference']['aggregate_tokens_per_second']
-        expected = report['scenarios']['fixed_schedule_dynamic_work_allowance']['ratios'][0]['proxy_residual_training_factor']
+        expected = COUNTS.capacity_facts(HERE.parent)['proxy']
         self.assertAlmostEqual(dynamic/total, 0.06965397, places=8)
         self.assertAlmostEqual(total*rate/CAPACITY.H100_DENSE_FLOPS, 0.03432859, places=8)
         self.assertAlmostEqual((dynamic/total)*(total*rate/CAPACITY.H100_DENSE_FLOPS), expected, places=15)
@@ -189,7 +186,7 @@ class ArchitectureCountsTests(unittest.TestCase):
         row = COUNTS.work_counts(COUNTS.TINY, cached_tokens=127)
         rate = report['measured_reference']['aggregate_tokens_per_second']
         efficiency = row['matrix_operations']*rate/CAPACITY.H100_DENSE_FLOPS
-        expected = report['scenarios']['weight_enforcement_failure_fixed_schedule']['ratios'][0]['proxy_residual_training_factor']
+        expected = COUNTS.capacity_facts(HERE.parent)['matrix_eta']
         self.assertAlmostEqual(efficiency, 0.03428430605384472, places=15)
         self.assertAlmostEqual(efficiency, expected, places=15)
 
@@ -214,12 +211,9 @@ class ArchitectureCountsTests(unittest.TestCase):
     def test_recorded_workloads_use_fixed_inference_comparison(self):
         report = CAPACITY.estimate(HERE.parent / 'demos/simplestories-v2-5m')
         rows = COUNTS.recorded_workload_comparison(HERE.parent)
-        expected = ((1, 127, 801272, 0.1017904375, 0.0023911227453088323),
-                    (1, 254, 1581560, 0.118947709, 0.0040388569890243975),
-                    (512, 0, 814215680, 49.5862185, 0.004987780772467325),
-                    (128, 0, 52559360, 10.012547041, 0.001594536201262178))
+        expected = ((1, 127, 801272, (0.169938792 + 0.169980041) / 2, 0.0023911227453088323),)
         self.assertEqual(len(rows), len(expected))
-        inference_comparison = (report['inputs']['fpga_inference_rate_proxy'] /
+        inference_comparison = ((1 / expected[0][3]) /
                                 report['measured_reference']['aggregate_tokens_per_second'])
         for row, (new, cached, dynamic, seconds, proxy) in zip(rows, expected):
             with self.subTest(label=row['label']):
@@ -230,17 +224,15 @@ class ArchitectureCountsTests(unittest.TestCase):
                 self.assertAlmostEqual(row['conditional_proxy'], proxy, places=15)
                 self.assertAlmostEqual(row['conditional_proxy'],
                                        dynamic/seconds/CAPACITY.H100_DENSE_FLOPS/inference_comparison, places=15)
-        self.assertGreater(rows[1]['conditional_proxy'], 0.001)
-        self.assertGreater(rows[2]['conditional_proxy'], 0.001)
 
     def test_quantitative_prose_drift_is_rejected(self):
         original = (HERE.parent / 'docs/analysis/ARCHITECTURE-DEPENDENT-CAPACITY.md').read_text(encoding='utf-8')
-        mutations = (original.replace('121-fold', '48-fold'),
-                     original.replace('0.829%', '2.10%'),
-                     original.replace('**19** named units', '**5** named units'),
+        mutations = (original.replace('7% credited dynamic work', '8% credited dynamic work'),
+                     original.replace('3.43%', '7.20%'),
+                     original.replace('0.1700 |', '0.1000 |'),
                      original.replace('2.95 million', '1.02 million'),
                      original.replace(COUNTS.SUMMARY_START, ''),
-                     original + COUNTS.CYCLE_END, original + COUNTS.REFERENCE_START)
+                     original + COUNTS.SUMMARY_END, original + COUNTS.REFERENCE_START)
         for altered in mutations:
             self.assertNotEqual(altered, original)
             with self.subTest(text=altered[:30]), tempfile.TemporaryDirectory() as temporary:
@@ -250,11 +242,11 @@ class ArchitectureCountsTests(unittest.TestCase):
                     COUNTS.check_document(path, package=HERE.parent)
 
     def test_mismatched_recorded_reference_is_rejected(self):
-        report = CAPACITY.estimate(HERE.parent / 'demos/simplestories-v2-5m')
-        report['inputs']['fpga_context_positions'] = 255
-        physical = (HERE.parent / 'demos/simplestories-v2-5m/evidence/current-greedy/baseline/analysis/metrics.json').read_text(encoding='utf-8')
-        with mock.patch.object(Path, 'read_text', side_effect=[physical, json.dumps(report)]):
-            with self.assertRaisesRegex(ValueError, '128-position reference'):
+        read = Path.read_bytes
+        def substitute(path):
+            return b'{}' if path.name == 'references.json' else read(path)
+        with mock.patch.object(Path, 'read_bytes', substitute):
+            with self.assertRaisesRegex(ValueError, 'Changed H100'):
                 COUNTS.recorded_workload_comparison(HERE.parent)
 
     def test_percent_boundaries(self):
@@ -269,7 +261,7 @@ class ArchitectureCountsTests(unittest.TestCase):
                     contextlib.redirect_stdout(output):
                 COUNTS.main()
             if arguments:
-                self.assertIn('tables and cycle fraction match the calculations', output.getvalue())
+                self.assertIn('tables match the calculations', output.getvalue())
             else:
                 self.assertIn(COUNTS.llama_table(), output.getvalue())
                 self.assertIn(COUNTS.recorded_workload_table(HERE.parent), output.getvalue())

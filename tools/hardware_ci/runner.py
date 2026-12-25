@@ -123,11 +123,20 @@ def selection(repository, name, tang, qwen):
     top_files = [n for n in ordered if re.search(r'^\s*module\s+'+top+r'\b',
                  (hardware/n).read_text(), re.M)]
     require(len(top_files) == 1, 'Coverage top missing/duplicated in selection: '+name)
-    return dict(name=name, family=family, hardware=str(hardware), checked=checked,
+    selected = dict(name=name, family=family, hardware=str(hardware), checked=checked,
                 authority=str(authority_path), authority_identity=identity(authority_path),
                 ordered_local_verilog=ordered, headers=headers, excluded=excluded,
                 top=top, top_source=top_files[0], defines=define,
-                source_identities={n: identity(hardware/n) for n in ordered+headers})
+                original_inputs={n: identity(hardware/n) for n in ordered+headers})
+    selected['source_identities'] = dict(selected['original_inputs'])
+    for n, digest in checked.get('guarded_changes', {}).items():
+        if n == 'run.tcl':
+            continue
+        require(n in ordered, 'Guarded input absent from project')
+        source = tang.guarded_source(n, (hardware/n).read_bytes())
+        require(hashlib.sha256(source).hexdigest() == digest, 'Guarded source differs')
+        selected['source_identities'][n] = dict(bytes=len(source), sha256=digest)
+    return selected
 
 
 def stage_sources(selected, destination):
@@ -135,10 +144,15 @@ def stage_sources(selected, destination):
     original = Path(selected['hardware'])
     for name, expected in selected['source_identities'].items():
         source, target = original/name, destination/name
-        require(not source.is_symlink() and identity(source) == expected,
+        require(not source.is_symlink() and identity(source) == selected['original_inputs'][name],
                 'Selected input changed/linked before staging: '+name)
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        if name in selected['checked'].get('guarded_changes', {}):
+            model = original.parents[2]
+            checker = load(model/'tools/check_configuration_sources.py', 'guarded_selection')
+            target.write_bytes(checker.guarded_source(name, source.read_bytes()))
+        else:
+            shutil.copyfile(source, target)
         require(identity(target) == expected, 'Staging changed input: '+name)
 
 
@@ -300,7 +314,8 @@ def run_case(selected, directory, verilator, command):
         require(identity(HERE/name) == expected and identity(bench/name) == expected,
                 'Behavioral bench changed during check')
     for name, expected in selected['source_identities'].items():
-        require(identity(staged/name) == expected and identity(Path(selected['hardware'])/name) == expected,
+        require(identity(staged/name) == expected
+                and identity(Path(selected['hardware'])/name) == selected['original_inputs'][name],
                 'Selected source changed during check: '+name)
     record = dict(passed=True, name=selected['name'], lint=lint,
                   lint_warnings=lint_warnings, elaboration=actual, compile=build,

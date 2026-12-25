@@ -39,16 +39,16 @@ DDR and board timing are outside the proof.
 
 Use Python 3.12, ACL2 8.7 on SBCL (tested with 2.6.10), CaDiCaL 3.0.0, a
 POSIX shell and certified ACL2 8.7 Community Books with the
-[two-line translator correction](../simplestories-kv-record/translator/README.md).
+[two-line translator correction](translator/README.md).
 The change makes nonblocking assignments read the block's prior values.
 With a built ACL2 8.7 installation and its certified system books, use the
-[existing library setup script](../simplestories-kv-record/translator/build_corrected_library.sh)
+[existing library setup script](translator/build_corrected_library.sh)
 once, with a new destination. Use paths without spaces.
 
 ```sh
 export ACL2_HOME=/path/to/acl2-8.7
 corrected=/path/to/acl2-8.7-corrected
-sh evidence/simplestories-kv-record/translator/build_corrected_library.sh "$corrected"
+sh evidence/simplestories-g50-clear/translator/build_corrected_library.sh "$corrected"
 ```
 
 Set the paths to your installations, then run the following. The driver

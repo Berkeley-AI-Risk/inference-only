@@ -24,7 +24,9 @@ We explore two architectures proposed in [Section 4.3 of
 
 *The branches describe what the hardware is designed to support. How much
 computation an inference-only design can still contribute to training is a
-separate question measured by its [residual training factor](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design).*
+separate question. No demonstrated design has a certified
+[residual training factor](TRAINING-CAPACITY.md), because the method for
+assigning one is itself research in progress.*
 
 [**How far does the hardware evidence take us?**](docs/EVIDENCE.md)
 Compare measured performance, formal guarantees, the limits of scaling and
@@ -35,9 +37,10 @@ the open question of how much training a physical owner could recover.
 **Single-FPGA demonstrations.** Can these restrictions work on real hardware?
 We use field-programmable gate arrays (FPGAs) to build and benchmark AWICs
 and HWICs. With [SimpleStories](#2-simplestories-v2-5m), for example, we can
-keep the model fixed while we compare two AWIC approval policies, measure
-the cost of protecting the attention cache and test what happens when
-permission to run expires.
+compare fixed and signed model approval, check how the chip protects its
+attention cache and run a chip that needs regular renewal of its permission.
+A [simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md)
+tests what happens when that permission expires.
 
 **Inference-only theorems.** Can any input make the circuit depart from its
 fixed inference program? For the stories260K HWIC, we used ACL2 to prove that
@@ -60,8 +63,8 @@ the implementation, results and limits of each experiment.
 | Design idea | Example | Evidence |
 | --- | --- | --- |
 | Hardwire the weights and prove the circuit follows its program | [1. stories260K](#1-stories260k-on-tang-mega-138k) | Tang Mega benchmarks and formal proofs |
-| Compare fixed commitments, signed updates and expiring permissions | [2. SimpleStories-V2-5M](#2-simplestories-v2-5m) | Tang Mega and AWS F2 benchmarks |
-| Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks and routing tests |
+| Compare fixed commitments, signed updates and expiring permissions | [2. SimpleStories-V2-5M](#2-simplestories-v2-5m) | Tang Mega and AWS F2 benchmarks, and a simulation of expiry and model replacement |
+| Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks, and routing tests in simulation |
 | Authenticate weights for a billion-parameter model | [4. Qwen3-1.7B](#4-qwen3-17b-on-aws-f2) | AWS F2 benchmarks |
 
 [Token interface](#token-interface) · [Benchmark conventions](#reading-the-benchmarks) · [Model guides](#model-guides) · [Run a demonstration](#run-a-demonstration) · [Technical documentation](#technical-documentation-and-licenses)
@@ -75,7 +78,8 @@ the implementation, results and limits of each experiment.
 at least k of n authorities to authorize a model commitment at boot. The
 SimpleStories demonstration uses 2 of 3. Weight checks enforce the approved
 commitment; private signing keys stay off-chip. The layer boxes are
-schematic; arithmetic may be shared across layers.*
+schematic. Arithmetic may be shared across layers.
+The diagrams leave out the checks on cached keys and values.*
 
 ## Token interface
 
@@ -108,7 +112,7 @@ the same prompt with the same temperature and seed reproduces the same tokens.
 
 ## Reading the benchmarks
 
-Protected K/V means the chip verifies cached attention keys and values from external memory before using them.
+While it generates text, a model reuses numbers computed from the earlier tokens. They are called keys and values (K/V) and act as its memory of the conversation. Some designs here keep K/V on the chip. The others store K/V in external memory and check them before use. The tables call this “protected” or “authenticated” K/V. Here “protected” means that changes are detected. It does not mean the conversation is kept secret. The board trials reported here used unaltered K/V, so they do not show a board rejecting changed K/V. For some of the designs, simulations tested that.
 
 In the [FPGA benchmarks](docs/benchmarks/FPGA-SPEED-BENCHMARK.md), cached tokens/s measures single-stream generation
 between token replies on the local control host. “Inference core” is the
@@ -220,17 +224,15 @@ matched all 128 expected tokens. [Exact fit03 netlist](evidence/stories260k-fit0
 
 | Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| Tang Mega 138K | F-AWIC, baseline | Unverified external DDR | 25 | 10.04 | 0.402 | [Runnable release](demos/simplestories-v2-5m/PROGRAMMING.md) |
 | Tang Mega 138K | F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.05 | 0.282 | [Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) |
 | Tang Mega 138K | F-AWIC, encrypted weights and protected K/V | Authenticated and encrypted in external DDR | 25 | 6.04 | 0.241 | [Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys |
-| Tang Mega 138K | F-AWIC, seeded sampling (temperature 1) | Unverified external DDR | 25 | 9.93 | 0.397 | [Runnable release](demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md#load-and-check-the-seeded-image) |
 | Tang Mega 138K | F-AWIC, protected K/V and seeded sampling (temperature 1) | Authenticated in external DDR | 25 | 7.03 | 0.281 | [Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) |
-| Tang Mega 138K | S-AWIC, signed updates | Unverified external DDR | 25 | 10.10 | 0.404 | [Runnable release](demos/simplestories-v2-5m/variants/signed-update/tang/README.md) · public demonstration keys |
-| Tang Mega 138K | S-AWIC, periodic reauthorization | Unverified external DDR | 25 | 7.64 | 0.306 | [Runnable token-ID demonstration](demos/simplestories-v2-5m/variants/home-authorization/INSTALL.md) · public demonstration keys |
 | AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | Protected K/V | 75 | 10.83 | 0.144 | [Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image |
 | AWS F2 | S-AWIC, signed updates and periodic reauthorization (reset-guarded, seeded sampling at temperature 1) | Protected K/V | 75 | 10.79 | 0.144 | [Board measured](evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image |
 
 <!-- COMMON-FPGA-SPEED:END -->
+
+SimpleStories-V2-5M is a small model that writes short stories. The three Tang Mega designs accept one fixed model. The two AWS F2 designs accept a model only if the approving authorities have signed it, and they need renewed permission to keep running. Their board runs admitted one signed model and renewed its permission. Replacing the model and letting permission expire were tested in a [simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md). All five check their K/V before use. “Reset-guarded” means the circuit blocks one internal K/V read while it resets. No proof covers the whole device.
 
 The **reset-guarded greedy design** on Tang Mega matched all 256 reference outputs.
 Both trials started from CLEAR and prompt token 378, then generated 128 tokens each.
@@ -250,7 +252,7 @@ available to attention. A second theorem derives the starting state from a
 qualifying history after reset. A third proof follows one serial command
 sequence from reset through cancellation over **2,622,011 clocks**.
 [Theorems and replay](evidence/simplestories-g50-clear/README.md) ·
-[Assumptions and open obligations](demos/simplestories-v2-5m/FORMAL-STATUS.md#guarded-four-bank-clear)
+[Assumptions and open obligations](demos/simplestories-v2-5m/FORMAL-STATUS.md#reset-guarded-greedy-design)
 
 A [preliminary multiplier inventory](evidence/simplestories-g50-multiplier-inventory/README.md)
 counts 102 mapped instances in this build. Of these, 75 have a constant
@@ -258,7 +260,7 @@ wired to at least one multiplicand port and 27 have signals on both.
 Some share operands. The counts alone give no bound on training throughput
 or resistance to physical changes.
 
-The [protected seeded benchmark](evidence/simplestories-tang-protected-seeded-board/README.md#128-output-benchmark) uses image `490a5852`. Both 128-output trials matched the scalar reference. The unverified external-K/V seeded row uses image `d271626a` and its own paired benchmark.
+The [protected seeded benchmark](evidence/simplestories-tang-protected-seeded-board/README.md#128-output-benchmark) uses image `490a5852`. Both 128-output trials matched the scalar reference.
 
 The greedy F2 image matched 1,026 reference tokens across two passes of six prompts. Its cached rate uses UTC reply timestamps from the two 128-output trials. The reset-guarded seeded image matched all 128 reference tokens on both repetitions. Its rate uses monotonic timestamps at each checked reply. [Greedy board capture](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · [Seeded board capture](evidence/simplestories-guarded-seeded-sawic-f2/README.md)
 
@@ -273,7 +275,7 @@ The greedy F2 image matched 1,026 reference tokens across two passes of six prom
 | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | ---: | ---: | ---: | --- |
 | F-AWIC, overlapped schedule | On-chip scratch RAM | 50 | 9.08 | 0.182 | [Runnable release](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) |
-| F-AWIC, protected K/V | Authenticated in external DDR (all five layers) | 50 | 10.71 | 0.214 | [Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Held control](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) |
+| F-AWIC, protected K/V | Authenticated in external DDR (all five layers) | 50 | 10.71 | 0.214 | [Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Comparison with a 20 ms pause](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -283,9 +285,7 @@ of eight experts in each layer.
 This shows that a fixed circuit can route tokens among experts. It does
 not establish how a frontier-size model would perform.
 
-The [50 MHz overlapped schedule](demos/tlm26-moe/variants/overlap-r2-50mhz/README.md) fetches the next operands while the current product accumulates. The [TLM26 guide](demos/tlm26-moe/README.md) covers the earlier same-clock comparison, reproduction and timing limits.
-
-Both TLM26 rows use validated generation-loop replies. The five-layer release omits the diagnostic first-weight-return hold. Its [matched held control and complete-frame results](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) are recorded separately.
+These two rates do not show what K/V protection costs. The on-chip image includes a deliberate 20 ms pause for each token, used in testing. The protected release has no pause. With the same pause, the [protected design](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) ran at 8.90 tokens/s. The [TLM26 guide](demos/tlm26-moe/README.md) covers reproduction and timing limits.
 
 [Back to designs and evidence](#designs-and-evidence)
 
@@ -295,15 +295,13 @@ Both TLM26 rows use validated generation-loop replies. The five-layer release om
 
 ## 4. Qwen3-1.7B on AWS F2
 
-| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release |
+| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Evidence |
 | --- | --- | ---: | ---: | ---: | --- |
-| F-AWIC | Unverified external K/V | 100 | 9.01 | 0.0901 | [Runnable release](demos/qwen3-1.7b/INSTALL.md) · public AWS FPGA image |
 | F-AWIC, protected K/V | Authenticated external K/V | 100 | 7.19 | 0.0719 | [Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
-A separate [full-model simulation](demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
-checks authenticated retained K/V and the operands used by the model.
+This design accepts one fixed model with about 1.7 billion parameters. It keeps the weights and K/V in the FPGA card's memory and checks both before use. The [two board trials](demos/qwen3-1.7b/VALIDATION.md) used one prompt and matched all 256 expected outputs. The image is private. Readers cannot run it themselves. A separate [full-model simulation](demos/qwen3-1.7b/variants/protected-kv-simulation/README.md) tests a different version of the circuit that reads K/V back.
 
 [Back to designs and evidence](#designs-and-evidence)
 
@@ -318,12 +316,13 @@ chips will follow.
 
 ## Model guides
 
-“Runnable release” means the image, model, app and installation instructions
-are available. The runnable dense-model releases supply ready-to-load FPGA images.
+The Tang designs marked “Runnable release” include a ready-to-load
+FPGA image, model, host software and installation instructions.
 Each guide states the functional checks and timing, security and proof limits.
 Availability does not guarantee every workload or independently attest a
-loaded device. No Tang version has complete vendor-DDR timing or
-physical-security certification.
+loaded device. In all of these Tang images, some paths in the FPGA vendor's
+memory controller miss their timing targets, so a memory reply could be wrong.
+The board tests do not establish physical security.
 
 - [stories260K / Tang Mega guide](evidence/stories260k-fit14/README.md) covers the
   fixed-weight FPGA pilot, board results, the power-up theorem and the public ACL2 checks.
@@ -333,9 +332,9 @@ physical-security certification.
 - **[TLM26 MoE / Tang Mega guide](demos/tlm26-moe/README.md):** the pretrained
   top-2-of-8 model, Tang build and provisioning, board validation, expert-routing
   simulation and outstanding whole-image timing checks.
-- **[Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md):** the billion-parameter
-  hardware result, measured prompt/decode speeds, frozen-model boundary,
-  installation, browser app, hardware sources and numerical reference.
+- The [Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md) covers the
+  private board measurement, protected source, model preparation and
+  software reference.
 
 <img src="demos/simplestories-v2-5m/fpga.jpeg" alt="The Tang Mega 138K board used for the SimpleStories inference-only demonstration, connected by USB." width="720">
 
@@ -353,6 +352,9 @@ FPGA is outside that assessment; resistance to other physical tampering is
 not established by this assumption.
 
 The F-AWICs check externally stored weights against fixed digests before use.
+The S-AWICs check them against a signed commitment. The designs in the tables
+above either keep their K/V on the chip or check them when they come back from
+external memory.
 
 Internal multiplication is not an exposed general-purpose service. Attention
 uses internally produced queries and probabilities, and sends its results to
@@ -368,14 +370,15 @@ test/debug/scan paths and links between chips require their own
 assessment. The Qwen FPGA experiments also have AWS management and diagnostic
 facilities outside the token interface. Our inference-only assessment excludes the cloud platform.
 
-The [SimpleStories training-capacity analysis](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design) examines how much useful training computation someone could obtain through tokens, external memory or access to internal arithmetic. The [detailed inference-only assessment](demos/simplestories-v2-5m/INFERENCE-ONLY.md) explains these
-distinctions using the Tang Mega designs. Its [formal-verification report](demos/simplestories-v2-5m/FORMAL-STATUS.md)
-covers source-bound control, authentication, state-ownership and numerical
-results for its named configurations. [Qwen3-1.7B has separate component
-results](demos/qwen3-1.7b/FORMAL-STATUS.md), whose complete development solver
-bundle is not supplied.
-Work to extend the [existing SimpleStories ACL2 proofs](demos/simplestories-v2-5m/FORMAL-STATUS.md#acl2-results) to a whole-machine theorem is in progress.
-Whole-machine refinement remains open for Qwen3-1.7B.
+The [SimpleStories assessment](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access)
+separates ordinary token commands from assumptions about internal access.
+Its [verification report](demos/simplestories-v2-5m/FORMAL-STATUS.md)
+lists partial proofs about loading the model, clearing a conversation,
+cancelling a read and answering one request. Work on the
+[whole-device theorem](docs/FORMAL-ARGUMENT.md) continues. For Qwen3-1.7B,
+only an [address decoder](demos/qwen3-1.7b/FORMAL-STATUS.md) has been
+formally checked.
+
 The stories260K proofs establish clock-by-clock agreement with fixed
 inference programs for the configured greedy and temperature-one digital
 circuits. [Greedy theorem and scope](evidence/stories260k-fit14/README.md#what-was-proved) ·
@@ -391,27 +394,19 @@ permission to run a particular model at startup and renews that permission durin
 On an S-AWIC, authorities can also withdraw approval for old weights and authorize a signed
 replacement, supporting patches and fine-tunes within the fixed architecture.
 
-The deployment host installs the replacement. The chip verifies its signatures
-and weights, then obtains permission for that exact model. Withholding renewal
-stops inference with the old weights by the current approval deadline.
-
-Remote revocation requires a fresh challenge for each authorization. The
-demonstration's [nonce freshness boundary](demos/simplestories-v2-5m/variants/home-authorization/HARDWARE.md#nonce-freshness)
-explains its volatile repeat check and the outstanding physical entropy assumption.
+The [combined simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md)
+checks model replacement, expiry and renewed permission under its stated
+assumptions. A fresh challenge ties a grant to one request. Physical
+freshness and secure provisioning require separate evidence.
 
 <a href="docs/figures/s-awic-home-authorization.svg#gh-light-mode-only"><img src="docs/figures/s-awic-home-authorization.svg#gh-light-mode-only" alt="Optional S-AWIC feature: home base authorizes the exact model and fresh chip nonce; the deployment host relays messages, and current permission enables fixed inference circuitry." width="800"></a>
 <a href="docs/figures/s-awic-home-authorization-dark.svg#gh-dark-mode-only"><img src="docs/figures/s-awic-home-authorization-dark.svg#gh-dark-mode-only" alt="Optional S-AWIC feature: home base authorizes the exact model and fresh chip nonce; the deployment host relays messages, and current permission enables fixed inference circuitry." width="800"></a>
 
-The [SimpleStories periodic-reauthorization demonstration](demos/simplestories-v2-5m/variants/home-authorization/README.md)
-implements these separate admission and permission checks. Replacement starts a
-fresh session through the documented host installation workflow; the chip does
-not install remote updates itself.
-
-The [physical replacement record](demos/simplestories-v2-5m/variants/home-authorization/VALIDATION.md#physical-model-replacement)
-checks revocation, a signed synthetic replacement and withdrawn-model rejection
-for its identified image. The complete replacement test for the selected
-repaired controller remains open; its completed approval, renewal and
-revocation tests are recorded separately.
+The protected [greedy](evidence/simplestories-combined-sawic-f2/README.md)
+and [seeded](evidence/simplestories-guarded-seeded-sawic-f2/README.md)
+SimpleStories designs ran on F2. Both images are private.
+Until a protected signed-update image is public, there is no signed-update design that people can run themselves.
+The [combined simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) can be replayed without a board.
 
 ## Run a demonstration
 
@@ -421,15 +416,10 @@ running them requires neither hardware compilation nor a paid FPGA design
 license. Installing the model erases flash, so preserve the factory backup
 first. The tested host workflow uses Apple Silicon macOS.
 
-To run Qwen3-1.7B on AWS F2, follow the [installation guide](demos/qwen3-1.7b/INSTALL.md).
-Load the publicly available tested FPGA image, reconstruct the fixed model
-from the pinned upstream checkpoint, and build the included host client.
-The prebuilt image runs without FPGA compilation. You provide your own AWS account
-and rental. The browser app can run on your Mac and connect to the F2 host
-over SSH. Hardware sources, build instructions and numerical-reference tools
-are also included.
-
-The [SimpleStories S-AWIC board trial on F2](evidence/simplestories-combined-sawic-f2/README.md) exercised signed admission, renewal and inference on the card. The [11-case simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) checks model replacement, replay and expiry with modeled private services.
+The [Qwen3-1.7B preparation guide](demos/qwen3-1.7b/INSTALL.md)
+covers the fixed model for local reference and simulation. The protected
+F2 image is private. Its [measurements](demos/qwen3-1.7b/VALIDATION.md)
+can be checked offline.
 
 ## Experimental HWIC research
 
@@ -497,25 +487,19 @@ A demonstration exercises an implementation on specified inputs, records the res
 In an RTL simulation, a simulator computes how the circuit described by the register-transfer-level (RTL) code responds clock by clock.
 In an FPGA test, the mapped circuit runs on a physical board.
 
-| Model | Run and install | Hardware | Evidence and reproduction |
+| Model | Guide and availability | Hardware | Evidence and reproduction |
 | --- | --- | --- | --- |
 | stories260K / Tang Mega | [Board-tested pilot guide](evidence/stories260k-fit14/README.md) | [Fit and timing report](evidence/stories260k-fit14/board-timing.json) | [Board validation](evidence/stories260k-fit14/README.md#what-the-physical-board-did), [formal scope](evidence/stories260k-fit14/README.md#what-was-proved), [public checks](evidence/stories260k-fit14/README.md#checks-you-can-run) |
 | stories260K temperature 1 / Tang Mega | [Source RTL proof](evidence/stories260k-fit03-rtl/README.md), [netlist proof](evidence/stories260k-fit03/README.md) | [Fit and timing report](evidence/stories260k-fit03/board/qualified.json) | [UART capture](evidence/stories260k-fit03/board/wire.json), [formal scope](evidence/stories260k-fit03/README.md#what-acl2-proved), [public replay](evidence/stories260k-fit03/README.md#check-the-acl2-proof) |
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
-| Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
+| Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [model preparation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
 
 The linked validation reports identify the circuit and workload behind each measurement. Where available, the formal-status pages list the supplied proofs, their assumptions and open obligations.
 
-The [SimpleStories K/V record proof](evidence/simplestories-kv-record/README.md) states the 18-write
-typed-endpoint theorem for the checked baseline and gives one command to
-reconstruct its RTL inputs and regenerate its proof sources.
-
 The [protected SimpleStories prompt-378 replay](evidence/simplestories-protected-prompt378-uart/README.md) compares four generated positions and two repeated after CLEAR against an independent fixed-point reference. It includes the sampled digital UART replies from the four-bank simulation.
 
 The [SimpleStories shared-cipher simulation](evidence/simplestories-combined-shared-kv/README.md) replays eight signed-command cases with one AES-SIV engine serving two model domains. The recorded results cover signed model replacement, cross-model K/V rejection and CLEAR recovery.
-
-The [SimpleStories first-value witnesses](evidence/simplestories-first-v-witnesses/README.md) check the first typed V record for four ordinary STEP executions of the held-input behavioral probe. The separate [numerical range theorem](evidence/simplestories-first-v-profile/README.md) covers the reference prerequisites for all 4,019 legal token IDs. The general RTL value equation remains open.
 
 [Design references and prior work](docs/REFERENCES.md) credit the algorithms, arithmetic library and hardware antecedents.
 

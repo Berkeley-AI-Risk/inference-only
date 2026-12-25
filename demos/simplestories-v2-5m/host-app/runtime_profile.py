@@ -1,9 +1,4 @@
-"""Local deployment checks, not a security root or attestation of running silicon.
-
-This replaces the original author's private load/test receipts with a locally
-reproducible build record and an explicitly requested seven-command board test.
-The hardware, not this editable host software, restricts the command surface.
-"""
+"""Check the local build or release receipt and the expected board replies."""
 from __future__ import annotations
 
 import hashlib
@@ -15,32 +10,12 @@ import sampling_protocol
 
 APP = Path(__file__).resolve().parent
 PROFILE = APP / 'local/board-profile.json'
-HARDWARE_INPUTS_SHA256 = '4f4cbc54676e9d976af7358386c19d8befdab34d819de30e4fb3e42beb3362fd'
 VARIANTS = {
-    'seeded-sampling': {
-        'label': 'Seeded temperature sampling without K/V integrity',
-        'inventory': 'hardware-inputs-seeded-sampling.json',
-        'hardware_root': 'variants/seeded-sampling/hardware',
-        'inputs_sha256': 'bd6979971359e5a18e0736ef5771ae9074ef9719d32e75970577eba9bb9d8c30',
-        'input_files': 91,
-    },
     'encrypted-memory': {
         'label': 'K/V protection + encrypted memory (public test keys)',
         'inventory': 'hardware-inputs-encrypted-memory.json',
         'hardware_root': 'variants/encrypted-memory/hardware',
         'inputs_sha256': '3361bbe05cd8ea087553a674ef0b3bcf2071d5131ef0b2f84bff150a1a4ba86b', 'input_files': 100,
-    },
-    'baseline': {
-        'label': 'Without K/V integrity checks',
-        'inventory': 'hardware-inputs.json', 'hardware_root': 'hardware',
-        'inputs_sha256': HARDWARE_INPUTS_SHA256, 'input_files': 90,
-    },
-    'kv-protected': {
-        'label': 'K/V integrity protection',
-        'inventory': 'hardware-inputs-kv-protected.json',
-        'hardware_root': 'variants/kv-protected/hardware',
-        'inputs_sha256': 'e70e0053282779af8fd87a2fce6631919afbe7ee35f66b49876520c5c090f7b9',
-        'input_files': 93,
     },
 }
 PREBUILT_VARIANTS = {
@@ -84,16 +59,16 @@ def read_regular(path: Path, limit: int = 2 * 1024 * 1024) -> bytes:
 
 
 def supports_sampling(variant: str | None) -> bool:
-    return variant in ('seeded-sampling', 'protected-seeded-sampling')
+    return variant == 'protected-seeded-sampling'
 
 
-def variant_settings(variant: str = 'baseline') -> dict:
+def variant_settings(variant: str = 'encrypted-memory') -> dict:
     if not isinstance(variant, str) or variant not in VARIANTS:
-        raise ValueError('Unknown hardware variant; choose baseline, kv-protected, encrypted-memory or seeded-sampling.')
+        raise ValueError('Choose encrypted-memory for a source build.')
     return VARIANTS[variant]
 
 
-def hardware_inputs(variant: str = 'baseline') -> dict[str, str]:
+def hardware_inputs(variant: str = 'encrypted-memory') -> dict[str, str]:
     selected = variant_settings(variant)
     files = json.loads(read_regular(APP / selected['inventory']))
     canonical = (json.dumps(files, sort_keys=True, separators=(',', ':')) + '\n').encode()
@@ -160,8 +135,7 @@ def check_build(receipt_path: Path) -> dict:
     record = json.loads(data)
     if record.get('schema') == PREBUILT_SCHEMA:
         return check_prebuilt(receipt_path, data, record)
-    # Original v1 receipts have no variant field and identify the baseline.
-    variant = record.get('variant', 'baseline')
+    variant = record.get('variant')
     selected = variant_settings(variant)
     hardware_inputs(variant)
     if (record.get('schema') != BUILD_SCHEMA or record.get('flow_completed') is not True
@@ -201,7 +175,7 @@ def configured_variant_id() -> str | None:
     """Selected local capability; execution still rechecks the full profile."""
     try:
         record = json.loads(read_regular(PROFILE))
-        variant = record.get('variant', 'baseline')
+        variant = record.get('variant')
         if (record.get('schema') == PROFILE_SCHEMA and record.get('passed') is True
                 and matches_profile_variant(record, variant)):
             return variant
@@ -211,7 +185,7 @@ def configured_variant_id() -> str | None:
 
 def load_checked() -> dict:
     profile = json.loads(read_regular(PROFILE))
-    variant = profile.get('variant', 'baseline')
+    variant = profile.get('variant')
     if (profile.get('schema') != PROFILE_SCHEMA or profile.get('passed') is not True
             or profile.get('operator_confirmed_loaded_build') is not True
             or profile.get('hardware_configuration_not_independently_attested') is not True

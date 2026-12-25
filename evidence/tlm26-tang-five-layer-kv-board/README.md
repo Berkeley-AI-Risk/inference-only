@@ -1,6 +1,6 @@
 # Five-layer authenticated external K/V on Tang Mega
 
-The 50 MHz pretrained TLM26 image authenticated external K/V for all five layers. The earlier control authenticated layers 0 and 1. Both used the same Tang Mega 138K device revision C, 3 MiB int16 model image, UART protocol and diagnostic first-return hold. Gowin reports 84 of 340 BSRAMs used for the five-layer image, down from 208. [Image, model and native source hashes](IMAGE-SOURCE.json)
+The 50 MHz pretrained TLM26 image authenticated external K/V for all five layers. The comparison image authenticated layers 0 and 1. Both used the same Tang Mega 138K device revision C, 3 MiB int16 model image, UART protocol and diagnostic first-return hold. Gowin reports 84 of 340 BSRAMs used for the five-layer image, down from 208. [Image, model and native source hashes](IMAGE-SOURCE.json)
 
 | Measured host-validated rate | Five layers | Two layers | Intervals per arm |
 | --- | ---: | ---: | ---: |
@@ -9,7 +9,7 @@ The 50 MHz pretrained TLM26 image authenticated external K/V for all five layers
 | Capacity trial, first through 255th generated reply | 7.798575 tokens/s | 7.990386 tokens/s | 254 |
 | Capacity trial, last 32 cached intervals | 6.536339 tokens/s | 6.536395 tokens/s | 32 |
 
-Each trial began with CLEAR and BOS token 1. The five-layer capture contains all 527 exchanges from its two 128-output trials and its full-context trial. All 256 short-trial IDs, all 255 full-context STEP IDs and the first five STEP replies after CLEAR matched the reference. BOS and 255 accepted STEPs filled the 256 context positions. Both full-context sessions restored the signed-update image and repeated the sentinel tokens 108 and 32 followed by CLEAR. Programming used SRAM. The rate divides the number of intervals by the elapsed time between receipt of the first and last replies in the selected window. Model loading and the first STEP latency are outside the cached rate. [Recorded exchanges](UART-TRACE.json) · [Earlier two-layer board benchmark](../tlm26-tang-protected-kv-board/README.md)
+Each trial began with CLEAR and BOS token 1. The five-layer capture contains all 527 exchanges from its two 128-output trials and its full-context trial. All 256 short-trial IDs, all 255 full-context STEP IDs and the first five STEP replies after CLEAR matched the reference. BOS and 255 accepted STEPs filled the 256 context positions. Programming used SRAM. The rate divides the number of intervals by the elapsed time between receipt of the first and last replies in the selected window. Model loading and the first STEP latency are outside the cached rate. [Recorded exchanges](UART-TRACE.json) · [Two-layer board benchmark](../tlm26-tang-protected-kv-board/README.md)
 
 ## Recheck the wire results
 

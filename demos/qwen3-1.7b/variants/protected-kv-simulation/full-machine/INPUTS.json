@@ -60,6 +60,10 @@
       "bytes": 2316,
       "sha256": "77e37250ec9c18c4484c23eda48bfcf7df8dec1a3d3b2c1a1e5804386a25de8b"
     },
+    "hardware/design/kvi_root_owner.sv": {
+      "bytes": 10890,
+      "sha256": "7be20c073015c6ef0343a98445894feb3b9ae90e32a8b60c5820489b51ed9908"
+    },
     "hardware/design/mulRecFN.v": {
       "bytes": 9458,
       "sha256": "5a6a263dcde9f38f0fabef87ceb41e1bdff63c46d151c7c65e404467354bee43"
@@ -141,8 +145,8 @@
       "sha256": "bdad4cc560a9ef100ae463841aa63289244e520203a550b5b81a00cf1746874a"
     },
     "hardware/design/qwen_hbm_cdc_verified_machine.sv": {
-      "bytes": 10236,
-      "sha256": "9699b8cc20be52a72da40136ded0bc24bdb5b766620e0e95c0cd16995447599b"
+      "bytes": 10237,
+      "sha256": "9e89f132ba7e927f6b041796cdf74b934687d4d61fb9f647fc9cdf2219f4cb69"
     },
     "hardware/design/qwen_hbm_read_transport.sv": {
       "bytes": 8883,
@@ -156,6 +160,10 @@
       "bytes": 6250,
       "sha256": "9a0de077899f12ffd7359c64b16d02f5a9ff8d1d9403a6f276f78aecfd64ba1b"
     },
+    "hardware/design/qwen_kv_hash_frame.sv": {
+      "bytes": 2806,
+      "sha256": "9c19639c5f409d3b16978812d201d94fc1bd5c7911ec702ad7743a0647de2d76"
+    },
     "hardware/design/qwen_kv_hbm_cdc_transport.sv": {
       "bytes": 9305,
       "sha256": "7ae88e7f361d0a7dc34fc7d48f4918276398426debb7ffa0de6ed2b07469fa2b"
@@ -164,17 +172,29 @@
       "bytes": 9601,
       "sha256": "190ae7fde0f95fe2be30688baa215f5757d0737ab2846456187fe2f4528511ca"
     },
-    "hardware/design/qwen_kv_plain_reader.sv": {
-      "bytes": 14051,
-      "sha256": "a6bacf3385ab4bb3a897a6dc5ff68ecc66de64508e78dae1adcd30a8777b9a5a"
+    "hardware/design/qwen_kvp_address.sv": {
+      "bytes": 979,
+      "sha256": "079a1dd4016372b9ba9fcbd65fd5dc5015da3ab7567fcbe1ff0651c23f313c03"
     },
-    "hardware/design/qwen_kv_plain_store.sv": {
-      "bytes": 5147,
-      "sha256": "87aa5106a84fa3a65669e79eb24e29a049eed81aa572418d24c4424056284ff8"
+    "hardware/design/qwen_kvp_leaf_auth.sv": {
+      "bytes": 15442,
+      "sha256": "941afe278c70e499c2c003fd15c58c4465ffd636268002bb0c7b5ae23ab53769"
     },
-    "hardware/design/qwen_kv_plain_writer.sv": {
-      "bytes": 8011,
-      "sha256": "35e6fbbb701dd9fe7025664bc1ee2ff62301c0bf32e5da15e58ff43aceb0c03b"
+    "hardware/design/qwen_kvp_page_hash.sv": {
+      "bytes": 6880,
+      "sha256": "d91ea87ba017ed6564965b87cf7e1c334336cf13f58c10c4d182f67c8198e4f0"
+    },
+    "hardware/design/qwen_kvp_reader.sv": {
+      "bytes": 18936,
+      "sha256": "3aa2d9a138e5b6df1902696a9e35d43968195d57abd2287e61cd81f195484d19"
+    },
+    "hardware/design/qwen_kvp_store.sv": {
+      "bytes": 10121,
+      "sha256": "514a13721ad8af3a08f20c081f17e7fbd1e65765dbf0e19a6f509780fb9a75eb"
+    },
+    "hardware/design/qwen_kvp_writer.sv": {
+      "bytes": 14245,
+      "sha256": "cf2e9a6d3c18dd9f2576810926dc03c57fc31a13d1299a961421aac29c54d3aa"
     },
     "hardware/design/qwen_model_address.sv": {
       "bytes": 6610,
@@ -272,6 +292,10 @@
       "bytes": 7936,
       "sha256": "504fca34fa0bde84be40d6511c2bc76b4d8de6a1e687959e2e1dcf2b5968f3eb"
     },
+    "hardware/design/qwen_protected_machine.sv": {
+      "bytes": 6899,
+      "sha256": "d25f046b6970525cbd6560e83a995f3c0ae4cec28fe15abc27752b494561dbbf"
+    },
     "hardware/design/qwen_qk_dot128.sv": {
       "bytes": 8954,
       "sha256": "5967b9e95b1948050a0e27585f1dd03477722bb2940130be9aacdfc42db7cc04"
@@ -307,10 +331,6 @@
     "hardware/design/qwen_token_machine.sv": {
       "bytes": 4009,
       "sha256": "ff324391ede706693509b74bb13b0d2a56e665a48a9d96b6588f4933a33eb18e"
-    },
-    "hardware/design/qwen_verified_machine.sv": {
-      "bytes": 6822,
-      "sha256": "8b7599d07521eb58bf1b1a70de535380470c7d2ebcb1624be87391581d99f744"
     },
     "hardware/design/recFNToFN.v": {
       "bytes": 3465,
@@ -349,8 +369,8 @@
       "sha256": "ebb6558d9b00e262d1a097f2407ac2df2b14d54eeb6d42a09cb58aeb6132c0af"
     },
     "reference/README.md": {
-      "bytes": 3136,
-      "sha256": "313d86565b94be8d2207437e5c2671ec7cde1ae19083d1d29abfe7078434b99f"
+      "bytes": 2426,
+      "sha256": "fa9fb4a3e837ab26619b22ffc81da90d0645c19733d0cab34e6ad8a186ec3c97"
     },
     "reference/SOURCE-BINDING.json": {
       "bytes": 6124,
@@ -381,8 +401,8 @@
       "sha256": "54ee038375ab5e09f3b77198626192672936c2bbd7a6bba90dce7712770a822c"
     },
     "reference/run_reference.py": {
-      "bytes": 4734,
-      "sha256": "3a92d02d917d30934152da284460fa14f58861e004250928021fc7c971b4bcaa"
+      "bytes": 4106,
+      "sha256": "1782efbe5e7c089c954a09468263d8d66493b0d2a6bf378762e681655ed95848"
     },
     "reference/tables/silu-bf16.bin": {
       "bytes": 131072,
@@ -397,12 +417,8 @@
       "sha256": "f3223390ac7d4e8cf34c6968b1095f1e33530574fdb59f068ed5f960826656ee"
     },
     "tools/check_configuration.py": {
-      "bytes": 6860,
-      "sha256": "63edb01ecf4a7dae2d125ac95c409b23fa49257ac9795264aa31850d2f25f2d3"
-    },
-    "tools/check_routed_reports.py": {
-      "bytes": 2320,
-      "sha256": "766897a9d0cc0dcf3bde342758d9c4d4f0557d95992175c7476a223135fb54c8"
+      "bytes": 6943,
+      "sha256": "f80d50c2f63c0e9fd52dc1b7afa27c2b5fb9fe0af66c316635c903ba307ae62e"
     },
     "tools/fixed_model_layout.py": {
       "bytes": 7707,
@@ -421,36 +437,36 @@
       "sha256": "3522ce415f81b2607b46cedfa2e9cd1966a3ef71656a68318938ca4a2fbb4f82"
     },
     "tools/test_package_checks.py": {
-      "bytes": 6962,
-      "sha256": "97920c76eca943e24b29fdaafb401662681c53efe81219e463a637bd59a00bfc"
+      "bytes": 3590,
+      "sha256": "efb46517dc5abb067908a790fa65e8fb91ee35eea708843f094de00285553f49"
     },
     "variants/protected-kv-simulation/NOTICES.md": {
       "bytes": 1389,
       "sha256": "6e17a1325a834b7063d3b6ad7647cfb926a4781a8afbc7b1d0f56f0e6dfa99fd"
     },
     "variants/protected-kv-simulation/README.md": {
-      "bytes": 8553,
-      "sha256": "b73abb959225bde2c689fcbfb5e89953bfeed3b13731dedfdc402fc2bdd6b95d"
+      "bytes": 5784,
+      "sha256": "2ef71429eeaaeee6df5469af4da6ec5b6d0fcc8d7bd3c835f2fb30a266f732d7"
     },
     "variants/protected-kv-simulation/SOURCE-INPUTS.json": {
-      "bytes": 17513,
-      "sha256": "56a8a2a3b9f0f3f1230f36d07de23507409573a529d9e510796dbd6b8fe067cd"
+      "bytes": 18086,
+      "sha256": "1c4e3c04f6c93afdbb6f611b5b9c545afbad79b470c21c244a1de8f884e22cdc"
     },
     "variants/protected-kv-simulation/full-machine/README.md": {
-      "bytes": 8126,
-      "sha256": "25c33c8245bfa7309569ae6f18f8ed848f2930342cb749d8f3fa68e6c1fa76ee"
+      "bytes": 7846,
+      "sha256": "90fc3cca1b2597dabe3d99cc0ecf4bde6956e0e37cb3efdd4fb5d974fbff4c7c"
     },
     "variants/protected-kv-simulation/full-machine/TENSOR-TAPE.json": {
       "bytes": 1706,
       "sha256": "a90f8f04a6f081dca4c91d0901129ac2641e149698af2323afa37d98f37eb7e6"
     },
     "variants/protected-kv-simulation/full-machine/replay.py": {
-      "bytes": 26716,
-      "sha256": "8ccdfa7b9ef62eea4d21ba872cb4f7b4965c6eb68f93b78508d8dd8bd5399705"
+      "bytes": 26708,
+      "sha256": "b35f9575baac4ea8c98f8890729b24d1d380365dc870161da1ebab1066a05d2f"
     },
     "variants/protected-kv-simulation/full-machine/test_replay.py": {
-      "bytes": 19566,
-      "sha256": "8b9fd0a6bb56f096b58ef7e96a1ed45b36c61877f3584b3bc0ced59ad9901e96"
+      "bytes": 19577,
+      "sha256": "ac33a2794d0ef8966fd34bb616789889810df2b9a02298b81dc1965c311fbf6e"
     },
     "variants/protected-kv-simulation/full-machine/tests/kv_hbm_axi_fixture.h": {
       "bytes": 8695,
@@ -471,10 +487,6 @@
     "variants/protected-kv-simulation/references/long18.json": {
       "bytes": 21586,
       "sha256": "523ab2c96479d451225bf4dc78d4de24aa8a3c5fb9124263639a98757f140b4b"
-    },
-    "variants/protected-kv-simulation/references/three-token-cost.json": {
-      "bytes": 2770,
-      "sha256": "7eee3080dafb3c2f03a1a9ec8aae15f9339ed34e0fa6f5af86d0e7b41fa49b09"
     },
     "variants/protected-kv-simulation/rtl/kvi_root_owner.sv": {
       "bytes": 10890,
@@ -513,12 +525,12 @@
       "sha256": "d25f046b6970525cbd6560e83a995f3c0ae4cec28fe15abc27752b494561dbbf"
     },
     "variants/protected-kv-simulation/run.py": {
-      "bytes": 13842,
-      "sha256": "d00d39218c97378a82c196258f8857d768c014ea7a00fe6952b4f582179b2fa1"
+      "bytes": 12664,
+      "sha256": "476fc5856d2e0b5b9347bb706806d7d3bf758a3dff4b6f4e72f42441bbc83727"
     },
     "variants/protected-kv-simulation/test_short_trace.py": {
-      "bytes": 4424,
-      "sha256": "84f6e2b6da41df9f37f7ed4096b8587d4d2bb0402689e5646a9a484877509af0"
+      "bytes": 3493,
+      "sha256": "a4a92e3e029bd38889d9a69da303b6958b386516858d6ca533e934e88151c104"
     },
     "variants/protected-kv-simulation/tests/reference.hpp": {
       "bytes": 1060,
@@ -529,12 +541,12 @@
       "sha256": "feacd05518e26c083f1a79ff97376be3a40950e7e4758bfa55d950b8aba38000"
     },
     "variants/protected-kv-simulation/tests/test.cpp": {
-      "bytes": 18334,
-      "sha256": "0dc3f017576e1c66bcb8503de33b9b9eabd3d94bb326e28545dd0160813a59a8"
+      "bytes": 18096,
+      "sha256": "62966b54e71dc7fd9d1e3fd36636f12dfbd2aa9fba90286416d8c8a8c503892f"
     },
     "variants/protected-kv-simulation/tests/top.sv": {
-      "bytes": 5328,
-      "sha256": "a4fddad65eab60882ceab368daa2f9f6aa418099ad7fcd5d45517c54c44a9a7e"
+      "bytes": 5072,
+      "sha256": "54834e9d2b889da18d7d11c601aa459da18fab69189dbead64dd24547edb7b75"
     }
   },
   "public_base_commit": "efb18d79a009228c286a46e4d2445c90ac7aa6bc",

@@ -82,7 +82,7 @@ def check_ready(config):
     if set(status) != {'flags', 'credits', 'received_bytes'} or any(type(v) is not int for v in status.values()):
         raise ValueError('Invalid status reply')
     if not status['flags'] & 16 or status['flags'] & 0xe0 or status['received_bytes'] != 2354380800:
-        raise RuntimeError('The fixed model is not ready; follow INSTALL.md. No reload attempted.')
+        raise RuntimeError('The fixed model is not ready. No reload attempted.')
 
 
 class Controller:

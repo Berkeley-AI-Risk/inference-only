@@ -54,7 +54,7 @@ independently, run the full certification below.
 ## Prepare the system books
 
 Use ACL2 8.7 on SBCL and CaDiCaL 3.0.0. ACL2's released translator needs
-a [two-line correction](../simplestories-kv-record/translator/README.md)
+a [two-line correction](../simplestories-g50-clear/translator/README.md)
 to the semantics of nonblocking assignments. The [library source pins](../simplestories-g50-clear/library.json)
 include that correction. Start with a **fresh, uncompiled** copy of the
 ACL2 8.7 release's `books/` directory. The executable must honor
@@ -77,7 +77,7 @@ export TMPDIR="$scratch/build-temp" QUICKLISP_ASDF_HOME="$scratch/build-asdf"
 mkdir "$TMPDIR" "$QUICKLISP_ASDF_HOME"
 cp -R "$ACL2_87_SOURCE/books" "$ACL2_SYSTEM_BOOKS"
 patch "$ACL2_SYSTEM_BOOKS/centaur/sv/vl/svstmt-compile.lisp" \
-  < evidence/simplestories-kv-record/translator/svstmt-compile.patch
+  < evidence/simplestories-g50-clear/translator/svstmt-compile.patch
 (cd "$ACL2_SYSTEM_BOOKS/build" && ./features.sh &&
   grep -q '^export ACL2_FEATURES_DETECTED := 1$' Makefile-features)
 (cd "$ACL2_SYSTEM_BOOKS" && ./build/cert.pl -a "$ACL2" -b "$ACL2_SYSTEM_BOOKS" \

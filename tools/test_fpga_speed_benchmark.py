@@ -51,23 +51,23 @@ class CommonSpeedTests(unittest.TestCase):
         row=next(r for r in selection['rows'] if r.get('decoding')=='seeded-sampling')
         return copy.deepcopy(row),bench.read_sources(ROOT,selection)
 
-    def test_temperature0_capture_cannot_be_relabelled_as_sampling(self):
+    def test_empty_or_duplicate_trial_rejected(self):
         row,sources=self.sampled_recorded_fixture()
-        row['cases']=[name.replace('-t2-','-t0-') for name in row['cases']]
-        with self.assertRaisesRegex(ValueError,'temperature-1 trials'):
-            bench.verify_sampled_wire(ROOT,row,sources)
+        row['cases']=['trial_1','trial_1']
+        with self.assertRaisesRegex(ValueError,'separate seeded UART trials'):
+            bench.seeded_uart_trials(ROOT,row,sources)
 
     def test_sampled_golden_must_match_actual_wire_seed(self):
         row,sources=self.sampled_recorded_fixture()
         sources[row['reference_source']]=dict(sources[row['reference_source']],seed='0x'+'0'*32)
-        with self.assertRaisesRegex(ValueError,'sampling temperature or seed'):
-            bench.verify_sampled_wire(ROOT,row,sources)
+        with self.assertRaisesRegex(ValueError,'seeded UART request'):
+            bench.seeded_uart_trials(ROOT,row,sources)
 
     def test_sampled_trial_requires_temperature1_numerical_reference(self):
         row,sources=self.sampled_recorded_fixture()
         sources[row['reference_source']]=dict(sources[row['reference_source']],temperature='0')
         with self.assertRaisesRegex(ValueError,'numerical reference'):
-            bench.selected_trials(row,sources,[])
+            bench.seeded_uart_trials(ROOT,row,sources)
 
     def test_excludes_first_output_and_timestamp_origin(self):
         a = self.make_trial()
@@ -120,20 +120,6 @@ class CommonSpeedTests(unittest.TestCase):
         for second in (self.make_trial(identity={'image':'different','clock_mhz':25}), self.make_trial(prompt=[379])):
             with self.assertRaises(ValueError):bench.pool([self.make_trial(),second])
 
-    def test_short_qwen_replay_is_rejected(self):
-        name = 'short-replay'
-        identity = {'model_image_sha256': 'a' * 64, 'checkpoint_sha256': 'b' * 64}
-        case = {'name': name, 'prompt_tokens': [9707], 'expected_tokens': [1, 2, 3],
-                'raw_capture_sha256': 'c' * 64,
-                'rows': [{'index': i, 'token': i + 1, 'generation_elapsed_ns': (i+1)*1000,
-                          'step_ns': 1000} for i in range(3)]}
-        data = {'image_sha256': identity['model_image_sha256'],
-                'checkpoint_sha256': identity['checkpoint_sha256'], 'campaigns': [{'cases': [case]}]}
-        row = {'format': 'qwen_rows', 'source': name, 'cases': [name],
-               'prompt_tokens': [9707], 'identity': identity}
-        with self.assertRaisesRegex(ValueError, '128 outputs'):
-            bench.selected_trials(row, {name: data}, [])
-
     def canonical_fixture(self):
         identity={'model_image_sha256':'a'*64,'core_clock_mhz':100}
         source={'schema':'fpga-common-speed-capture-v1','protocol':'greedy-one-token-128-host-v1',
@@ -165,7 +151,7 @@ class CommonSpeedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'raw capture identity'):
             bench.selected_trials(row,{'capture.json':source},[])
 
-    def qwen_recorded_review(self, model='qwen3-1.7b'):
+    def qwen_recorded_review(self, model='qwen3-1.7b-protected'):
         selection=json.loads((ROOT/bench.SELECTION).read_text())
         row=next(x for x in selection['rows'] if x['id']==model)
         sources=bench.read_sources(ROOT,selection)
@@ -191,17 +177,17 @@ class CommonSpeedTests(unittest.TestCase):
         verifier,row,capture,review=self.qwen_recorded_review()
         row,capture=copy.deepcopy(row),copy.deepcopy(capture)
         row['identity']['fpga_image_global_id']=capture['identity']['fpga_image_global_id']='agfi-'+'0'*17
-        with self.assertRaisesRegex(ValueError,'Published Qwen image differs'):
+        with self.assertRaisesRegex(ValueError,'Recorded Qwen image differs'):
             verifier.verify(ROOT,row,capture,review)
 
     def test_recorded_qwen_cpu_completion_cannot_be_omitted(self):
-        for model in ('qwen3-1.7b', 'qwen3-1.7b-protected'):
-            verifier, row, capture, review = self.qwen_recorded_review(model)
-            for key in ('reference_stdout', 'reference_exit'):
-                incomplete = dict(review)
-                incomplete.pop(key)
-                with self.subTest(model=model, key=key), self.assertRaisesRegex(ValueError, 'numerical completion'):
-                    verifier.verify(ROOT, row, capture, incomplete)
+        model = "qwen3-1.7b-protected"
+        verifier, row, capture, review = self.qwen_recorded_review(model)
+        for key in ('reference_stdout', 'reference_exit'):
+            incomplete = dict(review)
+            incomplete.pop(key)
+            with self.subTest(model=model, key=key), self.assertRaisesRegex(ValueError, 'numerical completion'):
+                verifier.verify(ROOT, row, capture, incomplete)
 
     def test_changed_source_identity_rejected(self):
         selection=json.loads((ROOT/bench.SELECTION).read_text())
@@ -209,28 +195,6 @@ class CommonSpeedTests(unittest.TestCase):
         selection['sources'][name]['sha256']='0'*64
         with self.assertRaisesRegex(ValueError, 'Changed benchmark source'):
             bench.read_sources(ROOT,selection)
-
-    def signed_update_recorded_case(self):
-        root=ROOT/'demos/simplestories-v2-5m/variants/signed-update/tang'
-        spec=importlib.util.spec_from_file_location('signed_raw',root/'tools/check_common_speed.py')
-        verifier=importlib.util.module_from_spec(spec);spec.loader.exec_module(verifier)
-        capture=root/'evidence/common-speed-20261103'
-        case=json.loads((capture/'FINISHED.json').read_text())['cases'][0]
-        raw=json.loads((capture/case['raw_capture']).read_text())
-        reference=json.loads((capture/'reference.json').read_text())['generated_tokens']
-        return verifier,case,raw,reference
-
-    def test_signed_update_caller_timestamps_match_raw_capture(self):
-        verifier,case,raw,reference=self.signed_update_recorded_case()
-        case['reply_elapsed_seconds'][10]+=0.001
-        with self.assertRaisesRegex(ValueError,'caller timestamps'):
-            verifier.verify_case(case,raw,reference)
-
-    def test_signed_update_self_agreement_cannot_replace_reference(self):
-        verifier,case,raw,reference=self.signed_update_recorded_case()
-        for key in ('generated_tokens','expected_tokens'):case[key][0]^=1
-        with self.assertRaisesRegex(ValueError,'reference IDs'):
-            verifier.verify_case(case,raw,reference)
 
     def test_protected_seeded_rate_and_wire_are_checked_separately(self):
         selection = json.loads((ROOT / bench.SELECTION).read_text())
@@ -291,7 +255,7 @@ class CommonSpeedTests(unittest.TestCase):
             '## 3. TLM26 (top-2-of-8 MoE) on Tang Mega 138K',
             '## 4. Qwen3-1.7B on AWS F2',
         ])
-        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [9, 2, 2])
+        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [5, 2, 1])
         self.assertEqual(text.count(bench.START), len(tables))
         self.assertEqual(text.count(bench.END), len(tables))
         actual = [part.split(bench.END, 1)[0].strip() for part in text.split(bench.START)[1:]]
@@ -306,7 +270,7 @@ class CommonSpeedTests(unittest.TestCase):
         self.assertIn('Release or evidence', tables[1])
         self.assertIn('| On-chip scratch RAM | 50 | 9.08 | 0.182 | [Runnable release]', tables[1])
         self.assertIn('| Authenticated in external DDR (all five layers) | 50 | 10.71 | 0.214 | [Runnable release]', tables[1])
-        self.assertIn('[Held control]', tables[1])
+        self.assertIn('[Comparison with a 20 ms pause]', tables[1])
         self.assertIn('| F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.05 | 0.282 |', tables[0])
         self.assertIn('| F-AWIC, protected K/V and seeded sampling (temperature 1) | '
                       'Authenticated in external DDR | 25 | 7.03 | 0.281 |', tables[0])
@@ -314,7 +278,7 @@ class CommonSpeedTests(unittest.TestCase):
                       'Protected K/V | 75 | 10.83 | 0.144 | [Board measured]', tables[0])
         rates = {r['id']: round(r['rate']['cached_tokens_per_second'], 2)
                  for r in result['rows'] if r['id'].startswith('qwen')}
-        self.assertEqual(rates, {'qwen3-1.7b': 9.01, 'qwen3-1.7b-protected': 7.19})
+        self.assertEqual(rates, {'qwen3-1.7b-protected': 7.19})
 
     def test_guarded_seeded_f2_capture(self):
         selection = json.loads((ROOT / bench.SELECTION).read_text())

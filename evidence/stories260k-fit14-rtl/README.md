@@ -309,8 +309,8 @@ using Python 3.12.
 
 From the repository root, set the installation paths and prepare the exact
 [netlist evidence snapshot](https://github.com/Berkeley-AI-Risk/inference-only/tree/0fa777596b4a7e229dbf151c942508427eebb77b/evidence/stories260k-fit14)
-pinned by the source replay. It checks all 1,044 files, including the
-netlist guide, which has since changed. Keep the RTL proof in the current
+for the source replay, which checks the digests of all 1,044 files including
+the netlist guide. Keep the RTL proof in the current
 checkout. In a shallow clone, fetch the pinned commit first with
 `git fetch --depth=1 origin 0fa777596b4a7e229dbf151c942508427eebb77b`.
 Use the same shell for the remaining steps.

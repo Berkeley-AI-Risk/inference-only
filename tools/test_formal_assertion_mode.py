@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FORMAL = 'demos/simplestories-v2-5m/formal/'
 ENTRYPOINTS = [FORMAL + 'kv-clear-epoch/' + name for name in
               ['run.py', 'recompute.py', 'install_linux.py', 'self_test.py']]
-ENTRYPOINTS += ['tools/model_size_reuse/run.py', 'tools/check_repaired_sawic.py']
+ENTRYPOINTS += ['tools/model_size_reuse/run.py']
 
 
 class AssertionModeTests(unittest.TestCase):

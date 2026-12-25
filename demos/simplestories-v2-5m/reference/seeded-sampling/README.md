@@ -20,7 +20,7 @@ the full FPGA model image from those ROMs must reproduce its exact hash
 This does not modify a model or access a board.
 
 Use Python with the pinned `numpy==1.26.4` environment in
-[../requirements.txt](../requirements.txt). From the repository root, choose
+[../requirements.txt](../requirements.txt). From `demos/simplestories-v2-5m`, choose
 new output directories outside the repository for these commands:
 
 ```sh
@@ -76,26 +76,8 @@ CDF crossing. Greedy consumes no PRNG state; prefill consumes no draws. This is
 the implemented finite distribution, without a claim of exact floating-point
 softmax or independent physical randomness.
 
-`compare_board.py` separately checks a sanitized physical-case JSON containing
-`case`, `temperature`, `seed`, `prompt_tokens`, `generated_tokens`,
-`image_sha256`, and an ordered `wire` array of `{direction, frame_hex}`. The
-optional boolean `replay_without_settings` selects a CLEAR replay. Its normal
-plan is CLEAR, optional SETTINGS, prompt APPENDs, STEP outputs, final CLEAR.
-`--context-matrix` checks the richer qualification sequence: one SETTINGS,
-three four-output recovery probes with empty STEP rejection, the long prompt,
-capacity rejections where applicable, and final CLEAR. Both modes check raw
-frames, CRCs, and every output against the pinned goldens:
-
-```sh
-python -I -S -B reference/seeded-sampling/compare_board.py \
-  --physical-case SANITIZED-CASE.json \
-  --golden reference/seeded-sampling/goldens/prefix2048-t2-seed-a.json \
-  --context-matrix
-```
-
-These tools have no UART, flash, programming, network, or RTL execution path.
-Software references do not attest a physical FPGA configuration, close timing,
-prove whole-machine refinement, or establish physical security. The existing
-model/image license and third-party provenance continue to apply. `SOURCE.json`
-records the exact source and package bindings; original historical evidence is
-retained separately with its original claim scope.
+The [protected seeded board check](../../../../evidence/simplestories-tang-protected-seeded-board/README.md#check-the-captured-exchanges)
+verifies the saved UART exchanges and the image and model identities.
+The numerical fixtures alone do not establish physical timing or a
+whole-machine theorem. [SOURCE.json](SOURCE.json) identifies the reference
+files and the model inputs.

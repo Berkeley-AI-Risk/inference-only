@@ -58,7 +58,17 @@ def main():
          and ["core26p923", "Generated", "37.143", str(identity["core_clock_mhz"])] in qualified["clocks"],
          "Wrong qualified fit03 image or clock")
     codec = ROOT / "demos/simplestories-v2-5m/host-app/sampling_protocol.py"
-    need(sha(codec.read_bytes()) == identity["codec_client_sha256"], "Wrong UART client source")
+    # Authenticate the released client and compare its original import path to
+    # the capture. The separately pinned codec has moved with the reference.
+    current = codec.read_bytes()
+    need(sha(current) == '8a68f65ed5ca4f5dec20425f7c024a99db69fafb87b14f62b0135d59527fcfc1', "Wrong UART client source")
+    inputs = json.loads((ROOT / 'evidence/simplestories-tang-protected-seeded-board/IMAGE-SOURCE.json').read_bytes())
+    original, = [p for p in inputs['public_inputs'] if p.endswith('/settings_codec.py')]
+    path = 'reference/seeded-sampling/settings_codec.py'
+    need(sha((codec.parent.parent / path).read_bytes()) == inputs['public_inputs'][original]['sha256'],
+         "Sampling codec changed")
+    need(sha(current.replace(path.encode(), original.split('/', 2)[2].encode())) ==
+         identity["codec_client_sha256"], "Wrong recorded UART client source")
     for rows in capture["trials"].values():
         need(all(type(row["received_ns"]) is int and row["tx_ns"] < row["received_ns"] <= row["reply_ns"]
                  for row in rows), "Invalid frame-reception or validated-return timestamps")

@@ -155,16 +155,16 @@ r.child([sys.executable,'-I','-S','-B',str(root/'helper.py'),str(root)],
     def test_staged_selection(self):
         actual=r.staged_sources()
         original=(r.MODEL/'hardware/design/qwen_hbm_cdc_verified_machine.sv').read_bytes()
-        self.assertEqual(actual['qwen_hbm_cdc_verified_machine.sv'],original.replace(
-            b'    qwen_verified_machine #(',b'    qwen_protected_machine #('))
-        self.assertEqual(actual['qwen_verified_machine.sv'],(r.MODEL/'hardware/design/qwen_verified_machine.sv').read_bytes())
+        self.assertEqual(actual['qwen_hbm_cdc_verified_machine.sv'],original)
+        self.assertEqual(actual['qwen_kvp_reader.sv'],(r.VARIANT/'rtl/qwen_kvp_reader.sv').read_bytes())
+        self.assertNotEqual(actual['qwen_kvp_reader.sv'],(r.MODEL/'hardware/design/qwen_kvp_reader.sv').read_bytes())
     def test_unlisted_compiler_source_refused_before_output_creation(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);variant=root/'variants/protected-kv-simulation';here=variant/'full-machine'
             for folder in [root/'hardware/design',variant/'rtl',here/'tests',variant/'tests']:
                 folder.mkdir(parents=True,exist_ok=True)
             wrapper=root/'hardware/design/qwen_hbm_cdc_verified_machine.sv'
-            wrapper.write_bytes(b'    qwen_verified_machine #(\n')
+            wrapper.write_bytes(b'    qwen_protected_machine #(\n')
             helper=variant/'tests/sha256_reference.h';helper.write_bytes(b'pinned helper\n')
             locked={p.relative_to(root).as_posix():r.pin(p) for p in [wrapper,helper]}
             extra=root/'hardware/design/unlisted.sv';extra.write_bytes(b'module unlisted; endmodule\n')
@@ -187,7 +187,7 @@ r.child([sys.executable,'-I','-S','-B',str(root/'helper.py'),str(root)],
                            variant/'prefetch/numeric',variant/'prefetch/fault'):
                 folder.mkdir(parents=True,exist_ok=True)
             wrapper=root/'hardware/design/qwen_hbm_cdc_verified_machine.sv'
-            wrapper.write_bytes(b'    qwen_verified_machine #(\n')
+            wrapper.write_bytes(b'    qwen_protected_machine #(\n')
             helper=variant/'tests/sha256_reference.h';helper.write_bytes(b'pinned helper\n')
             locked={p.relative_to(root).as_posix():r.pin(p) for p in (wrapper,helper)}
             # These intentionally unlisted fixtures must not join the full-model

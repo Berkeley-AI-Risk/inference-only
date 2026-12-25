@@ -28,8 +28,10 @@ def cpu():
     reference=json.loads((ROOT/'evidence/integer-cpu.json').read_bytes())['results']
     assert actual==reference and sha(ROOT/'build/model.bin')=='221d412a48f1809d6b9cc46ab9f8d572c37af226d07ec710c82bd0d530b49ce1'
 def board_input(name,folder):
-    f=PINS['board_inputs'][name];u=f"https://raw.githubusercontent.com/Berkeley-AI-Risk/inference-only/{PINS['board_revision']}/{f['repo_path']}"
-    fetched(u,folder/name,f['sha256'],180000)
+    source=ROOT/'shared-board'/name
+    if source.is_symlink() or sha(source)!=PINS['board_inputs'][name]['sha256']:
+        raise ValueError('shared board input changed: '+name)
+    shutil.copyfile(source,folder/name)
 def rtl():
     work=Path(tempfile.mkdtemp(prefix='tlm26-rtl-'))
     for p in list((ROOT/'rtl').glob('*.sv'))+[ROOT/'tests/boot_product.sv',ROOT/'tests/product_sim.cpp']:
@@ -63,8 +65,17 @@ def dispatch_sources(source_root=None):
         if relative.is_absolute() or '..' in relative.parts:
             raise ValueError('unsafe dispatch source path '+name)
         prefix='demos/tlm26-moe/'
-        candidates=([ROOT/name[len(prefix):]] if name.startswith(prefix) else
-                    ([source_root/name] if source_root is not None else [])+[parent/name for parent in ROOT.parents])
+        if name.startswith(prefix):
+            candidates=[ROOT/name[len(prefix):]]
+        else:
+            # Keep the exact recorded binding and map only the two shared UART sources.
+            entry=PINS['board_inputs'].get(relative.name)
+            if (relative.name not in ('fixed_uart_rx.sv','fixed_uart_tx.sv') or not entry
+                or name!=entry['repo_path'] or entry['sha256']!=expected['sha256']):
+                raise ValueError('unknown shared dispatch source '+name)
+            shared=Path(prefix)/'shared-board'/relative.name
+            candidates=([source_root/shared] if source_root is not None else
+                        [ROOT/'shared-board'/relative.name])
         source=next((p for p in candidates if p.is_file()),None)
         if source is None:
             raise ValueError('dispatch source missing; use the complete release checkout: '+name)

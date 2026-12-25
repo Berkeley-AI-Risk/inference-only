@@ -44,8 +44,21 @@ def verify(root, row, capture, review):
          and reference['prompt_tokens'] == row['prompt_tokens'] == [9707]
          and reference['max_new_tokens'] == 128 and reference['stop_at_eos'] is False
          and reference['greedy_feedback_dependent'] is True, 'Wrong Qwen numerical reference')
+    # This is the CPU transcript that both board trials used. The input campaign
+    # and the invocation script are recorded by digest only. Neither contributes
+    # a measured rate here. Verify the remaining numerical inputs against disk.
+    need(digest(raw(review['reference'])) ==
+         '12512990ef179df64494aa3381ea0f9aff764df9bf5975377eac9fdeed211516',
+         'Wrong fixed CPU reference')
+    archived = {
+        'demos/qwen3-1.7b/measurements.json': '8266c1a3e9057302af4cc1cdf5085ca496d688541d04feffe07d041ab3b7140b',
+        'demos/qwen3-1.7b/reference/run_reference.py': '3a92d02d917d30934152da284460fa14f58861e004250928021fc7c971b4bcaa',
+    }
     for name, pin in reference['source_sha256'].items():
-        need(digest(read(root, name)) == pin, 'Changed Qwen numerical source: ' + name)
+        if name in archived:
+            need(archived[name] == pin, 'Changed CPU campaign pin')
+        else:
+            need(digest(read(root, name)) == pin, 'Changed Qwen numerical source: ' + name)
     need(review.get('reference_stdout') in files and review.get('reference_exit') in files,
          'Missing Qwen numerical completion record')
     stdout = raw(review['reference_stdout'])
@@ -69,7 +82,7 @@ def verify(root, row, capture, review):
         need(digest(raw(review[member])) == identity[key], 'Changed Qwen identity source: ' + key)
     loaded = raw(review['loaded_image'])
     need(loaded == raw(review['after_image']) and identity['fpga_image_global_id'].encode() in loaded
-         and b'loaded' in loaded and b' ok ' in loaded, 'Published Qwen image differs across trials')
+         and b'loaded' in loaded and b' ok ' in loaded, 'Recorded Qwen image differs across trials')
     ready = json.loads(raw(review['model_ready']).decode().splitlines()[-1])
     need(ready['model_ready'] is True and ready['image_bytes'] == reference['model_image_bytes'],
          'Qwen model upload did not complete')
@@ -89,23 +102,22 @@ def verify(root, row, capture, review):
     for before, after in reversed(edits):
         need(source.count(after) == 1, 'Qwen host instrumentation changed')
         source = source.replace(after, before)
-    model_directory = row['id']
-    if row['id'] == 'qwen3-1.7b-protected':
-        binding = obj(review['protected_binding'])
-        need(binding['kv_protected'] is True and identity['kv_protected'] is True
-             and binding['public'] is False and identity['public_image'] is False
-             and binding['state'] == 'available'
-             and binding['afi'] == identity['fpga_image_regional_id'] == 'afi-0396dd81d974b34df'
-             and binding['agfi'] == identity['fpga_image_global_id'] == 'agfi-0ece678a652e7a332'
-             and binding['checkpoint_sha256'] == identity['checkpoint_sha256']
-             == 'df94e833c06fc71c06fedbe1c39fda1a3552e6f3652e7b89fd42f0a56572661e'
-             and binding['source_manifest_sha256'] == identity['source_manifest_sha256']
-             == 'c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488'
-             and binding['model_image_sha256'] == identity['model_image_sha256']
-             and binding['clocks_mhz'] == dict(identity['clocks_mhz'], hbm_reference=100)
-             and binding['clock_recipes'] == {'a': 'A0', 'b': 'B0', 'c': 'C2', 'hbm': 'H1'},
-             'Wrong protected Qwen3-1.7B image, source, model or clocks')
-        model_directory = 'qwen3-1.7b'
+    need(row['id'] == 'qwen3-1.7b-protected', 'Expected protected board trials')
+    binding = obj(review['protected_binding'])
+    need(binding['kv_protected'] is True and identity['kv_protected'] is True
+         and binding['public'] is False and identity['public_image'] is False
+         and binding['state'] == 'available'
+         and binding['afi'] == identity['fpga_image_regional_id'] == 'afi-0396dd81d974b34df'
+         and binding['agfi'] == identity['fpga_image_global_id'] == 'agfi-0ece678a652e7a332'
+         and binding['checkpoint_sha256'] == identity['checkpoint_sha256']
+         == 'df94e833c06fc71c06fedbe1c39fda1a3552e6f3652e7b89fd42f0a56572661e'
+         and binding['source_manifest_sha256'] == identity['source_manifest_sha256']
+         == 'c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488'
+         and binding['model_image_sha256'] == identity['model_image_sha256']
+         and binding['clocks_mhz'] == dict(identity['clocks_mhz'], hbm_reference=100)
+         and binding['clock_recipes'] == {'a': 'A0', 'b': 'B0', 'c': 'C2', 'hbm': 'H1'},
+         'Wrong protected Qwen3-1.7B image, source, model or clocks')
+    model_directory = 'qwen3-1.7b'
     parent = 'demos/' + model_directory + '/host/'
     need(source.encode() == read(root, parent + 'qwen_host.cpp')
          and raw(review['host_protocol']) == read(root, parent + 'qwen_host_protocol.h'),

@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pin_sources import HERE, CHECKOUT, DEMO, main as check_pins, sha
 
 ENC = DEMO/'variants/encrypted-memory/hardware/project'
-HOME = DEMO/'variants/home-authorization/hardware/project'
+HOME = DEMO/'variants/combined-security-simulation/inputs/components'
 
 def replace(text, before, after):
     if text.count(before)!=1: raise ValueError('Nonunique source seam: '+before[:90])
@@ -91,9 +91,15 @@ def main():
     norm_names=[n for n in order if any(x in n for x in ('board1_fixed_vector_rmsnorm_service.sv','board1_context2048_semantic_datapath.sv','board1_context2048_semantic_layer.sv','board1_context2048_token_shell.sv','board1_context2048_token_machine_core.sv'))]
     if len(norm_names)!=5: raise ValueError('Unexpected norm composition')
     for name in norm_names: copy(HOME/name,name)
-    for p in sorted((HOME/'swic').glob('*.sv')):
-        if p.name in ('swic_qspi_boot_source.sv','swic_read03_master.sv','swic_verified_memory.sv','swic_boot_ingress.sv','swic_ddr_boot.sv'): continue
-        name='swic/'+p.name;copy(p,name);order.append(name)
+    # Use the six admission and normalization modules in the input inventory.
+    # A board top or a device interface must never enter this source list.
+    modules = sorted(name[len(str(HOME.relative_to(CHECKOUT)))+1:]
+                     for name in pinned_inputs if name.startswith(str(HOME.relative_to(CHECKOUT))+'/swic/'))
+    if len(modules) != 6:
+        raise ValueError('Unexpected admission source set')
+    for name in modules:
+        copy(HOME/name,name)
+        order.append(name)
     copy(HOME/'home/home_boot_gate.sv','home_boot_gate.sv');order.append('home_boot_gate.sv')
     # Runtime bank retains actual AES/SHA timing; nonce comes from the private
     # bound vault rather than a fixed-model elaboration constant.

@@ -1,8 +1,8 @@
 # Reset-guarded four-bank greedy SimpleStories on Tang Mega
 
 The Tang Mega 138K ran the protected K/V F-AWIC with its paired key/value scratch
-read disabled during datapath reset. The guarded RTL starts from the
-[original public four-bank source at b12eadc](https://github.com/Berkeley-AI-Risk/inference-only/blob/b12eadcffd05a6052d648ec23869bc369c4cd16a/demos/simplestories-v2-5m/variants/kv-protected/hardware/project/fpga/token_only_model0_ddr_board1/context2048_token_machine0/rtl/board1_context2048_semantic_datapath.sv#L1022).
+read disabled during datapath reset. The [four-bank project](../../demos/simplestories-v2-5m/variants/kv-protected/hardware/project/product.gprj)
+supplies the source inputs.
 The single [RTL change](kv-read-reset.patch) gives the routed datapath SHA-256
 `1aa05c713d12dc767885dfa99c3c2d56a35874dded5ab398946e3f57962b794b`.
 
@@ -95,13 +95,10 @@ The routed image used Gowin placement option 4. Reported setup/hold slack was
 +0.008/+0.143 ns for the 25 MHz inference core and +0.006/+0.133 ns for the
 100 MHz DDR application clock. Gowin reported 145 failing setup/recovery
 endpoints and 10 failing hold/removal endpoints, all inside its DDR controller.
-The original image had 190 and 10 respectively. Each failing pin on the
-guarded image also failed on the original. The worst vendor setup slack
-changed from −5.699 to −6.379 ns. The worst slack of any kind is −9.266 ns,
+The worst setup slack is −6.379 ns. The worst slack of any kind is −9.266 ns,
 on a reset-release path. The worst hold slack is −1.146 ns.
 
-The two routes retain the same two-stage synchronizers on all 38 FIFO pointer
-bits that cross clocks. Across those buses, the largest guarded bound on the
+Two-stage synchronizers protect 38 FIFO pointer bits crossing clocks. The largest guarded bound on the
 spread in arrival times relative to the receiving clock was 6.340 ns against
 a 10 ns period. This comparison used the routed delay models. The native
 reports omit individual setup and hold slacks for the synchronizer paths.

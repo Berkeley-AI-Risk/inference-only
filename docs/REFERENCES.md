@@ -75,15 +75,9 @@ tables and model conversions are part of each demonstration's numerical contract
 
 - **LMS signatures:** McGrew, Curcio and Fluhrer,
   [*Leighton-Micali Hash-Based Signatures*, RFC 8554 (2019)](https://www.rfc-editor.org/rfc/rfc8554).
-  The signed-update and periodic-reauthorization prototypes use the documented
+  The combined SimpleStories simulation uses the documented
   LMS construction and selected parameters. Protocol, state management and
   implementation correctness require their own evidence.
-- **neoTRNG:** Stephan Nolting's
-  [neoTRNG project](https://github.com/stnolting/neoTRNG/tree/c688149f70fbd582eac1029cbfec4fcf97b719b2).
-  The home-authorization variant retains version 3.4 and its BSD license;
-  [the dependency record](../demos/simplestories-v2-5m/variants/home-authorization/nonce/DEPENDENCY.json)
-  identifies the exact included source. This citation does not establish entropy
-  quality or physical-security qualification.
 
 Using these specifications is not NIST validation or certification of our RTL.
 The encrypted demonstration's published test keys provide reproducibility,
@@ -95,7 +89,7 @@ not secrecy from someone who has the package.
 [*Simulation and Synthesis Techniques for Asynchronous FIFO Design* (SNUG San Jose 2002)](https://web.archive.org/web/20240304004420/http://www.sunburst-design.com/papers/CummingsSNUG2002SJ_FIFO1.pdf),
 describes Gray-coded pointers synchronized between clock domains. This is
 established background for the technique used by our
-[private transport FIFOs](../demos/simplestories-v2-5m/hardware/project/fifo.sv), not a claim that the
+[private transport FIFOs](../demos/tlm26-moe/shared-board/fifo.sv), not a claim that the
 project's FIFO RTL was copied from that paper. Reset, draining, physical
 constraints and implementation checks remain specific obligations.
 

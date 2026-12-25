@@ -55,7 +55,7 @@ class EvidenceChecks(unittest.TestCase):
         actual = results.analyze(ROOT, EVIDENCE)
         results.check_recorded(ROOT, EVIDENCE, actual)
         stale = copy.deepcopy(actual)
-        stale['small_capacity_source_sha256']['../../tools/qwen_h100_results.py'] = '0' * 64
+        stale['references']['small_fixed']['rate'] += 1
         with self.assertRaises(ValueError):
             results.check_recorded(ROOT, EVIDENCE, stale)
         self.assertEqual(actual['verified_payload_files'], 897)
@@ -66,13 +66,13 @@ class EvidenceChecks(unittest.TestCase):
             measured = results.reference_measurements(ROOT, EVIDENCE)
         self.assertAlmostEqual(measured['rates']['small_fixed'], 2951332.874617403)
         self.assertEqual(measured['cases']['small_fixed']['environment']['packages']['transformers'], '5.17.0')
-        saved = json.loads((ROOT / 'demos/simplestories-v2-5m/evidence/training-capacity-estimates.json').read_text())
+        saved = results.load_tool(ROOT / results.SMALL / 'tools/estimate_training_capacity.py').estimate(ROOT / results.SMALL)
         self.assertEqual(saved['measured_reference']['aggregate_tokens_per_second'], measured['rates']['small_fixed'])
         self.assertEqual(saved['measured_reference']['member_sha256'], measured['selection']['cases']['small_fixed']['sha256'])
         self.assertEqual(saved['measured_reference']['archive_sha256'], measured['receipt']['sha256'])
 
     def protected(self):
-        recorded = json.loads((EVIDENCE / 'computed-results.json').read_bytes())
+        recorded = results.analyze(ROOT, EVIDENCE)
         return results.protected_comparison(ROOT, recorded['references'])
 
     def test_protected_arithmetic(self):
@@ -112,7 +112,7 @@ class EvidenceChecks(unittest.TestCase):
                 if name.endswith('selection.json'):
                     selected = json.loads(data)
                     rows = {r['id']: r for r in selected['rows']}
-                    rows['qwen3-1.7b-protected']['identity'] = rows['qwen3-1.7b']['identity']
+                    rows['qwen3-1.7b-protected']['identity'] = rows['simplestories-kv-protected']['identity']
                     return json.dumps(selected).encode()
                 return data + b' '
             with self.subTest(name=name), mock.patch.object(Path, 'read_bytes', substitute):

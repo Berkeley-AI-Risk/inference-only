@@ -33,9 +33,9 @@ class MeasuredInventoryTests(unittest.TestCase):
         changes = [
             ('docs/ARCHITECTURE.md', 'private AWS FPGA image', 'public AWS FPGA image'),
             ('docs/ARCHITECTURE.md', 'Authenticated in external DDR (all five layers)', 'On-chip scratch RAM'),
-            (f'{inventory.DEMO}/REPRODUCE.md', '490a5852', 'd271626a'),
-            (f'{inventory.DEMO}/GREEDY-QUALIFICATION.md', '0e9a1772', '90ac6815'),
-            (f'{inventory.DEMO}/GREEDY-QUALIFICATION.md', '7.05', '7.03'),
+            (f'{inventory.DEMO}/REPRODUCE.md', '490a5852', 'ffffffff'),
+            (f'{inventory.DEMO}/REPRODUCE.md', '0e9a1772', '00000000'),
+            (f'{inventory.DEMO}/REPRODUCE.md', '7.05', '7.03'),
         ]
         for path, before, after in changes:
             with self.subTest(path=path, before=before):

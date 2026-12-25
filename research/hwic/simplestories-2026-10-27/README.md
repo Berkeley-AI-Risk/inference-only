@@ -67,22 +67,17 @@ inputs are not bundled here. The public replay rebuilds the ROM baseline.
 Native compiled runs use Verilator with `SYNTHESIS` defined and do not establish
 four-state/X-clean behavior.
 
-### Reuse with the selected AWIC
+### Reuse with the encrypted Tang design
 
-The ROM baseline shares **39 byte-identical source files** with the selected
-fixed-baseline Tang AWIC identified by
-[`hardware-inputs.json`](../../../demos/simplestories-v2-5m/host-app/hardware-inputs.json).
-Shared files include exact integer arithmetic, projection and elementwise
-operators, vector scratch RAMs and semantic sequencing. The configuration map
-contains the complete comparison, including changed files at shared paths.
+The ROM implementation and the SimpleStories [encrypted-memory build](../../../demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md)
+share **28 byte-identical source files**. The [configuration map](../evidence/configuration-map-2026-11-06/rows.json)
+compares the 68 operands in the HWIC list with the 88 entries in the
+[encrypted source list](../../../demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/production_sources.f). Its file hashes come
+from the [hardware inventory](../../../demos/simplestories-v2-5m/host-app/hardware-inputs-encrypted-memory.json).
 
-This reuse offers a way to maintain common arithmetic and carry targeted
-operator tests across designs. Each consumer still needs its own build and
-integration checks: for example, the Tang build enables
-`BOARD1_PROJECTION_MAC_NATIVE`, while the HWIC replay does not. File matches
-include potentially uninstantiated modules, so they do not measure the fraction
-of gates reused. Source-bound proofs and FPGA results apply to their named
-circuits; they do not qualify an ASIC successor.
+A source list can include modules that the top never instantiates. These
+counts do not measure area or gate reuse. Each integration needs its own
+validation and an ASIC requires separate physical qualification.
 
 The attention proposal adds two exact AWIC files to the HWIC selection. Eight
 parent bindings connect layer identity and value-staging/commit events to the

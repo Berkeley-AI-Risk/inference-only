@@ -1,8 +1,6 @@
 # Qwen demonstration: dependencies and license scope
 
-Project-owned HDL, runtime, verification code and documentation use the
-repository's [Apache-2.0 license](../../LICENSE). The owner-supplied demonstration
-video is included under that grant. That grant does not replace the terms below.
+Project-owned HDL, runtime, verification code and documentation use the repository's [Apache-2.0 license](../../LICENSE). That grant does not replace the terms below.
 
 - **Qwen3-1.7B:** the pinned checkpoint, tokenizer and model-derived data come
   from `Qwen/Qwen3-1.7B`, revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`,

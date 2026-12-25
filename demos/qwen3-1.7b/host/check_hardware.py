@@ -50,9 +50,10 @@ def expected_prefix(tokens, stop_at_end):
 
 
 def exercise(config, report, stop_at_end=False):
-    source = (DEMO / 'measurements.json').read_bytes()
-    measurements = json.loads(source)
-    campaign = next(c for c in measurements['campaigns'] if c['name'] == 'sustained-128-run2')
+    source = (DEMO / 'evidence/reference/portable-reference-all-mps.json').read_bytes()
+    cases = [case for case in json.loads(source)['cases'] if case['name'] in PROMPTS]
+    if [case['name'] for case in cases] != ['original_smoke', 'raw_story', 'raw_geography', 'chat_greeting']:
+        raise ValueError('Unexpected numerical reference prompts')
     report.update(schema='qwen-browser-backend-hardware-check-v1',
                   started_utc=datetime.now(timezone.utc).isoformat(),
                   expected_ids_source_sha256=hashlib.sha256(source).hexdigest(),
@@ -60,10 +61,10 @@ def exercise(config, report, stop_at_end=False):
                   browser_rendering_tested=False, model_uploaded=False,
                   fpga_reconfigured=False, stop_at_end=stop_at_end, cases=[], passed=False)
     controller = Controller(config, stop_at_end=stop_at_end)
-    for case in campaign['cases']:
+    for case in cases:
         prompt, raw = PROMPTS[case['name']]
-        requested = len(case['expected_tokens'])
-        expected = expected_prefix(case['expected_tokens'], stop_at_end)
+        requested = len(case['tokens'])
+        expected = expected_prefix(case['tokens'], stop_at_end)
         ids = encode_prompt(controller.tokenizer, prompt, requested, raw)
         if ids != case['prompt_tokens']:
             raise ValueError('Text encoding differs from the qualified prompt: ' + case['name'])

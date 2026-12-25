@@ -1,0 +1,139 @@
+{
+  "global_setup_note": "The global setup union includes setup/recovery endpoints. Do not add the per-check endpoint counts as disjoint physical endpoints.",
+  "schema": "SimpleStories-recorded-timing-disclosure-v1",
+  "scope": "Recorded selected-image endpoint census; no new native build, timing closure, hardware execution or physical attestation.",
+  "variants": {
+    "encrypted-memory": {
+      "checks": {
+        "hold": {
+          "clock_families": {
+            "app_clk100:[R] -> board_clk50:[R] / D": 2,
+            "memory_clk400:[R] -> app_clk100:[R] / D": 8
+          },
+          "negative_endpoints": 10,
+          "negative_paths": 10,
+          "worst_slack_ns": -1.112
+        },
+        "recovery": {
+          "clock_families": {
+            "board_clk50:[R] -> app_clk100:[F] / CLEAR": 8,
+            "board_clk50:[R] -> memory_clk400:[F] / RESET": 69,
+            "board_clk50:[R] -> memory_clk400:[R] / RESET": 141
+          },
+          "negative_endpoints": 109,
+          "negative_paths": 218,
+          "worst_slack_ns": -8.451
+        },
+        "removal": {
+          "clock_families": {},
+          "negative_endpoints": 0,
+          "negative_paths": 0,
+          "worst_slack_ns": 0.281
+        },
+        "setup": {
+          "clock_families": {
+            "app_clk100:[R] -> memory_clk400:[F] / HOLD": 4,
+            "app_clk100:[R] -> memory_clk400:[R] / CALIB": 32
+          },
+          "negative_endpoints": 36,
+          "negative_paths": 36,
+          "worst_slack_ns": -6.305
+        }
+      },
+      "complete_timing_signoff": false,
+      "global_violated_endpoints": {
+        "hold": 10,
+        "setup": 145
+      },
+      "image_sha256": "cfc8a3d8832b4a2959606f0e9f01c511357ec68380f521b5f28a4fc737edf1d2",
+      "reported_nonvendor_negative_paths": 0,
+      "reported_nonvendor_screen_clear": true,
+      "timing_inspection_object": {
+        "bytes": 7396,
+        "path": "evidence/encrypted-memory/timing-inspection.json.gz",
+        "sha256": "aa8ad6da6a33ab579c7ea2e9a65390524fae0526367be4469cb6455b4d4b0e38"
+      },
+      "timing_inspection_sha256": "a0e607ca7a71d4df7a7409302330ceb0548d69885f53ced81baa54943203e243",
+      "timing_qualified": false
+    },
+    "kv-protected-reset-guarded": {
+      "checks": {
+        "hold": {
+          "negative_endpoints": 10,
+          "negative_paths": 10,
+          "worst_negative_slack_ns": -1.146
+        },
+        "recovery": {
+          "negative_endpoints": 109,
+          "negative_paths": 218,
+          "worst_negative_slack_ns": -9.266
+        },
+        "removal": {
+          "negative_endpoints": 0,
+          "negative_paths": 0,
+          "worst_negative_slack_ns": null
+        },
+        "setup": {
+          "negative_endpoints": 36,
+          "negative_paths": 36,
+          "worst_negative_slack_ns": -6.379
+        }
+      },
+      "complete_timing_signoff": false,
+      "global_violated_endpoints": {
+        "hold": 10,
+        "setup": 145
+      },
+      "image_sha256": "0e9a17722a3e9ab1336e27bbe25b576bddbc4a2ca3c507286665a8aa9a76468f",
+      "release_record": {
+        "bytes": 1889,
+        "path": "prebuilt/kv-protected-reset-guarded/RELEASE.json",
+        "sha256": "148eb1a9d3c488cdf9c683ccbccd4c9a6665cd00f64c5710653f2dce9698ddd8"
+      },
+      "reported_nonvendor_negative_paths": 0,
+      "reported_nonvendor_screen_clear": true,
+      "timing_qualified": false,
+      "timing_report_sha256": "68b1d5505082c33e18a64a93cbe228009f5b227607d783b79265bb89a5fdfa66"
+    },
+    "protected-seeded-sampling": {
+      "checks": {
+        "hold": {
+          "negative_endpoints": 8,
+          "negative_paths": 8,
+          "worst_negative_slack_ns": -1.137
+        },
+        "recovery": {
+          "negative_endpoints": 109,
+          "negative_paths": 218,
+          "worst_negative_slack_ns": -8.96
+        },
+        "removal": {
+          "negative_endpoints": 0,
+          "negative_paths": 0,
+          "worst_negative_slack_ns": null
+        },
+        "setup": {
+          "negative_endpoints": 36,
+          "negative_paths": 36,
+          "worst_negative_slack_ns": -5.518
+        }
+      },
+      "complete_timing_signoff": false,
+      "global_violated_endpoints": {
+        "hold": 8,
+        "setup": 145
+      },
+      "image_sha256": "490a58526e6a9593a07e5744779ab6f55d25a8fd4c192df86b34be55c9aee23f",
+      "release_record": {
+        "bytes": 706,
+        "path": "prebuilt/protected-seeded-sampling/RELEASE.json",
+        "sha256": "88c664709c8ac7c6c3b435c0368c773bee3838ed121df816be5659cb2eb85f51"
+      },
+      "reported_nonvendor_negative_paths": 0,
+      "reported_nonvendor_screen_clear": true,
+      "source_record_sha256": "b5f02c4e7fc030f54ddd85fc372b66928dfcad8518e3ff09167120bc7ad70fbd",
+      "timing_qualified": false,
+      "timing_report_sha256": "cae0f15a2fc78babc0f0b0a0650234f52ed31891ed92b180683216e945c6b080"
+    }
+  }
+}

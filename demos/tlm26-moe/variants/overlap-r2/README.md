@@ -40,4 +40,4 @@ The variant verifier checks both original and optimized captures against raw UAR
 
 The measured variant retains **143 setup/recovery-side and 34 hold/removal-side failing endpoints**, versus 127 and 34 on the original image. Same-core setup/hold is +58.169/+0.162 ns, but an ordinary 100 MHz transport path has only +0.008 ns setup margin. Whole-image DDR/reset, external pin timing and broader PVT qualification remain open. A successful board experiment does not close those gaps. [Recorded native summary](evidence/route-12p5.json).
 
-This package records only the physically measured 12.5 MHz comparison. The original benchmark row and captures remain separate. Both physical sessions restored the previous signed-update image and verified 108,32 without flash writes. See [notices and provenance](NOTICE.md).
+This package records only the physically measured 12.5 MHz comparison. The two benchmark rows and captures remain separate. See [notices and provenance](NOTICE.md).

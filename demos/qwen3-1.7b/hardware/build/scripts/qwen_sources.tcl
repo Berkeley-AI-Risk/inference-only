@@ -1,3 +1,4 @@
+# Private opt-in protected K/V inventory; no runtime switch.
 set qwen_sv_sources {
     private_dot8_accumulator.sv
     qwen_fp32_mul_stage.sv
@@ -32,10 +33,15 @@ set qwen_sv_sources {
     qwen_model_page_auth.sv
     qwen_model_reader.sv
     qwen_model_verified_machine.sv
-    qwen_kv_plain_writer.sv
-    qwen_kv_plain_reader.sv
-    qwen_kv_plain_store.sv
-    qwen_verified_machine.sv
+    kvi_root_owner.sv
+    qwen_kvp_address.sv
+    qwen_kv_hash_frame.sv
+    qwen_kvp_page_hash.sv
+    qwen_kvp_leaf_auth.sv
+    qwen_kvp_writer.sv
+    qwen_kvp_reader.sv
+    qwen_kvp_store.sv
+    qwen_protected_machine.sv
     qwen_ocl_hbm_verified_machine.sv
     qwen_hbm_cdc_verified_machine.sv
     qwen_ocl_control.sv
