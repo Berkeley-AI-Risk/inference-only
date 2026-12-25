@@ -4,7 +4,9 @@ The common speed comparison uses one input token, 128 generated outputs and two 
 
 ## Workload and execution
 
-Run one sequence at a time on the FPGA's local control host, with no competing workload on that FPGA. Use the qualified image and model identified in the record. Record their hashes, clock, host client/source identity and collection conditions. A different image or clock requires its own measurements.
+Each trial uses a single sequence on the FPGA’s local control host, with
+no competing workload on that FPGA. The three F2 images are private.
+Their records support offline checks only.
 
 Use input token `[378]` for SimpleStories, BOS `[1]` for stories260K and TLM26, and `[9707]` for Qwen. These are model-native token IDs. Before each measured trial, issue CLEAR, verify success and append the single input token. Produce exactly 128 outputs with true feedback. Continue through end markers. Use the decoding mode declared by the selected row. The seeded-sampling rows use temperature 1 and public seed `0x99aabbccddeeff001122334455667788`. Validate the outputs against the corresponding seeded numerical reference.
 
@@ -44,14 +46,16 @@ This excludes inter-command gaps and must be labeled separately. Browser streami
 
 ## Evidence and checking
 
-[Selection](../../benchmarks/fpga-speed/selection.json) pins the input records and selected image identities. [Computed results](../../benchmarks/fpga-speed/results.json) record trial counts, wall durations, primary rates and command-only diagnostics. A dash in the overview means that a complete paired record is unavailable; individual model guides can report other explicitly labeled validation workloads.
+[Selection](../../benchmarks/fpga-speed/selection.json) pins the input records and selected image identities. [Computed results](../../benchmarks/fpga-speed/results.json) record trial counts, wall durations, primary rates and command-only diagnostics.
 
-The overview includes the separately measured plain-K/V and protected-K/V seeded SimpleStories images, the 50 MHz TLM26
+The overview includes the [protected seeded SimpleStories image](../../evidence/simplestories-tang-protected-seeded-board/README.md),
+the 50 MHz TLM26
 overlapped on-chip image at 9.077744452657 tokens/s, the
 [five-layer protected external K/V release](../../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md)
-at 10.711110 tokens/s, and the plain and protected K/V images for Qwen3-1.7B. The common-protocol rates use
+at 10.711110 tokens/s, and the [protected Qwen3-1.7B trials](../../demos/qwen3-1.7b/VALIDATION.md).
+The common-protocol rates use
 validated generation-loop replies. The TLM26 release separately records complete
-UART frame receipt and the held control.
+UART frame receipt and the [Comparison with a 20 ms pause](../../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control).
 The full results retain separate TLM26 records for the
 [original image](../../benchmarks/fpga-speed/tlm26-common-v1/CAPTURE.json)
 at 1.612038176875 tokens/s and the
@@ -62,14 +66,12 @@ also has two one-BOS, 128-output trials. All three use the same model,
 authentication and included 20 ms hold.
 Do not pool trials across these different image identities. Their first-STEP
 latencies and [whole-image timing limits](../../demos/tlm26-moe/variants/overlap-r2/README.md#timing-qualification)
-remain separate from the cached rates. The original earlier 24-output latency
-test remains a separate validation workload.
+remain separate from the cached rates. The 24-output latency
+test is a separate validation workload.
 
 The supplemental [saved-frame verifier](../../demos/tlm26-moe/variants/overlap-r2-50mhz/verify_measurement.py)
 checks all six raw trials and all three reference/image bindings. Run it alongside
-the full-repository benchmark calculation: the canonical format's
-generic checks apply to the added row, while the parser's legacy TLM26 special
-case names only the original `tlm26-moe` row.
+the full-repository benchmark calculation.
 
 From the repository root, using Python's standard library:
 
@@ -86,28 +88,13 @@ The selection protocol is `one-token-128-host-v2`, with the decoding profile dec
 
 Different models, numerical functions and hardware perform different work per token. The common protocol aligns the workload geometry and timing definition; it does not establish model-quality equivalence or a licensed inference rating. [H100 reference measurements](H100-BENCHMARK.md) have their own batch and timing boundaries and must be identified separately in residual training analysis.
 
-## Signed-update SimpleStories
-
-The S-AWIC row uses the signed base model, the same `[378]` prompt and greedy decoding as the fixed-commitment baseline. Its two complete 128-output trials use the source-bound S-AWIC bitstream at 25 MHz. The independent integer reference reconstructs the model from its physical image bytes. All 256 returned IDs match it.
-
-The [raw capture and reference](../../demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/FINISHED.json) and [offline evidence review](../../demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/RAW-REVIEW.json) retain the validated-return timestamps, all 262 command/reply transactions, and source/image identities. The common checker replays those frame and timing associations before admitting the row. See the [collector and reproduction instructions](../../demos/simplestories-v2-5m/variants/signed-update/tang/REPRODUCE.md#common-speed-benchmark).
-
 ## Signed updates with periodic reauthorization
 
-The [periodic-reauthorization S-AWIC](../../demos/simplestories-v2-5m/variants/home-authorization/README.md)
-uses `[378]`, 128 greedy outputs and two repetitions. The selected repaired
-image `92b334d6f160...` measures **~7.6 tokens/s** at 25 MHz in its
-[paired capture](../../demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/COMMON-SPEED.json),
-including renewal and host handover gaps. All 256 outputs match the independent
-integer reference.
-
-The offline auditor checks raw frames, token timing, real approval signatures
-and restoration; the common table checker includes those checks. At 25 MHz,
-the permission period is nominally ten seconds, renewal starts five seconds
-before expiry, and the response deadline is four seconds. These authorize
-continued inference; they do not impose a weight-update delay.
-
-The [v9 capture](../../demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v9/COMMON-SPEED.json)
-records a separate ~7.4 tokens/s observation for its identified image. The
-[selection record](../../benchmarks/fpga-speed/selection.json) identifies the
-records admitted to each headline row.
+The [greedy F2 capture](../../evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2)
+uses UTC host timestamps before comparison to the reference. The
+[reset-guarded seeded F2 capture](../../evidence/simplestories-guarded-seeded-sawic-f2/README.md)
+uses monotonic timestamps at checked replies. Each gives two trials of 128
+outputs with prompt 378. Their respective rates are 10.83 and 10.79
+cached tokens/s. The [calculation](../../tools/fpga_speed_benchmark.py)
+keeps them as separate supplemental rows with their own timing boundaries.
+Both images are private.

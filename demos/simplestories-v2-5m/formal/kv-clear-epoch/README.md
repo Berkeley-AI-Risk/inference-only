@@ -66,5 +66,4 @@ This closes one supporting invariant. Complete tag/RAM/cache preservation, the
 legitimate-record-to-attention join, pending-row provenance, model/graph meaning,
 whole-device inference-only behavior, physical timing/reset/bitstream mapping
 and any residual-training bound remain open. No cryptographic or new
-environmental premise is introduced by this scalar proof. The encrypted-memory,
-baseline and seeded configurations gain no additional theorem from this package.
+environmental premise is introduced by this scalar proof. Its scope is the pinned guard.

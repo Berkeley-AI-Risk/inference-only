@@ -13,18 +13,11 @@ import xml.etree.ElementTree as ET
 
 
 CONFIGURATIONS = {
-    'baseline': ('hardware', 'host-app/hardware-inputs.json', 'prebuilt/inference'),
-    'kv-protected': ('variants/kv-protected/hardware', 'host-app/hardware-inputs-kv-protected.json', 'prebuilt/kv-protected'),
+    'kv-protected-reset-guarded': ('variants/kv-protected/hardware',
+                                   'host-app/hardware-inputs-kv-protected.json',
+                                   'prebuilt/kv-protected-reset-guarded'),
     'encrypted-memory': ('variants/encrypted-memory/hardware', 'host-app/hardware-inputs-encrypted-memory.json', 'prebuilt/encrypted-memory'),
-    'seeded-sampling': ('variants/seeded-sampling/hardware', 'host-app/hardware-inputs-seeded-sampling.json', 'prebuilt/seeded-sampling'),
-    'signed-update': ('variants/signed-update/tang/hardware', 'variants/signed-update/tang/SOURCE-IDENTITY.json', 'variants/signed-update/tang/prebuilt/swic_product.fs'),
-    'home-authorization': ('variants/home-authorization/hardware', 'variants/home-authorization/SOURCE-IDENTITY.json', 'variants/home-authorization/prebuilt/home_product.fs'),
 }
-HOME_ADDITIONS = {
-    'home/home_boot_gate.sv', 'home/home_uart_transport.sv',
-    'home/home_product_top.sv', 'home/nonce_frontend.sv',
-}
-HOME_VHDL = {'home/neoTRNG.vhd', 'home/entropy_source.vhd'}
 TYPES = {'file.verilog', 'file.vhdl', 'file.cst', 'file.sdc'}
 
 
@@ -72,13 +65,8 @@ def source_lists(project, configuration):
     vhdl = {name for name, kind in entries if kind == 'file.vhdl'}
     extra = set(verilog) - set(members)
     require(not set(members) - set(verilog), 'Source list contains a disabled or absent project file')
-    if configuration == 'home-authorization':
-        require(extra == HOME_ADDITIONS and vhdl == HOME_VHDL,
-                'Unexpected home base-list exception or VHDL selection')
-        scope = 'inherited-base-members; incomplete for home physical top'
-    else:
-        require(not extra and not vhdl, 'Unexpected incomplete source list')
-        scope = 'complete-verilog-members'
+    require(not extra and not vhdl, 'Unexpected incomplete source list')
+    scope = 'complete-verilog-members'
     order_matches = [name for name in verilog if name in members] == members
     return dict(entries=entries, verilog=verilog, vhdl=sorted(vhdl), members=members,
                 project_only_verilog=sorted(extra), source_list_scope=scope,
@@ -96,6 +84,16 @@ def check_vendor(directory, dependencies):
     return 'four acquired inputs match recorded sizes and hashes'
 
 
+def guarded_source(name, data):
+    # Reproduce stage-source.py's two edits. The release receipt pins both outputs.
+    if name == 'run.tcl':
+        old, new = b'set_option -place_option 3', b'set_option -place_option 4'
+    else:
+        old, new = b'if (!kv_read_valid_q) begin', b'if (rst_n && !kv_read_valid_q) begin'
+    require(data.count(old) == 1, 'Guarded edit site changed: ' + name)
+    return data.replace(old, new)
+
+
 def check_configuration(model, configuration, vendor_dir=None):
     model = Path(model).resolve(strict=True)
     hardware_name, inventory_name, image_name = CONFIGURATIONS[configuration]
@@ -105,12 +103,22 @@ def check_configuration(model, configuration, vendor_dir=None):
     identity = json.loads(inventory_path.read_text())
     dependencies = json.loads(local_file(model, 'VENDOR-DEPENDENCIES.json').read_text())['downloads']
     external = {'project/official/' + name: row['sha256'] for name, row in dependencies.items()}
-    if 'native_inputs' in identity:
-        pins = dict(identity['native_inputs'])
-        require(not set(pins).intersection(external), 'External source unexpectedly included in native local inventory')
-        pins.update(external)
-        image = local_file(model, image_name)
-        image_sha = identity['prebuilt_sha256']
+    changes = {}
+    if configuration == 'kv-protected-reset-guarded':
+        pins = identity
+        path = local_file(model, image_name + '/RELEASE.json')
+        require(sha(path) == '148eb1a9d3c488cdf9c683ccbccd4c9a6665cd00f64c5710653f2dce9698ddd8',
+                'Changed reset-guarded release')
+        build = json.loads(path.read_bytes())
+        require(build['original_inputs'] == {'path': inventory_name, 'sha256': sha(inventory_path)}
+                and len(pins) == build['native_input_count'] and build['variant'] == configuration,
+                'Guarded input inventory differs')
+        changes = build['changed_inputs']
+        for name, digest in changes.items():
+            data = guarded_source(name, local_file(hardware, name).read_bytes())
+            require(hashlib.sha256(data).hexdigest() == digest, 'Guarded build input differs: ' + name)
+        image = local_file(model, image_name + '/' + relative_name(build['image_relative_path']))
+        image_sha = build['image']['sha256']
     else:
         pins = identity
         build_path = local_file(model, image_name + '/BUILD.json')
@@ -135,7 +143,10 @@ def check_configuration(model, configuration, vendor_dir=None):
             {'official/' + name for name in dependencies}, 'Wrong enabled vendor source set')
     for name in enabled:
         require('project/' + name in pins, 'Enabled project input has no selected identity: ' + name)
-    tcl = local_file(hardware, 'run.tcl').read_text()
+    tcl = local_file(hardware, 'run.tcl').read_bytes()
+    if 'run.tcl' in changes:
+        tcl = guarded_source('run.tcl', tcl)
+    tcl = tcl.decode()
     require('open_project [file join [pwd] project product.gprj]' in tcl,
             'Unrecognized project build entry')
     options = dict(re.findall(r'^set_option -(\w+) (\S+)\s*$', tcl, re.M))
@@ -159,6 +170,7 @@ def check_configuration(model, configuration, vendor_dir=None):
     defines = re.findall(r'^`define\s+(\w+)([^\n]*)', local_file(project, 'defines.v').read_text(), re.M)
     return dict(configuration=configuration, result='SELECTED_SOURCE_ROUTE_CONSISTENT',
                 source_inventory=inventory_name, source_inventory_sha256=sha(inventory_path),
+                guarded_changes=changes,
                 selected_input_count=len(pins), local_pinned_inputs=len(pins) - len(external),
                 separately_acquired_inputs=len(external),
                 hardware_root=hardware_name, top_module=top, top_source=declarations[0],

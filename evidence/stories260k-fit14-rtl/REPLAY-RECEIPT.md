@@ -24,7 +24,8 @@ prepared simulation library from Gowin Standard EDA 1.9.12.04.
 
 The revision is a Git commit. The remaining identifiers are SHA-256.
 The snapshot digest covers the sorted relative paths and each file's
-byte digest.
+byte digest. Replay requires this exact revision because the digest
+includes the netlist guide.
 [Public evidence](https://github.com/Berkeley-AI-Risk/inference-only/tree/0fa777596b4a7e229dbf151c942508427eebb77b/evidence/stories260k-fit14) · [Qualified source manifest](project/inputs.json)
 
 ## Original verification run

@@ -14,25 +14,25 @@ class BuildTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix='fpga-build-offline-')
         self.root = Path(self.directory.name)
         self.package, self.vendor, self.ide = [self.root / n for n in ('package', 'vendor', 'ide')]
-        self.files = {'project/source-' + str(i) + '.sv': ('OFFLINE SOURCE ' + str(i)).encode() for i in range(86)}
+        self.files = {'project/source-' + str(i) + '.sv': ('OFFLINE SOURCE ' + str(i)).encode() for i in range(96)}
         self.files.update({'project/official/' + n: ('OFFLINE VENDOR FIXTURE ' + n).encode() for n in build_hardware.VENDOR_NAMES})
         self.inventory = {name: profile.sha(data) for name, data in self.files.items()}
         for name, data in self.files.items():
-            path = self.vendor / Path(name).name if '/official/' in name else self.package / 'hardware' / name
+            path = self.vendor / Path(name).name if '/official/' in name else self.package / 'variants/encrypted-memory/hardware' / name
             profile.private_write(path, data)
         self.executable = self.ide / 'bin/gw_sh'
         profile.private_write(self.executable, b'OFFLINE EXECUTABLE FIXTURE; NOT EXECUTABLE')
 
     def tearDown(self): self.directory.cleanup()
 
-    def test_collect_exact_90_input_files_and_external_vendor_directory(self):
+    def test_collect_exact_100_input_files_and_external_vendor_directory(self):
         with patch.object(profile, 'hardware_inputs', return_value=self.inventory):
             self.assertEqual(build_hardware.collect(self.package, self.vendor), self.files)
-        self.assertFalse((self.package / 'hardware/project/official').exists())
+        self.assertFalse((self.package / 'variants/encrypted-memory/hardware/project/official').exists())
 
     def test_changed_source_and_missing_vendor_rejected(self):
         with patch.object(profile, 'hardware_inputs', return_value=self.inventory):
-            target = self.package / 'hardware/project/source-0.sv'
+            target = self.package / 'variants/encrypted-memory/hardware/project/source-0.sv'
             target.write_bytes(b'CHANGED TEST FIXTURE')
             with self.assertRaises(ValueError): build_hardware.collect(self.package, self.vendor)
             target.write_bytes(self.files['project/source-0.sv'])

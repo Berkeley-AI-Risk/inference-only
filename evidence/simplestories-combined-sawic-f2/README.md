@@ -46,12 +46,11 @@ The F2 rate therefore appears as a supplemental measurement in the
 Run `python3 -I -B tools/fpga_speed_benchmark.py --check` from the repository
 root to reproduce it.
 
-### First board image
+### A second board capture
 
-An earlier private image completed five prompts on one boot and matched 512
+A different private image completed five prompts on one boot and matched 512
 outputs. Its signer reached a 25-grant cap before the host read the output for
-the sixth prompt. The two-pass trial above used a different routed image.
-[First board capture](wire-summary.json) · [First image qualification and timing](https://github.com/Berkeley-AI-Risk/inference-only/blob/6c35525d80f3e06c35d32f1a9575106aac7667f5/evidence/simplestories-combined-sawic-f2/README.md)
+the sixth prompt. [Second capture](wire-summary.json)
 
 ### Check the recorded tokens
 

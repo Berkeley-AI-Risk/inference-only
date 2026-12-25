@@ -122,38 +122,7 @@ def selected_trials(row, sources, reference):
     source = sources[row['source']]
     result = []
     for name in row['cases']:
-        if kind == 'tang_board':
-            data = source['variants'][row['variant']] if row['variant'] else source
-            case = next(c for c in data['cases'] if c['label'] == name)
-            need(data['image_sha256'] == case['image_sha256'] == row['identity']['fpga_image_sha256'],
-                 'Selected FPGA image differs')
-            need(case['prompt_tokens'] == 1 and case['final_clear_acknowledged'] is True,
-                 'Prompt length or CLEAR evidence changed')
-            result.append(trial(row['prompt_tokens'], case['long_generated_tokens'], reference,
-                case['reply_elapsed_seconds'], case['cached_decode_seconds'],
-                case['first_step_seconds'], row['identity'], capture_sha256=case['private_uart_sha256']))
-        elif kind == 'seeded_timing':
-            sampled = row.get('decoding') == 'seeded-sampling'
-            code = 2 if sampled else 0
-            need(f'-t{code}-' in name and source['image_sha256'] == row['identity']['fpga_image_sha256'],
-                 'Wrong temperature or selected seeded image')
-            case = source['cases'][name]['summary']
-            options = {}
-            expected = reference
-            if sampled:
-                golden = sources[row['reference_source']]
-                need(row['temperature'] == 1 and golden['temperature'] == '1'
-                     and golden['prompt_tokens'] == row['prompt_tokens']
-                     and golden['model_image_sha256'] == source['model_image_sha256'],
-                     'Wrong sampled temperature, prompt or numerical reference')
-                expected = golden['generated_tokens']
-                options = dict(profile='seeded-temperature1', decoding='seeded-sampling',
-                               temperature=1, seed=golden['seed'])
-            result.append(trial(row['prompt_tokens'], case['generated_tokens'], expected,
-                case['step_arrival_elapsed_seconds'], case['cached_step_seconds'],
-                case['first_step_seconds'], row['identity'],
-                capture_sha256=source['cases'][name]['source_raw']['sha256'], **options))
-        elif kind == 'canonical':
+        if kind == 'canonical':
             need(source['schema'] == 'fpga-common-speed-capture-v1'
                  and source['protocol'] == 'greedy-one-token-128-host-v1'
                  and source['identity'] == row['identity'], 'Changed canonical capture contract')
@@ -166,72 +135,9 @@ def selected_trials(row, sources, reference):
                 clear_before=case['clear_before'], stop_at_eos=case['stop_at_eos'],
                 boundary=source['timestamp_boundary'], feedback_dependent=case['feedback_dependent'],
                 capture_sha256=case['raw_capture_sha256']))
-        elif kind == 'qwen_rows':
-            need(source['image_sha256'] == row['identity']['model_image_sha256']
-                 and source['checkpoint_sha256'] == row['identity']['checkpoint_sha256'], 'Changed Qwen identity')
-            case = next(c for campaign in source['campaigns'] for c in campaign['cases'] if c['name'] == name)
-            rows = case['rows']
-            need(case['prompt_tokens'] == row['prompt_tokens'] and [r['index'] for r in rows] == list(range(len(rows))),
-                 'Prompt or output ordering changed')
-            result.append(trial(case['prompt_tokens'], [r['token'] for r in rows], case['expected_tokens'],
-                [r['generation_elapsed_ns'] / 1e9 for r in rows],
-                [r['step_ns'] / 1e9 for r in rows[1:]], rows[0]['step_ns'] / 1e9, row['identity'],
-                capture_sha256=case['raw_capture_sha256']))
         else:
             raise ValueError('Unknown capture format')
     return result
-
-
-def verify_sampled_wire(root, row, sources):
-    """Replay actual mode/seed, prompt, CLEAR and returned IDs from pinned frames."""
-    source = sources[row['source']]
-    golden = sources[row['reference_source']]
-    need(golden['schema'] == 'seeded-exact-model-golden-v1' and golden['output_count'] == 128
-         and golden['stop_at_eos'] is False, 'Wrong sampled golden scope')
-    need(row['cases'] == ['matched128/around128-t2-run1', 'matched128/around128-t2-run2'],
-         'Sampled profile requires both complete temperature-1 trials')
-    setting = None
-    campaigns = set()
-    for name in row['cases']:
-        case = source['cases'][name]
-        campaigns.add(case['source_campaign']['sha256'])
-        pin = case['selected_events']; path = PurePosixPath(pin['path'])
-        need(not path.is_absolute() and '..' not in path.parts, 'Unsafe sampled event path')
-        # Event paths inside the immutable SimpleStories capture are relative
-        # to its model package, as they were at collection time.
-        raw = (root / MODEL / path).read_bytes()
-        need(len(raw) == pin['bytes'] and hashlib.sha256(raw).hexdigest() == pin['sha256'],
-             'Changed sampled event capture')
-        need(pin['uncompressed_bytes'] < 1024 * 1024, 'Oversized sampled event capture')
-        data = gzip.decompress(raw)
-        need(len(data) == pin['uncompressed_bytes']
-             and hashlib.sha256(data).hexdigest() == pin['uncompressed_sha256'], 'Changed sampled raw frames')
-        events = [json.loads(line) for line in data.decode().splitlines()]
-        need(len(events) == pin['events'], 'Changed sampled event count')
-        tx = [x for x in events if x['event'] == 'tx_attempt']
-        rx = [x for x in events if x['event'] == 'raw_rx']
-        need(tx[0]['operation'] == 'initial-clear' and tx[0]['frame_hex'] == 'a502000067'
-             and rx[0]['operation'] == 'initial-clear' and rx[0]['frame_hex'] == '5a820000bd',
-             'Missing sampled pretrial CLEAR')
-        for event in tx:
-            if event['operation'] == 'settings':
-                frame = bytes.fromhex(event['frame_hex'])
-                need(len(frame) == 20 and frame[:2] == bytes.fromhex('a503'), 'Malformed sampled settings')
-                setting = (frame[2], int.from_bytes(frame[3:19], 'little'))
-                need(any(x['operation'] == 'settings' and x['frame_hex'] == '5a830200fc' for x in rx),
-                     'Sampled settings were not acknowledged')
-        need(setting == (2, int(golden['seed'], 16)), 'Captured sampling temperature or seed differs')
-        prompts = [x for x in tx if x['operation'].startswith('prompt-')]
-        need(len(prompts) == 1 and int.from_bytes(bytes.fromhex(prompts[0]['frame_hex'])[2:4], 'little')
-             == row['prompt_tokens'][0], 'Different sampled prompt')
-        outputs = [x for x in rx if x['role'] == 'main']
-        need([x['operation'] for x in outputs] == [f'long-step-{i}' for i in range(1, 129)]
-             and all(bytes.fromhex(x['frame_hex'])[:2] == bytes.fromhex('5a81') for x in outputs),
-             'Missing or reordered sampled output frames')
-        need([int.from_bytes(bytes.fromhex(x['frame_hex'])[2:4], 'little') for x in outputs]
-             == case['summary']['generated_tokens'] == golden['generated_tokens'],
-             'Sampled raw/reference outputs differ')
-    need(len(campaigns) == 1, 'Sampled settings cannot be inherited across different campaigns')
 
 
 def seeded_uart_trials(root, row, sources):
@@ -414,10 +320,8 @@ def calculate(root):
     rows = []
     for row in selection['rows']:
         if row.get('decoding') == 'seeded-sampling':
-            need(row['format'] in ('seeded_timing', 'seeded_uart') and row['temperature'] == 1,
+            need(row['format'] == 'seeded_uart' and row['temperature'] == 1,
                  'Unsupported sampled row')
-            if row['format'] == 'seeded_timing':
-                verify_sampled_wire(root, row, sources)
         if row['id'].startswith('qwen') and row['format'] == 'canonical':
             need(row.get('evidence_review') in sources, 'Missing Qwen raw evidence review')
             spec = importlib.util.spec_from_file_location('qwen_common_speed_evidence',
@@ -430,22 +334,6 @@ def calculate(root):
             verifier = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(verifier)
             verifier.verify(root, sources[row['source']], reference)
-        if row['id'] == 'simplestories-signed-update':
-            target = root / MODEL / 'variants/signed-update/tang'
-            spec = importlib.util.spec_from_file_location('signed_update_speed_evidence',
-                target / 'tools/check_common_speed.py')
-            verifier = importlib.util.module_from_spec(spec); spec.loader.exec_module(verifier)
-            need(row.get('evidence_review') in sources, 'Missing S-AWIC raw evidence review')
-            checked = verifier.verify(target, (root / row['source']).parent)
-            need(checked == sources[row['evidence_review']], 'S-AWIC raw evidence review differs')
-        if row['id'] == 'simplestories-home-authorization':
-            target = root / MODEL / 'variants/home-authorization'
-            spec = importlib.util.spec_from_file_location('home_authorization_evidence',
-                target / 'tools/check_evidence.py')
-            verifier = importlib.util.module_from_spec(spec); spec.loader.exec_module(verifier)
-            need(row.get('evidence_review') in sources, 'Missing home-authorization evidence review')
-            checked = verifier.verify(target, (root / row['source']).parent)
-            need(checked == sources[row['evidence_review']], 'Home-authorization evidence differs')
         if row.get('artifact'):
             need(manifest['files'][row['artifact']]['sha256'] == row['identity']['fpga_image_sha256'],
                  'Benchmark does not describe the selected published FPGA image')
@@ -487,18 +375,11 @@ def inference_clock_mhz(row):
 
 
 def model_tables(result):
-    plain_ddr = 'Unverified external DDR'
-    # Older SimpleStories records describe K/V in their long display labels.
-    # Supply that column here for them. Other rows carry attention_cache.
     groups = {
         'SimpleStories-V2-5M': [
-            ('simplestories-baseline', 'F-AWIC, baseline', plain_ddr),
             ('simplestories-kv-protected', 'F-AWIC, protected K/V (reset-guarded greedy)', None),
             ('simplestories-encrypted', 'F-AWIC, encrypted weights and protected K/V', 'Authenticated and encrypted in external DDR'),
-            ('simplestories-seeded-sampling', 'F-AWIC, seeded sampling (temperature 1)', plain_ddr),
             ('simplestories-protected-seeded-sampling', 'F-AWIC, protected K/V and seeded sampling (temperature 1)', None),
-            ('simplestories-signed-update', 'S-AWIC, signed updates', plain_ddr),
-            ('simplestories-home-authorization', 'S-AWIC, periodic reauthorization', plain_ddr),
             (COMBINED_F2, 'S-AWIC, signed updates and periodic reauthorization (greedy)', None),
             (SEEDED_F2, 'S-AWIC, signed updates and periodic reauthorization (reset-guarded, seeded sampling at temperature 1)', None),
         ],
@@ -507,7 +388,6 @@ def model_tables(result):
             (TLM26_FIVE_LAYER, 'F-AWIC, protected K/V', None),
         ],
         'Qwen3-1.7B on AWS F2': [
-            ('qwen3-1.7b', 'F-AWIC', None),
             ('qwen3-1.7b-protected', 'F-AWIC, protected K/V', None),
         ],
     }
@@ -515,7 +395,7 @@ def model_tables(result):
     tables = []
     for number, (heading, group) in enumerate(groups.items(), start=2):
         multiple_platforms = heading == 'SimpleStories-V2-5M'
-        links = 'Release or evidence' if multiple_platforms or heading.startswith('TLM26 ') else 'Release'
+        links = 'Evidence' if heading.startswith('Qwen') else 'Release or evidence'
         board_header = ' Platform |' if multiple_platforms else ''
         board_rule = ' --- |' if multiple_platforms else ''
         lines = [f'## {number}. {heading}', '',

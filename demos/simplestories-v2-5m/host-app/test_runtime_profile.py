@@ -42,7 +42,8 @@ class ProfileTests(unittest.TestCase):
         self.receipt = self.root / 'build/BUILD.json'
         self.build = {'schema': profile.BUILD_SCHEMA, 'flow_completed': True,
             'source_inputs_verified': True, 'source_inputs_unchanged': True,
-            'hardware_inputs_sha256': profile.HARDWARE_INPUTS_SHA256,
+            'variant': 'encrypted-memory',
+            'hardware_inputs_sha256': profile.VARIANTS['encrypted-memory']['inputs_sha256'],
             'image_relative_path': 'project/impl/pnr/shared_product.fs',
             'image_sha256': profile.sha(self.image_data), 'timing_qualified': False}
         profile.private_write(self.receipt, profile.encode(self.build))
@@ -70,7 +71,7 @@ class ProfileTests(unittest.TestCase):
     def rewrite(self, path, value): path.write_bytes(profile.encode(value))
 
     def test_real_hardware_inventory_identity(self):
-        self.assertEqual(len(profile.hardware_inputs()), 90)
+        self.assertEqual(len(profile.hardware_inputs()), 100)
         self.assertEqual(len([n for n in profile.hardware_inputs() if n.startswith('project/official/')]), 4)
 
     def test_guarded_prebuilt_registers_the_greedy_browser_profile(self):
@@ -85,25 +86,23 @@ class ProfileTests(unittest.TestCase):
         wrong = dict(record, image_sha256='90ac68150d0c297b666bc1963d05e32d1d2d0d7d69706593e58d48d5ab2e79e2')
         self.assertFalse(profile.matches_profile_variant(wrong, variant))
 
-    def test_protected_hardware_inventory_identity(self):
-        selected = profile.hardware_inputs('kv-protected')
-        self.assertEqual(len(selected), 93)
-        self.assertEqual(len([name for name in selected if name.startswith('project/official/')]), 4)
-        self.assertIn('project/kv_integrity_guard.sv', selected)
-
-    def test_protected_profile_qualifies_and_retains_variant(self):
-        self.build.update(variant='kv-protected',
-            hardware_inputs_sha256=profile.VARIANTS['kv-protected']['inputs_sha256'])
-        self.rewrite(self.receipt, self.build)
+    def test_encrypted_profile_qualifies_and_retains_variant(self):
         record = self.qualify()
-        self.assertEqual(record['variant'], 'kv-protected')
+        self.assertEqual(record['variant'], 'encrypted-memory')
         self.assertEqual(profile.load_checked(), record)
-        self.assertEqual(profile.configured_variant(), 'K/V integrity protection')
+        self.assertIn('encrypted memory', profile.configured_variant())
+
+    def test_receipt_without_variant_rejected_before_uart(self):
+        self.build.pop('variant')
+        self.rewrite(self.receipt, self.build)
+        with self.assertRaises(ValueError):
+            self.qualify()
+        self.assertFalse(self.links)
 
     def test_cross_variant_receipt_rejected_before_uart(self):
-        for variant, digest in [('kv-protected', profile.HARDWARE_INPUTS_SHA256),
-                ('baseline', profile.VARIANTS['kv-protected']['inputs_sha256']),
-                ('unknown', profile.HARDWARE_INPUTS_SHA256)]:
+        digest = profile.VARIANTS['encrypted-memory']['inputs_sha256']
+        for variant, digest in [('encrypted-memory', '0' * 64),
+                                ('kv-protected-reset-guarded', digest), ('unknown', digest)]:
             with self.subTest(variant=variant):
                 self.rewrite(self.receipt, dict(self.build, variant=variant, hardware_inputs_sha256=digest))
                 with self.assertRaises(ValueError): self.qualify()
@@ -111,14 +110,14 @@ class ProfileTests(unittest.TestCase):
 
     def test_changed_profile_variant_rejected(self):
         record = self.qualify()
-        record['variant'] = 'kv-protected'
+        record['variant'] = 'kv-protected-reset-guarded'
         self.rewrite(self.active, record)
         with self.assertRaises(ValueError): profile.load_checked()
         self.assertIsNone(profile.configured_variant())
 
     def test_success_and_rebuilt_image_identity(self):
         record = self.qualify()
-        self.assertNotEqual(record['image_sha256'], fpga_backend.IMAGE_SHA)
+        self.assertEqual(record['image_sha256'], profile.sha(self.image_data))
         self.assertEqual(profile.load_checked(), record)
         self.assertEqual(profile.configured_port(), self.identity['path'])
         self.assertEqual(self.links[0].calls,

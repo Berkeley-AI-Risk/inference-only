@@ -42,7 +42,7 @@ our Apache-2.0 grant does not relicense GOWIN's contributions.
 
 The fixed-commitment SimpleStories images and the backup reader record
 **GOWIN V1.9.11.03 Education (81398)** in their bitstream headers. The
-signed-update, periodic-reauthorization and 50 MHz TLM26 images record **V1.9.12.04-1 (89079)**.
+50 MHz TLM26 images record **V1.9.12.04-1 (89079)**.
 For the Education edition, we checked the release note bundled with that installer:
 *RN100-1.9.11.03 EducationE*, July 10, 2025, section 1. It limits use of that
 tool edition to education, research and other noncommercial purposes. Our

@@ -22,7 +22,6 @@ import sampling_protocol
 
 APP = Path(__file__).resolve().parent
 TOKENIZER_SHA = '01b6553da99789d461cec48eed624684a803f259a5177616a67f7391700acf51'
-IMAGE_SHA = '5a5b6788ea0d5b07d25614e91f2950c0c3a7b3cf49f8e225f2dcaf9e76ac8c2a'
 VOCAB_SIZE, EOS, MAX_PROMPT, MAX_NEW, DEMO_CAP = 4019, 1, 128, 128, 256
 MAX_PROMPT_CHARS = 4000
 STEP_TIMEOUT_SECONDS = 120
@@ -41,10 +40,7 @@ class InputLimits:
 
 def limits_for_variant(variant: str | None) -> InputLimits:
     """Local UI capability only; LiveUART still rechecks the full deployment."""
-    if variant == 'seeded-sampling':
-        return InputLimits(2048, 128, 2049, 32768, 3600)
-    if variant in ('baseline', 'kv-protected', 'kv-protected-reset-guarded',
-                   'encrypted-memory', 'protected-seeded-sampling'):
+    if variant in ('kv-protected-reset-guarded', 'encrypted-memory', 'protected-seeded-sampling'):
         return InputLimits(2048, 128, 2049, 32768, 14400)
     if variant is None:
         return InputLimits(MAX_PROMPT, MAX_NEW, DEMO_CAP, MAX_PROMPT_CHARS, STEP_TIMEOUT_SECONDS)
@@ -118,7 +114,7 @@ class LiveUART:
     def __enter__(self):
         profile = self._deployment()
         self.observe({'event': 'deployment_guard', 'image_sha256': profile['image_sha256'],
-            'variant': profile.get('variant', 'baseline'),
+            'variant': profile.get('variant'),
             'build_receipt_sha256': profile['build_receipt_sha256'],
             'hardware_configuration_not_independently_attested': True})
         self.session = self.client.TokenMachineSession(profile['device']['path'], timeout_seconds=120, not_ready_retries=0)
@@ -157,7 +153,7 @@ class LiveUART:
             if self.channel.pending or ready:
                 raise BoardError('Unexpected idle UART data or disconnect. No command was sent.')
             observe({'event': 'connection_reused', 'image_sha256': profile['image_sha256'],
-                'variant': profile.get('variant', 'baseline'),
+                'variant': profile.get('variant'),
                 'previous_run_ended_with_acknowledged_clear': True,
                 'hardware_configuration_not_independently_attested': True})
         except Exception as error:
@@ -166,7 +162,7 @@ class LiveUART:
     def command(self, operation: str, token: int = 0) -> int | None:
         # The pinned request builder admits only APPEND / STEP / CLEAR and
         # validates the fixed vocabulary. There is no raw command UI/API.
-        limits = limits_for_variant((getattr(self, 'profile', None) or {}).get('variant', 'baseline'))
+        limits = limits_for_variant((getattr(self, 'profile', None) or {}).get('variant'))
         frame = self.client.request_frame(operation, token)
         self.channel.send(frame, operation)
         event = self.channel.next(limits.step_timeout_seconds if operation == 'step' else 10)
@@ -331,7 +327,7 @@ class Controller:
             if self.needs_board_check:
                 raise RuntimeError('A previous command failed. The FPGA needs an engineering check; this app will not reset or reflash it.')
             self.stop_event.clear()
-            self._requested_variant = variant or 'baseline'
+            self._requested_variant = variant
             self.result = Result(owner=owner, job_id=uuid.uuid4().hex, state='connecting',
                 prompt=prompt, prompt_tokens=tokens, text=self.tokenizer.decode(tokens),
                 requested=count, started_utc=utc(), temperature=temperature,
@@ -367,13 +363,12 @@ class Controller:
                     log.write(json.dumps(item, sort_keys=True) + '\n'); log.flush(); os.fsync(log.fileno())
                 observe({'event':'run', 'prompt':self.result.prompt, 'tokens':self.result.prompt_tokens,
                     'tokenizer_sha256':TOKENIZER_SHA, 'backend_source_sha256':BACKEND_SHA,
-                    'original_tested_baseline_image_sha256':IMAGE_SHA,
                     'hardware_configuration_not_independently_attested':True, 'software_inference':False,
                     'temperature':self.result.temperature, 'seed':self.result.seed,
                     'seed_used':self.result.seed_used})
                 try:
                     with self._run_link(observe) as link:
-                        if isinstance(link, LiveUART) and link.profile.get('variant', 'baseline') != self._requested_variant:
+                        if isinstance(link, LiveUART) and link.profile.get('variant') != self._requested_variant:
                             raise BoardError('The local image selection changed before generation. No command was sent; recheck the board profile.')
                         def command(op, operand=0):
                             nonlocal commands_started

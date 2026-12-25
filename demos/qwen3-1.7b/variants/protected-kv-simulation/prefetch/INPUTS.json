@@ -41,9 +41,6 @@
     "demos/qwen3-1.7b/hardware/design/qwen_host_hbm_verified_machine.sv",
     "demos/qwen3-1.7b/hardware/design/qwen_kv_hbm_cdc_transport.sv",
     "demos/qwen3-1.7b/hardware/design/qwen_kv_hbm_transport.sv",
-    "demos/qwen3-1.7b/hardware/design/qwen_kv_plain_reader.sv",
-    "demos/qwen3-1.7b/hardware/design/qwen_kv_plain_store.sv",
-    "demos/qwen3-1.7b/hardware/design/qwen_kv_plain_writer.sv",
     "demos/qwen3-1.7b/hardware/design/qwen_model_address.sv",
     "demos/qwen3-1.7b/hardware/design/qwen_model_boot_loader.sv",
     "demos/qwen3-1.7b/hardware/design/qwen_model_hash_frame.sv",
@@ -77,7 +74,6 @@
     "demos/qwen3-1.7b/hardware/design/qwen_softmax.sv",
     "demos/qwen3-1.7b/hardware/design/qwen_token_command_cdc.sv",
     "demos/qwen3-1.7b/hardware/design/qwen_token_machine.sv",
-    "demos/qwen3-1.7b/hardware/design/qwen_verified_machine.sv",
     "demos/qwen3-1.7b/hardware/design/recFNToFN.v",
     "demos/qwen3-1.7b/hardware/design/recFNToIN.v",
     "demos/qwen3-1.7b/hardware/design/recFNToRecFN.v",
@@ -135,8 +131,8 @@
       "sha256": "97384afbf23100351a080dfdcda023c2820ea3eb2ef6d9159ea63539b215049b"
     },
     "fault/top.sv": {
-      "bytes": 6413,
-      "sha256": "cc953c18b2150a7e2f47f6efa4aa2f8f7856fa5661c77712514fd852b895bb55"
+      "bytes": 6157,
+      "sha256": "a463f6cd6b16e346acdae8a333af940462589a38fd55bdad7c4cd8ef8a057592"
     },
     "numeric/numeric_fixture.hpp": {
       "bytes": 998193,
@@ -147,8 +143,8 @@
       "sha256": "62120545fa0be13c1a425833d801788536ebc18133c3a78eb4bb510911354e03"
     },
     "numeric/top.sv": {
-      "bytes": 8415,
-      "sha256": "834c7f0c26a47060c4d465c7c5b433951ec47e99fd47d62252d7acfb4462dc19"
+      "bytes": 8159,
+      "sha256": "8f900c9014204ddf7bf3d93a3af66fc6ce1f3fe00d94088a2e4cec031f3b97d7"
     },
     "run.py": {
       "bytes": 22662,
@@ -219,6 +215,10 @@
     "demos/qwen3-1.7b/hardware/design/isSigNaNRecFN.v": {
       "bytes": 2316,
       "sha256": "77e37250ec9c18c4484c23eda48bfcf7df8dec1a3d3b2c1a1e5804386a25de8b"
+    },
+    "demos/qwen3-1.7b/hardware/design/kvi_root_owner.sv": {
+      "bytes": 10890,
+      "sha256": "7be20c073015c6ef0343a98445894feb3b9ae90e32a8b60c5820489b51ed9908"
     },
     "demos/qwen3-1.7b/hardware/design/mulRecFN.v": {
       "bytes": 9458,
@@ -301,8 +301,8 @@
       "sha256": "bdad4cc560a9ef100ae463841aa63289244e520203a550b5b81a00cf1746874a"
     },
     "demos/qwen3-1.7b/hardware/design/qwen_hbm_cdc_verified_machine.sv": {
-      "bytes": 10236,
-      "sha256": "9699b8cc20be52a72da40136ded0bc24bdb5b766620e0e95c0cd16995447599b"
+      "bytes": 10237,
+      "sha256": "9e89f132ba7e927f6b041796cdf74b934687d4d61fb9f647fc9cdf2219f4cb69"
     },
     "demos/qwen3-1.7b/hardware/design/qwen_hbm_read_transport.sv": {
       "bytes": 8883,
@@ -316,6 +316,10 @@
       "bytes": 6250,
       "sha256": "9a0de077899f12ffd7359c64b16d02f5a9ff8d1d9403a6f276f78aecfd64ba1b"
     },
+    "demos/qwen3-1.7b/hardware/design/qwen_kv_hash_frame.sv": {
+      "bytes": 2806,
+      "sha256": "9c19639c5f409d3b16978812d201d94fc1bd5c7911ec702ad7743a0647de2d76"
+    },
     "demos/qwen3-1.7b/hardware/design/qwen_kv_hbm_cdc_transport.sv": {
       "bytes": 9305,
       "sha256": "7ae88e7f361d0a7dc34fc7d48f4918276398426debb7ffa0de6ed2b07469fa2b"
@@ -324,17 +328,29 @@
       "bytes": 9601,
       "sha256": "190ae7fde0f95fe2be30688baa215f5757d0737ab2846456187fe2f4528511ca"
     },
-    "demos/qwen3-1.7b/hardware/design/qwen_kv_plain_reader.sv": {
-      "bytes": 14051,
-      "sha256": "a6bacf3385ab4bb3a897a6dc5ff68ecc66de64508e78dae1adcd30a8777b9a5a"
+    "demos/qwen3-1.7b/hardware/design/qwen_kvp_address.sv": {
+      "bytes": 979,
+      "sha256": "079a1dd4016372b9ba9fcbd65fd5dc5015da3ab7567fcbe1ff0651c23f313c03"
     },
-    "demos/qwen3-1.7b/hardware/design/qwen_kv_plain_store.sv": {
-      "bytes": 5147,
-      "sha256": "87aa5106a84fa3a65669e79eb24e29a049eed81aa572418d24c4424056284ff8"
+    "demos/qwen3-1.7b/hardware/design/qwen_kvp_leaf_auth.sv": {
+      "bytes": 15442,
+      "sha256": "941afe278c70e499c2c003fd15c58c4465ffd636268002bb0c7b5ae23ab53769"
     },
-    "demos/qwen3-1.7b/hardware/design/qwen_kv_plain_writer.sv": {
-      "bytes": 8011,
-      "sha256": "35e6fbbb701dd9fe7025664bc1ee2ff62301c0bf32e5da15e58ff43aceb0c03b"
+    "demos/qwen3-1.7b/hardware/design/qwen_kvp_page_hash.sv": {
+      "bytes": 6880,
+      "sha256": "d91ea87ba017ed6564965b87cf7e1c334336cf13f58c10c4d182f67c8198e4f0"
+    },
+    "demos/qwen3-1.7b/hardware/design/qwen_kvp_reader.sv": {
+      "bytes": 18936,
+      "sha256": "3aa2d9a138e5b6df1902696a9e35d43968195d57abd2287e61cd81f195484d19"
+    },
+    "demos/qwen3-1.7b/hardware/design/qwen_kvp_store.sv": {
+      "bytes": 10121,
+      "sha256": "514a13721ad8af3a08f20c081f17e7fbd1e65765dbf0e19a6f509780fb9a75eb"
+    },
+    "demos/qwen3-1.7b/hardware/design/qwen_kvp_writer.sv": {
+      "bytes": 14245,
+      "sha256": "cf2e9a6d3c18dd9f2576810926dc03c57fc31a13d1299a961421aac29c54d3aa"
     },
     "demos/qwen3-1.7b/hardware/design/qwen_model_address.sv": {
       "bytes": 6610,
@@ -432,6 +448,10 @@
       "bytes": 7936,
       "sha256": "504fca34fa0bde84be40d6511c2bc76b4d8de6a1e687959e2e1dcf2b5968f3eb"
     },
+    "demos/qwen3-1.7b/hardware/design/qwen_protected_machine.sv": {
+      "bytes": 6899,
+      "sha256": "d25f046b6970525cbd6560e83a995f3c0ae4cec28fe15abc27752b494561dbbf"
+    },
     "demos/qwen3-1.7b/hardware/design/qwen_qk_dot128.sv": {
       "bytes": 8954,
       "sha256": "5967b9e95b1948050a0e27585f1dd03477722bb2940130be9aacdfc42db7cc04"
@@ -467,10 +487,6 @@
     "demos/qwen3-1.7b/hardware/design/qwen_token_machine.sv": {
       "bytes": 4009,
       "sha256": "ff324391ede706693509b74bb13b0d2a56e665a48a9d96b6588f4933a33eb18e"
-    },
-    "demos/qwen3-1.7b/hardware/design/qwen_verified_machine.sv": {
-      "bytes": 6822,
-      "sha256": "8b7599d07521eb58bf1b1a70de535380470c7d2ebcb1624be87391581d99f744"
     },
     "demos/qwen3-1.7b/hardware/design/recFNToFN.v": {
       "bytes": 3465,

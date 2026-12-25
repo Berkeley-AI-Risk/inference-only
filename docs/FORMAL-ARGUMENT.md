@@ -30,7 +30,7 @@ theorems, with explicit links to the books it uses. The hardware books use
 Centaur's SystemVerilog semantics to reason about the registers and signals
 in the circuit's register-transfer-level (RTL) description. The numerical
 specification states what the fixed model should compute with the chip's
-integer arithmetic. [SimpleStories verification objective](../demos/simplestories-v2-5m/FORMAL-STATUS.md#verification-objective)
+integer arithmetic. [SimpleStories verification objective](../demos/simplestories-v2-5m/FORMAL-STATUS.md#remaining-work)
 
 ## How the component proofs fit together
 
@@ -58,98 +58,58 @@ that never produces a token.
 
 ### Why prove properties of individual hardware components?
 
-Consider a write that loads part of the model into memory during boot. It
-passes through a queue. When the chip locks the weights and starts inference,
-could a write left in that queue still change a weight? Watching the board
-generate the expected tokens in a test would leave that question unanswered.
-We wanted to cover every ordering of commands, stalls and resets allowed by
-the circuit model.
-
-We therefore wrote **component proofs**. The queue's registers contain a
-fixed number of bits, and the circuit specifies how they change at each clock
-edge. Z3 and cvc5 are automated solvers that can check assertions about these
-updates and identify an input or state that violates them. For example, the circuit
-requires a read reply before it can lock the weights. The queue preserves
-order, so by that reply every model write that preceded the read has already
-left the queue. A separate assertion restricts subsequent writes to the K/V
-region. Together those facts establish the write restriction at the memory
-interface. Induction lets a solver check an invariant for runs of any length.
-The linked proof records show which checks each solver completed.
-[Boot and queue proof](../demos/simplestories-v2-5m/formal/implementation-assurance/README.md)
-
-The same approach answers local arithmetic questions, such as whether a
-multiplier gets the fixed model coefficient for the requested row. The whole
-device poses a further question. Was that multiplication part of the model
-calculation for **this host request**? We use ACL2 to state the request,
-the numerical model and the circuit behavior together, so that one checked
-argument can connect the local results on the same execution.
+One request can pass through a flash reader, queues, a memory controller,
+attention and a serial bridge. A test sees one ordering of their events.
+A component theorem can cover every ordering admitted by its assumptions.
+For instance, when a read is outstanding, the [cancellation theorems](../evidence/simplestories-g50-clear/README.md)
+specify the effect of CLEAR under the stated clock and service conditions.
+To use such a result for the whole chip, we must also show where those
+conditions hold on that chip.
 
 ### Which parts are already checked in ACL2?
 
 | Published result | What it supplies to the larger argument |
 | --- | --- |
 | **Boot words on the protected four-bank design.** Each FIFO store contains its sampled flash bits. After common reset, the loader accepts an in-order prefix of those stores. | This establishes data provenance up to the digital loader handshake. Authentication and DDR persistence have separate obligations. [Boot theorems and replay](../evidence/simplestories-four-bank-boot/README.md) |
-| **One completed K/V store.** On the reconstructed behavioral RTL, completion entails nine accepted key writes followed by nine value writes. | The addresses and data at the internal memory interface belong to the layer, position and staged values of the same store. The next steps are to establish where those numerical values came from and what attention later reads. [18-write theorem](../evidence/simplestories-kv-record/README.md) |
 | **Arithmetic for the first value vector.** On the fixed-point reference, the required range conditions hold for every one of the 4,019 possible first tokens. | This supplies a numerical premise for proving that the RTL produces the reference V vector at layer 0, position 0. [All-token range theorem](../evidence/simplestories-first-v-profile/README.md) |
-| **Four RTL value vectors.** Four specified first tokens on the eight-bank behavioral circuit defined in the witness books produce the expected 128 V mantissas and shared exponent. | These witnesses connect real signal values to the reference on four executions. The equation for an arbitrary first token and its application to the protected four-bank target remain open. [Four certified witnesses](../evidence/simplestories-first-v-witnesses/README.md) |
+| **STEP history.** A successful STEP replays the outstanding positions and commits its winner once. | [The service result](../evidence/simplestories-g50-history/README.md) connects the reply to that request. It leaves correctness of the numerical winner open. |
+| **CLEAR during a read.** With the required service, an isolated request retires without delivering a stale operand. | [The cancellation results](../evidence/simplestories-g50-clear/README.md) cover the stated transaction and reset assumptions. |
 
-There is also a test that follows the **four-bank target** from prompt to
-digital UART output. Prompt 378 produced tokens 200, 15, 103 and 157. The
-test checks the vocabulary scores as well as the replies, giving a reviewer
-a concrete execution of the behavior the theorem must cover for every legal
-history. [Four-bank simulation and replay](../evidence/simplestories-protected-prompt378-uart/README.md)
+There is also a [protected four-bank simulation](../evidence/simplestories-protected-prompt378-uart/README.md).
+It follows one specified prompt to digital UART output and checks vocabulary
+scores. Its record identifies its own simulation target. A finite execution
+cannot prove the claim for every legal history.
 
 ### What do the component proofs contribute to the ACL2 theorem?
 
-To use a result in the top-level ACL2 book, we must express the needed
-property in ACL2 and prove that the calling circuit satisfies its assumptions.
-For example, the baseline SimpleStories circuit stores external K/V without
-integrity checks. Applying its Q result to the protected target requires
-matching the Q inputs, memory behavior and reset on that target. ACL2 can
-prove an obligation directly or call Z3 through Smtlink during certification.
-Using Smtlink places its translation and Z3 within the trusted proof tools.
-[Smtlink documentation](https://acl2.org/doc/index-seo.php?xkey=SMT____SMTLINK)
+The [CLEAR epoch theorem](../demos/simplestories-v2-5m/formal/kv-clear-epoch/README.md)
+covers the actual guard's counter and its behavior at exhaustion. It does
+not prove that every attention operand belongs to the authorized history.
+The larger theorem must connect data, state and control on one execution.
 
-| Property established by the component proof | Where the ACL2 theorem needs it |
-| --- | --- |
-| **Q projection on the baseline circuit.** From the hidden vector present when RMS normalization starts, the proof follows normalization, fixed-weight dot products and the unrotated query through writes and reads of query RAM. | This is part of the model computation in step 2. The caller must show that the starting vector comes from this request's token history. The attention proof must use the resulting query after position-dependent rotation, on the selected circuit. [Q operator](../demos/simplestories-v2-5m/formal/q-operator/THEOREM.md) · [Joined RMSNorm-to-Q proof](../demos/simplestories-v2-5m/formal/rms-q-segment/THEOREM.md) |
-| **Boot, reset, queues and memory writes.** The checked SimpleStories paths exclude writes to the model region after runtime lock, including writes queued during boot. Authentication and read-path proofs track checked words to named consumers. | These facts restrict which operands a host can cause the chip to use. The top-level proof must carry the model identity, address and request ownership through to the actual arithmetic. [Detailed implementation proof results](../demos/simplestories-v2-5m/FORMAL-STATUS.md#detailed-implementation-proof-results) · [Authentication and access](../demos/simplestories-v2-5m/formal/authentication-access/README.md) |
-| **K/V use after CLEAR.** Protected variants track session epochs, checked cache rows and selected attention inputs. | The target proof must connect an authorized writer to the matching attention input across a later read, cancellation or stall. Computing a digest correctly and consuming the right session's value are separate obligations. [Session and CLEAR results](../demos/simplestories-v2-5m/FORMAL-STATUS.md#working-memory-ownership-and-clear) |
-| **Guarded STEP history.** For a successful STEP, the RTL replays the outstanding tape suffix, appends the winner once and sends that token under the [specified clock and input conditions](../evidence/simplestories-g50-history/README.md#what-the-result-assumes). | The accepted winner must still be linked to the model computation on that history. The theorem allows a STEP to stall. |
-| **STEP and reply ownership on the baseline circuit.** An accepted request owns its candidate commit and reply capture. The proof allows any candidate token at the numerical core's output. | This supplies the control side of step 3. The numerical proof must establish that the candidate came from the vocabulary scores of that very request. [Control theorem](../demos/simplestories-v2-5m/formal/public-control-ownership/THEOREM.md) |
-
-For example, a correct Q projection of the **wrong token history** would still
-satisfy a local theorem about the vector presented to the Q operator. Likewise,
-the controller could deliver the **wrong candidate** to the right request and
-satisfy its ownership theorem. The top-level book must rule out both cases by
-connecting the actual values and their owners from acceptance to publication.
+For proof obligations delegated to Z3 in the ACL2 work, the argument must
+state the obligation in ACL2 and record the solver, bridge and trust
+assumptions used during book certification. [Smtlink documentation](https://acl2.org/doc/index-seo.php?xkey=SMT____SMTLINK)
 
 ## Which results concern other designs?
 
-Seeded SimpleStories adds temperature, a public seed and a sampler. Signed-update
-and renewable-authorization variants add conditions on which model may run and
-for how long. Those policies need their own theorems. The first greedy proof
-can share a component result where the implementations and hypotheses match.
-[Seeded sampling](../demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md) ·
-[Signed updates](../demos/simplestories-v2-5m/variants/signed-update/tang/FORMAL-STATUS.md) ·
-[Renewable authorization](../demos/simplestories-v2-5m/variants/home-authorization/FORMAL-STATUS.md)
+The [encrypted guard](../demos/simplestories-v2-5m/formal/kv-return/README.md)
+has a normal-return proof under its own primitive and memory contracts.
+The [seeded image](../demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md)
+has board checks for its SETTINGS interface and token replies. The
+[combined simulation](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md)
+exercises signed model changes and renewed permission.
 
-Qwen3-1.7B has a separate objective and reported proofs of its authenticated
-read and control paths. The release gives their statements and source
-identities. The HWIC checkpoint provides engineering evidence for a different
-implementation with its own proof obligations.
-[Qwen3-1.7B](../demos/qwen3-1.7b/FORMAL-STATUS.md) ·
-[HWIC checkpoint](../research/hwic/simplestories-2026-10-27/README.md)
+The [Qwen address check](../demos/qwen3-1.7b/FORMAL-STATUS.md) concerns a
+decoder. The [HWIC checkpoint](../research/hwic/simplestories-2026-10-27/README.md)
+has its own implementation and evidence scope.
 
 ## Trust boundary and a reproducible starting point
 
-The digital theorem assumes a fixed circuit, trusted on-chip state and the
-clock, reset and external-memory behavior stated for that circuit. The baseline
-model-read proof, for example, assumes vendor storage semantics, the correct
-model image at runtime entry and the matching metadata ROM. Physical access,
-FPGA reconfiguration, implementation timing and equivalence to a programmed
-bitstream need separate evidence. Hash resistance remains a cryptographic
-assumption even when SHA arithmetic has been proved. [Model-read contracts](../demos/simplestories-v2-5m/formal/upstream-model-values/THEOREM.md)
+A result applies under its specified digital clock, reset, environment
+and memory contracts. Claims about data integrity also need the stated
+digest assumptions and intact private state. A theorem for RTL requires
+further checks to apply to a routed image or a physical board.
 
 A claim about which operations may occur also leaves separate questions about
 eventual completion, observable fault and timing behavior, and how much

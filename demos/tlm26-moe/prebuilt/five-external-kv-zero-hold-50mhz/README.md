@@ -6,7 +6,7 @@ authenticates external DDR K/V in all five layers. It shares the
 [SentencePiece tokenizer](../overlap-r2-50mhz/tok512.model) with the
 on-chip K/V release. The board measured **10.711110 cached tokens/s**
 over two 128-output trials and matched all 255 outputs through capacity.
-This image uses the same model and cache design as the earlier 20 ms held control. [Image and model identities](IMAGE.json) · [Earlier board evidence](../../../../evidence/tlm26-tang-five-layer-kv-board/README.md)
+A [comparison image](#older-held-control) has the same model and cache design plus a 20 ms test pause. [Image and model identities](IMAGE.json) · [Board evidence with the pause](../../../../evidence/tlm26-tang-five-layer-kv-board/README.md)
 
 ## Load the image into SRAM
 
@@ -86,9 +86,7 @@ latency are outside the cached rate. The released image sets the
 first-weight-return diagnostic hold to zero.
 
 The physical reader checked 768 loader acknowledgments and all 12 default
-prompt IDs. Both standard trials matched all 256 benchmark IDs. After the
-capacity run, the signed restoration image returned 108 and 32 and
-acknowledged final CLEAR.
+prompt IDs. Both standard trials matched all 256 benchmark IDs.
 
 | Timing boundary | First STEP, trial 1 | First STEP, trial 2 | Cached tokens/s, 254 intervals |
 | --- | ---: | ---: | ---: |
@@ -124,16 +122,18 @@ receipt arguments.
 python3.12 -B demos/tlm26-moe/scripts/check_prebuilt_benchmark.py
 ```
 
-## Older held control
+<a id="older-held-control"></a>
+
+## Comparison image with a 20 ms pause
 
 The separate held image `7bb2e988` retains the 20 ms first-return delay.
-Its matched earlier board session used the same model, clock, UART protocol
+Its matched board session used the same model, clock, UART protocol
 and workload. It matched all 256 IDs at **8.904667 validated cached
-tokens/s** and **8.904668 complete-frame cached tokens/s**. The older
+tokens/s** and **8.904668 complete-frame cached tokens/s**. A separate
 capacity session measured **7.798575 cached tokens/s** using complete
 frame receipt. That archived session also has its own 8.883470
-complete-frame paired rate. The control captures are from earlier sessions
-on the same board. [Matched held reader capture](HELD-READER-CAPTURE.json) · [Original held and capacity evidence](../../../../evidence/tlm26-tang-five-layer-kv-board/README.md)
+complete-frame paired rate. The captures come from separate sessions
+on the same board. [Matched held reader capture](HELD-READER-CAPTURE.json) · [Held and capacity evidence](../../../../evidence/tlm26-tang-five-layer-kv-board/README.md)
 
 ## Timing and attribution
 

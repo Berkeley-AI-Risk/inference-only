@@ -53,7 +53,7 @@ class SeededUITests(unittest.TestCase):
 
     def test_sampling_controls_submit_and_display_the_actual_run_seed(self):
         with patch('fpga_backend.Controller', return_value=self.controller), \
-             patch('runtime_profile.configured_variant_id', return_value='seeded-sampling'):
+             patch('runtime_profile.configured_variant_id', return_value='protected-seeded-sampling'):
             app = self.render()
             self.assertFalse(app.exception)
             self.assertEqual(app.segmented_control[0].value, '0')
@@ -84,7 +84,7 @@ class SeededUITests(unittest.TestCase):
 
     def test_bad_seed_is_reported_without_starting_a_worker(self):
         with patch('fpga_backend.Controller', return_value=self.controller), \
-             patch('runtime_profile.configured_variant_id', return_value='seeded-sampling'):
+             patch('runtime_profile.configured_variant_id', return_value='protected-seeded-sampling'):
             app = self.render()
             app.segmented_control[0].set_value('1')
             app.text_input[0].set_value('not-a-seed')
@@ -96,7 +96,7 @@ class SeededUITests(unittest.TestCase):
 
     def test_original_builds_have_no_sampling_controls(self):
         with patch('fpga_backend.Controller', return_value=self.controller), \
-             patch('runtime_profile.configured_variant_id', return_value='baseline'):
+             patch('runtime_profile.configured_variant_id', return_value='kv-protected-reset-guarded'):
             app = self.render()
             self.assertFalse(app.exception)
             self.assertFalse(app.segmented_control)

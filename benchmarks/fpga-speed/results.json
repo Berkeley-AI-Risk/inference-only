@@ -1,214 +1,78 @@
 {
-  "schema": "fpga-common-speed-results-v1",
+  "complete_rows": 8,
   "protocol": "one-token-128-host-v2",
-  "timestamp_boundary": "generation_loop_validated_reply",
-  "complete_rows": 13,
-  "total_rows": 13,
   "rows": [
     {
-      "id": "simplestories-baseline",
-      "label": "Same model, **F-AWIC**, with unverified external K/V",
-      "package_status": "[Runnable release](demos/simplestories-v2-5m/PROGRAMMING.md)",
+      "attention_cache": "Authenticated in external DDR",
+      "complete": true,
+      "eligible_trials": 2,
+      "id": "simplestories-kv-protected",
       "identity": {
         "clock_hz": 25000000,
-        "collector": {
-          "bytes": 12527,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/collect_common_greedy_speed_v1.py",
-          "sha256": "0e0e0260b441a5e354da11793bc4120cd59b0fdc36f9228dd13902e6d958c08f"
-        },
-        "fpga_image_sha256": "01b040cb830cd4c5343f0666568213d433442c6937e711751a79847d492b4a57",
-        "greedy_link": {
-          "bytes": 11486,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/greedy_board_campaign.py",
-          "sha256": "9d7a8dc5fbed495b73e6b85f99acc94c7fbbc9fc74177046a0f8925d792c9dcb"
-        },
-        "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-        "python_executable": "/opt/homebrew/bin/python3.12",
-        "python_version": "3.12.12 (main, Oct  9 2025, 11:07:00) [Clang 17.0.0 (clang-1700.4.4.1)]",
-        "token_machine_uart": {
-          "bytes": 25318,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/token_machine_uart.py",
-          "sha256": "00d18e9411d52f7d7414b96cbf28d29db38d1c5008705dfb4194f268cbb11cbf"
-        },
-        "uart_channel": {
-          "bytes": 1939,
-          "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/uart_channel.py",
-          "sha256": "b56f591d546bbc55ad0b8de3d6a5aa179206a3b5c813a6da1ce86aca4a2e3c0e"
-        }
-      },
-      "eligible_trials": 2,
-      "complete": true,
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 25.294664333,
-        "cached_tokens_per_second": 10.041643433418713,
-        "command_only_diagnostic_tokens_per_second": 10.053202978986162,
-        "first_step_seconds": [
-          0.085237208,
-          0.085324375
-        ]
-      },
-      "missing": null,
-      "trials": [
-        {
-          "capture_sha256": "922c19ff323eb70128da97568974f639fa85c6de0ea2e0444d1309b4c0811acc",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 12.664356833000001,
-          "cached_command_seconds": 12.649614709,
-          "first_step_seconds": 0.085237208,
-          "identity": {
-            "clock_hz": 25000000,
-            "collector": {
-              "bytes": 12527,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/collect_common_greedy_speed_v1.py",
-              "sha256": "0e0e0260b441a5e354da11793bc4120cd59b0fdc36f9228dd13902e6d958c08f"
-            },
-            "fpga_image_sha256": "01b040cb830cd4c5343f0666568213d433442c6937e711751a79847d492b4a57",
-            "greedy_link": {
-              "bytes": 11486,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/greedy_board_campaign.py",
-              "sha256": "9d7a8dc5fbed495b73e6b85f99acc94c7fbbc9fc74177046a0f8925d792c9dcb"
-            },
-            "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "python_executable": "/opt/homebrew/bin/python3.12",
-            "python_version": "3.12.12 (main, Oct  9 2025, 11:07:00) [Clang 17.0.0 (clang-1700.4.4.1)]",
-            "token_machine_uart": {
-              "bytes": 25318,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/token_machine_uart.py",
-              "sha256": "00d18e9411d52f7d7414b96cbf28d29db38d1c5008705dfb4194f268cbb11cbf"
-            },
-            "uart_channel": {
-              "bytes": 1939,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/uart_channel.py",
-              "sha256": "b56f591d546bbc55ad0b8de3d6a5aa179206a3b5c813a6da1ce86aca4a2e3c0e"
-            }
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        },
-        {
-          "capture_sha256": "475b42f806e3c7d3fa139d97e2aca50064e1e9f46e87b4dd959e04a827f0c9c6",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 12.630307499999999,
-          "cached_command_seconds": 12.615964881,
-          "first_step_seconds": 0.085324375,
-          "identity": {
-            "clock_hz": 25000000,
-            "collector": {
-              "bytes": 12527,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/collect_common_greedy_speed_v1.py",
-              "sha256": "0e0e0260b441a5e354da11793bc4120cd59b0fdc36f9228dd13902e6d958c08f"
-            },
-            "fpga_image_sha256": "01b040cb830cd4c5343f0666568213d433442c6937e711751a79847d492b4a57",
-            "greedy_link": {
-              "bytes": 11486,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/tang-greedy-speed/tools/greedy_board_campaign.py",
-              "sha256": "9d7a8dc5fbed495b73e6b85f99acc94c7fbbc9fc74177046a0f8925d792c9dcb"
-            },
-            "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "python_executable": "/opt/homebrew/bin/python3.12",
-            "python_version": "3.12.12 (main, Oct  9 2025, 11:07:00) [Clang 17.0.0 (clang-1700.4.4.1)]",
-            "token_machine_uart": {
-              "bytes": 25318,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/token_machine_uart.py",
-              "sha256": "00d18e9411d52f7d7414b96cbf28d29db38d1c5008705dfb4194f268cbb11cbf"
-            },
-            "uart_channel": {
-              "bytes": 1939,
-              "path": "/Users/halcrow/Holliday Team Dropbox/Wes Holliday/Mac/Documents/GitHub/pause/inference-only/fpga-demo/public-release/host-app/uart_channel.py",
-              "sha256": "b56f591d546bbc55ad0b8de3d6a5aa179206a3b5c813a6da1ce86aca4a2e3c0e"
-            }
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        }
-      ]
-    },
-    {
-      "id": "simplestories-kv-protected",
-      "label": "**SimpleStories-V2-5M \u2014 Tang Mega**, **F-AWIC with protected K/V (reset-guarded greedy)**",
-      "package_status": "[Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md)",
-      "identity": {
         "fpga_image_sha256": "0e9a17722a3e9ab1336e27bbe25b576bddbc4a2ca3c507286665a8aa9a76468f",
-        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-        "clock_hz": 25000000
+        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0"
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "**SimpleStories-V2-5M \u2014 Tang Mega**, **F-AWIC with protected K/V (reset-guarded greedy)**",
+      "missing": null,
+      "package_status": "[Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md)",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 36.037985125000006,
         "cached_tokens_per_second": 7.0481187868573985,
         "command_only_diagnostic_tokens_per_second": 7.048931020895262,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.101962042,
           0.101975958
         ]
       },
-      "missing": null,
       "trials": [
         {
+          "cached_command_seconds": 18.017107006,
+          "cached_host_seconds": 18.018997417,
+          "cached_outputs": 127,
           "capture_sha256": "f5970f49b3ba46c42fdde441ec654bb0e129dfbefe6d66d1ce40f924b2bcaae7",
+          "clear_before": true,
+          "first_step_seconds": 0.101962042,
+          "generated_outputs": 128,
+          "greedy": true,
+          "identity": {
+            "clock_hz": 25000000,
+            "fpga_image_sha256": "0e9a17722a3e9ab1336e27bbe25b576bddbc4a2ca3c507286665a8aa9a76468f",
+            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0"
+          },
           "prompt_tokens": [
             378
           ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 18.018997417,
-          "cached_command_seconds": 18.017107006,
-          "first_step_seconds": 0.101962042,
-          "identity": {
-            "fpga_image_sha256": "0e9a17722a3e9ab1336e27bbe25b576bddbc4a2ca3c507286665a8aa9a76468f",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "clock_hz": 25000000
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         },
         {
+          "cached_command_seconds": 18.016725535,
+          "cached_host_seconds": 18.018987708,
+          "cached_outputs": 127,
           "capture_sha256": "0dce803ccb289bdea9d91e91c741e3bb4b9e1113b5e5b2ad6a6ec9cb4050c28a",
+          "clear_before": true,
+          "first_step_seconds": 0.101975958,
+          "generated_outputs": 128,
+          "greedy": true,
+          "identity": {
+            "clock_hz": 25000000,
+            "fpga_image_sha256": "0e9a17722a3e9ab1336e27bbe25b576bddbc4a2ca3c507286665a8aa9a76468f",
+            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0"
+          },
           "prompt_tokens": [
             378
           ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 18.018987708,
-          "cached_command_seconds": 18.016725535,
-          "first_step_seconds": 0.101975958,
-          "identity": {
-            "fpga_image_sha256": "0e9a17722a3e9ab1336e27bbe25b576bddbc4a2ca3c507286665a8aa9a76468f",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "clock_hz": 25000000
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
-      ],
-      "attention_cache": "Authenticated in external DDR"
+      ]
     },
     {
+      "attention_cache": "On-chip scratch RAM",
+      "complete": true,
+      "eligible_trials": 2,
       "id": "tlm26-moe",
-      "label": "**TLM26, top-2-of-8 MoE \u2014 Tang Mega**, **F-AWIC**",
-      "package_status": "Buildable source and board records",
       "identity": {
         "bitstream_sha256": "87af5148584729fe3ea1a0d97d247fce773ef533e8ad1408acde7f5cc6af6a42",
         "board_label": "Tang Mega device C",
@@ -240,30 +104,29 @@
         "timing_boundary": "generation_loop_validated_reply",
         "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "**TLM26, top-2-of-8 MoE \u2014 Tang Mega**, **F-AWIC**",
+      "missing": null,
+      "package_status": "Buildable source and board records",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 157.564506625,
         "cached_tokens_per_second": 1.612038176875166,
         "command_only_diagnostic_tokens_per_second": 1.6120669485005965,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.57789675,
           0.577987208
         ]
       },
-      "missing": null,
       "trials": [
         {
-          "capture_sha256": "1b32854c68771c15b6dcf46358eec4a1b0ac2ddd405e90983d2dab1fbf543ef7",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 78.773800667,
           "cached_command_seconds": 78.772386629,
+          "cached_host_seconds": 78.773800667,
+          "cached_outputs": 127,
+          "capture_sha256": "1b32854c68771c15b6dcf46358eec4a1b0ac2ddd405e90983d2dab1fbf543ef7",
+          "clear_before": true,
           "first_step_seconds": 0.57789675,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "bitstream_sha256": "87af5148584729fe3ea1a0d97d247fce773ef533e8ad1408acde7f5cc6af6a42",
             "board_label": "Tang Mega device C",
@@ -295,21 +158,21 @@
             "timing_boundary": "generation_loop_validated_reply",
             "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         },
         {
-          "capture_sha256": "48bba08036a0cdfa13808231ea6fe87b8c8ace68d57ca3e504a0d9edddf085f3",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 78.790705958,
           "cached_command_seconds": 78.789307838,
+          "cached_host_seconds": 78.790705958,
+          "cached_outputs": 127,
+          "capture_sha256": "48bba08036a0cdfa13808231ea6fe87b8c8ace68d57ca3e504a0d9edddf085f3",
+          "clear_before": true,
           "first_step_seconds": 0.577987208,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "bitstream_sha256": "87af5148584729fe3ea1a0d97d247fce773ef533e8ad1408acde7f5cc6af6a42",
             "board_label": "Tang Mega device C",
@@ -341,18 +204,19 @@
             "timing_boundary": "generation_loop_validated_reply",
             "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
-      ],
-      "attention_cache": "On-chip scratch RAM"
+      ]
     },
     {
+      "attention_cache": "On-chip scratch RAM",
+      "complete": true,
+      "eligible_trials": 2,
       "id": "tlm26-moe-overlap-r2",
-      "label": "**TLM26, overlapped schedule \u2014 Tang Mega**, **F-AWIC**",
-      "package_status": "Source delta and board records",
       "identity": {
         "bitstream_sha256": "aeccf667a14cbc31cf88a223b643ec37e6dd82df87a4613c4191078972e82e64",
         "board_label": "Tang Mega device C",
@@ -385,30 +249,29 @@
         "timing_boundary": "generation_loop_validated_reply",
         "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "**TLM26, overlapped schedule \u2014 Tang Mega**, **F-AWIC**",
+      "missing": null,
+      "package_status": "Source delta and board records",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 82.003501417,
         "cached_tokens_per_second": 3.0974287147614863,
         "command_only_diagnostic_tokens_per_second": 3.0975035381861287,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.271964625,
           0.271942375
         ]
       },
-      "missing": null,
       "trials": [
         {
-          "capture_sha256": "01ecddf22b3e1ed027d30a85b456379bf73698cc192d472af9c7cdff6af26e6a",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 41.001694625,
           "cached_command_seconds": 41.000676998,
+          "cached_host_seconds": 41.001694625,
+          "cached_outputs": 127,
+          "capture_sha256": "01ecddf22b3e1ed027d30a85b456379bf73698cc192d472af9c7cdff6af26e6a",
+          "clear_before": true,
           "first_step_seconds": 0.271964625,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "bitstream_sha256": "aeccf667a14cbc31cf88a223b643ec37e6dd82df87a4613c4191078972e82e64",
             "board_label": "Tang Mega device C",
@@ -441,21 +304,21 @@
             "timing_boundary": "generation_loop_validated_reply",
             "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         },
         {
-          "capture_sha256": "c02d72187189d6975faa7b64232d61e5cff9e24ab9bca88205600ffc27569e9a",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 41.001806792000004,
           "cached_command_seconds": 41.000843539,
+          "cached_host_seconds": 41.001806792000004,
+          "cached_outputs": 127,
+          "capture_sha256": "c02d72187189d6975faa7b64232d61e5cff9e24ab9bca88205600ffc27569e9a",
+          "clear_before": true,
           "first_step_seconds": 0.271942375,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "bitstream_sha256": "aeccf667a14cbc31cf88a223b643ec37e6dd82df87a4613c4191078972e82e64",
             "board_label": "Tang Mega device C",
@@ -488,18 +351,18 @@
             "timing_boundary": "generation_loop_validated_reply",
             "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
-      ],
-      "attention_cache": "On-chip scratch RAM"
+      ]
     },
     {
+      "complete": true,
+      "eligible_trials": 2,
       "id": "simplestories-encrypted",
-      "label": "Same model, **F-AWIC with encrypted weights and authenticated, encrypted K/V**",
-      "package_status": "[Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore); public demonstration keys",
       "identity": {
         "clock_hz": 25000000,
         "collector": {
@@ -528,30 +391,29 @@
           "sha256": "b56f591d546bbc55ad0b8de3d6a5aa179206a3b5c813a6da1ce86aca4a2e3c0e"
         }
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "Same model, **F-AWIC with encrypted weights and authenticated, encrypted K/V**",
+      "missing": null,
+      "package_status": "[Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore); public demonstration keys",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 42.072727,
         "cached_tokens_per_second": 6.037165121243508,
         "command_only_diagnostic_tokens_per_second": 6.040046735366696,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.118967125,
           0.118865833
         ]
       },
-      "missing": null,
       "trials": [
         {
-          "capture_sha256": "c22e576b455bf99c7cfa7bfb514bb0c3f99898cd46b8a3c0e9a6b8fc27914793",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 21.027909959,
           "cached_command_seconds": 21.017759372,
+          "cached_host_seconds": 21.027909959,
+          "cached_outputs": 127,
+          "capture_sha256": "c22e576b455bf99c7cfa7bfb514bb0c3f99898cd46b8a3c0e9a6b8fc27914793",
+          "clear_before": true,
           "first_step_seconds": 0.118967125,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "clock_hz": 25000000,
             "collector": {
@@ -580,21 +442,21 @@
               "sha256": "b56f591d546bbc55ad0b8de3d6a5aa179206a3b5c813a6da1ce86aca4a2e3c0e"
             }
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        },
-        {
-          "capture_sha256": "e2e7371ff51b536c7e199567f37c05915dcb8eaaaae659be0fad1995213cf267",
           "prompt_tokens": [
             378
           ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 21.044817041,
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
+        },
+        {
           "cached_command_seconds": 21.034895372,
+          "cached_host_seconds": 21.044817041,
+          "cached_outputs": 127,
+          "capture_sha256": "e2e7371ff51b536c7e199567f37c05915dcb8eaaaae659be0fad1995213cf267",
+          "clear_before": true,
           "first_step_seconds": 0.118865833,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "clock_hz": 25000000,
             "collector": {
@@ -623,614 +485,229 @@
               "sha256": "b56f591d546bbc55ad0b8de3d6a5aa179206a3b5c813a6da1ce86aca4a2e3c0e"
             }
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            378
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
       ]
     },
     {
-      "id": "simplestories-seeded-sampling",
-      "label": "Same model, **F-AWIC with seeded sampling at temperature 1**, with unverified external K/V",
-      "package_status": "[Runnable release](demos/simplestories-v2-5m/STOCHASTIC-GENERATION.md#load-and-check-the-seeded-image)",
-      "identity": {
-        "core_clock_mhz": 25,
-        "fpga_image_sha256": "d271626a7fb9ce1debdf7a9cd847125ec7eb4c907fa9d06af9d5f8146cecc725"
-      },
-      "eligible_trials": 2,
+      "attention_cache": "Authenticated in external DDR",
       "complete": true,
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 25.583678042021347,
-        "cached_tokens_per_second": 9.928204990025415,
-        "command_only_diagnostic_tokens_per_second": 9.942238076431886,
-        "first_step_seconds": [
-          0.08490541600622237,
-          0.08474962500622496
-        ]
-      },
-      "missing": null,
-      "trials": [
-        {
-          "capture_sha256": "97b6e5b160688153d37b749a6ee44976676cf731f88089487065c025607acfca",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 12.80031154199969,
-          "cached_command_seconds": 12.782095956092235,
-          "first_step_seconds": 0.08490541600622237,
-          "identity": {
-            "core_clock_mhz": 25,
-            "fpga_image_sha256": "d271626a7fb9ce1debdf7a9cd847125ec7eb4c907fa9d06af9d5f8146cecc725"
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": false,
-          "clear_before": true,
-          "stop_at_eos": false,
-          "decoding": "seeded-sampling",
-          "temperature": 1,
-          "seed": "0x99aabbccddeeff001122334455667788"
-        },
-        {
-          "capture_sha256": "5a9e3375af68d4436566e895855be579c4c99fcfcd9d38e388159c45ebe1b018",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 12.783366500021657,
-          "cached_command_seconds": 12.765471708989935,
-          "first_step_seconds": 0.08474962500622496,
-          "identity": {
-            "core_clock_mhz": 25,
-            "fpga_image_sha256": "d271626a7fb9ce1debdf7a9cd847125ec7eb4c907fa9d06af9d5f8146cecc725"
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": false,
-          "clear_before": true,
-          "stop_at_eos": false,
-          "decoding": "seeded-sampling",
-          "temperature": 1,
-          "seed": "0x99aabbccddeeff001122334455667788"
-        }
-      ]
-    },
-    {
+      "eligible_trials": 2,
       "id": "simplestories-protected-seeded-sampling",
-      "label": "F-AWIC with protected K/V and seeded sampling at temperature 1",
-      "package_status": "[Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md)",
       "identity": {
         "collector_sha256": "c6988d957b9864c6a79ad22c285ccd0ffffc73f573537ec322b2bd0d4ba8541c",
         "core_clock_mhz": 25,
         "fpga_image_sha256": "490a58526e6a9593a07e5744779ab6f55d25a8fd4c192df86b34be55c9aee23f",
         "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0"
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "F-AWIC with protected K/V and seeded sampling at temperature 1",
+      "missing": null,
+      "package_status": "[Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md)",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 36.123035209,
         "cached_tokens_per_second": 7.031524303824732,
         "command_only_diagnostic_tokens_per_second": 7.031994173652633,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.102004208,
           0.102039958
         ]
       },
-      "missing": null,
       "trials": [
         {
-          "capture_sha256": "73c02d0ba80760414f939d8ea6f56fe8284d2565ef3bcc3d36416629a2546597",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 18.070052542,
           "cached_command_seconds": 18.068825084,
+          "cached_host_seconds": 18.070052542,
+          "cached_outputs": 127,
+          "capture_sha256": "73c02d0ba80760414f939d8ea6f56fe8284d2565ef3bcc3d36416629a2546597",
+          "clear_before": true,
+          "decoding": "seeded-sampling",
           "first_step_seconds": 0.102004208,
+          "generated_outputs": 128,
+          "greedy": false,
           "identity": {
             "collector_sha256": "c6988d957b9864c6a79ad22c285ccd0ffffc73f573537ec322b2bd0d4ba8541c",
             "core_clock_mhz": 25,
             "fpga_image_sha256": "490a58526e6a9593a07e5744779ab6f55d25a8fd4c192df86b34be55c9aee23f",
             "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": false,
-          "clear_before": true,
-          "stop_at_eos": false,
-          "decoding": "seeded-sampling",
-          "temperature": 1,
-          "seed": "0x99aabbccddeeff001122334455667788"
-        },
-        {
-          "capture_sha256": "4f09dfbf3ba6e9f945de719b00e2b190246bd1d5f1048a06acb12876f0022801",
           "prompt_tokens": [
             378
           ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 18.052982667000002,
+          "seed": "0x99aabbccddeeff001122334455667788",
+          "stop_at_eos": false,
+          "temperature": 1,
+          "timestamp_boundary": "generation_loop_validated_reply"
+        },
+        {
           "cached_command_seconds": 18.051796425,
+          "cached_host_seconds": 18.052982667000002,
+          "cached_outputs": 127,
+          "capture_sha256": "4f09dfbf3ba6e9f945de719b00e2b190246bd1d5f1048a06acb12876f0022801",
+          "clear_before": true,
+          "decoding": "seeded-sampling",
           "first_step_seconds": 0.102039958,
+          "generated_outputs": 128,
+          "greedy": false,
           "identity": {
             "collector_sha256": "c6988d957b9864c6a79ad22c285ccd0ffffc73f573537ec322b2bd0d4ba8541c",
             "core_clock_mhz": 25,
             "fpga_image_sha256": "490a58526e6a9593a07e5744779ab6f55d25a8fd4c192df86b34be55c9aee23f",
             "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": false,
-          "clear_before": true,
+          "prompt_tokens": [
+            378
+          ],
+          "seed": "0x99aabbccddeeff001122334455667788",
           "stop_at_eos": false,
-          "decoding": "seeded-sampling",
           "temperature": 1,
-          "seed": "0x99aabbccddeeff001122334455667788"
-        }
-      ],
-      "attention_cache": "Authenticated in external DDR"
-    },
-    {
-      "id": "simplestories-signed-update",
-      "label": "Same model, **S-AWIC**, with unverified external K/V",
-      "package_status": "[Runnable release](demos/simplestories-v2-5m/variants/signed-update/tang/README.md); public demonstration keys",
-      "identity": {
-        "admission_slot_sha256": "16f77107fc975b49dee3a4bc36b93ab02cdec8492eacac75b6301e026f3cdb38",
-        "baud_rate": 115200,
-        "board_result_sha256": "2546a893646f1435c4337a7271a64b366f51e144d37511f6acdf634567506ad9",
-        "clock": "time.monotonic_ns",
-        "clock_hz": 25000000,
-        "collector_sha256": "9afbcd4318754c5c2c2e7dab1b3b84ccbee171783cc25f1f238d3e202ee7cab6",
-        "fpga_image_sha256": "8472e592c68a4b2425be4ecb8f57bde855d3be5df140f96bbe417226d1dca370",
-        "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-        "model": "SimpleStories-V2-5M",
-        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-        "python_version": "3.8.10 (v3.8.10:3d8993a744, May  3 2021, 09:09:08) \n[Clang 12.0.5 (clang-1205.0.22.9)]",
-        "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-        "signed_manifest_version": 1,
-        "timestamp_boundary": "generation_loop_validated_reply",
-        "uart_client_sha256": "425f30ae33bebaa8e3c8c0321911687aace4e0c2258ce3822bdd593fa50216ac",
-        "variant": "S-AWIC"
-      },
-      "eligible_trials": 2,
-      "complete": true,
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 25.141651874,
-        "cached_tokens_per_second": 10.102757021414002,
-        "command_only_diagnostic_tokens_per_second": 10.103711396920017,
-        "first_step_seconds": [
-          0.084973875,
-          0.084978625
-        ]
-      },
-      "missing": null,
-      "trials": [
-        {
-          "capture_sha256": "3a5859694f8fa13a315e006a2eba94f4d11cb9faef9dff930aa06a9f372cc44f",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 12.579301666000001,
-          "cached_command_seconds": 12.578119296,
-          "first_step_seconds": 0.084973875,
-          "identity": {
-            "model": "SimpleStories-V2-5M",
-            "variant": "S-AWIC",
-            "clock_hz": 25000000,
-            "fpga_image_sha256": "8472e592c68a4b2425be4ecb8f57bde855d3be5df140f96bbe417226d1dca370",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "admission_slot_sha256": "16f77107fc975b49dee3a4bc36b93ab02cdec8492eacac75b6301e026f3cdb38",
-            "signed_manifest_version": 1,
-            "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-            "python_version": "3.8.10 (v3.8.10:3d8993a744, May  3 2021, 09:09:08) \n[Clang 12.0.5 (clang-1205.0.22.9)]",
-            "collector_sha256": "9afbcd4318754c5c2c2e7dab1b3b84ccbee171783cc25f1f238d3e202ee7cab6",
-            "uart_client_sha256": "425f30ae33bebaa8e3c8c0321911687aace4e0c2258ce3822bdd593fa50216ac",
-            "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-            "board_result_sha256": "2546a893646f1435c4337a7271a64b366f51e144d37511f6acdf634567506ad9",
-            "baud_rate": 115200,
-            "clock": "time.monotonic_ns",
-            "timestamp_boundary": "generation_loop_validated_reply"
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        },
-        {
-          "capture_sha256": "4c4a8d7f07f944b4f70b95b989c41e243a20768c19d037ac8d681fc180eed14d",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 12.562350208,
-          "cached_command_seconds": 12.56115775,
-          "first_step_seconds": 0.084978625,
-          "identity": {
-            "model": "SimpleStories-V2-5M",
-            "variant": "S-AWIC",
-            "clock_hz": 25000000,
-            "fpga_image_sha256": "8472e592c68a4b2425be4ecb8f57bde855d3be5df140f96bbe417226d1dca370",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "admission_slot_sha256": "16f77107fc975b49dee3a4bc36b93ab02cdec8492eacac75b6301e026f3cdb38",
-            "signed_manifest_version": 1,
-            "host_platform": "macOS-27.0.1-arm64-arm-64bit",
-            "python_version": "3.8.10 (v3.8.10:3d8993a744, May  3 2021, 09:09:08) \n[Clang 12.0.5 (clang-1205.0.22.9)]",
-            "collector_sha256": "9afbcd4318754c5c2c2e7dab1b3b84ccbee171783cc25f1f238d3e202ee7cab6",
-            "uart_client_sha256": "425f30ae33bebaa8e3c8c0321911687aace4e0c2258ce3822bdd593fa50216ac",
-            "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-            "board_result_sha256": "2546a893646f1435c4337a7271a64b366f51e144d37511f6acdf634567506ad9",
-            "baud_rate": 115200,
-            "clock": "time.monotonic_ns",
-            "timestamp_boundary": "generation_loop_validated_reply"
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
       ]
     },
     {
-      "id": "simplestories-home-authorization",
-      "label": "Same model, **S-AWIC with periodic reauthorization**, with unverified external K/V",
-      "package_status": "[Runnable token-ID demonstration](demos/simplestories-v2-5m/variants/home-authorization/INSTALL.md); public demonstration keys",
-      "identity": {
-        "clock": "time.monotonic_ns",
-        "clock_hz": 25000000,
-        "collector_sha256": "f6007c55b5a414dd3bcfce515cdf2c928bbb035fe2ce39d2ffc043535f9b6337",
-        "fpga_image_sha256": "92b334d6f160511542b1889df5f88ac1770c2fd0289e6ff707cf88d6a84f2323",
-        "model": "SimpleStories-V2-5M",
-        "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-        "model_root": "5c3db7c87d70bca2aa1249edebaa8b797c9519606f865a6b0544374b2c0946dc",
-        "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-        "timestamp_boundary": "generation_loop_validated_reply",
-        "variant": "S-AWIC with renewable home authorization"
-      },
-      "eligible_trials": 2,
+      "attention_cache": "Authenticated external K/V",
       "complete": true,
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 33.250101332999996,
-        "cached_tokens_per_second": 7.639074463448645,
-        "command_only_diagnostic_tokens_per_second": 10.105826168589543,
-        "first_step_seconds": [
-          0.0850015,
-          0.085008417
-        ]
-      },
-      "missing": null,
-      "trials": [
-        {
-          "capture_sha256": "03f7186d3ce027188f1cb77ed2bbb5bc77517544b85271b6935381c4d9109593",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 16.642126875,
-          "cached_command_seconds": 12.554044252,
-          "first_step_seconds": 0.0850015,
-          "identity": {
-            "model": "SimpleStories-V2-5M",
-            "variant": "S-AWIC with renewable home authorization",
-            "clock_hz": 25000000,
-            "fpga_image_sha256": "92b334d6f160511542b1889df5f88ac1770c2fd0289e6ff707cf88d6a84f2323",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "model_root": "5c3db7c87d70bca2aa1249edebaa8b797c9519606f865a6b0544374b2c0946dc",
-            "collector_sha256": "f6007c55b5a414dd3bcfce515cdf2c928bbb035fe2ce39d2ffc043535f9b6337",
-            "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-            "clock": "time.monotonic_ns",
-            "timestamp_boundary": "generation_loop_validated_reply"
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        },
-        {
-          "capture_sha256": "1c674f0cfcfa44eedfb1194b1121ba110ed4a290315aa5b99ae9bb4d398edd71",
-          "prompt_tokens": [
-            378
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 16.607974457999997,
-          "cached_command_seconds": 12.579972083,
-          "first_step_seconds": 0.085008417,
-          "identity": {
-            "model": "SimpleStories-V2-5M",
-            "variant": "S-AWIC with renewable home authorization",
-            "clock_hz": 25000000,
-            "fpga_image_sha256": "92b334d6f160511542b1889df5f88ac1770c2fd0289e6ff707cf88d6a84f2323",
-            "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
-            "model_root": "5c3db7c87d70bca2aa1249edebaa8b797c9519606f865a6b0544374b2c0946dc",
-            "collector_sha256": "f6007c55b5a414dd3bcfce515cdf2c928bbb035fe2ce39d2ffc043535f9b6337",
-            "reference_sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9",
-            "clock": "time.monotonic_ns",
-            "timestamp_boundary": "generation_loop_validated_reply"
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        }
-      ]
-    },
-    {
-      "id": "qwen3-1.7b",
-      "label": "**Qwen3-1.7B \u2014 AWS F2**, **F-AWIC**",
-      "package_status": "[Runnable release](demos/qwen3-1.7b/INSTALL.md); public AWS FPGA image",
+      "eligible_trials": 2,
+      "id": "qwen3-1.7b-protected",
       "identity": {
-        "checkpoint_sha256": "e8a1143e44bdc65fd1da76d7faeac236e59c49ccd4d5ce004a3b962ce6b5c98d",
+        "checkpoint_sha256": "df94e833c06fc71c06fedbe1c39fda1a3552e6f3652e7b89fd42f0a56572661e",
         "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-        "clock_scope": "Fixed released A0/B0/C2/H1 recipe. Clockgen probe unsupported (29); configured clock identity, not an independent frequency measurement.",
+        "clock_scope": "Routed A0/B0/C2/H1 configuration. The SDK clock probe returned 29 (unsupported).",
         "clocks_mhz": {
           "core": 100,
           "memory_axi": 125,
           "shell": 250
         },
-        "collection_conditions": "One FPGA sequence; no competing FPGA workload. CPU routing finished and its final backup verified. Local Linux host monotonic generation-loop validated-return timing; no clock-setting changes.",
-        "fpga_image_global_id": "agfi-0d92b2f41b8f8b620",
-        "fpga_image_regional_id": "afi-04aa2e77774fbba29",
-        "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
-        "host_platform": {
-          "kernel": "6.8.0-1021-aws",
-          "machine": "x86_64",
-          "sdk_commit": "b603a81f65666e0cf7a67ee5cf18b148eb6b08c3"
-        },
-        "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9",
-        "host_source_sha256": "409158fa229338fdc76a2646bd943b1af4ff63cde97a3b68c1f91efad9fc9136",
-        "loaded_image_record_sha256": "0b12c7c6e9ae096266670071db2942eb6f89f15d4142db6ff8b25972bff4c89d",
-        "model": "qwen3-1.7b",
-        "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
-        "model_ready_record_sha256": "d250f8dd0436256651ccabab652dd6dab6c418834189a9b3f0c14517d2d0a089",
-        "runtime_clock_probe_supported": false
-      },
-      "eligible_trials": 2,
-      "complete": true,
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 28.191061175999998,
-        "cached_tokens_per_second": 9.009948168117871,
-        "command_only_diagnostic_tokens_per_second": 9.010895087085421,
-        "first_step_seconds": [
-          0.108920611,
-          0.108772231
-        ]
-      },
-      "missing": null,
-      "trials": [
-        {
-          "capture_sha256": "5b3cda2ed08eb8ff2e469f3c949d2ab58835136bbb919f6ecb4feaeaaffc4ad5",
-          "prompt_tokens": [
-            9707
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 14.096516237,
-          "cached_command_seconds": 14.094837916,
-          "first_step_seconds": 0.108920611,
-          "identity": {
-            "checkpoint_sha256": "e8a1143e44bdc65fd1da76d7faeac236e59c49ccd4d5ce004a3b962ce6b5c98d",
-            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-            "clock_scope": "Fixed released A0/B0/C2/H1 recipe. Clockgen probe unsupported (29); configured clock identity, not an independent frequency measurement.",
-            "clocks_mhz": {
-              "core": 100,
-              "memory_axi": 125,
-              "shell": 250
-            },
-            "collection_conditions": "One FPGA sequence; no competing FPGA workload. CPU routing finished and its final backup verified. Local Linux host monotonic generation-loop validated-return timing; no clock-setting changes.",
-            "fpga_image_global_id": "agfi-0d92b2f41b8f8b620",
-            "fpga_image_regional_id": "afi-04aa2e77774fbba29",
-            "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
-            "host_platform": {
-              "kernel": "6.8.0-1021-aws",
-              "machine": "x86_64",
-              "sdk_commit": "b603a81f65666e0cf7a67ee5cf18b148eb6b08c3"
-            },
-            "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9",
-            "host_source_sha256": "409158fa229338fdc76a2646bd943b1af4ff63cde97a3b68c1f91efad9fc9136",
-            "loaded_image_record_sha256": "0b12c7c6e9ae096266670071db2942eb6f89f15d4142db6ff8b25972bff4c89d",
-            "model": "qwen3-1.7b",
-            "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
-            "model_ready_record_sha256": "d250f8dd0436256651ccabab652dd6dab6c418834189a9b3f0c14517d2d0a089",
-            "runtime_clock_probe_supported": false
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        },
-        {
-          "capture_sha256": "77bf0cf3ec008c0adf62b366a45340a2157949a694a84566a242592b5cf54211",
-          "prompt_tokens": [
-            9707
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 14.094544939,
-          "cached_command_seconds": 14.093260774,
-          "first_step_seconds": 0.108772231,
-          "identity": {
-            "checkpoint_sha256": "e8a1143e44bdc65fd1da76d7faeac236e59c49ccd4d5ce004a3b962ce6b5c98d",
-            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-            "clock_scope": "Fixed released A0/B0/C2/H1 recipe. Clockgen probe unsupported (29); configured clock identity, not an independent frequency measurement.",
-            "clocks_mhz": {
-              "core": 100,
-              "memory_axi": 125,
-              "shell": 250
-            },
-            "collection_conditions": "One FPGA sequence; no competing FPGA workload. CPU routing finished and its final backup verified. Local Linux host monotonic generation-loop validated-return timing; no clock-setting changes.",
-            "fpga_image_global_id": "agfi-0d92b2f41b8f8b620",
-            "fpga_image_regional_id": "afi-04aa2e77774fbba29",
-            "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
-            "host_platform": {
-              "kernel": "6.8.0-1021-aws",
-              "machine": "x86_64",
-              "sdk_commit": "b603a81f65666e0cf7a67ee5cf18b148eb6b08c3"
-            },
-            "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9",
-            "host_source_sha256": "409158fa229338fdc76a2646bd943b1af4ff63cde97a3b68c1f91efad9fc9136",
-            "loaded_image_record_sha256": "0b12c7c6e9ae096266670071db2942eb6f89f15d4142db6ff8b25972bff4c89d",
-            "model": "qwen3-1.7b",
-            "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
-            "model_ready_record_sha256": "d250f8dd0436256651ccabab652dd6dab6c418834189a9b3f0c14517d2d0a089",
-            "runtime_clock_probe_supported": false
-          },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
-        }
-      ],
-      "attention_cache": "Unverified external K/V"
-    },
-    {
-      "id": "qwen3-1.7b-protected",
-      "label": "**Qwen3-1.7B \u2014 AWS F2**, **F-AWIC, protected K/V**",
-      "package_status": "[Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) \u00b7 private AWS FPGA image",
-      "identity": {
-        "model": "qwen3-1.7b",
-        "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
-        "checkpoint_sha256": "df94e833c06fc71c06fedbe1c39fda1a3552e6f3652e7b89fd42f0a56572661e",
-        "source_manifest_sha256": "c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488",
+        "collection_conditions": "Exclusive original F2 slot, same-boot model upload, successful CLEAR before each trial. The Linux host timestamps validated STEP replies.",
         "fpga_image_global_id": "agfi-0ece678a652e7a332",
         "fpga_image_regional_id": "afi-0396dd81d974b34df",
-        "clocks_mhz": {
-          "core": 100,
-          "memory_axi": 125,
-          "shell": 250
-        },
-        "clock_scope": "Routed A0/B0/C2/H1 configuration. The SDK clock probe returned 29 (unsupported).",
-        "runtime_clock_probe_supported": false,
+        "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
         "host_platform": {
           "kernel": "6.8.0-1021-aws",
           "machine": "x86_64"
         },
-        "collection_conditions": "Exclusive original F2 slot, same-boot model upload, successful CLEAR before each trial. The Linux host timestamps validated STEP replies.",
-        "loaded_image_record_sha256": "be9bf005d32ed98b8b9c464099f17393e886088d383e269c89d4192851370b00",
-        "model_ready_record_sha256": "b259edddbfe541b2395005e5082aa6add4b47452e3cb2548088e59fa9986c11f",
-        "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-        "kv_protected": true,
-        "public_image": false,
-        "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
+        "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9",
         "host_source_sha256": "409158fa229338fdc76a2646bd943b1af4ff63cde97a3b68c1f91efad9fc9136",
-        "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9"
+        "kv_protected": true,
+        "loaded_image_record_sha256": "be9bf005d32ed98b8b9c464099f17393e886088d383e269c89d4192851370b00",
+        "model": "qwen3-1.7b",
+        "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
+        "model_ready_record_sha256": "b259edddbfe541b2395005e5082aa6add4b47452e3cb2548088e59fa9986c11f",
+        "public_image": false,
+        "runtime_clock_probe_supported": false,
+        "source_manifest_sha256": "c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488"
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "**Qwen3-1.7B \u2014 AWS F2**, **F-AWIC, protected K/V**",
+      "missing": null,
+      "package_status": "[Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) \u00b7 private AWS FPGA image",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 35.325165032,
         "cached_tokens_per_second": 7.190341496491498,
         "command_only_diagnostic_tokens_per_second": 7.191518536247056,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.134916752,
           0.134887245
         ]
       },
-      "missing": null,
       "trials": [
         {
-          "capture_sha256": "21f3cf47b13344e134748bc74c985d57bde4035fa68e66a0050ee68c02eb42e2",
-          "prompt_tokens": [
-            9707
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 17.662956108000003,
           "cached_command_seconds": 17.660044755,
+          "cached_host_seconds": 17.662956108000003,
+          "cached_outputs": 127,
+          "capture_sha256": "21f3cf47b13344e134748bc74c985d57bde4035fa68e66a0050ee68c02eb42e2",
+          "clear_before": true,
           "first_step_seconds": 0.134916752,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
-            "model": "qwen3-1.7b",
-            "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
             "checkpoint_sha256": "df94e833c06fc71c06fedbe1c39fda1a3552e6f3652e7b89fd42f0a56572661e",
-            "source_manifest_sha256": "c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488",
-            "fpga_image_global_id": "agfi-0ece678a652e7a332",
-            "fpga_image_regional_id": "afi-0396dd81d974b34df",
+            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
+            "clock_scope": "Routed A0/B0/C2/H1 configuration. The SDK clock probe returned 29 (unsupported).",
             "clocks_mhz": {
               "core": 100,
               "memory_axi": 125,
               "shell": 250
             },
-            "clock_scope": "Routed A0/B0/C2/H1 configuration. The SDK clock probe returned 29 (unsupported).",
-            "runtime_clock_probe_supported": false,
+            "collection_conditions": "Exclusive original F2 slot, same-boot model upload, successful CLEAR before each trial. The Linux host timestamps validated STEP replies.",
+            "fpga_image_global_id": "agfi-0ece678a652e7a332",
+            "fpga_image_regional_id": "afi-0396dd81d974b34df",
+            "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
             "host_platform": {
               "kernel": "6.8.0-1021-aws",
               "machine": "x86_64"
             },
-            "collection_conditions": "Exclusive original F2 slot, same-boot model upload, successful CLEAR before each trial. The Linux host timestamps validated STEP replies.",
-            "loaded_image_record_sha256": "be9bf005d32ed98b8b9c464099f17393e886088d383e269c89d4192851370b00",
-            "model_ready_record_sha256": "b259edddbfe541b2395005e5082aa6add4b47452e3cb2548088e59fa9986c11f",
-            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-            "kv_protected": true,
-            "public_image": false,
-            "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
+            "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9",
             "host_source_sha256": "409158fa229338fdc76a2646bd943b1af4ff63cde97a3b68c1f91efad9fc9136",
-            "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9"
+            "kv_protected": true,
+            "loaded_image_record_sha256": "be9bf005d32ed98b8b9c464099f17393e886088d383e269c89d4192851370b00",
+            "model": "qwen3-1.7b",
+            "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
+            "model_ready_record_sha256": "b259edddbfe541b2395005e5082aa6add4b47452e3cb2548088e59fa9986c11f",
+            "public_image": false,
+            "runtime_clock_probe_supported": false,
+            "source_manifest_sha256": "c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            9707
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         },
         {
-          "capture_sha256": "86fb16339fd7ea5ad2bb316afc84c5f95b1a0139ef2e3a8d21834df83355ca24",
-          "prompt_tokens": [
-            9707
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 17.662208924,
           "cached_command_seconds": 17.659338588,
+          "cached_host_seconds": 17.662208924,
+          "cached_outputs": 127,
+          "capture_sha256": "86fb16339fd7ea5ad2bb316afc84c5f95b1a0139ef2e3a8d21834df83355ca24",
+          "clear_before": true,
           "first_step_seconds": 0.134887245,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
-            "model": "qwen3-1.7b",
-            "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
             "checkpoint_sha256": "df94e833c06fc71c06fedbe1c39fda1a3552e6f3652e7b89fd42f0a56572661e",
-            "source_manifest_sha256": "c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488",
-            "fpga_image_global_id": "agfi-0ece678a652e7a332",
-            "fpga_image_regional_id": "afi-0396dd81d974b34df",
+            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
+            "clock_scope": "Routed A0/B0/C2/H1 configuration. The SDK clock probe returned 29 (unsupported).",
             "clocks_mhz": {
               "core": 100,
               "memory_axi": 125,
               "shell": 250
             },
-            "clock_scope": "Routed A0/B0/C2/H1 configuration. The SDK clock probe returned 29 (unsupported).",
-            "runtime_clock_probe_supported": false,
+            "collection_conditions": "Exclusive original F2 slot, same-boot model upload, successful CLEAR before each trial. The Linux host timestamps validated STEP replies.",
+            "fpga_image_global_id": "agfi-0ece678a652e7a332",
+            "fpga_image_regional_id": "afi-0396dd81d974b34df",
+            "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
             "host_platform": {
               "kernel": "6.8.0-1021-aws",
               "machine": "x86_64"
             },
-            "collection_conditions": "Exclusive original F2 slot, same-boot model upload, successful CLEAR before each trial. The Linux host timestamps validated STEP replies.",
-            "loaded_image_record_sha256": "be9bf005d32ed98b8b9c464099f17393e886088d383e269c89d4192851370b00",
-            "model_ready_record_sha256": "b259edddbfe541b2395005e5082aa6add4b47452e3cb2548088e59fa9986c11f",
-            "clock_observation_sha256": "4ddf893222d6c9f0d910d81e5f9ff612141fcb6fa58474d67cc07f626370086c",
-            "kv_protected": true,
-            "public_image": false,
-            "host_binary_sha256": "5331d4109c9a1a450080cb3b84a9746ee7f554dac9bde14ab2251bff70e05bcb",
+            "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9",
             "host_source_sha256": "409158fa229338fdc76a2646bd943b1af4ff63cde97a3b68c1f91efad9fc9136",
-            "host_protocol_sha256": "d582a51ceb968b570fd602cd60682ee07b6b709f1a841c1ffa239d103e6bfde9"
+            "kv_protected": true,
+            "loaded_image_record_sha256": "be9bf005d32ed98b8b9c464099f17393e886088d383e269c89d4192851370b00",
+            "model": "qwen3-1.7b",
+            "model_image_sha256": "90d82ed9b90c58607f924190be0c15f18b70d849c536a2ccbddd259858979cd1",
+            "model_ready_record_sha256": "b259edddbfe541b2395005e5082aa6add4b47452e3cb2548088e59fa9986c11f",
+            "public_image": false,
+            "runtime_clock_probe_supported": false,
+            "source_manifest_sha256": "c55ab9b5f29beecd2fc7f27324cd3b5ff2afc881603ec6f52ac78723d1280488"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            9707
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
-      ],
-      "attention_cache": "Authenticated external K/V"
+      ]
     },
     {
+      "attention_cache": "On-chip scratch RAM",
+      "complete": true,
+      "eligible_trials": 2,
       "id": "tlm26-moe-overlap-r2-50mhz",
-      "label": "**TLM26, overlapped schedule at 50 MHz \u2014 Tang Mega**, **F-AWIC**",
-      "package_status": "[Runnable release](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md)",
       "identity": {
         "bitstream_sha256": "4da8188c7c27af20c4a759085d7cf0ecd8a12078e6ff9518f661db69d1a4a93b",
         "board_label": "Tang Mega device C",
@@ -1263,30 +740,29 @@
         "timing_boundary": "generation_loop_validated_reply",
         "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "**TLM26, overlapped schedule at 50 MHz \u2014 Tang Mega**, **F-AWIC**",
+      "missing": null,
+      "package_status": "[Runnable release](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md)",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 27.980518875,
         "cached_tokens_per_second": 9.077744452657152,
         "command_only_diagnostic_tokens_per_second": 9.078629262558886,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.102083292,
           0.101986541
         ]
       },
-      "missing": null,
       "trials": [
         {
-          "capture_sha256": "e20d17666d008bb3b592e9f00cd821c0b4c3115ede928b20cbfafa6a99167c3b",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 13.990248916,
           "cached_command_seconds": 13.988939956,
+          "cached_host_seconds": 13.990248916,
+          "cached_outputs": 127,
+          "capture_sha256": "e20d17666d008bb3b592e9f00cd821c0b4c3115ede928b20cbfafa6a99167c3b",
+          "clear_before": true,
           "first_step_seconds": 0.102083292,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "bitstream_sha256": "4da8188c7c27af20c4a759085d7cf0ecd8a12078e6ff9518f661db69d1a4a93b",
             "board_label": "Tang Mega device C",
@@ -1319,21 +795,21 @@
             "timing_boundary": "generation_loop_validated_reply",
             "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         },
         {
-          "capture_sha256": "6ad53d82563ef647c035cf13f64e53ea834b0e35260ff7c04dfed7e7d2dd7c9c",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 13.990269959,
           "cached_command_seconds": 13.988851917,
+          "cached_host_seconds": 13.990269959,
+          "cached_outputs": 127,
+          "capture_sha256": "6ad53d82563ef647c035cf13f64e53ea834b0e35260ff7c04dfed7e7d2dd7c9c",
+          "clear_before": true,
           "first_step_seconds": 0.101986541,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "bitstream_sha256": "4da8188c7c27af20c4a759085d7cf0ecd8a12078e6ff9518f661db69d1a4a93b",
             "board_label": "Tang Mega device C",
@@ -1366,18 +842,19 @@
             "timing_boundary": "generation_loop_validated_reply",
             "uart_library_sha256": "8b5ab06de194d358387f29ee66ac1da79b36e2f7eed0db904414d7228cba305c"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
-      ],
-      "attention_cache": "On-chip scratch RAM"
+      ]
     },
     {
+      "attention_cache": "Authenticated in external DDR (all five layers)",
+      "complete": true,
+      "eligible_trials": 2,
       "id": "tlm26-moe-five-layer-external-kv",
-      "label": "TLM26 with protected K/V in external DDR for all five layers",
-      "package_status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) \u00b7 [Held control](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control)",
       "identity": {
         "board_label": "Tang Mega 138K Basic revision C",
         "checkpoint_sha256": "c12f73ec224a8ee9de02ff81402eb5777c1658e7151ff31998cb0accc358e2a0",
@@ -1387,30 +864,29 @@
         "model_sha256": "221d412a48f1809d6b9cc46ab9f8d572c37af226d07ec710c82bd0d530b49ce1",
         "timestamp_boundary": "generation_loop_validated_reply"
       },
-      "eligible_trials": 2,
-      "complete": true,
+      "label": "TLM26 with protected K/V in external DDR for all five layers",
+      "missing": null,
+      "package_status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) \u00b7 [Comparison with a 20 ms pause](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control)",
       "rate": {
-        "counted_cached_outputs": 254,
         "cached_host_seconds": 23.713694541,
         "cached_tokens_per_second": 10.711110390700382,
         "command_only_diagnostic_tokens_per_second": 10.711862440074283,
+        "counted_cached_outputs": 254,
         "first_step_seconds": [
           0.085018125,
           0.084941
         ]
       },
-      "missing": null,
       "trials": [
         {
-          "capture_sha256": "39431e44143e15e522e4a9a62f2a2c76ae42bfb1d775112550179ba51213506d",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 11.882297041,
           "cached_command_seconds": 11.881413542,
+          "cached_host_seconds": 11.882297041,
+          "cached_outputs": 127,
+          "capture_sha256": "39431e44143e15e522e4a9a62f2a2c76ae42bfb1d775112550179ba51213506d",
+          "clear_before": true,
           "first_step_seconds": 0.085018125,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "board_label": "Tang Mega 138K Basic revision C",
             "checkpoint_sha256": "c12f73ec224a8ee9de02ff81402eb5777c1658e7151ff31998cb0accc358e2a0",
@@ -1420,21 +896,21 @@
             "model_sha256": "221d412a48f1809d6b9cc46ab9f8d572c37af226d07ec710c82bd0d530b49ce1",
             "timestamp_boundary": "generation_loop_validated_reply"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         },
         {
-          "capture_sha256": "656a60b18baed2d18e756f2cc054b190d53c2ce2fa37326a2241f6c02f8e874b",
-          "prompt_tokens": [
-            1
-          ],
-          "generated_outputs": 128,
-          "cached_outputs": 127,
-          "cached_host_seconds": 11.8313975,
           "cached_command_seconds": 11.830616128,
+          "cached_host_seconds": 11.8313975,
+          "cached_outputs": 127,
+          "capture_sha256": "656a60b18baed2d18e756f2cc054b190d53c2ce2fa37326a2241f6c02f8e874b",
+          "clear_before": true,
           "first_step_seconds": 0.084941,
+          "generated_outputs": 128,
+          "greedy": true,
           "identity": {
             "board_label": "Tang Mega 138K Basic revision C",
             "checkpoint_sha256": "c12f73ec224a8ee9de02ff81402eb5777c1658e7151ff31998cb0accc358e2a0",
@@ -1444,15 +920,17 @@
             "model_sha256": "221d412a48f1809d6b9cc46ab9f8d572c37af226d07ec710c82bd0d530b49ce1",
             "timestamp_boundary": "generation_loop_validated_reply"
           },
-          "timestamp_boundary": "generation_loop_validated_reply",
-          "greedy": true,
-          "clear_before": true,
-          "stop_at_eos": false
+          "prompt_tokens": [
+            1
+          ],
+          "stop_at_eos": false,
+          "timestamp_boundary": "generation_loop_validated_reply"
         }
-      ],
-      "attention_cache": "Authenticated in external DDR (all five layers)"
+      ]
     }
   ],
+  "schema": "fpga-common-speed-results-v1",
+  "scope": "Recomputed recorded output/timing evidence; no fresh hardware or numerical-model replay.",
   "source_sha256": {
     "benchmarks/fpga-speed/tlm26-common-v1/CAPTURE.json": {
       "bytes": 32908,
@@ -1562,14 +1040,6 @@
       "bytes": 31792,
       "sha256": "6ad53d82563ef647c035cf13f64e53ea834b0e35260ff7c04dfed7e7d2dd7c9c"
     },
-    "demos/qwen3-1.7b/evidence/common-speed-2026-10-26/capture.json": {
-      "bytes": 69517,
-      "sha256": "b33978a728384295eff34b7bd35f9f4bd093c80c12b5790c6c91b426dc7ecdec"
-    },
-    "demos/qwen3-1.7b/evidence/common-speed-2026-10-26/source-review.json": {
-      "bytes": 5802,
-      "sha256": "d8911fd9119ff8fcdf0b08138bde93f0412e15f753417357fb138c2e9f35109b"
-    },
     "demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json": {
       "bytes": 69661,
       "sha256": "082a5bd3377212627fc9004df40c7b0fee6ef6261a4651553a50a52bd12953c7"
@@ -1578,21 +1048,9 @@
       "bytes": 6452,
       "sha256": "6a106b0bacdc65bb2827ad986eeb3b3d9f44a559d35313632bd5406260f87b04"
     },
-    "demos/qwen3-1.7b/measurements.json": {
-      "bytes": 146173,
-      "sha256": "8266c1a3e9057302af4cc1cdf5085ca496d688541d04feffe07d041ab3b7140b"
-    },
-    "demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/baseline-common-speed-20261026-r1/FINISHED.json": {
-      "bytes": 33640,
-      "sha256": "cbe112e9d6b6a6f2390b04383cd4d630185e12c9053ab0824cd7c35112fd71d0"
-    },
     "demos/simplestories-v2-5m/benchmarks/fpga-speed/captures/encrypted-common-speed-20261026-r1/FINISHED.json": {
       "bytes": 33722,
       "sha256": "d811ba7de040ad0357a02247b0a8e8cfdb4d7aaa2f4754316f9096b766dd922a"
-    },
-    "demos/simplestories-v2-5m/evidence/seeded-sampling/current-timing-v8-baseline-selected-native.json": {
-      "bytes": 206176,
-      "sha256": "ae81f740b937068d4dd111010871c557dfa28b62b44a6f95de5a155607bc1bdf"
     },
     "demos/simplestories-v2-5m/reference/seeded-sampling/goldens/around128-t0-seed-a.json": {
       "bytes": 11047,
@@ -1605,66 +1063,6 @@
     "demos/simplestories-v2-5m/tests/reference-cases.json": {
       "bytes": 13049,
       "sha256": "a236c9912e5da9f12412c3f91f3d619a574fd5dce41f0c630fb78cb6c7dc7fa4"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v8/COMMON-SPEED.json": {
-      "bytes": 31146,
-      "sha256": "199cb3170cc8b42a751a9b11f55ad3c9230c6aa90554ad2db683bd8f8c864b4b"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v8/EVIDENCE-AUDIT.json": {
-      "bytes": 5335,
-      "sha256": "a1f36b020880f3b976db7e8e243cd5c1fee45a97889833180298c10c57e12a59"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v8/common-reference.json": {
-      "bytes": 2267,
-      "sha256": "ffb2b78f4b1b1c19a2500dfc834ed9bef9e5959928c16a196f1fd06559968a18"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v9/COMMON-SPEED.json": {
-      "bytes": 31150,
-      "sha256": "32df19d58983620a9a517df8859eb07305dad72ff25ed786f24e445f1931f4b2"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v9/EVIDENCE-AUDIT.json": {
-      "bytes": 5340,
-      "sha256": "72d34d5d96ea607a9040ee474f07d871ff0c17d6477ce70cfb594afd3b519014"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/board-25mhz-v9/common-reference.json": {
-      "bytes": 2267,
-      "sha256": "ffb2b78f4b1b1c19a2500dfc834ed9bef9e5959928c16a196f1fd06559968a18"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/COMMON-SPEED.json": {
-      "bytes": 30826,
-      "sha256": "d4ff280ef00a68f7e095df62248b08a40c78fe3a285af37fb085de57c9c57a47"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/EVIDENCE-AUDIT.json": {
-      "bytes": 3140,
-      "sha256": "5accb696b36c654f8d37a9c4c04a0ff85b0c0c27af95a68fff258b4f0f8d18a8"
-    },
-    "demos/simplestories-v2-5m/variants/home-authorization/evidence/repair-board-2026-11-05/common-reference.json": {
-      "bytes": 2273,
-      "sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/common-speed-20261103/FINISHED.json": {
-      "bytes": 30948,
-      "sha256": "c3bfe64c344fd4fa60c475e1cc15902de1b6b9fec38d340dc62ef11d48105edc"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/common-speed-20261103/RAW-REVIEW.json": {
-      "bytes": 586,
-      "sha256": "fa6b1e3b48e69f687c8cca0dae4b79969ce0afd50c8351731539f9c73fef36b9"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/common-speed-20261103/reference.json": {
-      "bytes": 2267,
-      "sha256": "ffb2b78f4b1b1c19a2500dfc834ed9bef9e5959928c16a196f1fd06559968a18"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/FINISHED.json": {
-      "bytes": 30907,
-      "sha256": "c363930c7791c05058a769311de3641eefe6583d5981878bd1ee0820e7235db9"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/RAW-REVIEW.json": {
-      "bytes": 593,
-      "sha256": "a6523e4bed902d2460ab1190c166df78b526ffd46a625fcd112d659afe9031ee"
-    },
-    "demos/simplestories-v2-5m/variants/signed-update/tang/evidence/repair-board-2026-11-05/reference.json": {
-      "bytes": 2273,
-      "sha256": "a9ae58eb00f0d89ad63c1cf0ea6531a32db2c90daec289de9654f50999e630f9"
     },
     "demos/tlm26-moe/evidence/physical.json": {
       "bytes": 7864,
@@ -1745,48 +1143,49 @@
   },
   "supplemental_rows": [
     {
+      "attention_cache": "Protected K/V",
+      "clock": "host_utc",
+      "complete": true,
       "id": "simplestories-combined-sawic-f2",
       "identity": {
         "core_clock_mhz": 75,
         "routed_checkpoint_sha256": "ef264b3fa11958d57caf7746fd53a9184df4650d9c86c85b7cdaf2e56ccec87f"
       },
-      "attention_cache": "Protected K/V",
-      "complete": true,
       "package_status": "[Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) \u00b7 private FPGA image",
+      "rate": {
+        "cached_host_seconds": 23.446018,
+        "cached_tokens_per_second": 10.83339610163227,
+        "counted_cached_outputs": 254
+      },
       "timestamp_boundary": "packed_result_logged_before_reference_comparison",
-      "clock": "host_utc",
       "trial_cached_seconds": [
         11.726785,
         11.719233
-      ],
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 23.446018,
-        "cached_tokens_per_second": 10.83339610163227
-      }
+      ]
     },
     {
+      "attention_cache": "Protected K/V",
+      "clock": "host_monotonic_ns",
+      "complete": true,
+      "greedy_control_cached_seconds": 11.729267695,
       "id": "simplestories-guarded-seeded-sawic-f2",
       "identity": {
-        "core_clock_mhz": 75,
-        "capture_sha256": "29d0150dafbd4e40fb7ac4ce086b70958ec57158d3f2f49b64c625a263bd48c2"
+        "capture_sha256": "29d0150dafbd4e40fb7ac4ce086b70958ec57158d3f2f49b64c625a263bd48c2",
+        "core_clock_mhz": 75
       },
-      "attention_cache": "Protected K/V",
-      "complete": true,
       "package_status": "[Board measured](evidence/simplestories-guarded-seeded-sawic-f2/README.md) \u00b7 private FPGA image",
+      "rate": {
+        "cached_host_seconds": 23.531909652,
+        "cached_tokens_per_second": 10.793854122179681,
+        "counted_cached_outputs": 254
+      },
       "timestamp_boundary": "checked_token_reply",
-      "clock": "host_monotonic_ns",
       "trial_cached_seconds": [
         11.764954544,
         11.766955108
-      ],
-      "greedy_control_cached_seconds": 11.729267695,
-      "rate": {
-        "counted_cached_outputs": 254,
-        "cached_host_seconds": 23.531909652,
-        "cached_tokens_per_second": 10.793854122179681
-      }
+      ]
     }
   ],
-  "scope": "Recomputed recorded output/timing evidence; no fresh hardware or numerical-model replay."
+  "timestamp_boundary": "generation_loop_validated_reply",
+  "total_rows": 8
 }

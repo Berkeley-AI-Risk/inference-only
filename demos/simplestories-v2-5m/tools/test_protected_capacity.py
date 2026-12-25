@@ -15,7 +15,7 @@ class ProtectedTests(unittest.TestCase):
     def test_published_numbers(self):
         table = check.check()
         self.assertIn('5.88376 | 1,971,663.81', table)
-        self.assertIn('5.89483 | 1,975,374.57', table)
+        self.assertEqual(table.count('Reset-guarded'), 1)
 
     def test_evidence_substitutions(self):
         original = Path.read_bytes
@@ -37,7 +37,7 @@ class ProtectedTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check.guarded_trials(check.DEMO)
 
-    def test_swapped_model_and_plain_identity(self):
+    def test_swapped_model_and_guarded_identity(self):
         original = Path.read_bytes
         def replace_model(path):
             return b'changed' if path.name == 'board1-real-semantic-image2048.bin' else original(path)
@@ -47,9 +47,9 @@ class ProtectedTests(unittest.TestCase):
         def replace_image(path, *args, **kwargs):
             text = read(path, *args, **kwargs)
             if path == check.DEMO / 'TRAINING-CAPACITY.md':
-                return text.replace(check.capacity.SELECTED_IMAGE, check.GUARDED)
+                return text.replace(check.GUARDED, check.ORIGINAL)
             return text
-        with mock.patch.object(Path, 'read_text', replace_image), self.assertRaisesRegex(ValueError, 'Wrong plain-cache'):
+        with mock.patch.object(Path, 'read_text', replace_image), self.assertRaisesRegex(ValueError, 'Wrong guarded'):
             check.check()
 
     def test_final_step_and_response(self):

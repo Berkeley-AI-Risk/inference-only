@@ -1,8 +1,7 @@
 {
   "files": {
-    "README.md": "d612d0ce0b80f2b7659143f4d6df73d6186e4f6631f2090cc9b05d5f3e6ab2e2",
+    "README.md": "b19de65d8fd96203dd6c5ea37043fab5eb0f546d7042cbb43926be0bc7d42b2e",
     "check_package.py": "96d6aba6e2d7b7b18c7a03099e9ea2d414c304989f96be821210835c7a4dc882",
-    "compare_board.py": "6cfa3906007dbcfa1f49e5f79ad2a622ba402cb6e6435d15ca4fa5a23ca64e27",
     "context2048.py": "c62f1deb5616fc04f17664cefdaab0285d427ab8709435d1cd0d930291f5ff43",
     "domain-goldens/INDEX.json": "8e4a3bcc11a6626490f2b5d630b8347dde8e707f1b5ac3b4d041b9f0f6097ab1",
     "domain-goldens/around32-t1-seed-all-ones.json": "6e7c79510f3042f611dba4898f263e8febdbe1286b05c67a42014d3f03bf1d26",
@@ -12,6 +11,7 @@
     "domain-goldens/around32-t3-seed-all-ones.json": "53d0d5e72b84e4527ba6e08d82a9600a2030957b3311ac037df32e6b677063fe",
     "domain-goldens/around32-t3-seed-zero.json": "83f8d5fcb00e3fbdf8fc6feaf52a2361f048d34c50945157b772eafa5b35bab9",
     "exact_normalize.cpp": "49b45771c19a2f231a038a11e037ef55b90ac59bb6da442f174e3f2796a0bbdd",
+    "exp_neg_q30.memh": "c3e491c6abcd545f73dce0fabb37f86d2eed31a0334268da1e035a75f4c62a3f",
     "goldens/INDEX.json": "a66052169a9abc7f6a509413e798d4d61fd2bcb4beac06b1a7dc7d9987f0477b",
     "goldens/around128-t0-seed-a.json": "f517af7880aa9160379c71fb1804a234a40e509051b4f629cdea7f78b0e73e6e",
     "goldens/around128-t0-seed-b.json": "9492416ab0a697f603904fe67961651f31445a02b1bd8d54959b105b3cdf41c8",
@@ -61,13 +61,14 @@
     "goldens/prefix512-t2-seed-b.json": "185e4434a37b053041cae1eb24b5e1767f947942015ba2461b1f689fc5c82292",
     "goldens/prefix512-t3-seed-a.json": "5e39357cd70634f3506665cf814abc57533a240d405162799707ef5525702c45",
     "goldens/prefix512-t3-seed-b.json": "d4f4c0a9e22280fd0336033a10ea590b5ec4d731c36b1e656980cdc771df2773",
-    "model.py": "29fb70c0df668309afc4d98d02061cc2033c7d82995c72c4189b2679a434cce5",
+    "model.py": "82be8266d94b553203649ba133b575e6c4aa8f9d3c3c17df05dd0b31b35415df",
     "reconstruct_rom.py": "2764cf89911a5e640e6354d0431d0d5c4b4f95b3fa773c20d04c76161bdefad1",
     "rom-manifest.json": "b921e209e53c8d8c52fbabc20e464b85affc537fb705d5472261e0a29a8df0c1",
     "run_reference.py": "11e4006ecebab60e07b07a05a4a63636c86a0fc9d0f1642c63faba11dc8f0b51",
-    "test_reference.py": "1c47ef1aa652f7433682520e556c407898ad3ee3ac7bef571ca70367626b6be9"
+    "sampler_oracle.py": "e616f4993cf769f8b40e7dec893b4231a92650d355319d53de58c3921c4e3d40",
+    "settings_codec.py": "6e2f5cf5310700888187d3d4d9af1921e2150adbe865773874bdbe7eaecc326a",
+    "test_reference.py": "851037decc67ea279550c3aad3c3df68c769705ae4dc6aa738a1d5762643999b"
   },
-  "fpga_image_sha256": "0e6d30b68bd8757657bc1c3b949ac5b9571a0a8d1f8bb1a6e6018b241f733033",
   "model_image_sha256": "cad8d015db37a3603e340edfc0009f36d6b12de2bc789d60687011fc700cc3b0",
   "original_canonical_rom_manifest_sha256": "b921e209e53c8d8c52fbabc20e464b85affc537fb705d5472261e0a29a8df0c1",
   "original_context_extension_sha256": "810125faf6a7cdb3ba218d8de5ff89b6488741eea9dd2fc6bbcb3fc5671ecdd2",
@@ -76,10 +77,8 @@
     "reference/evidence/q0-receipt.json": "8998b09cf59701686bcd34543599566f907a7d24bc2bf44b4f2ca7898429c10f",
     "reference/quantization/artifacts.py": "028631df245a9dc0624a799ae2ba3bdea5c0a86c88eafb003fd2836b36b175ee",
     "reference/quantization/oracle.py": "9b048a8e8b82faba3d21fd6b259aa1c23d91f04662fe2734fc109602777b4a74",
-    "tools/materialize_image.py": "ca1a2100591975364b1dc3b5b54d1b3b5b5af9b784d8e567150ba6b93ae16ea5",
-    "variants/seeded-sampling/hardware/project/model_rtl_evidence/attention_sublayer/exp_neg_q30.memh": "c3e491c6abcd545f73dce0fabb37f86d2eed31a0334268da1e035a75f4c62a3f",
-    "variants/seeded-sampling/tools/sampler_oracle.py": "79102a2dfd67ba7f5287fd65595439c06504e4a3331009fe6c528bc8454ef97e"
+    "tools/materialize_image.py": "ca1a2100591975364b1dc3b5b54d1b3b5b5af9b784d8e567150ba6b93ae16ea5"
   },
   "schema": "portable-seeded-numerical-source-v1",
-  "scope": "Portable independent integer reference, finite seeded selection, exact ROM/image reconstruction and fixed numeric fixtures. No hardware, whole-machine refinement, distribution proof or timing/security qualification."
+  "scope": "Fixed-model numerical fixtures and independent finite sampling reference."
 }

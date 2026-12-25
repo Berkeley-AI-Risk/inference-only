@@ -106,18 +106,15 @@ python3.12 -B host-app/build_hardware.py \
   --confirm-permitted-vendor-use --preflight-only
 ```
 
-Preflight checks the 90 pinned inputs and compiler without starting a build
+Preflight checks the 100 pinned encrypted-memory inputs and compiler without starting a build
 or accessing hardware. Remove `--preflight-only` to compile and route into a
 fresh output directory. Keep that output and downloaded vendor files private.
 The `BUILD.json` receipt records source/output correspondence, **not** timing
 signoff, whole-chip correctness or what is currently loaded on a board.
 For the normal prebuilt workflow, use the included build receipt instead.
 
-The command defaults to the **baseline**. To build the K/V-protected
-variant, add `--variant kv-protected` and use a different fresh output
-directory. Its inventory contains 93 inputs, including the same four vendor
-files. The wrapper checks the selected inventory and records the variant in
-`BUILD.json`; do not substitute one variant's receipt for the other's image.
-The tested protected prebuilt image is already included, so a new route is
-not necessary to try it. Neither successful build is complete DDR timing
-signoff. See [the two-version guide](KV-PROTECTION.md).
+The wrapper builds the encrypted-memory variant. The guarded greedy
+[staging instructions](../../evidence/simplestories-tang-reset-guard/README.md#image-and-timing)
+use their own inventory and apply two checked edits. The protected seeded
+release supplies the image and input hashes. It has no complete source build
+in this package. All three designs have [open timing checks](VALIDATION.md).

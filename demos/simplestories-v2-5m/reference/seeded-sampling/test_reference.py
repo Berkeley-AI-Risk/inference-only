@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact numeric and synthetic framing tests; no physical measurements or UART."""
+"""Numerical checks for the independent integer reference."""
 import argparse
 from dataclasses import asdict
 import importlib.util
@@ -16,7 +16,6 @@ def module(name,path):
     sys.modules[name]=m;spec.loader.exec_module(m);return m
 model=module('_reference_test_model',HERE/'model.py')
 reconstruct=module('_reference_test_reconstruct',HERE/'reconstruct_rom.py')
-board=module('_reference_test_board',HERE/'compare_board.py')
 ENGINE='scalar'
 
 class ReferenceTests(unittest.TestCase):
@@ -102,25 +101,6 @@ class ReferenceTests(unittest.TestCase):
     def test_native_build_cannot_write_inside_public_package(self):
         with self.assertRaises(ValueError):
             model.native_functions(self.fast,self.np,model.PACKAGE/'unwanted-native-build')
-
-    def test_synthetic_board_mutations(self):
-        import copy
-        golden=json.loads((HERE/'goldens/around128-t2-seed-a.json').read_bytes());code=2;seed=int(golden['seed'],16)
-        pairs=[(board.legacy(2),board.response(0x82)),
-            (board.frame(bytes([0xa5,3,code])+seed.to_bytes(16,'little')),board.response(0x83,code)),
-            (board.legacy(0,378),board.response(0x80))]
-        pairs.extend((board.legacy(1),board.response(0x81,t))for t in golden['generated_tokens'])
-        pairs.append((board.legacy(2),board.response(0x82)))
-        data={k:golden[k]for k in('case','temperature','seed','prompt_tokens','generated_tokens')}
-        data.update(image_sha256=board.FPGA_SHA,wire=[dict(direction=d,frame_hex=raw)for pair in pairs for d,raw in zip(('tx','rx'),pair)])
-        self.assertEqual(board.compare(data,golden)['outputs_compared'],128)
-        for mutation in('token','wire','seed','missing'):
-            changed=copy.deepcopy(data)
-            if mutation=='token':changed['generated_tokens'][40]+=1
-            elif mutation=='wire':changed['wire'][7]['frame_hex']=board.response(0x81,13)
-            elif mutation=='seed':changed['seed']='0x'+'0'*32
-            else:changed['wire'].pop()
-            with self.assertRaises(ValueError):board.compare(changed,golden)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--engine',choices=('scalar','native'),default='scalar')

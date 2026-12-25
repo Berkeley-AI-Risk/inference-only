@@ -14,16 +14,16 @@ four questions. Here is what a reader can check for each one.
 **Physical measurements.** The FPGA designs accept token commands. The
 circuit chooses the operations and memory addresses. These single-stream
 rates measure cached generation between replies on the local host. The
-[benchmark](benchmarks/FPGA-SPEED-BENCHMARK.md) marks the combined
-SimpleStories F2 rate as supplemental. That host used wall-clock time before
-reference comparison instead of a monotonic clock after validation.
+[benchmark](benchmarks/FPGA-SPEED-BENCHMARK.md) lists both SimpleStories F2
+rates separately. The greedy run used wall-clock time before reference
+comparison. The seeded run used monotonic time at checked replies.
 
 | What the experiment tests | Hardware and result | What a reader can check |
 | --- | --- | --- |
 | Hardwire a small model | Tang Mega at 26.923 MHz ran stories260K at 6.77 tokens/s for each of two designs | [Greedy capture](../evidence/stories260k-fit14/board-common-speed.json) and [temperature-one capture](../evidence/stories260k-fit03/board/COMMON-SPEED.json) |
 | Protect attention history in external memory | Tang Mega at 25 MHz ran reset-guarded SimpleStories at 7.05 tokens/s. Both 128-token trials matched the reference | [Board record](../evidence/simplestories-tang-reset-guard/README.md#cached-generation) and [runnable image](../demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) |
 | Admit a signed model and renew permission | AWS F2 at 75 MHz ran the combined greedy SimpleStories design at 10.83 tokens/s | [Admission, renewal and generation trials](../evidence/simplestories-combined-sawic-f2/README.md). The image is private. [Model replacement](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) was simulated |
-| Run a billion-parameter model | AWS F2 at 100 MHz ran Qwen3-1.7B at 9.01 tokens/s with unchecked external history and 7.19 with authenticated history | [Runnable baseline](../demos/qwen3-1.7b/INSTALL.md) and [protected capture](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json). Only the baseline image is public |
+| Run a billion-parameter model | The K/V-protected Qwen3-1.7B design on AWS F2 at 100 MHz ran at 7.19 tokens/s | [Protected capture](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json). The image is private |
 
 [TLM26](../demos/tlm26-moe/README.md) also demonstrates expert selection on
 a physical FPGA. These experiments establish execution on specific inputs.

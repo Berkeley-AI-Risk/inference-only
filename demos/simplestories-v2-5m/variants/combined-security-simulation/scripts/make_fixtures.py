@@ -5,10 +5,9 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 from pin_sources import DEMO, sha
 from prepare import KEYS, NONCES
-sys.path.insert(0,str(DEMO/'variants/signed-update/tang/reference'))
+sys.path.insert(0,str(DEMO/'variants/combined-security-simulation/inputs/reference'))
 import signed_update as su
 import tang_image as tang
-sys.path.insert(0,str(DEMO/'variants/home-authorization/reference'))
 import home_auth as h
 sys.path.insert(0,str(DEMO/'reference'))
 from quantization.oracle import IntegerLlama
@@ -20,7 +19,7 @@ def main():
     out=HERE/'fixtures-v1';out.mkdir(exist_ok=False)
     base=(DEMO/'assets/board1-real-semantic-image2048.bin').read_bytes()
     changed=bytearray(base);changed[214250*32:214260*32]=bytes(320)
-    metadata=bytes.fromhex(''.join((DEMO/'hardware/project/metadata192.memh').read_text().split()))
+    metadata=bytes.fromhex(''.join((DEMO/'variants/combined-security-simulation/inputs/metadata192.memh').read_text().split()))
     authorities=[su.DemoAuthority(i) for i in range(3)]
     keys=[a.public_key for a in authorities]
     home=h.su.DemoAuthority(h.HOME_AUTHORITY)

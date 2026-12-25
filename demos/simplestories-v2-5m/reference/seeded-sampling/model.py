@@ -93,7 +93,7 @@ def load(rom,*,engine='scalar',build_dir=None):
     data=oracle.QuantizedModel(original.tensors,cosine,sine,original.silu,original.exp_neg,original.manifest)
     if engine=='native':oracle._normalize_mixed,oracle._round_shift_even=native_functions(oracle,np,build_dir)
     context.q0=oracle
-    sampler=load_module('_portable_seeded_sampler',PACKAGE/'variants/seeded-sampling/tools/sampler_oracle.py')
+    sampler=load_module('_portable_seeded_sampler',HERE/'sampler_oracle.py')
     class IntegerModel(oracle.IntegerLlama):
         _attention=context.IntegerLlama2048._attention
         def raw_head(self,hidden):

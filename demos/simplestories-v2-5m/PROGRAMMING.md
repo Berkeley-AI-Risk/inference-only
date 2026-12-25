@@ -1,10 +1,8 @@
 # Run the demo on a Tang Mega 138K
 
-This guide installs the **plaintext** model for the baseline,
-K/V-protected and both seeded-sampling configurations. For the
-encrypted-memory image, follow the explicit
-[encrypted-memory substitutions](ENCRYPTED-MEMORY.md#install-or-restore);
-it requires different flash contents, not only a different SRAM image.
+This guide installs the **plaintext** model for reset-guarded greedy
+decoding or protected seeded sampling. The [encrypted-memory guide](ENCRYPTED-MEMORY.md#install-or-restore)
+requires a different flash payload and its matching SRAM configuration.
 
 This is the **Apple Silicon macOS, prebuilt-image workflow**. No hardware
 compiler is required. Use only a **Tang Mega 138K non-Pro with GW5AST-138C /
@@ -183,28 +181,15 @@ These are saved-byte/transport checks, not remote attestation of silicon.
 After the readback passes, load only the selected inference image into SRAM:
 
 ```sh
-"$FPGA_PROGRAMMER" --device GW5AST-138C --cable-index 4 --location "$FPGA_USB_LOCATION" --frequency 0.9MHz --operation_index 2 --fsFile "$FPGA_PACKAGE/prebuilt/inference/project/impl/pnr/shared_product.fs"
+"$FPGA_PROGRAMMER" --device GW5AST-138C --cable-index 4 --location "$FPGA_USB_LOCATION" --frequency 0.9MHz --operation_index 2 --fsFile "$FPGA_PACKAGE/prebuilt/kv-protected-reset-guarded/project/impl/pnr/shared_product.fs"
 ```
 
-The command above loads the **baseline without K/V integrity checks**. To
-load the **reset-guarded K/V-protected greedy image**, use the same SRAM operation
-with `--fsFile "$FPGA_PACKAGE/prebuilt/kv-protected-reset-guarded/project/impl/pnr/shared_product.fs"`.
-Load only one configuration, then use its matching build receipt for the
-known-answer check below. Both remain timing-unqualified exploratory images;
-see [the comparison and limitations](KV-PROTECTION.md).
+The command above loads the **reset-guarded greedy image**. The
+[release record](prebuilt/kv-protected-reset-guarded/RELEASE.json) identifies
+the expected model, bitstream and host token client. The DDR timing checks
+remain open. See [Validation](VALIDATION.md).
 
-For optional **seeded sampling**, the same SRAM operation instead uses
-`--fsFile "$FPGA_PACKAGE/prebuilt/seeded-sampling/project/impl/pnr/shared_product.fs"`.
-It uses this same plaintext model in flash. Follow
-[its extended known-answer check and browser instructions](STOCHASTIC-GENERATION.md#load-and-check-the-seeded-image)
-after startup. The browser shows sampling controls for a qualified seeded
-profile. This image passed its own finite full-context and replay campaign
-at all four temperatures, with separate source-bound
-[scoped control proofs](formal/seeded-sampling/README.md). See its
-[qualification record](variants/seeded-sampling/QUALIFICATION.md) for the
-completed evidence and remaining timing/security limits.
-
-To combine seeded sampling with **authenticated external K/V**, use
+For **protected seeded sampling**, use the same SRAM operation with
 `--fsFile "$FPGA_PACKAGE/prebuilt/protected-seeded-sampling/project/impl/pnr/shared_product.fs"`.
 Follow the [protected seeded release guide](prebuilt/protected-seeded-sampling/README.md)
 to register that image with its matching `RELEASE.json` and use the browser app.
@@ -214,14 +199,10 @@ Do not run another flash bridge/JTAG operation afterward: it may replace the
 loaded circuit. Keep the board powered and allow **at least 120 seconds** for
 startup. Waiting alone does not establish a successful boot.
 
-For the baseline or protected browser workflow, follow
-[the host guide](host-app/README.md) to run the seven-command known-answer
-test with `prebuilt/inference/BUILD.json` for the baseline or
-`prebuilt/kv-protected-reset-guarded/RELEASE.json` for the guarded protected image, then start the browser app.
-The [guarded guide](prebuilt/kv-protected-reset-guarded/README.md) gives its exact steps.
-The [original protected image instructions](https://github.com/Berkeley-AI-Risk/inference-only/blob/5f4d209a4452fb40a78dde5d3f845dfbec15e773/demos/simplestories-v2-5m/PROGRAMMING.md#5-load-inference-and-start-the-app)
-remain available for reproducing the earlier release. The
-test deliberately clears any current conversation. Requalify after every
+For greedy decoding, follow the [guarded guide](prebuilt/kv-protected-reset-guarded/README.md)
+and [host guide](host-app/README.md). Register the loaded image with
+`prebuilt/kv-protected-reset-guarded/RELEASE.json` and run the seven-command
+known-answer check. It clears any current conversation. Requalify after every
 power cycle, SRAM reload, board replacement or unexplained fault.
 Subsequent power-on sessions repeat this section and qualification; they do
 not require erasing/reinstalling the unchanged model.

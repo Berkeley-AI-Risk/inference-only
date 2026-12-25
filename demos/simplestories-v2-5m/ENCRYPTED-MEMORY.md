@@ -1,15 +1,13 @@
 # K/V protection and encrypted external memory
 
-`encrypted-memory` runs the same fixed SimpleStories-V2-5M approximation,
-greedy decoding and three commands as the baseline and K/V-protected configurations.
-It adds encryption for weights in external flash/DDR and for the external
-attention cache (K/V). It retains before-use integrity checks and the model's
-2,048-input-position limit. The inference clock is still 25 MHz.
+This image runs the fixed SimpleStories-V2-5M approximation with greedy decoding
+and three token commands. It encrypts the weights in external flash and DDR and the
+attention cache (K/V) in DDR, and it checks both before use. It accepts up to
+2,048 input positions and runs at 25 MHz.
 
-The plaintext-memory versions check that the circuit uses allowed weights, but do
-not hide external-memory contents. This version explores keeping weights
-and intermediate cache contents confidential in external memory; a production
-implementation would also need protected secret-key provisioning. The fixed-model
+The reset-guarded and seeded images check their weights and K/V but do not
+hide external-memory contents. A production implementation would also need
+protected secret-key provisioning. The fixed-model
 restriction still comes from the controller and immutable integrity checks,
 not encryption. Published demonstration keys make this experiment reproducible
 and recoverable without irreversible key programming.
@@ -25,13 +23,12 @@ No irreversible key, OTP, fuse or security-lock programming is required.
 
 | Configuration | External weights | External K/V | Before-use K/V integrity |
 | --- | --- | --- | --- |
-| Baseline | Plaintext; fixed-model digest check | Plaintext | No content check |
-| K/V-protected | Plaintext; fixed-model digest check | Plaintext | Private expected SHA-256 digests |
+| Reset-guarded greedy and protected seeded | Plaintext with a fixed-model digest check | Plaintext | Private expected SHA-256 digests |
 | Encrypted-memory | AES-256-CTR ciphertext; fixed plaintext digests remain | AES-SIV ciphertext and tags | SIV check **and** private expected SHA-256 digests |
 
-The plaintext model asset is unchanged. This third image
-requires a **different flash image**; switching to it is not an SRAM-only
-configuration change. The tokenizer and underlying integer model are unchanged.
+The encrypted build requires a **different flash image** as well as its
+own SRAM configuration. The tokenizer and underlying integer model agree
+across all three designs.
 
 ![The encrypted-memory circuit privately decrypts and verifies weights and cache data before the fixed model can use them. External memory carries ciphertext, while the host still sees only three token commands.](diagrams/encrypted-memory.svg)
 
@@ -117,27 +114,16 @@ includes host control and inter-command gaps. Prompt processing and the first
 output have separate recorded timings. See the
 [common benchmark](../../docs/benchmarks/FPGA-SPEED-BENCHMARK.md).
 
-The selected source/model/native/mapped records, ten-case CLI campaign and
-seven-case browser campaign are described in
-[greedy qualification](GREEDY-QUALIFICATION.md).
-The campaigns include full-context operation, boundary rejection, CLEAR races,
-Stop while a long STEP is pending and resumed generation. Full-array ciphertext
-readback and plaintext restoration have separate guarded records.
-
 The current image has 100 build inputs, including four separately acquired
 vendor inputs. It completed native placement/routing, but its BUILD.json
 retains `timing_qualified: false`. Functional qualification does not establish
 complete vendor-DDR or external-I/O timing signoff.
 
-Its attention source bridge rechecks 34 assertions through six byte-identical
-isolated sources. It adds no assertions and does not prove the encrypted guard,
-AES-SIV, numerical attention, concrete private-memory composition or the whole
-machine. The AES component records apply only to the two byte-identical primitive
-sources and retain their separate scope. [Formal status](FORMAL-STATUS.md) distinguishes
-these results from universal arithmetic or cryptographic theorems.
-The [capacity assessment](TRAINING-CAPACITY.md)
-is explicitly bound to the plaintext baseline; encryption does not establish
-a smaller residual training factor.
+The [normal-return proof](formal/kv-return/README.md) covers the selected
+committed plaintext word at the guard's interface under its memory and
+primitive contracts. It leaves the full consumer path open. The
+[capacity comparison](TRAINING-CAPACITY.md) uses reset-guarded greedy
+measurements. Encryption alone establishes no residual training factor.
 
 For a deployed confidential design, keys and configuration would need a
 protected provisioning/storage path, with debug/configuration access and
@@ -159,14 +145,11 @@ extras, including local Python environments and generated build files.
 If you have already used this checkout, omit `--strict` to verify the listed
 files while allowing those extras; do not delete your local files just to
 run the check. See [release checks](REPRODUCE.md).
-For the current-greedy checker, first create the external `FPGA_EVIDENCE_ENV`
-with the pinned dependencies in [offline reproduction](GREEDY-QUALIFICATION.md#offline-reproduction).
-The environment stays outside this checkout.
 
 ```sh
 python3.12 -I -S -B ../../tools/verify_release.py --strict
-"$FPGA_EVIDENCE_ENV/bin/python" -I -B tools/check_current_three_greedy_v15_v4.py --package . --stage current --index evidence/current-greedy/INDEX.json
-python3.12 -I -S -B tools/check_encrypted_inherited_components_v1.py
+python3.12 -I -S -B tools/check_configuration_sources.py --configuration encrypted-memory
+python3.12 -I -S -B tools/check_timing_disclosure.py
 python3.12 -I -S -B tools/encrypt_model_image.py --openssl /absolute/path/to/openssl
 ```
 

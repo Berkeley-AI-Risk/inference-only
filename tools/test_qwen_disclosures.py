@@ -63,30 +63,12 @@ class DisclosureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 CHECKER.verify_identity(data, altered, 'test')
 
-    def test_cdc_uses_summary_not_individual_rows(self):
-        self.assertEqual(CHECKER.critical_cdc_counts(
-            'CDC-1   Critical      1  unknown\n 1 CDC-1 Critical unknown\n'
-            'CDC-10  Critical     35  logic\n'), [('CDC-1', 1), ('CDC-10', 35)])
-
-    def test_ambiguous_cdc_summary_rejected(self):
-        with self.assertRaises(ValueError):
-            CHECKER.critical_cdc_counts('CDC-1 Critical 1 unknown\nCDC-1 Critical 2 other\n')
-
-    def test_missing_cdc_summary_rejected(self):
-        with self.assertRaises(ValueError):
-            CHECKER.critical_cdc_counts('no summary')
-
     def test_generated_disclosure_checked_exactly(self):
         block = CHECKER.display_block(CHECKER.management_bits(self.source))
         CHECKER.check_block('intro\n'+block+'\nend', 'MANAGEMENT DISPLAY', block)
         for altered in ('', block+block, block.replace('remains unverified', 'is verified')):
             with self.assertRaises(ValueError):
                 CHECKER.check_block(altered, 'MANAGEMENT DISPLAY', block)
-
-    def test_generated_cdc_disclosure_checked(self):
-        block = CHECKER.cdc_block([('CDC-1', 1), ('CDC-7', 1), ('CDC-10', 35), ('CDC-13', 2)])
-        self.assertIn('**39 critical', block)
-        CHECKER.check_block(block, 'CDC DISCLOSURE', block)
 
     def test_packaged_design_without_overclaiming(self):
         result = CHECKER.check()

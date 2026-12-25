@@ -7,7 +7,7 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODELS = ('qwen3-1.7b', 'qwen3-8b')
+MODELS = ('qwen3-1.7b',)
 VENDOR_INCLUDES = {'cl_ports.vh', 'unused_ddr_template.inc'}
 
 
@@ -103,12 +103,7 @@ def verify(root=ROOT, model=None):
     need(model in MODELS, 'Choose a supported released Qwen configuration')
     # Reuse the existing byte/hash and path checks. This does not stage a build.
     prepare = load_module(root / 'tools/prepare_hardware.py', 'selected_qwen_prepare')
-    original = prepare.verify(root)
-    if model == 'qwen3-1.7b':
-        manifest, implementation = original
-    else:
-        implementation = original
-        manifest = original['frozen_hardware_inputs']
+    manifest, implementation = prepare.verify(root)
     need(implementation['clock_recipes'] == dict(a='A0', b='B0', c='C2', hbm='H1'),
          'Different clock recipe selection')
     scripts = root / 'hardware/build/scripts'
@@ -122,15 +117,19 @@ def verify(root=ROOT, model=None):
          'Different top-level model-prefetch selection')
     vendor, headers = local_includes(root, manifest, selected)
     need(set(vendor) == VENDOR_INCLUDES, 'Different separately acquired shell interfaces')
-    has_root_rom = 'qwen_fixed_root_rom.sv' in groups[0]
-    need(has_root_rom == (model == 'qwen3-8b'), 'Wrong model-specific root-ROM selection')
-    for name in ('qwen_kv_plain_writer.sv', 'qwen_kv_plain_reader.sv', 'qwen_kv_plain_store.sv'):
-        need(name in groups[0], 'This is not the released plain-K/V source selection')
+    for name in ('qwen_kvp_writer.sv', 'qwen_kvp_reader.sv', 'qwen_kvp_store.sv',
+                 'kvi_root_owner.sv', 'qwen_protected_machine.sv'):
+        need(name in groups[0], 'Missing protected module: ' + name)
+    wrapper = (root / 'hardware/design/qwen_hbm_cdc_verified_machine.sv').read_text()
+    need(wrapper.count('    qwen_protected_machine #(') == 1, 'Wrong machine selection')
+    reader = 'hardware/design/qwen_kvp_reader.sv'
+    need(manifest[reader]['sha256'] == '3aa2d9a138e5b6df1902696a9e35d43968195d57abd2287e61cd81f195484d19',
+         'Wrong protected board reader')
     return dict(passed=True, model=model, top='cl_qwen',
                 ordered_systemverilog_sources=groups[0], ordered_verilog_sources=groups[1],
                 local_include_files=headers, separately_acquired_shell_includes=vendor,
                 clock_recipes=implementation['clock_recipes'], synthesis_define='XSDB_SLV_DIS',
-                model_prefetch_pages_at_top=32, private_KV_candidate_selected=False,
+                model_prefetch_pages_at_top=32, protected_kv_selected=True,
                 checked_scope='Frozen byte identities and static source-list/build relationships',
                 HDL_or_Tcl_elaboration=False, solver_run=False, cloud_actions=False, hardware_access=False)
 

@@ -1,6 +1,6 @@
 # First on-chip K/V lifecycle assurance check
 
-The current TLM26 cache is private on-chip scratch RAM. The first local check passed on both measured 12.5 MHz schedules, and the measured 50 MHz image contains the exact same eight runtime RTL modules as the overlapped 12.5 MHz design. This is a source trace and finite full-product regression, not an unbounded formal theorem.
+This note covers the TLM26 images that keep K/V in private on-chip scratch RAM. The first local check passed on both measured 12.5 MHz schedules, and the measured 50 MHz image contains the exact same eight runtime RTL modules as the overlapped 12.5 MHz design. This is a source trace and finite full-product regression, not an unbounded formal theorem.
 
 ## Storage and all access paths
 
@@ -40,8 +40,4 @@ An observation-only scoreboard marks actual persistent K/V writes by CLEAR epoch
 
 This result covers these histories, normal weights, modeled memory responses and two cancellation trajectories. It does not exhaust every token, all 256 positions, every fault/interleaving, arbitrary SRAM corruption or physical DDR/CDC/PVT behavior. CLEAR provides logical history invalidation; it does not provide physical zeroization. The 50 MHz source identity extends the logic check to that image; the board speed run is separate evidence. No solver or unbounded noninterference proof is claimed.
 
-## If longer histories require external K/V
-
-The existing authenticated-block design offers reusable buffering, SHA/framing, backpressure, verification-before-release and CLEAR/drain machinery. Its immutable private digest ROM is appropriate for fixed weights, and cannot directly authenticate dynamically generated K/V.
-
-A future external K/V engine would need a trusted integrity root or keyed MAC, with tags bound to context/epoch, layer, position, block index, length and freshness/version. Only decoder-generated K/V may create or update that trusted state. External data must remain untrusted until the entire block and tag verify in private storage; data/tag updates must commit together. CLEAR must invalidate the epoch, cancel or drain in-flight traffic and prevent an old response or replayed block from joining the next history. Epoch/version wrap needs an explicit rule. The host must not supply a trusted digest, valid flag or unrestricted authenticated write capability. These are design requirements for a future implementation, not protections already implemented for external K/V here.
+The [five-layer protected release](../../prebuilt/five-external-kv-zero-hold-50mhz/README.md) keeps K/V in external memory and checks it before use. It has its own evidence.

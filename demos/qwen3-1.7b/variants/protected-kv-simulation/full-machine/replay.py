@@ -198,6 +198,8 @@ def staged_sources():
     for directory in (MODEL/'hardware/design',VARIANT/'rtl',HERE/'tests'):
         for source in sorted(directory.iterdir()):
             if source.is_file() and source.suffix in ('.sv','.v','.vi','.vh','.cpp','.h','.hpp'):
+                if directory == MODEL/'hardware/design' and (VARIANT/'rtl'/source.name).is_file():
+                    continue
                 relative=source.relative_to(MODEL).as_posix()
                 need(relative in locked and pin(source)==locked[relative],
                      'Unpinned compiler source: '+relative)
@@ -209,9 +211,7 @@ def staged_sources():
     need(relative in locked and pin(helper)==locked[relative],'Unpinned shared compiler helper')
     selected['sha256_reference.h']=helper.read_bytes()
     name='qwen_hbm_cdc_verified_machine.sv'
-    text=selected[name].decode(); old='    qwen_verified_machine #('
-    need(text.count(old)==1,'Unexpected public wrapper selection')
-    selected[name]=text.replace(old,'    qwen_protected_machine #(').encode()
+    need(selected[name].count(b'    qwen_protected_machine #(')==1,'Unexpected protected wrapper selection')
     return selected
 
 
@@ -221,7 +221,7 @@ def prepare(image, oracle, output):
     selected=staged_sources()
     output.mkdir(parents=True,exist_ok=False)
     stage=output/'source'; stage.mkdir()
-    # Local simulation selection only: retain the public default and board inventory.
+    # The simulation uses the prefetched reader under the same protected wrapper.
     for name,data in selected.items():
         with (stage/name).open('xb') as stream: stream.write(data)
     for name,digest in reference()['runtime_files_sha256'].items():
@@ -233,7 +233,7 @@ def prepare(image, oracle, output):
         source_files={p.name:pin(p) for p in stage.iterdir()},model_image=image_pin,
         oracle_manifest=pin(oracle/'FINISHED.json'),oracle_origin=origin,jobs=pin(output/'jobs.txt'),
         runtime_files={n:pin(output/n) for n in reference()['runtime_files_sha256']},
-        selection='staged wrapper instance qwen_verified_machine -> qwen_protected_machine only',
+        selection='protected machine with the paired prefetch reader',
         full_model_RTL_executed=False,automatic_retry=False)
     need(sources()==locked,'Inputs changed while preparing')
     save(output/'PREPARED.json',manifest)

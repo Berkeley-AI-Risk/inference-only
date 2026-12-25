@@ -85,7 +85,7 @@ def reference_measurements(package_root, evidence_root=None):
     selection_raw = (evidence / 'SELECTED-REFERENCES.json').read_bytes()
     selection = json.loads(selection_raw)
     require(set(selection['cases']) == set(MODELS), 'Missing or extra reference role')
-    receipt = json.loads((evidence / 'REMOTE-ARCHIVE.json').read_text())
+    receipt = json.loads((evidence / 'REMOTE-ARCHIVE.json').read_text(encoding='utf-8'))
     archive = evidence / 'raw-evidence.tar.gz'
     require(hashlib.sha256(archive.read_bytes()).hexdigest() == receipt['sha256'],
             'Raw archive differs from independently recorded remote identity')
@@ -124,43 +124,6 @@ def analyze(package_root, evidence_root=None):
     selection_raw, selection, receipt, inventory, cases, rates, all_cases = (
         measured[key] for key in ('selection_raw', 'selection', 'receipt', 'inventory',
                                  'cases', 'rates', 'all_cases'))
-    spec = importlib.util.spec_from_file_location('qwen_capacity',
-                Path(__file__).with_name('estimate_qwen_training_capacity.py'))
-    capacity = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(capacity)
-    baseline = capacity.estimate(package)
-    q_coefficients = baseline['phi_proxy_coefficient_per_reference_tps']
-    q = {name: value * rates['qwen_fixed'] for name, value in q_coefficients.items()
-         if name != 'named_schedule_story_continuation'}
-    small_spec = importlib.util.spec_from_file_location('simplestories_capacity',
-                package / 'demos/simplestories-v2-5m/tools/estimate_training_capacity.py')
-    small_capacity = importlib.util.module_from_spec(small_spec)
-    small_spec.loader.exec_module(small_capacity)
-    small_package = package / 'demos/simplestories-v2-5m'
-    small_inputs = small_capacity.estimate(small_package)
-    require(small_inputs['measured_reference']['member_sha256'] == selection['cases']['small_fixed']['sha256']
-            and small_inputs['measured_reference']['archive_sha256'] == receipt['sha256']
-            and small_inputs['measured_reference']['aggregate_tokens_per_second'] == rates['small_fixed'],
-            'SimpleStories and cross-model calculations selected different references')
-    fs = positive(small_inputs['inputs']['fpga_inference_rate_proxy'])
-    require(small_inputs['inputs']['fpga_context_positions'] ==128
-            and small_inputs['inputs']['measured_single_step_repetitions'] ==2,
-            'Changed selected SimpleStories paired fixed-context workload')
-    small_metrics_raw = (small_package / small_capacity.METRICS_FILE).read_bytes()
-    rs = rates['small_fixed']
-    credited = small_inputs['scenarios']
-    small = {
-        'named_schedule_context128': credited['fixed_schedule_dynamic_work_allowance']['operations_per_decode_credited'] * rs / H,
-        'named167_every_cycle': credited['dynamic_lanes_full_credit']['operation_rate_proxy'] * rs / (H * fs),
-        'all692_every_cycle': credited['all_mapped_multipliers_full_credit']['operation_rate_proxy'] * rs / (H * fs),
-        'matrix_schedule_context128': credited['weight_enforcement_failure_fixed_schedule']['operations_per_decode_credited'] * rs / H}
-    comparison = {}
-    for label, key in [('named_schedule', 'named_schedule_context128'),
-                       ('all_named_runtime_units_every_cycle', 'named167_every_cycle'),
-                       ('all_functional_multipliers_every_cycle', 'all692_every_cycle'),
-                       ('replace_accepted_weights_same_schedule', 'matrix_schedule_context128')]:
-        comparison[label] = {'qwen_phi_proxy': q[key], 'simplestories_phi_proxy': small[key],
-                             'qwen_divided_by_simplestories': q[key] / small[key]}
     references = {}
     for role, case in cases.items():
         check = case['checks']['optimized']
@@ -170,40 +133,12 @@ def analyze(package_root, evidence_root=None):
                             'main_greedy_comparisons': check['token_comparisons'],
                             'member': selection['cases'][role]['member'],
                             'sha256': selection['cases'][role]['sha256']}
-    speed_spec = importlib.util.spec_from_file_location('common_fpga_speed',
-                Path(__file__).with_name('fpga_speed_benchmark.py'))
-    speed = importlib.util.module_from_spec(speed_spec)
-    speed_spec.loader.exec_module(speed)
-    matched = next(row for row in speed.calculate(package)['rows'] if row['id'] == 'qwen3-1.7b')
-    matched_record = ({'source': 'benchmarks/fpga-speed/results.json',
-                       'identity': matched['identity'], 'rate': matched['rate']}
-                      if matched['complete'] else None)
-    primary_named_mean = sum(capacity.work_counts(n)['named_dynamic_mac_equivalent_operations']
-                             for n in range(2, 129)) / 127
-    return {'schema': 'qwen-h100-conditional-comparison-v1',
+    return {
             'selection_sha256': hashlib.sha256(selection_raw).hexdigest(),
             'archive_sha256': receipt['sha256'], 'verified_payload_files': len(inventory['files']),
             'case_counts': {'total': len(all_cases), 'pass': sum(c['status'] == 'pass' for c in all_cases),
                             'failed': sum(c['status'] == 'failed' for c in all_cases)},
-            'references': references, 'fixed_context_conditional_comparison': comparison,
-            'qwen_fixed_context_phi_proxy': q,
-            'qwen_one_token_named_schedule': {'mean_ops_per_cached_token': primary_named_mean,
-                                             'conditional_phi_proxy': primary_named_mean * rates['qwen_primary'] / H,
-                                             'matching_128_output_fpga_measurement_pending': not matched['complete'],
-                                             'matching_fpga_measurement': matched_record},
-            'small_fpga_context128_single_step_tps': fs,
-            'small_fpga_metrics_sha256': hashlib.sha256(small_metrics_raw).hexdigest(),
-            'small_fpga_image_sha256': small_inputs['inputs']['selected_fpga_image_sha256'],
-            'small_fixed_context_step_repetitions': small_inputs['inputs']['measured_single_step_repetitions'],
-            'small_structural_counts': {key: small_inputs['inputs'][key] for key in ('mapped_multiplier_primitives', 'dynamic_multiplier_instances')},
-            'small_capacity_source_sha256': small_inputs['source_sha256'],
-            'qwen_fpga_measured_rates': baseline['fpga_measured_rates'],
-            'all_cases': all_cases,
-            'limitations': ['Achieved parent-model FP16 reference scores, not proven maxima or licensed ratings.',
-                            'The conditional arithmetic access is hypothetical; no useful training attack is demonstrated.',
-                            'FPGA fixed-context intervals are host-timed STEPs; SimpleStories pools two matching intervals. These are not peak ratings.',
-                            'Compiled scores use the explicit logit-tolerance policy and retain greedy disagreements.',
-                            'The upstream floating-point parents differ from the FPGA numerical functions.']}
+            'references': references, 'all_cases': all_cases}
 
 
 SMALL = 'demos/simplestories-v2-5m'
@@ -219,10 +154,14 @@ def load_tool(path):
 
 
 def check_recorded(package, evidence, result):
-    demo = package / SMALL
-    small = load_tool(demo / 'tools/estimate_training_capacity.py')
-    require(result == small.recorded_result(demo, evidence),
-            'Saved conditional calculations differ from the evidence')
+    raw = (package / 'benchmarks/h100/references.json').read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == '63e3289d5f06d16d86d3b3d0549426e7f2029b0eadb9bb2eec1f7686c82ad68e',
+            'Changed H100 reference summary')
+    require(json.loads(raw) == result, 'H100 archive or selected references differ')
+    for file, key in [('SELECTED-REFERENCES.json', 'selection_sha256'),
+                      ('raw-evidence.tar.gz', 'archive_sha256')]:
+        require(hashlib.sha256((evidence / file).read_bytes()).hexdigest() == result[key],
+                'H100 source differs from the selected record')
 
 
 def qwen_trials(package):
@@ -250,7 +189,7 @@ def protected_comparison(package, references):
     q_times = qwen_trials(package)
     s_rate, q_rate = 2 / sum(s_times), 2 / sum(q_times)
     s_ref, q_ref = [positive(references[k]['rate']) for k in ('small_fixed', 'qwen_fixed')]
-    geometry = small.model_geometry((demo / small.GEOMETRY_FILE).read_text())
+    geometry = small.model_geometry((demo / small.GEOMETRY_FILE).read_text(encoding='utf-8'))
     s = small.model_work_counts(geometry, 128)
     q = load_tool(package / 'tools/estimate_qwen_training_capacity.py').work_counts(128)
 
@@ -264,18 +203,18 @@ def protected_comparison(package, references):
             'Multiplier inventory and timed image differ')
     clock = json.loads((package / guard.SOURCE).read_bytes())['identity']['clock_hz']
     project = demo / 'variants/kv-protected/hardware/project'
-    uart = (project / 'uart_core.sv').read_text()
+    uart = (project / 'uart_core.sv').read_text(encoding='utf-8')
     require('.CLKS_PER_BIT(217)' in uart and clock == 25_000_000, 'Protected UART changed')
     for name in ('around1', 'around2'):
         log = package / Path(guard.SOURCE).parent / 'wire' / (name + '.json')
         events = json.loads(log.read_bytes())['events']
         require(len(events) == 131 and all(len(bytes.fromhex(e['rx'])) == 5 for e in events),
                 'Protected reply length changed')
-    tx = (project / 'fpga/token_only_model0_mac_uart0/rtl/fixed_uart_tx.sv').read_text()
+    tx = (project / 'fpga/token_only_model0_mac_uart0/rtl/fixed_uart_tx.sv').read_text(encoding='utf-8')
     require("shift_q <= {1'b1, byte_i, 1'b0};" in tx and "bit_q == 4'd9" in tx,
             'Protected UART framing changed')
     shell = (project / 'fpga/token_only_model0_ddr_board1/context2048_token_machine2'
-             / 'rtl/board1_context2048_token_shell.sv').read_text()
+             / 'rtl/board1_context2048_token_shell.sv').read_text(encoding='utf-8')
     require("TAPE_CAPACITY = 12'd2049;" in shell and "MODEL_CONTEXT = 12'd2048;" in shell,
             'Protected tape geometry changed')
     # Every completed APPEND or STEP takes a five-byte reply on the same 8N1 TX.

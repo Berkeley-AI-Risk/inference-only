@@ -1,8 +1,4 @@
-"""Read-only source/report-to-document checks, not FPGA or proof qualification.
-
-This deliberately recognizes the frozen top's small management-display block;
-it is not a SystemVerilog parser or a synthesized-netlist equivalence checker.
-No model, vendor tool, solver, network or FPGA is used.
+"""Check the protected source wiring and the private image disclosure.
 """
 import hashlib
 import json
@@ -65,13 +61,6 @@ def management_bits(source):
     return rows
 
 
-def critical_cdc_counts(report):
-    rows = re.findall(r'^(CDC-\d+)\s+Critical\s+(\d+)\s+(.+)$', report, re.M)
-    need(rows and len({row[0] for row in rows}) == len(rows),
-         'Missing or ambiguous CDC summary')
-    return [(name, int(count)) for name, count, _ in rows]
-
-
 def display_block(rows):
     lines = [
         BEGIN.format('MANAGEMENT DISPLAY'),
@@ -81,28 +70,14 @@ def display_block(rows):
         '`clk_main_a0` with synchronous reset to zero:', '',
         '| Bits | Source |', '| --- | --- |',
         *[f'| `{bits}` | `{name}` |' for bits, name in rows], '',
-        'This expression contains lifecycle, clock, HBM and error status, not',
-        'attention-control state or arithmetic results. It is observable status',
-        'beyond returned tokens. This is a source-wiring statement: correspondence',
-        'of this display to the published routed checkpoint remains unverified.',
-        'It is not a complete test/debug or physical-access assessment.',
+        'The display exposes lifecycle, clock, HBM and error status alongside',
+        'the token interface. The expression has no attention-control or',
+        'arithmetic result fields. This is a source-level check. Correspondence',
+        'to the private routed image remains unverified.',
+        'This check does not cover all test, debug or physical access paths.',
         END.format('MANAGEMENT DISPLAY'),
     ]
     return '\n'.join(lines)
-
-
-def cdc_block(rows):
-    total = sum(count for _, count in rows)
-    details = ', '.join(f'`{name}`: {count}' for name, count in rows)
-    return '\n'.join([
-        BEGIN.format('CDC DISCLOSURE'),
-        f'The [CDC report](evidence/implementation/cdc.rpt) retains **{total} critical',
-        f'findings** in its summary ({details}).',
-        'These are reported finding counts, not a count of proved functional',
-        'failures. Per-finding disposition and whole-path reset/CDC qualification',
-        'remain open; positive setup/hold slack does not discharge them.',
-        END.format('CDC DISCLOSURE'),
-    ])
 
 
 def check_block(document, name, expected):
@@ -122,18 +97,16 @@ def check(package=ROOT):
         source = (demo / relative).read_bytes()
         verify_identity(source, manifest['source_files'][relative], model + '/' + relative)
         bits = management_bits(source.decode('utf-8'))
-        report = (demo / 'evidence/implementation/cdc.rpt').read_bytes()
-        reports = json.loads((demo / 'evidence/implementation/REPORTS.json').read_text())
-        verify_identity(report, reports['reports']['cdc.rpt']['public'], model + '/cdc.rpt')
-        cdc = critical_cdc_counts(report.decode('utf-8'))
+        capture = json.loads((demo / 'evidence/protected-common-speed-2026-11-25/capture.json').read_bytes())
+        need(capture['identity']['public_image'] is False, 'Changed image status')
+        need('Readers cannot run this private image themselves.' in (demo / 'README.md').read_text(),
+             'Missing private image disclosure')
         check_block((demo / 'README.md').read_text(), 'MANAGEMENT DISPLAY', display_block(bits))
-        check_block((demo / 'HARDWARE.md').read_text(), 'CDC DISCLOSURE', cdc_block(cdc))
         results[model] = dict(
             top_sha256=hashlib.sha256(source).hexdigest(), management_bits=bits,
-            cdc_report_sha256=hashlib.sha256(report).hexdigest(),
-            critical_cdc_findings=dict(cdc),
+            public_image=False,
         )
-    return dict(passed=True, scope='Frozen source/report disclosure consistency only',
+    return dict(passed=True, scope='Protected source and image status only',
                 models=results, routed_display_correspondence_verified=False,
                 authenticated_operand_use_proved=False,
                 full_cdc_signoff=False, hardware_access=False, cloud_actions=False)

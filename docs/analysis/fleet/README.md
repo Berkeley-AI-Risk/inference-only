@@ -27,8 +27,7 @@ python3 -I -S -B docs/analysis/fleet/test_fleet.py
 
 The check verifies identities, replays UART timing and reads the GPU archive.
 The proof and physical-access judgments in this table require human review.
-The plain image, the original protected image and a seeded build cannot
-supply the missing evidence for this image.
+Measurements of other images cannot supply the missing evidence for this image.
 
 ## Synthetic ledger
 

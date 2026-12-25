@@ -1,34 +1,22 @@
 # Local FPGA story app
 
 This app tokenizes a prompt, sends `APPEND`, `STEP` and `CLEAR` to the FPGA,
-and displays text and timings. For either seeded-sampling image, it
+and displays text and timings. For the protected seeded image, it
 also sets a bounded temperature and seed at the start of each generation.
 Inference runs on the board. There is no
 software-model fallback, weight upload, memory/arithmetic command, programming
 button or automatic retry. The restriction is in the frozen FPGA design,
 not in this editable application.
 
-The app uses a locally qualified profile for the supplied baseline,
-K/V-protected, encrypted-memory, plain seeded or protected seeded image. The
-registration guard checks the selected image against its source-build receipt
-or pinned prebuilt release receipt;
-matching replies do not independently attest the FPGA configuration.
-
-The three original greedy images each passed seven ordinary Chrome cases and 26 exact
-outputs with this common host implementation, including full contexts,
-pending-STEP Stop and generation on a new connection. The shared host passed
-79 offline fixture tests. Fixture tests do not count as a physical browser or
-board campaign. See [greedy qualification](../GREEDY-QUALIFICATION.md).
-The seeded image has its own [recorded browser qualification](../CURRENT-QUALIFICATION.md)
-in its named host-source context; the common-host fixture checks do not grant
-it a fresh browser campaign.
+The app accepts a local profile for reset-guarded greedy decoding,
+encrypted memory or protected seeded sampling. Each checks the model weights
+and the external K/V cache. Register the exact SRAM image you loaded.
 
 The encrypted-memory image retains K/V integrity/replay protection and encrypts
 both weights and K/V with public demonstration keys. It needs its matching
-ciphertext flash payload. Both seeded images use plaintext model flash. The
-protected seeded image authenticates the external K/V cache.
+ciphertext flash payload. The other two images use plaintext model flash.
 
-All five profiles support up to 2,048 prompt tokens, 128 new tokens and 2,049
+All three profiles support up to 2,048 prompt tokens, 128 new tokens and 2,049
 combined tokens, within 32,768 input characters. A long prompt can take many
 minutes before the first output. Stop lets an active hardware STEP finish,
 then drains its reply, clears the tape and releases USB; it cannot interrupt
@@ -71,37 +59,15 @@ For optional source rebuilding, see [VENDOR-SETUP.md](../VENDOR-SETUP.md).
 
 Keep the programmed board powered and wait at least 120 seconds after the
 actual SRAM load completes. Stop all other serial/JTAG tools and apps.
-Identify your board's actual serial path; do not copy another person's suffix.
-Then run, replacing the example device path:
+Identify your board's actual serial path and set `FPGA_UART` to that device.
+For the [reset-guarded greedy image](../prebuilt/kv-protected-reset-guarded/README.md),
+run this command from the host-app directory.
 
 ```sh
 .venv/bin/python -B qualify_board.py \
-  --build-receipt ../prebuilt/inference/BUILD.json \
-  --device /dev/cu.usbserial-YOUR_BOARD \
-  --confirm-loaded-source-build --acknowledge-unqualified-timing
+  --image-receipt ../prebuilt/kv-protected-reset-guarded/RELEASE.json \
+  --device "$FPGA_UART" --confirm-loaded-image --acknowledge-unqualified-timing
 ```
-
-That command registers the **baseline without K/V checks**. If you loaded
-the **reset-guarded protected greedy image** instead, use
-`--image-receipt ../prebuilt/kv-protected-reset-guarded/RELEASE.json`.
-The package checks the exact image and receipt before the board test.
-[Guarded installation and profile](../prebuilt/kv-protected-reset-guarded/README.md) · [Original protected image and profile](https://github.com/Berkeley-AI-Risk/inference-only/blob/5f4d209a4452fb40a78dde5d3f845dfbec15e773/demos/simplestories-v2-5m/host-app/README.md)
-The app displays the locally selected variant, not an independently measured
-identity of the circuit. See [the comparison](../KV-PROTECTION.md).
-
-For the **seeded-sampling** image, use this matching receipt instead:
-
-```sh
-.venv/bin/python -B qualify_board.py \
-  --build-receipt ../prebuilt/seeded-sampling/BUILD.json \
-  --device /dev/cu.usbserial-YOUR_BOARD \
-  --confirm-loaded-source-build --acknowledge-unqualified-timing
-```
-
-This selects an extended greedy/seeded/replay known-answer check before the
-profile is registered. A failed or incomplete check cannot enable generation.
-Add `--replace-profile` when replacing an existing profile. The command
-deliberately clears the tape; it does not load an image or change flash.
 
 For the **protected seeded-sampling** image, follow the
 [prebuilt release guide](../prebuilt/protected-seeded-sampling/README.md).
@@ -109,12 +75,11 @@ The registration command uses
 `--image-receipt ../prebuilt/protected-seeded-sampling/RELEASE.json` and
 `--confirm-loaded-image`.
 
-The flag `--confirm-loaded-source-build` also applies to this
-included source-built image: you are confirming the exact file you just loaded,
-not claiming that you personally ran the compiler. A fresh local build can use
-its own `BUILD.json` path instead.
+For encrypted memory use the [matching flash and SRAM guide](../ENCRYPTED-MEMORY.md#install-or-restore).
+Replace the image receipt option with `--build-receipt ../prebuilt/encrypted-memory/BUILD.json`
+and confirm the loaded file with `--confirm-loaded-source-build`.
 
-For the three greedy images this is a seven-command hardware test, including
+For both greedy images this is a seven-command hardware test, including
 CLEAR at both ends. It
 discards the current conversation, appends token 378 (`around`) and requires
 exactly `[200, 15, 103, 157]`. Success creates a local board profile and raw
@@ -137,7 +102,7 @@ contents**, not just an SRAM reload. Follow the
 [encrypted-memory installation/restoration instructions](../ENCRYPTED-MEMORY.md#install-or-restore),
 then requalify with the matching receipt and `--replace-profile`.
 Use `--build-receipt ../prebuilt/encrypted-memory/BUILD.json` for that
-configuration. The tokenizer is unchanged across all five versions. The browser cannot
+configuration. All three use the same tokenizer. The browser cannot
 switch variants or program the board.
 
 ## Start and use
@@ -165,8 +130,8 @@ One cached controller owns the board across browser tabs.
 A second tab cannot view another tab's prompt/output. Opening the page alone
 does not begin inference.
 
-With either **seeded-sampling** profile, the page also shows temperature and seed
-controls. Temperature defaults to **0**, the original greedy rule. Positive
+With the **protected seeded** profile, the page also shows temperature and seed
+controls. Temperature defaults to **0**, which always picks the highest-scoring token. Positive
 temperatures are **0.5, 1 and 2**. Choose an automatic seed for a fresh
 continuation or supply a 128-bit seed to reproduce one. The last-run display
 and downloadable record retain the actual seed and temperature used.

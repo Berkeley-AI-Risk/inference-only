@@ -11,8 +11,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = 'demos/simplestories-v2-5m'
-PRIOR = 'simplestories-original-greedy'
-CAPTURE = 'benchmarks/fpga-speed/captures/protected-common-speed-20261026-r1/FINISHED.json'
 START = '<!-- MEASURED-IMAGES:START -->'
 END = '<!-- MEASURED-IMAGES:END -->'
 
@@ -24,8 +22,8 @@ class Guide:
     # Only Tang SimpleStories images appear in the reproduction guide.
     inputs: str = ''
     recipe: str = ''
-    # Only greedy F-AWIC images have a record in the greedy qualification guide.
-    greedy: str = ''
+    # Supplied Tang identity for boards with a packaged receipt.
+    receipt: str = ''
 
 
 def project(variant=''):
@@ -36,46 +34,30 @@ def project(variant=''):
 # Editorial descriptions keyed by benchmark ID. Derive the rates, clocks, image
 # hashes, package status and (where available) K/V descriptions from the records.
 GUIDES = {
-    'simplestories-baseline': Guide(
-        'F-AWIC baseline', 'Baseline component proofs, DDR signoff open',
-        '[90 inputs](host-app/hardware-inputs.json)', project(), 'inference/BUILD.json'),
     'simplestories-kv-protected': Guide(
         'F-AWIC protected K/V, reset-guarded greedy', 'Reset simulation and board tests, DDR violations',
         '[93 inputs, two changes](prebuilt/kv-protected-reset-guarded/RELEASE.json)',
         '[Stage guarded sources](../../evidence/simplestories-tang-reset-guard/README.md#image-and-timing)',
         'kv-protected-reset-guarded/RELEASE.json'),
-    PRIOR: Guide(
-        'F-AWIC protected K/V, original greedy (historical)', 'Cache component proofs, DDR violations',
-        '[93 inputs](host-app/hardware-inputs-kv-protected.json)', project('kv-protected'),
-        'kv-protected/BUILD.json'),
     'simplestories-encrypted': Guide(
         'F-AWIC encrypted memory', 'Attention bridge only, DDR signoff open',
         '[100 inputs](host-app/hardware-inputs-encrypted-memory.json)', project('encrypted-memory'),
         'encrypted-memory/BUILD.json'),
-    'simplestories-seeded-sampling': Guide(
-        'F-AWIC seeded, temperature 1', 'Sampler component proofs, DDR signoff open',
-        '[91 inputs](host-app/hardware-inputs-seeded-sampling.json)', project('seeded-sampling')),
     'simplestories-protected-seeded-sampling': Guide(
         'F-AWIC protected K/V and seeded, temperature 1', 'Board tests, DDR violations',
         '[94 input hashes](../../evidence/simplestories-tang-protected-seeded-board/IMAGE-SOURCE.json)',
-        '[Prebuilt image](prebuilt/protected-seeded-sampling/README.md), no packaged build recipe'),
-    'simplestories-signed-update': Guide(
-        'S-AWIC signed updates', 'Boot component proofs, DDR signoff open',
-        '[105 inputs](variants/signed-update/tang/SOURCE-IDENTITY.json)', project('signed-update/tang')),
-    'simplestories-home-authorization': Guide(
-        'S-AWIC periodic reauthorization', 'Permission component proofs, timing violations',
-        '[112 inputs](variants/home-authorization/SOURCE-IDENTITY.json)', project('home-authorization')),
+        '[Prebuilt image](prebuilt/protected-seeded-sampling/README.md), no packaged build recipe',
+        'protected-seeded-sampling/RELEASE.json'),
     'simplestories-combined-sawic-f2': Guide(
-        'S-AWIC periodic reauthorization, greedy (UTC)', 'Board tests, routed clocks'),
+        'S-AWIC periodic reauthorization, greedy (UTC)', 'Board tests, private image'),
     'simplestories-guarded-seeded-sawic-f2': Guide(
-        'S-AWIC periodic reauthorization, guarded seeded, temperature 1', 'Board tests, routed clocks'),
+        'S-AWIC periodic reauthorization, guarded seeded, temperature 1', 'Board tests, private image'),
     'tlm26-moe': Guide('F-AWIC original schedule', 'Board tests, DDR signoff open'),
     'tlm26-moe-overlap-r2': Guide('F-AWIC overlapped schedule', 'Board tests, DDR signoff open'),
     'tlm26-moe-overlap-r2-50mhz': Guide('F-AWIC overlapped schedule', 'Board tests, DDR signoff open'),
     'tlm26-moe-five-layer-external-kv': Guide(
         'F-AWIC protected K/V, zero hold', 'Board tests, DDR signoff open'),
-    'qwen3-1.7b': Guide('F-AWIC', 'Reported component proofs, routed clocks'),
-    'qwen3-1.7b-protected': Guide('F-AWIC protected K/V', 'Board tests, routed clocks'),
+    'qwen3-1.7b-protected': Guide('F-AWIC protected K/V', 'Board tests, private image'),
 }
 
 
@@ -103,27 +85,18 @@ def records():
             raise ValueError(f'{key} differs between selection and results')
 
     rows = index(results['rows'] + results['supplemental_rows'])
-    if rows.keys() != GUIDES.keys() - {PRIOR}:
-        raise ValueError(f'Unmatched guide and benchmark IDs: {rows.keys() ^ (GUIDES.keys() - {PRIOR})}')
-
-    # The benchmark ID now selects the guarded replacement. Never use its rate
-    # or identity for the earlier CLI/browser campaign.
-    old = read(f'{DEMO}/{CAPTURE}')
-    if not old['passed'] or old['counted_cached_outputs'] != 254:
-        raise ValueError('Incomplete original greedy capture')
-    rows[PRIOR] = dict(identity=old['identity'], rate=old, complete=True,
-                       attention_cache='Authenticated in external DDR',
-                       package_status=f'[Earlier bitstream and capture]({DEMO}/{CAPTURE})')
+    if rows.keys() != GUIDES.keys():
+        raise ValueError(f'Unmatched guide and benchmark IDs: {rows.keys() ^ GUIDES.keys()}')
 
     for key, row in rows.items():
         if not row['complete']:
             raise ValueError(f'Incomplete measurement for {key}')
         guide = GUIDES[key]
-        if guide.greedy:
-            receipt = read(f'{DEMO}/prebuilt/{guide.greedy}')
+        if guide.receipt:
+            receipt = read(f'{DEMO}/prebuilt/{guide.receipt}')
             digest = receipt['image_sha256'] if 'image_sha256' in receipt else receipt['image']['sha256']
             if digest != row['identity']['fpga_image_sha256']:
-                raise ValueError(f'{key} differs from {guide.greedy}')
+                raise ValueError(f'{key} differs from {guide.receipt}')
     return rows
 
 
@@ -134,7 +107,7 @@ def table(header, rows):
 
 
 def tables(rows):
-    architecture, builds, greedy = [], [], []
+    architecture, builds = [], []
     for key, guide in GUIDES.items():
         row = rows[key]
         identity = row['identity']
@@ -157,16 +130,15 @@ def tables(rows):
         status = row['package_status'].replace('](', '](../').replace('; ', ' · ')
         cache = row.get('attention_cache')
         if cache is None:
-            cache = ('Authenticated and encrypted in external DDR' if key == 'simplestories-encrypted'
-                     else 'Unverified external DDR')
+            if key != 'simplestories-encrypted':
+                raise ValueError('Missing K/V description: ' + key)
+            cache = 'Authenticated and encrypted in external DDR'
         if platform == 'Tang':
             digest = identity['fpga_image_sha256']
             status = f'`{digest[:12]}` · {status}'
         architecture.append((f'{model} · {platform}', guide.name, cache, f'{mhz:g}', rate, status, guide.scope))
         if guide.inputs:
             builds.append((guide.name, guide.inputs, guide.recipe, f'`{digest[:12]}`', rate, guide.scope))
-        if guide.greedy:
-            greedy.append((guide.name, f'[{digest[:16]}…](prebuilt/{guide.greedy})', rate, guide.scope))
 
     return {
         'docs/ARCHITECTURE.md': table(
@@ -175,8 +147,6 @@ def tables(rows):
         f'{DEMO}/REPRODUCE.md': table(
             ['Tang configuration', 'Input inventory', 'Native entry or release', 'Image SHA-256 prefix',
              'Cached tokens/s', 'Proof and timing scope'], builds),
-        f'{DEMO}/GREEDY-QUALIFICATION.md': table(
-            ['Tang configuration', 'Supplied image SHA-256', 'Cached tokens/s', 'Proof and timing scope'], greedy),
     }
 
 

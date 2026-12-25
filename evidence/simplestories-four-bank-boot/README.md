@@ -1,6 +1,6 @@
 # From flash samples to the SimpleStories boot loader
 
-These ACL2 books check how the protected four-bank Tang Mega design receives model data at boot. Two theorems describe the same four-entry, 256-bit FIFO in the board project at [b12eadc](https://github.com/Berkeley-AI-Risk/inference-only/tree/b12eadcffd05a6052d648ec23869bc369c4cd16a/demos/simplestories-v2-5m/variants/kv-protected/hardware/project).
+These ACL2 books check how the protected four-bank Tang Mega design receives model data at boot. Two theorems describe the same four-entry, 256-bit FIFO in the [board project](../../demos/simplestories-v2-5m/variants/kv-protected/hardware/project/).
 
 1. **Which bits reach a FIFO word?** At each actual store, the word contains the 32 accepted reader bytes in order. Each byte consists of eight selected DQ1 pin samples, most significant bit first. The first byte occupies bits 7–0. A repeated bit pattern still counts as a new store. [Flash-to-storage theorem](pin-reset-history.lisp)
 2. **Which words reach the loader?** For every finite digital history after common reset, the sequence of words the application-side loader accepts is a prefix of the sequence written to the FIFO. This accounts for equal words, pointer wrap, backpressure, and the loader’s one-word holding register. If a clock stops or the loader stalls permanently, some words may remain undelivered. [Storage-to-loader theorem](order-reset.lisp)
@@ -21,7 +21,7 @@ python3 -IB evidence/simplestories-four-bank-boot/replay.py
 
 The tests exercise two clock schedules, full and stalled queues, repeated data, pointer wrap and reset with queued words. Changing one sampled bit in the test observer must trigger a pin mismatch. Changing the expected delivery order must trigger a loader mismatch at word six.
 
-For the proofs use ACL2 8.7 and certified Community Books with the [corrected SystemVerilog translator](../simplestories-kv-record/translator/README.md). Set `ACL2` to the saved executable and `ACL2_SYSTEM_BOOKS` to that books directory. Use paths without spaces and a new scratch directory. The driver copies the original proof books there, checks the translator, and certifies both top books. The two fresh ACL2 sessions then print the theorem statements and run nine flash and eight loader assertions.
+For the proofs use ACL2 8.7 and certified Community Books with the [corrected SystemVerilog translator](../simplestories-g50-clear/translator/README.md). Set `ACL2` to the saved executable and `ACL2_SYSTEM_BOOKS` to that books directory. Use paths without spaces and a new scratch directory. The driver copies the original proof books there, checks the translator, and certifies both top books. The two fresh ACL2 sessions then print the theorem statements and run nine flash and eight loader assertions.
 
 ```sh
 ACL2_CUSTOMIZATION=NONE python3 -IB evidence/simplestories-four-bank-boot/replay.py \

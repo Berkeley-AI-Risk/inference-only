@@ -11,7 +11,7 @@ function/primitive contracts. Current request wires may change while busy.
 This establishes functional data-path behavior at that boundary and supports
 the inference-only state-ownership argument. It does not complete the
 device-wide post-CLEAR session-isolation theorem or whole-model numerical
-correctness. The four designs retain their separately stated proof scopes.
+correctness. Other SimpleStories designs have their own proof scopes.
 
 ## Checked argument
 
@@ -89,7 +89,7 @@ recorded bytes and path annotations.
 Complete trusted-tag/hash and fault correspondence; public UART CLEAR/drain and
 next accepted work; actual transport/vendor-memory refinement; common ownership
 through the core and services; model-cache/numerical/token/timing composition;
-and exhaustive mutable-state signoff across all four designs remain required
+and exhaustive mutable-state signoff for this design remain required
 for complete session isolation. Physical erasure, standard-AES conformance,
 cryptographic security with public demonstration keys, mapped-image equivalence
 and a residual training-capacity bound are not established here.

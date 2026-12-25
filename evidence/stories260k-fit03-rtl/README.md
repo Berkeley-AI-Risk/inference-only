@@ -4,8 +4,8 @@ This directory contains the ACL2 source theorem for the exact staged fit03
 SystemVerilog. Fit03 adds temperature-one sampling and a 128-bit SETTINGS
 command to the stories260K UART inference service.
 
-[Fit03 design, netlist theorem and reference](https://github.com/Berkeley-AI-Risk/inference-only/tree/cb08cb55394558a2b681625bd2a4c84483179346/evidence/stories260k-fit03) ·
-[Greedy source proof](https://github.com/Berkeley-AI-Risk/inference-only/tree/cb08cb55394558a2b681625bd2a4c84483179346/evidence/stories260k-fit14-rtl)
+[Fit03 design, netlist theorem and reference](../stories260k-fit03/README.md) ·
+[Greedy source proof](../stories260k-fit14-rtl/README.md)
 
 ## The source RTL theorem
 
@@ -31,7 +31,7 @@ generator advance, and UART reply to the same physical transaction.
 The finite-history induction handles any number of subsequent requests and any
 finite prefix that ends while a request is still running.
 
-The [fit03 fitted-netlist proof](https://github.com/Berkeley-AI-Risk/inference-only/tree/cb08cb55394558a2b681625bd2a4c84483179346/evidence/stories260k-fit03)
+The [fit03 fitted-netlist proof](../stories260k-fit03/README.md)
 starts at configured power-up. Its top-level theorem compares the serial
 transmit trace on every clock. The ordered work comparison above belongs
 to the source RTL theorem.
@@ -533,13 +533,15 @@ connects this request to the observed reply.
 Use ACL2 8.7 with the corrected Community Books, SBCL, and CaDiCaL 3.0.0.
 The proof books are in this checkout. Stage the pinned evidence in a
 separate worktree using a clone that contains the pinned commit.
+The replay checks the exact file digests of the [evidence snapshot](https://github.com/Berkeley-AI-Risk/inference-only/tree/cb08cb55394558a2b681625bd2a4c84483179346/evidence)
+including the guides in the two netlist directories.
 
 ```sh
 git worktree add --detach /tmp/stories260k-fit03-evidence cb08cb55394558a2b681625bd2a4c84483179346
 ```
 
 Retrieve the pinned GW5A primitive library and Sipeed example following
-the [fit14 replay guide](https://github.com/Berkeley-AI-Risk/inference-only/blob/cb08cb55394558a2b681625bd2a4c84483179346/evidence/stories260k-fit14/replay/README.md).
+the [fit14 replay guide](../stories260k-fit14/replay/README.md).
 The runner verifies the 27 fit03 project files, the full fit03 and fit14
 netlist evidence trees, the published fit14 RTL proof inputs, the library digest
 and the corrected system source manifest. It reconstructs separate HDL

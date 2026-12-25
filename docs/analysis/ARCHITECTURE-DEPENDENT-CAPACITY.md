@@ -2,17 +2,12 @@
 
 This note explains how the scheduled-operation calculation in
 [TRAINING-CAPACITY.md](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md) depends on model architecture and
-workload. It separates three quantities: the model's arithmetic mix, the
-implementation's use of its arithmetic units, and the reference GPU's throughput.
-
-In brief:
+workload. The comparison combines the model's arithmetic mix with measured
+reference throughput.
 
 <!-- architecture-summary:start -->
-- At the measured 128-position workload, the scheduled estimate is about
-  **7% credited dynamic work × 3.43% reference arithmetic efficiency ≈ 0.0024**.
-  Both factors matter; this is not an architecture-only result.
-- The roughly **121-fold** gap to the every-clock estimate compares the
-  counted operations with **0.829% of 19 units' credited cycle capacity**.
+At 128 positions, the conditional proxy for the reset-guarded image is about
+**7% credited dynamic work × 3.43% reference arithmetic efficiency ≈ 0.0024**.
 <!-- architecture-summary:end -->
 
 Context and workload matter. FPGA speed cancels only for a matched workload
@@ -25,43 +20,14 @@ obtain useful inputs and results from internal operations does not establish
 that such access is possible. The frozen-design interpretation and access
 assumptions in the main capacity document remain unchanged.
 
-Following the paper, φ denotes the residual training factor. The expressions
-`φ_schedule` and `φ_every_clock` below are conditional proxies for it, not
-certified ratings.
+Following the paper, φ denotes the residual training factor. Here
+`φ_schedule` is conditional on useful access under a fixed schedule.
 
-Here, a **dynamic multiplication** has two runtime-computed operands, rather
-than a runtime activation and a fixed model coefficient. **Cached decode**
+A **dynamic multiplication** takes two runtime-computed operands.
+**Cached decode**
 processes one new position using previously computed keys and values (K/V).
 **Prefill** processes a prompt or a new chunk of it. A multiply–accumulate
 (MAC) is a multiplication followed by an addition, counted as two operations.
-
-## Why scheduled work and every-clock capacity differ
-
-The two scenarios grant different capabilities:
-
-- **Scheduled operations:** useful arithmetic only when the unchanged model
-  schedule performs the counted dynamic operations.
-- **Every-clock operation:** useful arithmetic from all named runtime-operand
-  instances on every clock, including times when inference normally uses them
-  for other roles or leaves them idle. This assumes that scheduling and data
-  movement no longer prevent their continuous use.
-
-<!-- architecture-cycle-budget:start -->
-At 128 input positions, the calculation credits **801,272** dynamic
-MAC-equivalent operations per decode. The **19** named units, credited with a
-useful MAC on every clock, would supply **96,700,916** operations over
-the measured interval. The counted work occupies **0.829%** of that allowance,
-explaining the approximately **121-fold** difference.
-
-This is not the dynamic fraction of the model's arithmetic or a measured
-utilization trace. It compares model work with hypothetical multiplier-cycle
-capacity; it does not establish attacker access. The remaining time includes
-fixed-coefficient work, other stages, waits and host overhead.
-<!-- architecture-cycle-budget:end -->
-
-The difference is not an established security advantage. The scheduled scenario
-requires a justified limit on the work an attacker could trigger, including
-prefill, partial execution and cancellation. We have not proved that limit.
 
 ## When FPGA speed cancels
 
@@ -101,29 +67,18 @@ speeds does not. Establishing the maximum would require a justified execution
 bound, including prefill, partial execution, cancellation, replay and the
 costs of preparing and repeating workloads.
 
-The following examples keep the inference comparison fixed at the packaged
-128-position decode and H100 reference. The counts come from the formulas
-below; elapsed times come from the saved
-[selected baseline measurements](../../demos/simplestories-v2-5m/evidence/current-greedy/baseline/analysis/metrics.json).
+The [two reset-guarded trials](../../evidence/simplestories-tang-reset-guard/COMMON.json)
+measure the final STEP at 128 positions. The table uses their mean interval.
+It assigns every counted dynamic operation to useful work at that rate.
 
 <!-- architecture-workload-table:start -->
 | Recorded workload | Credited dynamic operations | Time (s) | Credited rate (million/s) | Proxy using the 128-position inference comparison |
 | --- | ---: | ---: | ---: | ---: |
-| `around128`, last STEP: 128-position decode | 801,272 | 0.1018 | 7.872 | 0.002391 |
-| `prefix128`, last STEP: 255-position decode | 1,581,560 | 0.1189 | 13.296 | 0.004039 |
-| `prefix512`, first STEP: 512-token prefill | 814,215,680 | 49.5862 | 16.420 | 0.004988 |
-| `prefix128`, first STEP: 128-token prefill | 52,559,360 | 10.0125 | 5.249 | 0.001595 |
+| Reset-guarded, final STEP at 128 positions | 801,272 | 0.1700 | 4.714 | 0.002391 |
 <!-- architecture-workload-table:end -->
 
-The 128-position row pools the two matching last-STEP intervals. The longer-context rows use single host-timed intervals. These are finite observations, not sustained peak measurements. The
-prefill counts credit the named operations across the prompt, with final
-normalization counted only for the final logits. They do not establish useful
-attacker access, the overhead of repeating an attack, or a peak training rate.
-These conditional values are **not evidence of an attack achieving those
-factors**. The 128-position estimate does not establish a limit for other
-workloads. We do not extrapolate these rates to full context. The
-[full-window measurements](../../demos/simplestories-v2-5m/KV-PROTECTION.md#measured-performance) are separate
-observations and do not turn the fixed-context estimates into universal limits.
+The trials measure inference. We know of no method to achieve this training
+rate. Other contexts and prompts need their own measurements and assumptions.
 
 ## Reference performance does not cancel
 
@@ -162,15 +117,9 @@ scheduled proxy. Product/square credits remain hypothetical allowances.
 
 The proxy combines roughly **7% credited dynamic work with 3.43%
 effective reference arithmetic throughput**. It is not an architecture-only
-number. A faster reference increases it; GPU/FPGA numerical and timing
+number. A faster reference increases it. GPU/FPGA numerical and timing
 differences still apply.
 <!-- architecture-reference:end -->
-
-For comparison, write `T_peak` for the 19 named scheduled units' credited every-clock rate
-and `u_dynamic = C_dynamic * F / T_peak`. Then
-`φ_every_clock = φ_schedule / u_dynamic` for this same workload.
-Here `u_dynamic` is approximately 0.00829. This is a separate
-implementation-dependent quantity, not `rho` or `eta_ref`.
 
 ### Relation to the paper
 
@@ -189,12 +138,9 @@ the paper's “tens of percent” description applies at long contexts, not all
 contexts. Turning the share into a residual training factor estimate also requires reference
 performance and justified access and execution assumptions.
 
-The weight-replacement scenario in [TRAINING-CAPACITY.md](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md)
-credits all counted matrix work under its separate, unproved assumptions. In
-that matrix-only bookkeeping, `rho = 1`, so its matched-workload estimate
-equals the matrix-only `eta_ref` given above. This identity does not
-establish that replacing weights makes every counted operation useful for
-training.
+The [matrix-only scenario](../../TRAINING-CAPACITY.md) grants useful control
+of all matrix operations. Under that assumption, `rho = 1` and the proxy
+equals the matrix-only reference efficiency.
 
 ## General useful-work counts
 

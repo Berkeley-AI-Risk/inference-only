@@ -52,8 +52,8 @@ class TestLedger(unittest.TestCase):
         self.assertEqual(result['status'], 'unrated')
         self.assertIsNone(result['licensed_inference'])
         self.assertEqual(result['physical_training'], {'covert': None, 'overt': None})
-        for which in ('inference', 'kv-protected'):
-            other = fleet.DEMO / 'prebuilt' / which / 'BUILD.json'
+        for which in ('encrypted-memory/BUILD.json', 'protected-seeded-sampling/RELEASE.json'):
+            other = fleet.DEMO / 'prebuilt' / which
             with patch.object(fleet, 'RELEASE', other), self.assertRaisesRegex(ValueError, 'Different evidence'):
                 fleet.board()
 

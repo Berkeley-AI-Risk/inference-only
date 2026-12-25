@@ -7,27 +7,25 @@ The [physical receipt](evidence/physical.json) records one Tang Mega 138K image,
 The separate [overlapped schedule variant](variants/overlap-r2/README.md)
 measured 3.09743 cached tokens/s at the same 12.5 MHz with the same model,
 precision, authentication and 20 ms hold. Its own two 128-output trials,
-image identity and timing limits remain separate from the original-image
-measurements on this page. It retains 143 setup/recovery-side and 34
+image identity and timing limits remain separate from those of the image measured below, which does not overlap its operations. It retains 143 setup/recovery-side and 34
 hold/removal-side failures; it does not close whole-image timing.
 
 ## Paired common speed benchmark
 
 Two fresh one-BOS, 128-output greedy trials on this 12.5 MHz instrumented
 image matched all 256 IDs against both recorded references. The pooled
-cached rate is **1.612038176875 tokens/s** (table: **1.6**), from 254 intervals
+cached rate is **1.612038176875 tokens/s**, from 254 intervals
 over 157.564506625 seconds. First-STEP latencies are 577.896750 and
 577.987208 ms. The rate includes the 250,000-cycle / 20 ms diagnostic hold.
 [Capture](../../benchmarks/fpga-speed/tlm26-common-v1/CAPTURE.json) ·
-[Raw frames and timing review](../../benchmarks/fpga-speed/tlm26-common-v1/REVIEW.json) ·
-[Restoration](../../benchmarks/fpga-speed/tlm26-common-v1/RESTORATION.json)
+[Raw frames and timing review](../../benchmarks/fpga-speed/tlm26-common-v1/REVIEW.json)
 
-## Earlier functional validation
+## Functional validation at 12.5 MHz
 
 - Two five-token prompts produced twelve greedy tokens each. All 24 generated IDs matched both CPU references.
 - A boot stream with a single changed bit in an external DDR expert weight reached the affected STEP and returned the canonical refusal frame. The same image with healthy weights returned the expected token.
 - Adjacent STEP and CLEAR frames exercised an outstanding first DDR return. CLEAR completed after drainage, the host observed 80 ms without stale replies, and a fresh BOS produced token 403.
-- The original SRAM configuration passed its 108, 32 token check after restoration. The campaign performed no flash programming.
+- The campaign performed no flash programming.
 
 Median UART STEP round trip was 577.636 ms over the 24 generated tokens. Each token job includes a fixed 20 ms hold of its first actual DDR return. This is a two-prompt latency measurement, separate from the repository's one-input-token, 128-output paired speed benchmark. The board interface returns tokens. Its internal expert routing is not directly observed.
 

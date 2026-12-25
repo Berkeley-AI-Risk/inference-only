@@ -28,7 +28,7 @@ class ConfigurationRows(unittest.TestCase):
 
     def test_current_public_selection(self):
         result = checker.verify(ROOT, self.data)
-        self.assertEqual(result['identical_hwic_source_operands'], 39)
+        self.assertEqual(result['identical_hwic_source_operands'], 28)
         self.assertEqual(result['private_configurations_recorded_only'], 3)
         self.assertFalse(result['rtl_simulation_run'])
 

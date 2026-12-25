@@ -78,10 +78,10 @@
         "public_fresh_rtl_replay": true
       },
       "reuse": {
-        "awic_source_operands": 81,
-        "byte_identical_source_operands": 39,
-        "compared_awic_configuration": "SimpleStories fixed baseline Tang product (not all six variant images)",
-        "meaning": "Selected source-file bytes, including possibly uninstantiated modules; not an area, cell, proof or qualification fraction."
+        "awic_source_operands": 88,
+        "byte_identical_source_operands": 28,
+        "compared_awic_configuration": "SimpleStories encrypted-memory Tang Mega",
+        "meaning": "This release compares the two public source lists. File equality does not establish equal elaboration, integration or gate count. The targets have different top modules."
       },
       "selected_source": {
         "authority": "research/hwic/simplestories-2026-10-27/PROVENANCE.json",
@@ -167,12 +167,6 @@
         "entry": "research/hwic/PROGRESS-2026-11-04.md",
         "public_fresh_rtl_replay": false,
         "public_recorded_evidence_check": true
-      },
-      "reuse": {
-        "awic_source_operands": 81,
-        "byte_identical_source_operands": 39,
-        "compared_awic_configuration": "SimpleStories fixed baseline Tang product (not all six variant images)",
-        "meaning": "Selected source-file bytes, including possibly uninstantiated modules; not an area, cell, proof or qualification fraction."
       },
       "selected_source": {
         "authority": "integrated-selection",
@@ -271,12 +265,6 @@
         "source_and_full_campaign_receipts_bundled": false,
         "source_review_and_native_results": "recorded private evidence only"
       },
-      "reuse": {
-        "awic_source_operands": 81,
-        "byte_identical_source_operands": 39,
-        "compared_awic_configuration": "SimpleStories fixed baseline Tang product (not all six variant images)",
-        "meaning": "Selected source-file bytes, including possibly uninstantiated modules; not an area, cell, proof or qualification fraction."
-      },
       "selected_source": {
         "authority": "split-selection",
         "availability": "private-recorded-not-bundled",
@@ -361,12 +349,6 @@
         "public_fresh_rtl_replay": false,
         "source_overlay_bundled": false
       },
-      "reuse": {
-        "awic_source_operands": 81,
-        "byte_identical_source_operands": 41,
-        "compared_awic_configuration": "SimpleStories fixed baseline Tang product (not all six variant images)",
-        "meaning": "Selected source-file bytes, including possibly uninstantiated modules; not an area, cell, proof or qualification fraction."
-      },
       "selected_source": {
         "authority": "attention-selection",
         "availability": "private-recorded-not-bundled",
@@ -435,15 +417,14 @@
   "observed_utc": "2026-11-06T17:59:14.229555+00:00",
   "parent_public_commit": "527c5fc93adfb1124f5acd4bc7371ec62ca34705",
   "public_reuse": {
-    "awic_build_entry": "demos/simplestories-v2-5m/hardware/run.tcl",
+    "awic_build_entry": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/run.tcl",
     "awic_defines": [
-      "SYNTHESIS",
-      "BOARD1_PROJECTION_MAC_NATIVE"
+      "SYNTHESIS"
     ],
-    "awic_manifest": "demos/simplestories-v2-5m/host-app/hardware-inputs.json",
-    "awic_native_project": "demos/simplestories-v2-5m/hardware/project/product.gprj",
-    "awic_source_list": "demos/simplestories-v2-5m/hardware/project/production_sources.f",
-    "caveat": "Byte equality does not establish equal preprocessing, elaboration, active module use or integration. The two builds have different tops and define sets. FPGA evidence and scoped proofs do not qualify an ASIC.",
+    "awic_manifest": "demos/simplestories-v2-5m/host-app/hardware-inputs-encrypted-memory.json",
+    "awic_native_project": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/product.gprj",
+    "awic_source_list": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/production_sources.f",
+    "caveat": "This release compares the two public source lists. File equality does not establish equal elaboration, integration or gate count. The targets have different top modules.",
     "hwic_source_list": "research/hwic/simplestories-2026-10-27/rtl/sources.f",
     "pairs": [
       {
@@ -552,11 +533,6 @@
         "sha256": "21c3ebc878f36c7260bf203f78174584d0c3e0ce18546966707ead45a0631b83"
       },
       {
-        "awic_path": "fifo.sv",
-        "hwic_path": "fifo.sv",
-        "sha256": "25b9578703f1c44b67867fea92f1a6749fd692c209fecf36b1de0652cd37df81"
-      },
-      {
         "awic_path": "mapper_portable.sv",
         "hwic_path": "mapper_portable.sv",
         "sha256": "1e3000948b24f5d52dfd0f61697d713a9c8c4c9f2ecc90ccb91812a04fc3e0dc"
@@ -572,34 +548,9 @@
         "sha256": "f7ebce15ce1d3ee97d968014d17051ddd942d3dd2d582368e4aa81b6e0e52205"
       },
       {
-        "awic_path": "bank.sv",
-        "hwic_path": "bank.sv",
-        "sha256": "ced8becfe26c4a733058119f5ec4c88025377973b09411f0ae5141ca9f594aa1"
-      },
-      {
-        "awic_path": "service.sv",
-        "hwic_path": "service.sv",
-        "sha256": "f9c0dc77430a1d08d85e2f2ebd8dfb38f13e09e4659bdc053976a3f321048cd6"
-      },
-      {
         "awic_path": "cluster-mul.sv",
         "hwic_path": "cluster-mul.sv",
         "sha256": "93e12f47a8651a1c131609d132f7b50810ac1124200e583164fad3b83e589417"
-      },
-      {
-        "awic_path": "cluster-tile.sv",
-        "hwic_path": "cluster-tile.sv",
-        "sha256": "308e12f6337d9d84bc786e4b2c18fac0806cc5fba5fa7745e1a833ace58493af"
-      },
-      {
-        "awic_path": "cluster-engine.sv",
-        "hwic_path": "cluster-engine.sv",
-        "sha256": "97a3edaccef6dba1f095f82706c260cb0520fae49751ba34d76dda0ad314ec88"
-      },
-      {
-        "awic_path": "cdc.sv",
-        "hwic_path": "cdc.sv",
-        "sha256": "46cac96fb496d1679b8df1f594b277300f567b00d2479ce98ac2787f52b7bf40"
       },
       {
         "awic_path": "adapter.sv",
@@ -615,31 +566,6 @@
         "awic_path": "fpga/token_only_model0_ddr_board1/product_top4/rtl/board1_context2048_ddr_preboard_locked_boundary.sv",
         "hwic_path": "fpga/token_only_model0_ddr_board1/product_top4/rtl/board1_context2048_ddr_preboard_locked_boundary.sv",
         "sha256": "58760e39d6d82070f595b2b9d93d7116bc8864d4b0abc572cb2e2fc5fceaa8e9"
-      },
-      {
-        "awic_path": "fpga/token_only_model0_ddr_board1/product_top4/rtl/board1_context2048_semantic_image_auth_compact.sv",
-        "hwic_path": "fpga/token_only_model0_ddr_board1/product_top4/rtl/board1_context2048_semantic_image_auth_compact.sv",
-        "sha256": "0b35dc658c3d87a09777a257c994d9f5273bf287a73eb669f9de4132138c6e98"
-      },
-      {
-        "awic_path": "fpga/token_only_model0_ddr_board1/product8_timing_successor2/rtl/board1_context2048_ddr_locked_auth_watchdog_cdc.sv",
-        "hwic_path": "fpga/token_only_model0_ddr_board1/product8_timing_successor2/rtl/board1_context2048_ddr_locked_auth_watchdog_cdc.sv",
-        "sha256": "d30b40d79c02c03f1b6b159054b3ee7403985752763aa332fe86ca4fbfb11e37"
-      },
-      {
-        "awic_path": "handoff.sv",
-        "hwic_path": "handoff.sv",
-        "sha256": "25f6455dd70ccf92107184fa7f166b9ff1dc33018aa867d4a0275ace72e34366"
-      },
-      {
-        "awic_path": "booted_memory.sv",
-        "hwic_path": "booted_memory.sv",
-        "sha256": "7ddd3d2bb5fcab13fbaeae6b1947ddea2c39f5ec9d13ab2736a918d11562c1d8"
-      },
-      {
-        "awic_path": "thin_transport.sv",
-        "hwic_path": "thin_transport.sv",
-        "sha256": "b85e08fa0dfe0aefdc37aa0343175f8ea614025392bce0e112d11f12172eb84e"
       }
     ],
     "same_path_changed": [
@@ -699,12 +625,17 @@
         "path": "fpga/token_only_model0_ddr_board1/fixed_token_machine0/rtl/board1_fixed_private_ddr_arbiter.sv"
       },
       {
-        "awic_sha256": "cdeaf2adec59b811713f17bf2c4a0878d59fdb7020afac09c96c4619c9ec0857",
+        "awic_sha256": "1879b79074421cddd57592d0320f4c68c42f4a86e0ba3b10a554bf97cb2d2fa9",
+        "hwic_sha256": "25b9578703f1c44b67867fea92f1a6749fd692c209fecf36b1de0652cd37df81",
+        "path": "fifo.sv"
+      },
+      {
+        "awic_sha256": "e893c0ca812a438d6e758690b3b5de3e7b8a92811dc8f1d85827312a149117d3",
         "hwic_sha256": "9cabbcc0bb892ac385edf0024cba2fd7502ee3fd088466248bc1ea77743a4c0b",
         "path": "fpga/token_only_model0_ddr_board1/context2048_typed_ddr_boundary0/rtl/board1_context2048_typed_ddr_app_boundary.sv"
       },
       {
-        "awic_sha256": "d030fc7fcee27c1b2fddd3503ad9a3d2160b4af4df393393c5b727e7571369f1",
+        "awic_sha256": "8afb20c1c58790209023826f21ba9b5fe57af3a359cf77508c66e730a7137b14",
         "hwic_sha256": "123f22a7bcf258329e531ee79764c6d8fb4a1cf89663f4fd89dd8f33aa72a904",
         "path": "fpga/token_only_model0_ddr_board1/context2048_typed_ddr_boundary0/rtl/board1_context2048_typed_ddr_boundary.sv"
       },
@@ -714,12 +645,12 @@
         "path": "fpga/token_only_model0_ddr_board1/context2048_token_machine0/rtl/board1_context2048_attention_memories.sv"
       },
       {
-        "awic_sha256": "368596a5f8470cd28ccd429cd2ab479db5c77aef0b34eb9541c55aa44c0baf0c",
+        "awic_sha256": "b37dbad3835e2b3195cce5cc30afba20116431882a827d4e9d42d4446609e9dd",
         "hwic_sha256": "65ed4fe49d0f3af4bbe4363fb08ce0f93776e665c1331ecf29cb68de773ea254",
         "path": "fpga/token_only_model0_ddr_board1/context2048_token_machine0/rtl/board1_context2048_attention.sv"
       },
       {
-        "awic_sha256": "ba17ba73a9c708aabd246cbc538f4e81e25b33cc116ded91da4fd554566ead39",
+        "awic_sha256": "a41a61dd6a1a585adc6aaa3f36643a05046c98ed9350187d96c8dce7a5f79af7",
         "hwic_sha256": "87fddc7e6e4c99c1eb85e130c7557523d3a3b08d4985da23001750039184be1a",
         "path": "fpga/token_only_model0_ddr_board1/context2048_gowin_portability0/rtl/board1_context2048_atomic_kv_typed_clear_consistent.sv"
       },
@@ -744,14 +675,34 @@
         "path": "fpga/token_only_model0_ddr_board1/context2048_token_machine2/rtl/board1_context2048_token_machine_core.sv"
       },
       {
-        "awic_sha256": "c855d6621f4475b04fe662aa628e3d733d32fa2b15bf982ea8e7f269133da33e",
+        "awic_sha256": "e0cac396105faef3fd5e56799965c56c32aa0b94f8cd48443a2f8714d3c9c6c5",
         "hwic_sha256": "81108218101431351a8eb8815e4cf953b5356416767621b7469f663c7b67af17",
         "path": "shared_token_probe.sv"
       },
       {
-        "awic_sha256": "d1b7785186aa486de41507e7a45876693690b52aff9eebe31ea8e31437bdff94",
+        "awic_sha256": "a80629c713103fd5e63e8d42b8864785555173620102fe9f31d327cf6cca238b",
         "hwic_sha256": "7e4992bdf5c7a6e6405979a01a351254d4a84fb8c0e2e47afcbe3fc4ff7d3610",
         "path": "sha.sv"
+      },
+      {
+        "awic_sha256": "e1277841ee17a3e31115d0392d4c52ecb7f87fe16c0f36091066bce03bd0ad55",
+        "hwic_sha256": "ced8becfe26c4a733058119f5ec4c88025377973b09411f0ae5141ca9f594aa1",
+        "path": "bank.sv"
+      },
+      {
+        "awic_sha256": "b33c55b61eab7b0cea8c67ea01a17dd6c082dcf6d313fa147adec32692e9466c",
+        "hwic_sha256": "f9c0dc77430a1d08d85e2f2ebd8dfb38f13e09e4659bdc053976a3f321048cd6",
+        "path": "service.sv"
+      },
+      {
+        "awic_sha256": "4aa3e7e95da24d4def91b772acaf166f245aac6a4c8651b109424a25436221c5",
+        "hwic_sha256": "308e12f6337d9d84bc786e4b2c18fac0806cc5fba5fa7745e1a833ace58493af",
+        "path": "cluster-tile.sv"
+      },
+      {
+        "awic_sha256": "715ac8ac24a45bb4389f905ad58fad84735c7dde2a41780b7a95fc409dc3ae54",
+        "hwic_sha256": "97a3edaccef6dba1f095f82706c260cb0520fae49751ba34d76dda0ad314ec88",
+        "path": "cluster-engine.sv"
       },
       {
         "awic_sha256": "dd5a9d7a906e8645ea40a090c00ed3563ad252be692a2717b35cf3fe4e4d8374",
@@ -759,14 +710,44 @@
         "path": "candidate.sv"
       },
       {
-        "awic_sha256": "750ac05828f0d81c989c0985e311ef3ef02426da52ad0112f0314db28cc1a272",
+        "awic_sha256": "51f7e2d73f43ff02b934ae749fa790efa94c015b280cfa25ef7558c2c087605a",
         "hwic_sha256": "287e2354477d6fe01254616d1b2b8b5a4937eb3ff8b6aa5dd40a8ada26b66ae6",
         "path": "arbiter.sv"
+      },
+      {
+        "awic_sha256": "aa564a0d1c65d6da82aac3242afea1ccc5e692a160aab0d9577b63ae31569b1e",
+        "hwic_sha256": "46cac96fb496d1679b8df1f594b277300f567b00d2479ce98ac2787f52b7bf40",
+        "path": "cdc.sv"
       },
       {
         "awic_sha256": "084af34e394e9024f9a9b8d227f6c2385e0b161048c6091751e67ec6d8fd656f",
         "hwic_sha256": "0f2f5bc9be2869947ef1bc8b4508f714621027873ecb7dede2400ec0ac833a02",
         "path": "fpga/token_only_model0_ddr_board1/ddr_preboard_closure0/rtl/board1_ddr_request_fifo2.sv"
+      },
+      {
+        "awic_sha256": "9777e7958f163f3f9ffd41dac778dc54d76b030f290370acf757837874e82d2a",
+        "hwic_sha256": "0b35dc658c3d87a09777a257c994d9f5273bf287a73eb669f9de4132138c6e98",
+        "path": "fpga/token_only_model0_ddr_board1/product_top4/rtl/board1_context2048_semantic_image_auth_compact.sv"
+      },
+      {
+        "awic_sha256": "6d88adfc043926beedb41bba63f22f8d0b3793dc8bc87ea5a94b30169e6c4763",
+        "hwic_sha256": "d30b40d79c02c03f1b6b159054b3ee7403985752763aa332fe86ca4fbfb11e37",
+        "path": "fpga/token_only_model0_ddr_board1/product8_timing_successor2/rtl/board1_context2048_ddr_locked_auth_watchdog_cdc.sv"
+      },
+      {
+        "awic_sha256": "d264a0cc8275aa426c6e5b268af94ef34cb17821b801b9a366e9c7faae3960c1",
+        "hwic_sha256": "25f6455dd70ccf92107184fa7f166b9ff1dc33018aa867d4a0275ace72e34366",
+        "path": "handoff.sv"
+      },
+      {
+        "awic_sha256": "e249a2fe7fe65b2cf27cb18d276977368a8f627e28007147addfa4ba388b697a",
+        "hwic_sha256": "7ddd3d2bb5fcab13fbaeae6b1947ddea2c39f5ec9d13ab2736a918d11562c1d8",
+        "path": "booted_memory.sv"
+      },
+      {
+        "awic_sha256": "a97c68a24155428446e0f3ca48d3dbcd3ac8110bdcbf789259bfacb26f351f76",
+        "hwic_sha256": "b85e08fa0dfe0aefdc37aa0343175f8ea614025392bce0e112d11f12172eb84e",
+        "path": "thin_transport.sv"
       }
     ],
     "separately_acquired_vendor_sources": [
@@ -795,17 +776,17 @@
     },
     {
       "availability": "public",
-      "bytes": 13338,
-      "id": "demos/simplestories-v2-5m/host-app/hardware-inputs.json",
-      "path": "demos/simplestories-v2-5m/host-app/hardware-inputs.json",
-      "sha256": "61f1f05df3c87f0e2bb1b5e708eb6e4dc1a01252b310a572dd6eacb93215fe41"
+      "bytes": 14397,
+      "id": "demos/simplestories-v2-5m/host-app/hardware-inputs-encrypted-memory.json",
+      "path": "demos/simplestories-v2-5m/host-app/hardware-inputs-encrypted-memory.json",
+      "sha256": "f99d09dcf89439948d4e8a4a2117006c2c740393ef5f60d6a8f94ca254d09aa3"
     },
     {
       "availability": "public",
-      "bytes": 5782,
-      "id": "demos/simplestories-v2-5m/hardware/project/production_sources.f",
-      "path": "demos/simplestories-v2-5m/hardware/project/production_sources.f",
-      "sha256": "2efa4055e6c9c2085462462a44aeb007dd6c75f75283c23c963723717bd8c09d"
+      "bytes": 5960,
+      "id": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/production_sources.f",
+      "path": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/production_sources.f",
+      "sha256": "221b6c45260d0dd5958097ac71c34ee7cb32ed6ef2b6a7e0a619f2e06a7a5196"
     },
     {
       "availability": "public",
@@ -823,24 +804,24 @@
     },
     {
       "availability": "public",
-      "bytes": 55,
-      "id": "demos/simplestories-v2-5m/hardware/project/defines.v",
-      "path": "demos/simplestories-v2-5m/hardware/project/defines.v",
-      "sha256": "76cbe1576dbf6c7c6151072d6c1f8125eecc360140ba29784024d3f99b0f6f58"
+      "bytes": 18,
+      "id": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/defines.v",
+      "path": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/defines.v",
+      "sha256": "97e0e517dd5a17cb900dbc4a4938fc3fe1a2442bc43955bea2c3daa5a8c6a303"
     },
     {
       "availability": "public",
-      "bytes": 10225,
-      "id": "demos/simplestories-v2-5m/hardware/project/product.gprj",
-      "path": "demos/simplestories-v2-5m/hardware/project/product.gprj",
-      "sha256": "38538d928d20a6d5f9914a0786e04366277dca5e6dfca27812d49db530deec71"
+      "bytes": 10753,
+      "id": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/product.gprj",
+      "path": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/project/product.gprj",
+      "sha256": "58b55bd28e40b1ddbc5c14c4d8a6b52f1e2a53d10991198f19f98ecf55e33c4d"
     },
     {
       "availability": "public",
-      "bytes": 843,
-      "id": "demos/simplestories-v2-5m/hardware/run.tcl",
-      "path": "demos/simplestories-v2-5m/hardware/run.tcl",
-      "sha256": "0f17cd877087ee30c97ee102e758ac6625a1ac2790d8e9dc605c6a3c9fe51a5f"
+      "bytes": 894,
+      "id": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/run.tcl",
+      "path": "demos/simplestories-v2-5m/variants/encrypted-memory/hardware/run.tcl",
+      "sha256": "fa7262d40e8456c11d35ebadbb7290d9b64b043ddc22bd280e729117a24b30f5"
     },
     {
       "availability": "public",

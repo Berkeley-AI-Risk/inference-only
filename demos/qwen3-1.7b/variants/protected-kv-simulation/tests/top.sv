@@ -32,12 +32,8 @@ module operand_test(
   .value_valid(value_valid),.value_ready(value_ready),.value_position(value_position),.value_group(value_group),.values(values),
   .memory_error(attention_error),.memory_abort(attention_abort),.memory_quiescent(attention_quiescent),
   .out_valid(pair_valid),.out_ready(pair_out_ready),.result0(result0),.result1(result1),.out_error(pair_error));
-`ifdef KV_PROTECTED
  qwen_kvp_store #(.CACHE_GROUPS(128),.AUTH_SLOTS(128),.PREFETCH_GROUPS(128),
   .ZERO_WHEN_INVALID(0),.FACTOR_VALID_GUARD(1),.ZERO_METADATA_WHEN_INVALID(0)) store(
-`else
- qwen_kv_plain_store #(.CACHE_GROUPS(128),.PREFETCH_GROUPS(128)) store(
-`endif
   .clk(clk),.rst_n(rst_n),.session_clear(session_clear),
   .write_start_valid(write_start_valid),.write_start_ready(write_start_ready),.write_layer(5'd0),.write_position(15'd0),
   .write_valid(write_valid),.write_ready(write_ready),.write_value(write_value),.write_index(write_index),.write_data(write_data),
@@ -56,11 +52,7 @@ module operand_test(
   .read_data_valid(read_data_valid),.read_data_ready(read_data_ready),.read_data(read_data),.read_last(read_last),
   .read_data_error(read_data_error),.read_error(read_error),.read_abort(read_abort),.read_quiescent(read_quiescent));
  assign reader_fault_event=store.reader.fault_event;
-`ifdef KV_PROTECTED
  assign authentication_error=store.reader.auth_error;
  assign root_publish=store.owner_commit_valid && store.owner_commit_ready;
  assign published_root=store.owner_commit_root;assign published_epoch=store.owner_commit_epoch;
-`else
- assign authentication_error=1'b0;assign root_publish=1'b0;assign published_root=256'b0;assign published_epoch=64'b0;
-`endif
 endmodule
