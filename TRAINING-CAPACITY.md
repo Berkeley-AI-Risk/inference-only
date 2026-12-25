@@ -17,7 +17,7 @@ and [how missing bounds affect fleet totals](docs/analysis/fleet/README.md).
 | SimpleStories-V2-5M on Tang Mega | [K/V-protected F-AWIC](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design) | The [token calculation](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access) uses the reset-guarded image. |
 | Qwen3-1.7B on AWS F2 | [Plain-cache assessment](demos/qwen3-1.7b/TRAINING-CAPACITY.md) | The comparison below uses the [protected board trials](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) for a private FPGA image. The linked page assesses the plain-cache design and gives no multiplier counts for the protected one. |
 
-There is no training estimate yet for [Ergo](research/reusable-die/ergo-card/README.md)
+There is no training estimate yet for [Ergo](README.md#work-in-progress)
 or for [TLM26 MoE](demos/tlm26-moe/README.md).
 
 For **stories260K**, the [digital-input theorems](docs/EVIDENCE.md#2-what-does-the-hardware-enforce)

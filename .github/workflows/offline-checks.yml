@@ -33,13 +33,6 @@ jobs:
         run: |
           python -I -S -B evidence/simplestories-g50-clear/replay.py prepare --work "$(mktemp -d)"
           python -I -S -B evidence/simplestories-g50-multiplier-inventory/check_inventory.py
-      - name: Check the Ergo die and card identity stages on small synthetic inputs
-        working-directory: research/reusable-die
-        run: |
-          python -I -S -B moe-die-ergo-r3/sim/test_ergo_identity.py -v
-          python -I -S -B moe-die-ergo-r3/sim/test_identity_builds.py -v
-          python -I -S -B ergo-card/sim/check_card_ports.py ergo-card/rtl moe-die-ergo-r3/rtl
-          python -I -S -B ergo-card/timing/check.py
       - name: Replay the SimpleStories approval example and fleet accounting
         run: |
           python -I -S -B docs/analysis/simplestories-approval/check.py

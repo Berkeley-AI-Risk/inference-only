@@ -64,17 +64,9 @@ crossing open.
 
 ## 3. Can it compete at scale?
 
-**Amazon Ergo is the full-scale design shown here.** The [64-layer simulation](../research/reusable-die/moe-die-ergo-r3/README.md#simulation-and-speed)
-used one RTL die, seven reference peers and repeated weights. The
-[eight-die test](../research/reusable-die/ergo-card/README.md#what-has-been-exercised)
-covered two layers on an earlier build. The [physical F2 test](../research/reusable-die/ergo-card/README.md#clock-and-host-interface-test-on-one-fpga)
-exercised counters and the host interface only.
-
-**Projected decode speed.** Dividing an assumed clock frequency of 565 MHz
-by the simulated cycle count for one step with 16-bit non-expert weights gives
-258.4 tokens/s under the original memory assumptions. [Modeling memory timing](../research/reusable-die/ergo-card/timing/README.md)
-reduces that estimate to 237.58 under nominal assumptions and 192.38 under
-conservative ones. Full-card throughput remains unmeasured.
+[TLM26](../demos/tlm26-moe/README.md) shows that a small mixture-of-experts
+model can select experts and generate tokens on an FPGA. That does
+not establish the speed or cost of serving a frontier-size model.
 
 A competitive comparison needs sustained service on a complete implementation
 and a conventional accelerator under matched workload, quality, latency,
