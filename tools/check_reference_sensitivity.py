@@ -2,7 +2,6 @@
 """Check the K/V-protected comparison against two accepted H100 reference pairs."""
 import importlib.util
 import json
-import math
 from pathlib import Path
 import tarfile
 
@@ -45,8 +44,8 @@ def strict_rates(result, evidence):
 def table(result, comparison, strict):
     selected = [result['references'][role]['rate'] for role in STRICT]
     gaps = []
-    lines = ['| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled dynamic work | SimpleStories explicit tokens |',
-             '| --- | ---: | ---: | ---: | ---: |']
+    lines = ['| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled dynamic work | SimpleStories explicit tokens | Qwen explicit tokens |',
+             '| --- | ---: | ---: | ---: | ---: | ---: |']
     for label, rates in [('Selected compiled graph', selected), ('Strict-greedy graph', strict)]:
         columns = [label, *(f'{v:,.3f}' for v in rates)]
         row = comparison['dynamic']
@@ -54,9 +53,10 @@ def table(result, comparison, strict):
         s = row['small'] * rates[1] / selected[1]
         matched = comparison['matched']['qwen'] * rates[0] / selected[0]
         gaps.append(100 * (1 - matched / s))
-        tokens = comparison['tokens']['small'] * rates[1] / selected[1]
         columns.append(f'{q:.6f} vs {s:.6f} ({100 * (1 - q / s):.2f}%)')
-        columns.append(f'{math.ceil(tokens * 1e7) / 1e7:.7f}')
+        for key, i in (('small', 1), ('qwen', 0)):
+            tokens = comparison['tokens'][key] * rates[i] / selected[i]
+            columns.append(h100.ceiling_text(tokens))
         lines.append('| ' + ' | '.join(columns) + ' |')
     lines.extend(['', 'The percentages use each model’s own count. Qwen includes more kinds of',
                   'operation, which narrows the gap. Counting both the SimpleStories way,',

@@ -15,7 +15,7 @@ and [how missing bounds affect fleet totals](docs/analysis/fleet/README.md).
 | Demonstration | Detailed assessment | Scope |
 | --- | --- | --- |
 | SimpleStories-V2-5M on Tang Mega | [K/V-protected F-AWIC](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#kv-protected-greedy-design) | The [token calculation](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access) uses the reset-guarded image. |
-| Qwen3-1.7B on AWS F2 | [K/V-protected F-AWIC](demos/qwen3-1.7b/TRAINING-CAPACITY.md) | The [board trials](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) use a private FPGA image. We have no complete multiplier count for that image. |
+| Qwen3-1.7B on AWS F2 | [K/V-protected F-AWIC](demos/qwen3-1.7b/TRAINING-CAPACITY.md) | The [board trials](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) use a private FPGA image. The [routed count](demos/qwen3-1.7b/evidence/protected-dsp-counts.json) gives 1,000 DSP blocks. The build report is private, so the public files alone cannot reproduce the count. We lack a verified count with signals on both inputs. |
 
 There is no training estimate yet for [Ergo](README.md#ergo-die)
 or for [TLM26 MoE](demos/tlm26-moe/README.md).
@@ -56,11 +56,14 @@ depends on the access considered. The rows overlap. Do not add them.
 
 | Access | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
 | --- | ---: | ---: |
-| Send both matrices as tokens and read their product back as tokens | 0.0000204 | — |
+| Send matrices as tokens and read their products back as tokens | 4.03 × 10⁻⁷ | 2.24 × 10⁻⁸ |
 
-This ceiling covers one method. It assumes correct products and ignores inference time.
-It does not bound every computation a prompt could express. We have no corresponding
-token rate bound for Qwen’s PCIe interface.
+These limits grant correct products and count only the time needed to feed
+the weights. They cover products of the matrices sent on one tape at one
+16-bit entry per token, with each product read back separately. Squares and
+shared inputs are included. Sums of several products and convolutions can
+reuse entries further and are not covered. Nor are products of earlier
+outputs. These limits do not bound every computation a prompt could express.
 
 ### Hypothetical rates with no known method
 
@@ -70,13 +73,34 @@ We are not assuming that these cases are true. We know of no method that achieve
 | --- | ---: | ---: |
 | Use every counted dynamic product in a normal decode for training (each model’s own count) | 0.00239 | 0.00200 |
 | Get the chip to accept other weights and use all its scheduled matrix arithmetic for training | 0.0343 | 0.216 |
-| One useful multiply–accumulate per clock on each of the 27 blocks with signals on both inputs | 0.685 | — |
-| One useful multiply–accumulate per clock on all 102 multiplier blocks | 2.59 | — |
+| One useful multiply–accumulate per clock on each block with signals on both inputs | 0.685 | — |
+| One useful multiply–accumulate per clock on every counted block | 2.59 | 1.76 |
 
-The preliminary SimpleStories inventory counts wiring. Some blocks share inputs,
-and 75 have at least one input tied to a constant. Neither count establishes
-control of the operands or access to the results. There is no published multiplier
-inventory for the protected Qwen image, so we omit its per-clock estimates.
+At a fixed arithmetic rate, a slower board gives a larger value.
+The 1.76 and 2.59 figures therefore do not rank the designs.
+
+SimpleStories has 102 blocks at 25 MHz. Of these, 27 have signals on both inputs
+and 75 have at least one input tied to a constant. Some share operands.
+Qwen has 1,000 blocks at 100 MHz. Its routed total does not tell us how
+many have signals on both inputs, so we leave that cell blank.
+
+Blocks also differ in how useful they could be. Of the 27, 16 compute
+attention, where both inputs come from values computed as the chip runs.
+Four multiply by model weights. As long as the chip accepts only approved
+weights, those four can apply no others, which makes them much less useful
+for training a different model. The other seven handle embedding,
+normalization, scaling, an elementwise product and addressing. The Qwen
+count cannot be split this way.
+
+The first two rows of the table follow the same distinction. The first
+counts only products of two values computed at run time. The second
+includes products with model weights and requires the check on weights to
+fail.
+
+For both designs we grant two useful operations per counted block per clock,
+even for blocks used as adders or as part of a wider product. We give no
+extra credit for packed products or for multipliers in ordinary logic.
+Block counts alone cannot establish control of operands or access to results.
 <!-- capacity-comparison-table:end -->
 
 ### How the numbers were measured
@@ -95,10 +119,27 @@ Using the SimpleStories rule, Qwen has 30,109,696 operations per decode.
 [Qwen trials](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) ·
 [SimpleStories multiplier inventory](evidence/simplestories-g50-multiplier-inventory/README.md)
 
-The [ordinary-token calculation](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access)
-grants one 16-bit entry per token on a single tape. It rounds the ceiling up.
-The per-clock rows grant two operations per multiply–accumulate (MAC) at
-25 MHz. Neither board measurement establishes a peak inference rating.
+The per-clock cases grant two operations per multiply–accumulate (MAC)
+at 25 MHz for SimpleStories and 100 MHz for Qwen. Neither board measurement
+establishes a peak inference rating.
+
+### How the token limit works
+
+Count each ordered pair of sent matrices once and read each product back
+separately. By Cauchy–Schwarz, the work for `x` entries sent and `z` read
+back is at most `2x√z`. On a tape of `N` entries that is at most
+`4(N/3)^(3/2)`.
+
+For clock rate `f` and `L` clocks to feed the layer weights for one
+position, the ceiling in useful operations/s is
+
+`T ≤ 4(N/3)^(3/2) × f / ((N − 1) L)`.
+
+The numerator credits the usual two operations per multiply–accumulate.
+Only the last output can avoid passing through the layers. The
+[SimpleStories schedule](demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access)
+and [Qwen schedule](demos/qwen3-1.7b/TRAINING-CAPACITY.md#ordinary-tokens)
+give the two values of `L`. We round the ceilings up to three significant digits.
 
 ### How much does the GPU reference matter?
 
@@ -106,13 +147,13 @@ Keep credited training work per second `T` and the protected FPGA rate
 `F` fixed for each design. Substitute the paired H100 rates `R` in
 `φ_proxy = T × R / (989 × 10¹² × F)`. The scheduled column gives Qwen versus
 SimpleStories and the percentage by which the Qwen value is lower.
-The last column repeats the ordinary-token ceiling with each reference.
+The last two columns repeat the ordinary-token ceilings with each reference.
 
 <!-- reference-sensitivity:start -->
-| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled dynamic work | SimpleStories explicit tokens |
-| --- | ---: | ---: | ---: | ---: |
-| Selected compiled graph | 61,655.709 | 2,951,332.875 | 0.002000 vs 0.002391 (16.36%) | 0.0000204 |
-| Strict-greedy graph | 55,851.987 | 2,258,270.700 | 0.001812 vs 0.001830 (0.98%) | 0.0000156 |
+| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled dynamic work | SimpleStories explicit tokens | Qwen explicit tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Selected compiled graph | 61,655.709 | 2,951,332.875 | 0.002000 vs 0.002391 (16.36%) | 4.03 × 10⁻⁷ | 2.24 × 10⁻⁸ |
+| Strict-greedy graph | 55,851.987 | 2,258,270.700 | 0.001812 vs 0.001830 (0.98%) | 3.09 × 10⁻⁷ | 2.03 × 10⁻⁸ |
 
 The percentages use each model’s own count. Qwen includes more kinds of
 operation, which narrows the gap. Counting both the SimpleStories way,

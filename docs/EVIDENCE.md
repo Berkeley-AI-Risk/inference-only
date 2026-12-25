@@ -101,6 +101,12 @@ counts 102 multiplier blocks. At least one port is tied on 75. Signals reach
 both ports on 27. That split alone establishes neither independent control
 of the operands nor access to useful results.
 
+The [protected Qwen count](../demos/qwen3-1.7b/evidence/protected-dsp-counts.json)
+gives 1,000 routed DSP blocks. The build report is private, so the public
+files alone cannot reproduce the count. The split by input wiring remains
+unknown. The [Qwen calculation](../demos/qwen3-1.7b/TRAINING-CAPACITY.md)
+explains the per-clock case and the separate limit on ordinary tokens.
+
 **What would change the conclusion?** For one deployable design, establish
 which model and arithmetic are authorized, verify the work the device can
 perform across its lifetime, and bound useful training under physical

@@ -91,11 +91,14 @@ The rows overlap. Do not add them.
 
 | Access | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
 | --- | ---: | ---: |
-| Send both matrices as tokens and read their product back as tokens | 0.0000204 | — |
+| Send matrices as tokens and read their products back as tokens | 4.03 × 10⁻⁷ | 2.24 × 10⁻⁸ |
 
-This ceiling covers one method. It assumes correct products and ignores inference time.
-It does not bound every computation a prompt could express. We have no corresponding
-token rate bound for Qwen’s PCIe interface.
+These limits grant correct products and count only the time needed to feed
+the weights. They cover products of the matrices sent on one tape at one
+16-bit entry per token, with each product read back separately. Squares and
+shared inputs are included. Sums of several products and convolutions can
+reuse entries further and are not covered. Nor are products of earlier
+outputs. These limits do not bound every computation a prompt could express.
 
 #### Hypothetical rates with no known method
 
@@ -105,20 +108,45 @@ We are not assuming that these cases are true. We know of no method that achieve
 | --- | ---: | ---: |
 | Use every counted dynamic product in a normal decode for training (each model’s own count) | 0.00239 | 0.00200 |
 | Get the chip to accept other weights and use all its scheduled matrix arithmetic for training | 0.0343 | 0.216 |
-| One useful multiply–accumulate per clock on each of the 27 blocks with signals on both inputs | 0.685 | — |
-| One useful multiply–accumulate per clock on all 102 multiplier blocks | 2.59 | — |
+| One useful multiply–accumulate per clock on each block with signals on both inputs | 0.685 | — |
+| One useful multiply–accumulate per clock on every counted block | 2.59 | 1.76 |
 
-The preliminary SimpleStories inventory counts wiring. Some blocks share inputs,
-and 75 have at least one input tied to a constant. Neither count establishes
-control of the operands or access to the results. There is no published multiplier
-inventory for the protected Qwen image, so we omit its per-clock estimates.
+At a fixed arithmetic rate, a slower board gives a larger value.
+The 1.76 and 2.59 figures therefore do not rank the designs.
+
+SimpleStories has 102 blocks at 25 MHz. Of these, 27 have signals on both inputs
+and 75 have at least one input tied to a constant. Some share operands.
+Qwen has 1,000 blocks at 100 MHz. Its routed total does not tell us how
+many have signals on both inputs, so we leave that cell blank.
+
+Blocks also differ in how useful they could be. Of the 27, 16 compute
+attention, where both inputs come from values computed as the chip runs.
+Four multiply by model weights. As long as the chip accepts only approved
+weights, those four can apply no others, which makes them much less useful
+for training a different model. The other seven handle embedding,
+normalization, scaling, an elementwise product and addressing. The Qwen
+count cannot be split this way.
+
+The first two rows of the table follow the same distinction. The first
+counts only products of two values computed at run time. The second
+includes products with model weights and requires the check on weights to
+fail.
+
+For both designs we grant two useful operations per counted block per clock,
+even for blocks used as adders or as part of a wider product. We give no
+extra credit for packed products or for multipliers in ordinary logic.
+Block counts alone cannot establish control of operands or access to results.
 <!-- capacity-comparison-table:end -->
 
 For scheduled work, the number of operations per decode times `F` gives
-`T`, so the board rate cancels. The [per-clock cases](../../evidence/simplestories-g50-multiplier-inventory/README.md)
-grant two useful operations per multiply–accumulate (MAC) at 25 MHz.
-The [ordinary-token ceiling](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access)
-rounds up. The GPU parents and FPGA numerical functions differ.
+`T`, so the board rate cancels. The per-clock cases grant two operations
+per multiply–accumulate (MAC) at 25 MHz for
+[SimpleStories](../../evidence/simplestories-g50-multiplier-inventory/README.md)
+and 100 MHz for [Qwen](../../demos/qwen3-1.7b/TRAINING-CAPACITY.md#hypothetical-rates-with-no-known-method).
+The token ceilings for [SimpleStories](../../demos/simplestories-v2-5m/TRAINING-CAPACITY.md#what-changes-with-access)
+and [Qwen](../../demos/qwen3-1.7b/TRAINING-CAPACITY.md#ordinary-tokens) round up.
+The [common rule](../../TRAINING-CAPACITY.md#how-the-token-limit-works) allows for the final output on the tape.
+The GPU parents and FPGA numerical functions differ.
 
 ### Evidence and reproduction
 
