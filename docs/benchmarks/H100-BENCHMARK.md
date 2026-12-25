@@ -79,17 +79,17 @@ uses the K/V-protected [SimpleStories](../../evidence/simplestories-tang-reset-g
 and [Qwen](../../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json)
 trials above. For each model, divide two by the sum of its final STEP
 intervals to get the board rate `F`. These rates differ from growing-context
-averages. With the repeated H100 reference `R` and assumed training
+averages. With the repeated H100 reference `R` and training
 throughput `T`, the table gives `φ_proxy = T × R / (989 × 10¹² × F)`.
 We use the H100 rating of 989 × 10¹² dense 16-bit operations per second
 with 32-bit accumulation. A value of 0.01 would mean 1% of an H100’s
-training arithmetic per H100’s worth of inference under that assumption.
+training arithmetic per H100’s worth of inference in that case.
 The rows overlap. Do not add them.
 
 <!-- capacity-comparison-table:start -->
 #### What ordinary tokens allow
 
-| Access assumption | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
+| Access | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
 | --- | ---: | ---: |
 | Send both matrices as tokens and read their product back as tokens | 0.0000204 | — |
 
@@ -97,11 +97,11 @@ This ceiling covers one method. It assumes correct products and ignores inferenc
 It does not bound every computation a prompt could express. We have no corresponding
 token rate bound for Qwen’s PCIe interface.
 
-#### Rates with no known method
+#### Hypothetical rates with no known method
 
-We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.
+We are not assuming that these cases are true. We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.
 
-| Access assumption | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
+| Hypothetical case | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
 | --- | ---: | ---: |
 | Use every counted dynamic product in a normal decode for training (each model’s own count) | 0.00239 | 0.00200 |
 | Get the chip to accept other weights and use all its scheduled matrix arithmetic for training | 0.0343 | 0.216 |

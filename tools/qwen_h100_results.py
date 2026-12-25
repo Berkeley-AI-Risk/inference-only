@@ -263,15 +263,15 @@ def comparison_table(result, level=3):
     tokens = math.ceil(result['tokens']['small'] * 1e7) / 1e7
     signals, all_blocks = result['signals'], result['all']
     heading = '#' * level
-    header = '| Access assumption | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |\n| --- | ---: | ---: |'
-    lines = [heading + ' What ordinary tokens allow', '', header,
+    header = '| {} | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |\n| --- | ---: | ---: |'
+    lines = [heading + ' What ordinary tokens allow', '', header.format('Access'),
              f'| Send both matrices as tokens and read their product back as tokens | {tokens:.7f} | — |',
              '', 'This ceiling covers one method. It assumes correct products and ignores inference time.',
              'It does not bound every computation a prompt could express. We have no corresponding',
              'token rate bound for Qwen’s PCIe interface.', '',
-             heading + ' Rates with no known method', '',
-             'We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.',
-             '', header]
+             heading + ' Hypothetical rates with no known method', '',
+             'We are not assuming that these cases are true. We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.',
+             '', header.format('Hypothetical case')]
     for key, label in [('dynamic', 'Use every counted dynamic product in a normal decode for training (each model’s own count)'),
                        ('matrix', 'Get the chip to accept other weights and use all its scheduled matrix arithmetic for training')]:
         row = result[key]

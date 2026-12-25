@@ -129,6 +129,10 @@ class EvidenceChecks(unittest.TestCase):
             mutations = (text.replace('0.141284626', '0.112895146'),
                          text.replace('0.0000204 |', '0.10 |'),
                          text.replace('0.685 | —', '0.685 | 0.24'),
+                         text.replace('| Access |', '| Access assumption |'),
+                         text.replace('Hypothetical rates with no known method', 'Rates with no known method'),
+                         text.replace('We are not assuming that these cases are true. ', ''),
+                         text.replace('| Hypothetical case |', '| Assumption |'),
                          text.replace('no method', 'a method'),
                          text.replace(results.SUMMARY_START, ''), text + results.TABLE_END)
             for altered in mutations:
