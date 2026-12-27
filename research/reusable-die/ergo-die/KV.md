@@ -7,6 +7,10 @@ Attention needs the keys and values (K/V) of earlier tokens. They're too large f
 
 **In this release the K/V key isn't secret.** Every build of these files makes it from a seed that the board supplies. So the board can read the rows, and it can make records that pass the encryption check. Only the history check stops changed rows here. A real chip needs its own random source.
 
+## Separate checks in the circuit
+
+The die keeps two copies of several decisions. For example, the two checks on the writer in [the K/V path](rtl/ergo_kv_path.sv) each check which record and beat can be written. In [attention](rtl/ergo_attention.sv), two blocks independently check when the erase, sum and reciprocal operations finish. They share inputs, so this split alone doesn't show resistance to physical faults. The [whole-die test](LIMITS.md#what-has-been-tested) includes this change.
+
 ## The history check
 
 For each user, layer and kind (key or value), the die keeps one 256-bit value that summarizes all the rows. It's the root of a SHA3-256 tree. Each leaf covers the user, layer, kind, position and row. Each inner node covers four children. [`ergo_kv_digest.sv`](rtl/ergo_kv_digest.sv) computes it.

@@ -815,7 +815,8 @@ module ergo_kv_attn_guard #(
 );
     // Preserve the standalone R14 interface and the length observation.
     wire [20:0] n_n;
-    ergo_kv_attn_guard_state #(.P(P), .MAXCTX(MAXCTX)) state_check (.length_n(n_n), .*);
+    wire [3:0] unused_phase_n;
+    ergo_kv_attn_guard_state #(.P(P), .MAXCTX(MAXCTX)) state_check (.length_n(n_n), .phase_n(unused_phase_n), .*);
 endmodule
 
 (* keep_hierarchy = "yes", dont_touch = "true" *)
@@ -832,7 +833,8 @@ module ergo_kv_attn_guard_state #(
     input logic [GW-1:0] G, issued, landed,
     input logic [2:0] fin_cnt,
     output logic bad,
-    output logic [20:0] length_n
+    output logic [20:0] length_n,
+    output logic [3:0] phase_n
 );
     typedef enum logic [3:0] {S_SCRUB, S_IDLE, S_QK, S_EXP, S_SUM, S_RECIP, S_PV, S_FIN, S_OUT} st_t;
     (* keep = "true", dont_touch = "true" *) logic [3:0] st_n;
@@ -841,6 +843,7 @@ module ergo_kv_attn_guard_state #(
     (* keep = "true", dont_touch = "true" *) logic [2:0] fin_cnt_n;
 
     assign length_n = n_n;
+    assign phase_n = st_n;
     assign bad = alive && (phase != ~st_n || G != ~g_n || n != ~n_n || issued != ~issued_n ||
                            landed != ~landed_n || fin_cnt != ~fin_cnt_n ||
                            (phase == S_FIN && (landed != G || issued != G)));

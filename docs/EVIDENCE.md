@@ -69,9 +69,11 @@ model can select experts and generate tokens on an FPGA. That does
 not establish the speed or cost of serving a frontier-size model.
 
 The [Ergo die](../research/reusable-die/ergo-die/README.md) is designed for a model with 1.1 trillion
-parameters, split over eight dies. One complete die has run in simulation with
-two of the 64 layers. The eight-die card is still being tested, and we make no
-claim about speed.
+parameters, split over eight dies. In the [card simulation](../research/reusable-die/ergo-card/README.md)
+all eight dies matched the software model for two tokens with the first two of
+the 64 layers. The later attention cache change ran on [one simulated die with
+seven stand-ins](../research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested).
+Neither test establishes hardware speed.
 
 A competitive comparison needs sustained service on a complete implementation
 and a conventional accelerator under matched workload, quality, latency,

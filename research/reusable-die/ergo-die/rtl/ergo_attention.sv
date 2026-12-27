@@ -97,6 +97,7 @@ module ergo_attention #(
 
     typedef enum logic [3:0] {S_SCRUB, S_IDLE, S_QK, S_EXP, S_SUM, S_RECIP, S_PV, S_FIN, S_OUT} st_t;
     st_t st;
+    wire [3:0] guard_st_n;
     assign phase = st;
     wire alive = rst_n && !clear && !abort;
     // L6: the stores are indexed by [GW-2:0] and the AV tree has log2(P) levels.
@@ -122,7 +123,8 @@ module ergo_attention #(
     // The sweep (separate wipe history per line): one zero write per clock while the unit is not alive or is in S_SCRUB.
     wire sweep_write;
     wire [GW-2:0] sweep_address;
-    ergo_kv_sweep_checked #(.DEPTH(MAXG), .BUDGET(SWEEP_BUDGET)) store_sweep (.clk, .rst_n, .wipe(!alive || st == S_SCRUB),
+    ergo_kv_sweep_checked #(.DEPTH(MAXG), .BUDGET(SWEEP_BUDGET), .SCRUB(S_SCRUB)) store_sweep (
+        .clk, .rst_n, .clear, .abort_a(abort), .abort_b(abort), .phase(st), .phase_n(guard_st_n),
         .sweep_write, .sweep_address, .erase_done);
     // One write port per store: the sweep first, then the pass that fills it, then the zero written behind the
     // pass that reads it (L5). The fill and the zero are in different states, so they never meet.
@@ -241,16 +243,15 @@ module ergo_attention #(
         .alive, .qk_out, .phase, .value_d(best_n_d));
     always_ff @(posedge clk) best_v <= best_d;
     always_ff @(posedge clk) best_v_n <= best_n_d;
+    wire mx_any_d, mx_any_n_d;
+    ergo_kv_mx_any_next #(.INV(0), .IDLE(S_IDLE)) any_a (
+        .rst_n, .clear, .abort, .phase_q(st), .any_q(mx_any), .best_q(best_v), .any_d(mx_any_d));
+    ergo_kv_mx_any_next #(.INV(1), .IDLE(S_IDLE)) any_b (
+        .rst_n, .clear, .abort, .phase_q(guard_st_n), .any_q(mx_any_n), .best_q(best_v_n), .any_d(mx_any_n_d));
+    always_ff @(posedge clk) mx_any_n <= mx_any_n_d;
+    always_ff @(posedge clk) mx_any <= mx_any_d;
     always_ff @(posedge clk) begin
         if (!alive || st == S_IDLE) begin
-            mx_any_n <= 1;
-        end else begin
-            if (!best_v_n) mx_any_n <= 0;
-        end
-    end
-    always_ff @(posedge clk) begin
-        if (!alive || st == S_IDLE) begin
-            mx_any <= 0;
             for (int h = 0; h < HQ; h++) begin mx[h] <= '0; best_q[h] <= '0; end
         end else begin
             if (st == S_QK && qk_out)
@@ -267,7 +268,6 @@ module ergo_attention #(
             if (best_v) begin
                 for (int h = 0; h < HQ; h++)
                     if (!mx_any || gt16(best_q[h], mx[h])) mx[h] <= best_q[h];
-                mx_any <= 1;
             end
         end
     end
@@ -506,10 +506,15 @@ module ergo_attention #(
     assign start_ready = alive && st == S_IDLE;
     assign out_valid = alive && st == S_OUT;
     wire r14_bad;
+    wire erased_a, sum_done_a, recip_done_a, erased_b, sum_done_b, recip_done_b;
+    ergo_kv_phase_done #(.LV(LV), .HQ(HQ), .SECOND(0)) done_a (
+        .erase_done, .sum_v, .inv_ok, .erased(erased_a), .sum_done(sum_done_a), .recip_done(recip_done_a));
+    ergo_kv_phase_done #(.LV(LV), .HQ(HQ), .SECOND(1)) done_b (
+        .erase_done, .sum_v, .inv_ok, .erased(erased_b), .sum_done(sum_done_b), .recip_done(recip_done_b));
     ergo_kv_attn_guard_state #(.P(P), .MAXCTX(MAXCTX)) ctl_guard (
-        .clk, .alive, .erased(&erase_done), .start_valid, .length, .k_take, .qk_out, .ex_out,
-        .sum_done(sum_v == '0), .recip_done(&inv_ok), .v_take, .acc_v, .out_ready,
-        .phase, .n, .G, .issued, .landed, .fin_cnt, .bad(r14_bad), .length_n(guard_n_n));
+        .clk, .alive, .erased(erased_b), .start_valid, .length, .k_take, .qk_out, .ex_out,
+        .sum_done(sum_done_b), .recip_done(recip_done_b), .v_take, .acc_v, .out_ready,
+        .phase, .n, .G, .issued, .landed, .fin_cnt, .bad(r14_bad), .length_n(guard_n_n), .phase_n(guard_st_n));
     // R14 group identity at the score, exponential, erase and accumulator uses.
     assign ctl_bad = r14_bad || (alive && (
         (qk_out && (qk_g[L_QK-1] != landed || qk_mask != ~qk_mask_n)) ||
@@ -527,7 +532,7 @@ module ergo_attention #(
             for (int h = 0; h < HQ; h++) den[h] <= '0;
         end else begin
             case (st)
-                S_SCRUB: if (&erase_done) st <= S_IDLE;       // both lines: every word of both stores was written
+                S_SCRUB: if (erased_a) st <= S_IDLE;       // both lines: every word of both stores was written
                 S_IDLE: if (start_valid) begin
                     n <= length; G <= GW'((32'(length) + P - 1) / P); issued <= 0; landed <= 0;
                     err <= length == 0 || 32'(length) > MAXCTX; qreg <= q;
@@ -556,7 +561,7 @@ module ergo_attention #(
                         if (landed + 1 == G) begin st <= S_SUM; issued <= 0; landed <= 0; end
                     end
                 end
-                S_SUM: if (sum_v == '0) begin     // the last group has reached the total
+                S_SUM: if (sum_done_a) begin     // the last group has reached the total
                     for (int h = 0; h < CH; h++) begin
                         den[h] <= round_total(total[h]);
                         if (total[h][TW-1:149] == 0 || (total[h][TW-1] && |total[h][TW-2:0])) err <= 1;
@@ -565,7 +570,7 @@ module ergo_attention #(
                 end
                 S_RECIP: begin
                     if (|div_bad) err <= 1;
-                    if (&inv_ok) st <= S_PV;
+                    if (recip_done_a) st <= S_PV;
                 end
                 S_PV: begin
                     if (v_take) issued <= issued + 1;
@@ -619,29 +624,66 @@ module ergo_kv_best_next #(
     end
 endmodule
 
-// Keep each erase line's wipe history in a distinct clocked instance.
+// Each copy reduces the original vectors inside the kept boundary.
 (* keep_hierarchy = "yes", dont_touch = "true" *)
-module ergo_kv_wiping (input logic clk, rst_n, wipe, output logic wiping);
+module ergo_kv_phase_done #(parameter int LV=4, HQ=8, parameter bit SECOND=0) (
+    input logic [1:0] erase_done,
+    input logic [LV:0] sum_v,
+    input logic [HQ-1:0] inv_ok,
+    output logic erased, sum_done, recip_done
+);
+    assign erased = SECOND ? !(|(~erase_done)) : &erase_done;
+    assign sum_done = SECOND ? !(|sum_v) : sum_v == '0;
+    assign recip_done = SECOND ? !(|(~inv_ok)) : &inv_ok;
+endmodule
+
+(* keep_hierarchy = "yes", dont_touch = "true" *)
+module ergo_kv_mx_any_next #(parameter bit INV=0, parameter logic [3:0] IDLE=4'd1) (
+    input logic rst_n, clear, abort,
+    input logic [3:0] phase_q,
+    input logic any_q, best_q,
+    output logic any_d
+);
+    wire [3:0] phase = INV ? ~phase_q : phase_q;
+    always_comb begin
+        any_d = any_q;
+        if (!rst_n || clear || abort || phase == IDLE) any_d = INV;
+        else if (best_q != INV) any_d = !INV;
+    end
+endmodule
+
+// The two histories use their own phase and request, including on abort.
+(* keep_hierarchy = "yes", dont_touch = "true" *)
+module ergo_kv_wiping #(parameter bit INV=0, parameter logic [3:0] SCRUB=4'd0) (
+    input logic clk, rst_n, clear, abort,
+    input logic [3:0] phase_q,
+    output logic wipe, wiping
+);
+    wire [3:0] phase = INV ? ~phase_q : phase_q;
+    assign wipe = !rst_n || clear || abort || phase == SCRUB;
     (* keep = "true", dont_touch = "true" *) always_ff @(posedge clk)
         wiping <= rst_n && wipe;
 endmodule
 
 // Attention-local copy of qwen_zeroize_sweep_checked. The address
-// generator and both completion checks retain their original behavior.
-module ergo_kv_sweep_checked #(parameter int DEPTH=2, parameter int BUDGET=4096)(
-    input logic clk, rst_n, wipe,
+// generator follows A. Each completion line starts from its own request
+// and credits only writes observed at the shared store port.
+module ergo_kv_sweep_checked #(parameter int DEPTH=2, BUDGET=4096, parameter logic [3:0] SCRUB=4'd0)(
+    input logic clk, rst_n, clear, abort_a, abort_b,
+    input logic [3:0] phase, phase_n,
     output logic sweep_write,
     output logic [(DEPTH>1 ? $clog2(DEPTH) : 1)-1:0] sweep_address,
     output logic [1:0] erase_done
 );
     localparam int AW=DEPTH>1 ? $clog2(DEPTH) : 1;
     localparam int RW=$clog2(DEPTH+1);
-    qwen_zeroize_sweep #(.DEPTH(DEPTH),.BUDGET(BUDGET)) sweep(.clk,.wipe,.sweep_write,.sweep_address);
+    wire wipe_a, wipe_b;
+    qwen_zeroize_sweep #(.DEPTH(DEPTH),.BUDGET(BUDGET)) sweep(.clk,.wipe(wipe_a),.sweep_write,.sweep_address);
     // coverage line
     (* keep = "true", dont_touch = "true" *) logic wiping_a;
     (* keep = "true", dont_touch = "true" *) logic [RW-1:0] run_a, run_a_next;
     logic [AW-1:0] last_a;
-    wire start_a=!rst_n || (wipe && !wiping_a);
+    wire start_a=!rst_n || (wipe_a && !wiping_a);
     wire in_order=sweep_address==((last_a>=AW'(DEPTH-1)) ? AW'(0) : last_a+1'b1);
     always_comb
         if(start_a) run_a_next=RW'(sweep_write);
@@ -651,12 +693,14 @@ module ergo_kv_sweep_checked #(parameter int DEPTH=2, parameter int BUDGET=4096)
     // count line
     (* keep = "true", dont_touch = "true" *) logic wiping_b;
     (* keep = "true", dont_touch = "true" *) logic [RW-1:0] count_b, count_b_next;
-    wire start_b=!rst_n || (wipe && !wiping_b);
+    wire start_b=!rst_n || (wipe_b && !wiping_b);
     always_comb
         if(start_b) count_b_next=RW'(sweep_write);
         else count_b_next=(count_b==RW'(DEPTH)) ? count_b : count_b+RW'(sweep_write);
-    ergo_kv_wiping coverage_history (.clk, .rst_n, .wipe, .wiping(wiping_a));
-    ergo_kv_wiping count_history (.clk, .rst_n, .wipe, .wiping(wiping_b));
+    ergo_kv_wiping #(.INV(0), .SCRUB(SCRUB)) coverage_history (
+        .clk, .rst_n, .clear, .abort(abort_a), .phase_q(phase), .wipe(wipe_a), .wiping(wiping_a));
+    ergo_kv_wiping #(.INV(1), .SCRUB(SCRUB)) count_history (
+        .clk, .rst_n, .clear, .abort(abort_b), .phase_q(phase_n), .wipe(wipe_b), .wiping(wiping_b));
     always_ff @(posedge clk) begin
         run_a<=run_a_next; count_b<=count_b_next;
         if(sweep_write) last_a<=sweep_address;

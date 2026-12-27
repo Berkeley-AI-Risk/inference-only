@@ -44,9 +44,9 @@ tests what happens when that permission expires.
 
 **Multi-die inference.** Can we scale up inference without giving the host
 more control over the computation? The [Ergo die](#5-ergo-die) is designed for
-a model with **1.1 trillion parameters**. Eight of these dies would share the
-work. One complete die has run in simulation with two of Ergo's 64 layers, and
-the eight-die card is still being tested.
+a model with **1.1 trillion parameters**. We simulated an
+[eight-die card](research/reusable-die/ergo-card/README.md) with the first two
+of Ergo's 64 layers. All eight dies produced the two expected tokens.
 
 **Inference-only theorems.** Can any input make the circuit depart from its
 fixed inference program? For the stories260K HWIC, we used ACL2 to prove that
@@ -320,14 +320,14 @@ This design accepts one fixed model with about 1.7 billion parameters. It keeps 
 
 **The die compares every weight page with a fingerprint built into the chip before it uses the page.** If the owner of the board encrypts other weights with a key they chose, the die refuses them. It also refuses attention rows that were changed in outside memory.
 
-This is a design in simulation. One complete die has run with the first two layers of Ergo's weights. What to know first:
+We simulated all eight dies together with real weights for layers 0 and 1. Each die returned the same two tokens as the two-layer software model. We also tested a later change to the attention cache on one complete die with seven stand-ins.
 
 - Some protections need secrets that a real chip would make or store itself. The files here use published test keys instead. So they don't keep the attention cache private, prove which die is a neighbor, or limit who may grant permission.
 - The weight key enters the chip unencrypted.
 - Protection against power measurement and deliberate faults isn't finished.
-- The card that joins eight dies is still being tested and isn't included.
+- These simulations don't show all 64 layers running on eight dies, timing after layout or a working chip.
 
-The [die guide](research/reusable-die/ergo-die/README.md) explains what the die enforces, what the board supplies and which tests you can run.
+The [card guide](research/reusable-die/ergo-card/README.md) gives the results for correct inputs, a changed weight page and two ways of presenting a wrong neighbor. The [die guide](research/reusable-die/ergo-die/README.md) explains what the die enforces, what the board supplies and which tests you can run.
 
 [Back to designs and evidence](#designs-and-evidence)
 
@@ -515,7 +515,7 @@ In an FPGA test, the mapped circuit runs on a physical board.
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
 | Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [model preparation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
-| Ergo die (RTL simulation) | [Tests you can run](research/reusable-die/ergo-die/REPLAY.md) | [Top module](research/reusable-die/ergo-die/rtl/ergo_die_top.sv), [how it works](research/reusable-die/ergo-die/DESIGN.md) | [Controls](research/reusable-die/ergo-die/CONTROLS.md), [limits](research/reusable-die/ergo-die/LIMITS.md) |
+| Ergo die and card (RTL simulation) | [Die tests](research/reusable-die/ergo-die/REPLAY.md), [card tests](research/reusable-die/ergo-card/README.md) | [Top module](research/reusable-die/ergo-die/rtl/ergo_die_top.sv), [how it works](research/reusable-die/ergo-die/DESIGN.md) | [Controls](research/reusable-die/ergo-die/CONTROLS.md), [limits](research/reusable-die/ergo-die/LIMITS.md) |
 
 The linked validation reports identify the circuit and workload behind each measurement. Where available, the formal-status pages list the supplied proofs, their assumptions and open obligations.
 

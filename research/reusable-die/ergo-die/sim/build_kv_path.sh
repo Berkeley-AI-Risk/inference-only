@@ -26,6 +26,14 @@
 #   compared with the announced base; it is shown by test case `fence_both` (announce and answer carry the same wrong
 #   base), where KV-ASSERT-2 and the memory model's window check must fire. nowatchdog also removes the bound of the
 #   wait for a region's announce: test case noann must then not fault.
+# writer_a and writer_b (ergo_kv_write_ok_next, with ergo_kv_write_pos_next inside) test the record and
+#   the beat again for the next tokens and addresses. noring, noregion, nofence, nobase, and the ties and removed
+#   checks of inject below, change those tests as well as the path's own, which still drive the writer's state, the
+#   write bus and the faults. Changed in one place only, the writer would stop instead of showing the control.
+#   Since the digest's run deadline and the region bounds were added, some cases named above no longer show their mutant:
+#   with noring the path faults at step 16 and writes nothing wrong. With nowatchdog, wr_stall and ack_never still fault,
+#   but only at that deadline (about 4,650 clocks instead of 1,050 at WR_TIMEOUT 1024), and so does drip with perbeat.
+#   noann still shows nowatchdog.
 #   nobase     the answered write base is not compared with the announced one (both rails): test case `fence` with
 #              --fence-base 0xffb (the record of row 1 then starts at KV_LO) must write outside its region;
 #              KV-ASSERT-3 and the memory model's region check must fire.
@@ -39,7 +47,9 @@
 #              (public_flat_rw; found by name, sim/tb_kv_path.cpp --tie, --off, --neg inj, --neg rail). While all are
 #              zero the copy behaves as rtl/. One build then serves every control of the pairs:
 #                inj_tie  one rail tied to yes: bit 0 chk_a, 1 chk_b (the record's verdict), 2 bt_a, 3 bt_b (each
-#                         beat's), 4 c_cond, 5 c_cond_b (the release join)
+#                         beat's), 4 c_cond, 5 c_cond_b (the release join). Test case erase_req only: bit 6, the
+#                         attention unit's completion count B starts from A's wipe request; bit 7,
+#                         count A starts from B's request
 #                inj_off  a check removed on both rails: bit 0 the base match (as nobase), 1 the check of a later
 #                         announce against the recorded base, 2 the own-capacity bounds of a record and of a beat in
 #                         the announced region, 3 "every kept lane released", 4 the faults on a disagreement of the
@@ -49,7 +59,8 @@
 #                         row_rel_n stuck low, 8 its row_label_ok stuck high; 9 the position that lane's opener is
 #                         told to expect is wrong (both label verdicts then say no), 10 = 9 and 8 together (a wrong
 #                         label and the first verdict stuck at yes); 20 w_addr <= inj_val, 21 w_addr_n <= ~inj_val,
-#                         22 both; 24 go_a <= yes; 26 the writer's state goes from W_BASE to W_BODY
+#                         22 both; 24 go_a <= yes; 26 the writer's state goes from W_BASE to W_BODY; 30 the wipe
+#                         request of the attention unit's history A is missing, 31 that of history B (case erase_req)
 # WR_TIMEOUT (default 1024): the writer's time-out in clocks for this test build (the die's default is 65,536).
 # VFLAGS: extra Verilator options. With JOBS=1 Verilator writes the whole model as one C++ file, which took the
 #   compiler over 12 minutes and 5.9 GB here; VFLAGS="--output-groups 12" splits it (the model is the same).
@@ -77,24 +88,36 @@ PY
 for m in $(echo "$M" | tr '+' ' '); do
 case "$m" in
   noring) mut ergo_kv_path.sv "wire [20:0] w_j = job_glob ? {1'b0, w_pos} : ({1'b0, w_pos} & WINM);" "wire [20:0] w_j = {1'b0, w_pos};"
-          mut ergo_kv_path.sv "wire [20:0] w_j_b = w_glob_b ? {1'b0, s_cmd_position} : ({1'b0, s_cmd_position} & WINM);" "wire [20:0] w_j_b = {1'b0, s_cmd_position};" ;;
+          mut ergo_kv_path.sv "wire [20:0] w_j_b = w_glob_b ? {1'b0, s_cmd_position} : ({1'b0, s_cmd_position} & WINM);" "wire [20:0] w_j_b = {1'b0, s_cmd_position};"
+          mut ergo_kv_path.sv "wire [20:0] j_a={1'b0,w_pos} & (job_glob ? '1 : MASK);" "wire [20:0] j_a={1'b0,w_pos};"
+          mut ergo_kv_path.sv "wire [20:0] j_b={1'b0,s_cmd_position} & (w_glob_b ? '1 : MASK);" "wire [20:0] j_b={1'b0,s_cmd_position};" ;;
   nowatchdog) mut ergo_kv_path.sv "wire w_stall_bad = on && (w_wait || w_pre) && !w_done && w_wd == WDW'(WR_TIMEOUT - 1);" "wire w_stall_bad = 1'b0;" ;;
   perbeat) mut ergo_kv_path.sv "wire w_done = s_ack_valid && s_ack_ready;" "wire w_done = (s_ack_valid && s_ack_ready) || (kv_wr_valid && kv_wr_ready);" ;;
   noregion) mut ergo_kv_path.sv "wire rec_in_region = 33'(32'(w_j >> LW) * 32'd5) + 33'd5 <= 33'(w_cap);" "wire rec_in_region = 1'b1;"
-            mut ergo_kv_path.sv "wire rec_in_region_b = !(33'(32'(w_j_b >> LW) * 32'd5) + 33'd5 > 33'(w_cap_b));" "wire rec_in_region_b = 1'b1;" ;;
+            mut ergo_kv_path.sv "wire rec_in_region_b = !(33'(32'(w_j_b >> LW) * 32'd5) + 33'd5 > 33'(w_cap_b));" "wire rec_in_region_b = 1'b1;"
+            mut ergo_kv_path.sv "off_a+33'd5 <= 33'(w_cap) &&" "1'b1 &&"
+            mut ergo_kv_path.sv "off_b+33'd5 <= 33'(cap_b) &&" "1'b1 &&" ;;
   epochreset) mut ergo_kv_record.sv "        aon_epoch <= epoch_d;" "        aon_epoch <= rst_n ? epoch_d : 32'd0;"
               mut ergo_kv_record.sv "        aon_epoch_n <= epoch_n_d;" "        aon_epoch_n <= rst_n ? epoch_n_d : 32'hffffffff;" ;;
   redraw) mut ergo_kv_record.sv "wire kcv_verdict_bad=need_kcv ? (kcv_have && kcv_new==aon_kcv) :" "wire kcv_verdict_bad=need_kcv ? 1'b0 :" ;;
   nofence) mut ergo_kv_path.sv "wire rec_in_fence = w_rec >= 33'(KV_LO) && w_rec + 33'd5 <= 33'(KV_HI);" "wire rec_in_fence = 1'b1;"
            mut ergo_kv_path.sv "wire beat_in_fence = w_beat_addr >= KV_LO && w_beat_addr < KV_HI;" "wire beat_in_fence = 1'b1;"
            mut ergo_kv_path.sv "wire rec_in_fence_b = !(w_rec_b < 33'(KV_LO) || w_rec_b + 33'd5 > 33'(KV_HI));" "wire rec_in_fence_b = 1'b1;"
-           mut ergo_kv_path.sv "wire beat_in_fence_b = !(w_beat_addr_b < KV_LO || w_beat_addr_b >= KV_HI);" "wire beat_in_fence_b = 1'b1;" ;;
+           mut ergo_kv_path.sv "wire beat_in_fence_b = !(w_beat_addr_b < KV_LO || w_beat_addr_b >= KV_HI);" "wire beat_in_fence_b = 1'b1;"
+           mut ergo_kv_path.sv "rec_a >= 33'(KV_LO) && rec_a+33'd5 <= 33'(KV_HI) &&" "1'b1 &&"
+           mut ergo_kv_path.sv "rec_b >= 33'(KV_LO) && rec_b+33'd5 <= 33'(KV_HI) &&" "1'b1 &&"
+           mut ergo_kv_path.sv "beat_a >= KV_LO && beat_a < KV_HI &&" "1'b1 &&"
+           mut ergo_kv_path.sv "beat_b >= KV_LO && beat_b < KV_HI &&" "1'b1 &&" ;;
   nohistory) mut ergo_kv_digest.sv "assign s1 = INV ? ~|(a_calc ^ a_stored) : a_calc == a_stored;" "assign s1 = 1'b1;"
              mut ergo_kv_digest.sv "assign s2 = INV ? ~|(b_calc_n ^ b_stored_n) : b_calc_n == b_stored_n;" "assign s2 = 1'b1;" ;;
   nobase) mut ergo_kv_path.sv "wire base_ok = w_annv_a && w_base == w_ann;" "wire base_ok = w_annv_a;"
-          mut ergo_kv_path.sv "wire base_ok_b = w_annv_b && !(w_base_b != w_ann_b);" "wire base_ok_b = w_annv_b;" ;;
+          mut ergo_kv_path.sv "wire base_ok_b = w_annv_b && !(w_base_b != w_ann_b);" "wire base_ok_b = w_annv_b;"
+          mut ergo_kv_path.sv "w_annv_a && w_base == w_ann &&" "w_annv_a &&"
+          mut ergo_kv_path.sv "w_annv_b && w_base_n == w_ann_n &&" "w_annv_b &&" ;;
   inject) mut ergo_kv_path.sv "    wire on = live && !halt;
+    // a yes of rail a and a yes of rail b. Every other value of a token is a no.
 " "    wire on = live && !halt;
+    // a yes of rail a and a yes of rail b. Every other value of a token is a no.
     // MUTANT inject (test only): written by the bench through the simulator, sampled here once per clock
     logic [7:0] inj_sel /*verilator public_flat_rw*/; logic [6:0] inj_lane /*verilator public_flat_rw*/; logic [31:0] inj_val /*verilator public_flat_rw*/;
     logic [7:0] inj_tie /*verilator public_flat_rw*/; logic [7:0] inj_off /*verilator public_flat_rw*/;
@@ -107,6 +130,27 @@ case "$m" in
           mut ergo_kv_path.sv "wire [7:0] chk_b = (rec_in_fence_b" "wire [7:0] chk_b = (inj_tq[1] || rec_in_fence_b"
           mut ergo_kv_path.sv "wire [7:0] bt_a = (w_ok_a == YES_A" "wire [7:0] bt_a = (inj_tq[2] || w_ok_a == YES_A"
           mut ergo_kv_path.sv "wire [7:0] bt_b = (w_ok_b == YES_B" "wire [7:0] bt_b = (inj_tq[3] || w_ok_b == YES_B"
+          # the same four verdicts inside both writers
+          mut ergo_kv_path.sv "    parameter logic [7:0] TOKEN_A=8'ha5, TOKEN_B=8'h3c
+) (
+" "    parameter logic [7:0] TOKEN_A=8'ha5, TOKEN_B=8'h3c
+) (
+    input logic [7:0] inj_tq, inj_oq,
+"
+          mut ergo_kv_path.sv "    parameter logic [2:0] CHECK=2,
+    localparam int LW=\$clog2(N_LANES)
+) (
+" "    parameter logic [2:0] CHECK=2,
+    localparam int LW=\$clog2(N_LANES)
+) (
+    input logic [7:0] inj_tq, inj_oq,
+"
+          mut ergo_kv_path.sv "writer_a (" "writer_a (.inj_tq, .inj_oq,"
+          mut ergo_kv_path.sv "writer_b (" "writer_b (.inj_tq, .inj_oq,"
+          mut ergo_kv_path.sv "assign check_a=match_job" "assign check_a=inj_tq[0] || match_job"
+          mut ergo_kv_path.sv "assign check_b=match_job" "assign check_b=inj_tq[1] || match_job"
+          mut ergo_kv_path.sv "wire first_ok=w_ok_a == TOKEN_A" "wire first_ok=inj_tq[2] || w_ok_a == TOKEN_A"
+          mut ergo_kv_path.sv "wire second_ok=w_ok_b == TOKEN_B" "wire second_ok=inj_tq[3] || w_ok_b == TOKEN_B"
           # the release join: each rail is one instance of ergo_kv_go_next, so the tie is put on its outputs. A tied rail
           # asks for a yes token in every clock its token is not already yes, as the tied condition did inside the join
           mut ergo_kv_path.sv "(* keep *) wire c_cond, c_cond_b;" "wire inj_ca, inj_cb; (* keep *) wire c_cond = inj_tq[4] || inj_ca; (* keep *) wire c_cond_b = inj_tq[5] || inj_cb;"
@@ -120,6 +164,12 @@ case "$m" in
           mut ergo_kv_path.sv "wire rec_in_cap_b = " "wire rec_in_cap_b = inj_oq[2] || "
           mut ergo_kv_path.sv "wire beat_in_reg = " "wire beat_in_reg = inj_oq[2] || "
           mut ergo_kv_path.sv "wire beat_in_reg_b = " "wire beat_in_reg_b = inj_oq[2] || "
+          mut ergo_kv_path.sv "w_annv_a && w_base == w_ann &&" "w_annv_a && (inj_oq[0] || w_base == w_ann) &&"
+          mut ergo_kv_path.sv "w_annv_b && w_base_n == w_ann_n &&" "w_annv_b && (inj_oq[0] || w_base_n == w_ann_n) &&"
+          mut ergo_kv_path.sv "off_a+33'd5 <= 33'(job_glob ? FULL : SHORT);" "(inj_oq[2] || off_a+33'd5 <= 33'(job_glob ? FULL : SHORT));"
+          mut ergo_kv_path.sv "off_b+33'd5 <= 33'(w_glob_b ? FULL : SHORT);" "(inj_oq[2] || off_b+33'd5 <= 33'(w_glob_b ? FULL : SHORT));"
+          mut ergo_kv_path.sv "beat_a >= w_ann && beat_a-w_ann < (job_glob ? FULL : SHORT);" "(inj_oq[2] || (beat_a >= w_ann && beat_a-w_ann < (job_glob ? FULL : SHORT)));"
+          mut ergo_kv_path.sv "beat_b >= ann_b && beat_b-ann_b < (w_glob_b ? FULL : SHORT) &&" "(inj_oq[2] || (beat_b >= ann_b && beat_b-ann_b < (w_glob_b ? FULL : SHORT))) &&"
           mut ergo_kv_path.sv "wire rel_all_a = " "wire rel_all_a = inj_oq[3] || "
           mut ergo_kv_path.sv "wire rel_all_b = " "wire rel_all_b = inj_oq[3] || "
           mut ergo_kv_path.sv "wire go_bad = on &&" "wire go_bad = !inj_oq[4] && on &&"
@@ -137,15 +187,40 @@ case "$m" in
     logic [N_LANES-1:0] unused_inj_pad;  "
           # one lane's expected position wrong (codes 9 and 10): both label verdicts of that lane then say no
           mut ergo_kv_path.sv ".exp_position(c_info[22*l +: 20])," ".exp_position(c_info[22*l +: 20] ^ 20'((inj_q == 8'd9 || inj_q == 8'd10) && inj_lq == 7'(l))),"
-          # flipped registers
-          mut ergo_kv_path.sv "            wr_owed <= wr_owed + 2'(job_done) - 2'(a_out_fire);
-" "            wr_owed <= wr_owed + 2'(job_done) - 2'(a_out_fire);
-            if (inj_q == 8'd20 || inj_q == 8'd22) w_addr <= inj_vq;
-            if (inj_q == 8'd21 || inj_q == 8'd22) w_addr_n <= ~inj_vq;
-            if (inj_q == 8'd26 && wst == W_BASE) wst <= W_BODY;
-"
+          # flipped registers. The two addresses have a process of their own, so the condition on is written out
+          mut ergo_kv_path.sv "        w_addr <= addr_d; w_lane <= lane_d;" "        w_addr <= on && (inj_q == 8'd20 || inj_q == 8'd22) ? inj_vq : addr_d; w_lane <= lane_d;"
+          mut ergo_kv_path.sv "        w_addr_n <= addr_n_d; w_lane_n <= lane_n_d;" "        w_addr_n <= on && (inj_q == 8'd21 || inj_q == 8'd22) ? ~inj_vq : addr_n_d; w_lane_n <= lane_n_d;"
+          mut ergo_kv_path.sv "            if (qk_take) begin xq[36*xq_w[1:0] +: 36]" "            if (inj_q == 8'd26 && wst == W_BASE) wst <= W_BODY;
+            if (qk_take) begin xq[36*xq_w[1:0] +: 36]"
           # the next tokens: a tied rail (above), and code 24 (go_a is one flop per bit: its next value is yes)
-          mut ergo_kv_path.sv "wire [7:0] go_a_d, go_b_d;" "wire [7:0] inj_ga, inj_gb; wire [7:0] go_a_d = ((inj_tq[4] && !go_y_a) || (on && inj_q == 8'd24)) ? YES_A : inj_ga; wire [7:0] go_b_d = (inj_tq[5] && !go_y_b) ? YES_B : inj_gb;" ;;
+          mut ergo_kv_path.sv "wire [7:0] go_a_d, go_b_d;" "wire [7:0] inj_ga, inj_gb; wire [7:0] go_a_d = ((inj_tq[4] && !go_y_a) || (on && inj_q == 8'd24)) ? YES_A : inj_ga; wire [7:0] go_b_d = (inj_tq[5] && !go_y_b) ? YES_B : inj_gb;"
+          # the attention unit's two wipe requests (codes 30 and 31), and a count started from the other history's request
+          # (tie bit 6: count B from A's request, bit 7: count A from B's).
+          # inj_writes counts the store writes of the sweep
+          mut ergo_kv_path.sv ".SWEEP_BUDGET(SWEEP_BUDGET)) attn (" ".SWEEP_BUDGET(SWEEP_BUDGET)) attn (.inj_req({inj_tq[7:6], inj_q == 8'd31, inj_q == 8'd30}),"
+          mut ergo_attention.sv "    output logic                  ctl_bad,
+" "    output logic                  ctl_bad,
+    input  logic [3:0]            inj_req,
+"
+          mut ergo_attention.sv ") store_sweep (" ") store_sweep (.inj_req,"
+          mut ergo_attention.sv "    input logic clk, rst_n, clear, abort_a, abort_b,
+" "    input logic clk, rst_n, clear, abort_a, abort_b,
+    input logic [3:0] inj_req,
+"
+          mut ergo_attention.sv "    wire wipe_a, wipe_b;
+" "    wire wipe_a, inj_wb; wire wipe_b = inj_req[2] ? wipe_a : inj_wb;
+    logic [31:0] inj_writes /*verilator public_flat_rw*/;
+    always_ff @(posedge clk) if (sweep_write) inj_writes <= inj_writes + 1;
+"
+          mut ergo_attention.sv "wire start_a=!rst_n || (wipe_a && !wiping_a);" "wire start_a=!rst_n || (inj_req[3] ? wipe_b && !wiping_b : wipe_a && !wiping_a);"
+          mut ergo_attention.sv ".wipe(wipe_a), .wiping(wiping_a)" ".wipe(wipe_a), .inj_lost(inj_req[0]), .wiping(wiping_a)"
+          mut ergo_attention.sv ".wipe(wipe_b), .wiping(wiping_b)" ".wipe(inj_wb), .inj_lost(inj_req[1]), .wiping(wiping_b)"
+          mut ergo_attention.sv "    output logic wipe, wiping
+" "    input logic inj_lost,
+    output logic wipe, wiping
+"
+          mut ergo_attention.sv "assign wipe = !rst_n ||" "assign wipe = !inj_lost && (!rst_n ||"
+          mut ergo_attention.sv "|| phase == SCRUB;" "|| phase == SCRUB);" ;;
   *) echo "unknown mutant $m"; exit 2 ;;
 esac
 done

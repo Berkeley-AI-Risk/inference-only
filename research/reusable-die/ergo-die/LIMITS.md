@@ -55,19 +55,20 @@ The die marks both as empty and doesn't use them again.
 
 All of this is simulation:
 
-- **One complete die.** With Ergo's own weights for the first two layers, the die produced the two tokens that our [software model of the die](golden/die_model.py) expects. With two of 64 layers, these aren't the tokens Ergo itself would give. Every result the die sent to the other dies matched the model. Then we changed one bit of one weight page and sealed the page with the correct key. The die ended the session and released no token. Simpler stand-ins played the other seven dies. The runs used a context limit of 4,096 and read four attention positions per clock (`AP = 4`). The die's defaults are 64 layers, 131,072 and 16.
+- **One complete die after the start and K/V changes.** Die 3 ran with real weights for layers 0 and 1 and seven stand-ins. It used four attention positions per clock (`AP=4`), a 4,096-token context limit, emulated link identities and a start deadline of 655,360 clocks set by the bench. The two outputs, 229311 and 134352, matched the [software model](golden/die_model.py). Across 76 exchanges, 14,826 received words and 378,496 pages, the bench reported no differences and no fault. In the control, one changed page stopped the die before a token left. These are results for the two-layer model only.
+- **[Eight complete dies together](../ergo-card/README.md).** Four earlier simulations cover the clean case, a changed weight page, a wrong slot and a wrong key. The later K/V change was tested on one die only.
 - **Weight pages.** The real decryption and page check run on a few lanes, with honest, altered and moved pages.
 - **Layout.** Every change we tried to a schedule word or a setting is refused.
 - **Controls.** Eight copies of the control block run on one ring. The tests cover start-up, leases, token release, fault counts and single-bit upsets.
 - **Attention history.** The K/V path runs with eight lanes and a short context. A changed row is refused even when it is encrypted again with the correct key. So is an old row that becomes valid again after a power cycle with the same seed.
 - **Division.** Division in attention takes the same time for every input.
 
-[Replay](REPLAY.md) gives the commands, except for the run with the changed page. The script that changes the page isn't included.
+[Replay](REPLAY.md) gives the die commands, except for the one-die changed-page control. The [card bench](../ergo-card/README.md#run-the-full-card-bench) includes its own changed-page test.
 
 ## What hasn't been shown
 
 - **All 64 layers.** We don't report a result for the die at full depth. [Replay](REPLAY.md#a-full-depth-build) says what such a build must set.
-- **Eight complete dies together.**
+- **Eight dies together with the later K/V change.**
 - **Speed, area and power.**
 - **Resistance to power measurement.** The ciphers have no masking.
 - **Resistance to deliberate faults.** Some single upsets are tested in simulation. The circuit as laid out hasn't been tested.

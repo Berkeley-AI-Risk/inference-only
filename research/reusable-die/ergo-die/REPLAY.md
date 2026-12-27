@@ -102,6 +102,10 @@ The test needs at least two tokens to exercise attention over earlier rows.
 
 [`sim/ergo_identity.py`](sim/ergo_identity.py) hashes the image, layout and lookup tables, and the simulation refuses to run if one of them changes. Set `ERGO_EXPECT` to a model value from an earlier `identity.json` to insist on the same input. **These values identify a test input. They don't approve a model.** Approval comes from the fingerprint digests built into the die.
 
+## Eight complete dies
+
+The [card bench](../ergo-card/README.md) uses all eight images and the same two layers. Its four recorded runs predate the latest K/V change. The whole-die test above covers that change. We haven't run the card commands here from start to finish, and the four recorded runs used the earlier die commit and our own cluster scripts.
+
 ## A full-depth build
 
 We don't report a result with all 64 layers. Two settings depend on the depth:

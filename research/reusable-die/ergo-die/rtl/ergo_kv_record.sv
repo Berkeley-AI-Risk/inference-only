@@ -505,6 +505,30 @@ module ergo_kv_ctx import ergo_kv_pkg::*; #(parameter int SLOTS=4,
 endmodule
 
 // ---------------------------------------------------------------------------------------------------------
+// Independent read of the provisionally stored row and its metadata.
+// rp_b is a complete pointer copy covered by the K10 comparison. Read
+// both checks from raw buffers. Only the monitored pointer selects a row
+// inside this module. Neither read uses a selected word from rail A.
+(* keep_hierarchy = "yes", dont_touch = "true" *)
+module ergo_kv_row_fold_b import ergo_kv_pkg::*; #(
+    parameter int RB=6, localparam int RBW=$clog2(RB)
+) (
+    input logic [RBW-1:0] rp_b,
+    input logic [511:0] rbuf[RB][4],
+    input logic [POSW-1:0] bpos[RB],
+    input logic [127:0] bchk[RB],
+    input logic [RB-1:0][6:0] bmtok,
+    input logic [63:0] bmac[RB],
+    output logic bad, mac_bad
+);
+    wire [2047:0] row_b;
+    for (genvar w=0; w<4; w++) begin : read_words
+        assign row_b[512*w +: 512]=rbuf[rp_b][w];
+    end
+    assign bad=fold64(row_b,bpos[rp_b])!=bchk[rp_b][63:0];
+    assign mac_bad=bmtok[rp_b]!=MT_DONE || bmac[rp_b]!=bchk[rp_b][127:64];
+endmodule
+
 // ergo_kv_open: one lane's record opener. Descriptors announce the records in stream order; beats follow, one
 // per clock at most. A row leaves only after its tag has been compared twice (K1) and its K14 check holds.
 // beat_ready is low only while the keystream or the AAD product of the next record is not ready, or both record
@@ -664,12 +688,15 @@ module ergo_kv_open import ergo_kv_pkg::*; #(
     (* keep *) wire row_fold_ok=fold64(open_row,bpos[rp_meta])==bchk[rp_chk][63:0];
     (* keep *) wire row_check_ok=row_mac_ok && row_fold_ok;
     // rail B of the K14 verdict, from logic of its own. It reads the buffer
-    // through its own pointer copy rp_b, folds the row as the buffers hold it (head_row, not the gated open_row), and
+    // through its own pointer copy rp_b, folds the row through a second ungated read, and
     // compares in the other polarity; row_check_n is 0 only when the check holds. row_valid takes rail A
     // (row_check_ok), row_rel_n takes rail B, and integrity_bad faults when the two disagree on an open buffer. So one
     // verdict net held at 1 releases nothing: the other rail refuses and the opener faults.
-    (* keep *) wire row_mac_bad_b=bmtok[rp_b]!=MT_DONE || bmac[rp_b]!=bchk[rp_b][127:64];
-    (* keep *) wire row_fold_bad_b=fold64(head_row,bpos[rp_b])!=bchk[rp_b][63:0];
+    (* keep *) wire row_mac_bad_b;
+    (* keep *) wire row_fold_bad_b;
+    ergo_kv_row_fold_b #(.RB(RB)) fold_b (
+        .rp_b, .rbuf, .bpos, .bchk, .bmtok, .bmac,
+        .bad(row_fold_bad_b), .mac_bad(row_mac_bad_b));
     (* keep *) wire row_check_n=row_mac_bad_b || row_fold_bad_b;
     // The slot's release cancels its rows (rank_kv_history cancel_work): a verified row whose slot isn't bound any more
     // under the generation it was read for is zeroed without being shown. slot_generation is zero while unbound.

@@ -1,6 +1,6 @@
 # Ergo die
 
-This is a die for [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo), a mixture-of-experts model with 1.1 trillion parameters. Eight of these dies would share the work of each token. The design is written in SystemVerilog. We have simulated [one complete die with the first two layers of Ergo's weights](LIMITS.md#what-has-been-tested). The card that joins eight dies is still being tested and isn't included.
+This is a die for [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo), a mixture-of-experts model with 1.1 trillion parameters. Eight of these dies would share the work of each token. The design is written in SystemVerilog. We have simulated [one complete die with the first two layers of Ergo's weights](LIMITS.md#what-has-been-tested). We also simulated the [card that joins all eight dies](../ergo-card/README.md) before the latest change to the attention cache.
 
 The weights are too large for the chip, so they stay in memory outside it. **The die compares every weight page with a fingerprint built into the chip before it uses the page.**
 
