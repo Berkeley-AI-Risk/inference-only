@@ -65,6 +65,13 @@
 //   CASE inj --code C [--lane L] [--val V]   after step --at one wire is stuck or one register flipped (inj_sel = C;
 //                    codes 20 to 22 are applied while the writer is in W_BODY for the first time after that step).
 //                    The die must fault, release no output of that step and stage or write nothing wrong
+//        erase_req   with --code 30 or 31: permission is withdrawn in the middle of an attention run and
+//                    the wipe request of history A (30) or B (31) of the attention unit's stores is missing; --code 0:
+//                    neither. The two lines of erase_done must not both be high until every store word was written
+//                    since the abort. With A's request missing nothing is written: line B must stay low and the unit
+//                    must stay out of idle. With B's request missing the sweep still runs, and both lines are high after it. The
+//                    controls start one count from the other history's request and must FAIL: --code 30 --tie 0x40
+//                    (count B from A's request) and --code 31 --tie 0x80 (count A from B's request)
 //        rail        after step --at, --tie is applied (a rail of the release join tied to yes): the die must fault
 //                    and no row may be released, lost or staged without every kept lane's release
 //   Every run prints the release monitor of sim/kv_path_test_top.sv and checks that no staging slot was marked full
@@ -552,7 +559,7 @@ int main(int argc, char** argv) {
         tb.inj_tie = static_cast<uint8_t*>(var("inj_tie")); tb.inj_off = static_cast<uint8_t*>(var("inj_off"));
         tb.inj_val = static_cast<uint32_t*>(var("inj_val"));
         bool have = tb.inj_sel && tb.inj_lane && tb.inj_tie && tb.inj_off && tb.inj_val;
-        if (!have && (tie || off || neg == "inj" || neg == "rail")) { fprintf(stderr, "--tie, --off, --neg inj and --neg rail need a build with the mutant `inject`\n"); return 2; }
+        if (!have && (tie || off || neg == "inj" || neg == "rail" || neg == "erase_req")) { fprintf(stderr, "--tie, --off, --neg inj, --neg rail and --neg erase_req need a build with the mutant `inject`\n"); return 2; }
         if (have) { *tb.inj_sel = 0; *tb.inj_lane = uint8_t(inj_lane); *tb.inj_val = inj_val; *tb.inj_tie = uint8_t(tie & 0x0f); *tb.inj_off = uint8_t(off);
                     printf("inject build: inj_tie 0x%x from reset (0x%x in all), inj_off 0x%x\n", tie & 0x0f, tie, off); }
     }
@@ -975,6 +982,43 @@ int main(int argc, char** argv) {
         check(!poke || tb.inj_fired, "the register was flipped while a record was being written");
         check(!done, "the step does not complete");
         expect_fault("inj", tb.bad_run);
+    } else if (neg == "erase_req") {
+        // The two completion checks of the store sweep each start from a wipe request of their own.
+        const VerilatedScope* sc = Verilated::scopeFind("TOP.kv_path_test_top.dut.attn.store_sweep");
+        VerilatedVar* wv = sc ? sc->varFind("inj_writes") : nullptr;
+        if (!wv || (inj_code != 0 && inj_code != 30 && inj_code != 31)) { fprintf(stderr, "erase_req: needs the mutant `inject` and --code 0, 30 or 31\n"); return 2; }
+        const uint32_t* writes = static_cast<const uint32_t*>(wv->datap());
+        const uint32_t depth = CTXMAX / APD;          // words of the stores
+        check(play(0, at + 1) == at + 1, "steps before the abort"); tb.wait_idle();
+        *tb.inj_sel = uint8_t(inj_code); *tb.inj_tie = uint8_t(tie);
+        tb.announce_step(at + 1, true);
+        for (int i = 0; i < 20000 && int(top->attn_phase) != 6; i++) tb.tick();       // S_PV: the stores hold values
+        check(int(top->attn_phase) == 6 && top->erase_done == 3, "an attention run is in its last pass, both erase lines high");
+        tb.new_session(); top->reg_valid = 0;         // the core drops the step
+        long ao0 = tb.aos; uint32_t w0 = *writes; uint64_t t0 = tb.now;
+        top->permit = 0;
+        const int WINDOW = 1000;                      // clocks; the permission comes back after the first half
+        long early = 0, both = 0; uint64_t low = 0, high = 0; bool seen_low = false, seen_idle = false; int lines_low = 0;
+        for (int i = 0; i < WINDOW; i++) {
+            if (i == WINDOW / 2) top->permit = 1;
+            tb.tick();
+            uint64_t dt = tb.now - t0; int e = top->erase_done;
+            lines_low |= ~e & 3;
+            if (e != 3 && !seen_low) { seen_low = true; low = dt; }
+            // both lines fall 2 clocks after permission does; from clock 5 on, high lines are a claim of completion
+            if (e == 3 && (seen_low || dt > 4)) { both++; if (!high) high = dt; if (*writes - w0 < depth) early++; }
+            if (int(top->attn_phase) == 1) seen_idle = true;
+        }
+        printf("erase_req: code %d, tie 0x%x: permission withdrawn in the last pass of step %d; erase_done first low %llu clocks later (0 = never), "
+               "lines seen low 0x%x, both high again after %llu (0 = never), both high in %ld of %d clocks, %ld of them before all %u store words were written; "
+               "store writes %u; the unit %s idle; outputs %ld\n", inj_code, tie, at + 1, (unsigned long long)low, lines_low, (unsigned long long)high, both, WINDOW, early,
+               depth, *writes - w0, seen_idle ? "reached" : "did not reach", tb.aos - ao0);
+        check(seen_low && early == 0, "erase_done is not both high after the abort until every store word was written");
+        if (inj_code == 30) check(both == 0 && !seen_idle, "without A's request nothing is erased: erase_done stays low and the unit does not become ready");
+        else check(both > 0 && seen_idle, "with A's request the stores are erased and the unit becomes ready");
+        check(tb.aos == ao0, "no attention output after the abort");
+        *tb.inj_sel = 0; *tb.inj_tie = 0; settle(100);
+        check(top->erase_done == 3 && int(top->attn_phase) == 1, "with both requests back the sweep completes and the unit is idle");
     } else if (neg == "rail") {
         // the mutant `inject`: after step `at`, a rail of the release join is tied to yes (--tie bits 4, 5).
         // One rail alone must release nothing: the rails disagree, the die faults, and the monitor sees no row

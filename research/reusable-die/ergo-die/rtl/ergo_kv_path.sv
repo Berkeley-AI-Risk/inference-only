@@ -401,11 +401,26 @@ module ergo_kv_path import ergo_kv_pkg::*; #(
     // the path's own capacity of a region in beats: a ring of WIN records, or CTX_MAX records on a global layer
     localparam logic [31:0] CAP_S = 32'd5 * 32'((WIN + N_LANES - 1) / N_LANES);
     localparam logic [31:0] CAP_G = 32'd5 * 32'((CTX_MAX + N_LANES - 1) / N_LANES);
-    // the two reads of the announced-base table, registered in W_BASE
+    // The assertion below observes the original query index.
     wire [TW-1:0] w_ix_a = ab_ix(w_layer, w_user, w_kind);
-    (* keep *) wire [TW-1:0] w_ix_b = ab_ix(s_cmd_layer, s_cmd_slot, s_cmd_kind);
-    wire w_rng_a = 32'(w_layer) < LAYERS && 32'(w_user) < SLOTS;
-    (* keep *) wire w_rng_b = !(32'(s_cmd_layer) >= LAYERS) && !(32'(s_cmd_slot) >= SLOTS);
+    wire [31:0] base_d, base_n_d, cap_d, cap_n_d, ann_d, ann_n_d;
+    wire annv_a_d, annv_b_d, unused_glob_a, glob_b_d;
+    ergo_kv_write_table_next #(.INV(0), .SLOTS(SLOTS), .LAYERS(LAYERS), .BASE(W_BASE)) table_a (
+        .live, .halt, .wst, .layer(w_layer), .user_id(w_user), .kind(w_kind),
+        .wq_base, .wq_beats, .base_q(w_base), .cap_q(w_cap), .ann_q(w_ann),
+        .annv_q(w_annv_a), .glob_q(1'b0), .ab_base, .ab_valid, .ab_glob,
+        .base_d, .cap_d, .ann_d, .annv_d(annv_a_d), .glob_d(unused_glob_a));
+    ergo_kv_write_table_next #(.INV(1), .SLOTS(SLOTS), .LAYERS(LAYERS), .BASE(W_BASE)) table_b (
+        .live, .halt, .wst, .layer(s_cmd_layer), .user_id(s_cmd_slot), .kind(s_cmd_kind),
+        .wq_base, .wq_beats, .base_q(w_base_n), .cap_q(w_cap_n), .ann_q(w_ann_n),
+        .annv_q(w_annv_b), .glob_q(w_glob_b), .ab_base, .ab_valid, .ab_glob,
+        .base_d(base_n_d), .cap_d(cap_n_d), .ann_d(ann_n_d), .annv_d(annv_b_d), .glob_d(glob_b_d));
+    always_ff @(posedge clk) begin
+        w_base <= base_d; w_cap <= cap_d; w_ann <= ann_d; w_annv_a <= annv_a_d;
+        w_base_n <= base_n_d; w_cap_n <= cap_n_d; w_ann_n <= ann_n_d; w_annv_b <= annv_b_d;
+        w_glob_b <= glob_b_d;
+    end
+
     // ---- rail a: the registers the write-address query was made with, the answered base, the job's glob bit
     // record index of the position: its ring place on a sliding layer
     wire [20:0] w_j = job_glob ? {1'b0, w_pos} : ({1'b0, w_pos} & WINM);
@@ -701,16 +716,30 @@ module ergo_kv_path import ergo_kv_pkg::*; #(
     // ---- the four tokens, one flop per bit. The next values: no while !on; the writer's: no in
     // W_BASE, the check's verdict on a pass in W_CHECK, no after the record's last beat; the release join's: yes on
     // agreement (c_cond holds only while on), else no.
-    logic [7:0] w_ok_a_d, w_ok_b_d;
-    always_comb begin
-        w_ok_a_d = w_ok_a; w_ok_b_d = w_ok_b;
-        if (!on) begin w_ok_a_d = NO_A; w_ok_b_d = NO_B; end
-        else case (wst)
-            W_BASE: begin w_ok_a_d = NO_A; w_ok_b_d = NO_B; end
-            W_CHECK: if (!w_ann_none && w_pass) begin w_ok_a_d = chk_a; w_ok_b_d = chk_b; end
-            W_BODY: if (w_beat_ok && kv_wr_valid && kv_wr_ready && s_write_last) begin w_ok_a_d = NO_A; w_ok_b_d = NO_B; end
-            default: ;
-        endcase
+    wire [7:0] w_ok_a_d, w_ok_b_d;
+    wire [31:0] addr_d, addr_n_d;
+    wire [6:0] lane_d, lane_n_d;
+    ergo_kv_write_ok_next #(.INV(0), .N_LANES(N_LANES), .WIN(WIN), .CTX_MAX(CTX_MAX),
+        .KV_LO(KV_LO), .KV_HI(KV_HI), .BASE(W_BASE), .CHECK(W_CHECK), .BODY(W_BODY),
+        .TOKEN_A(YES_A), .TOKEN_B(YES_B)) writer_a (
+        .live, .halt, .s_cmd_valid, .s_cmd_kind, .job_valid, .job_glob, .w_kind, .w_glob_b,
+        .wst, .s_cmd_slot, .s_cmd_layer, .w_user, .w_layer, .job_user, .job_layer,
+        .s_cmd_position, .w_pos, .w_base, .w_base_n, .w_cap, .w_cap_n, .w_ann, .w_ann_n,
+        .w_addr, .w_addr_n, .w_annv_a, .w_annv_b, .w_lane, .w_lane_n, .w_ok_a, .w_ok_b,
+        .w_beat, .s_write_valid, .kv_wr_ready, .s_write_last,
+        .addr_d, .lane_d, .ok_d(w_ok_a_d));
+    ergo_kv_write_ok_next #(.INV(1), .N_LANES(N_LANES), .WIN(WIN), .CTX_MAX(CTX_MAX),
+        .KV_LO(KV_LO), .KV_HI(KV_HI), .BASE(W_BASE), .CHECK(W_CHECK), .BODY(W_BODY),
+        .TOKEN_A(YES_A), .TOKEN_B(YES_B)) writer_b (
+        .live, .halt, .s_cmd_valid, .s_cmd_kind, .job_valid, .job_glob, .w_kind, .w_glob_b,
+        .wst, .s_cmd_slot, .s_cmd_layer, .w_user, .w_layer, .job_user, .job_layer,
+        .s_cmd_position, .w_pos, .w_base, .w_base_n, .w_cap, .w_cap_n, .w_ann, .w_ann_n,
+        .w_addr, .w_addr_n, .w_annv_a, .w_annv_b, .w_lane, .w_lane_n, .w_ok_a, .w_ok_b,
+        .w_beat, .s_write_valid, .kv_wr_ready, .s_write_last,
+        .addr_d(addr_n_d), .lane_d(lane_n_d), .ok_d(w_ok_b_d));
+    always_ff @(posedge clk) begin
+        w_addr <= addr_d; w_lane <= lane_d;
+        w_addr_n <= addr_n_d; w_lane_n <= lane_n_d;
     end
     for (genvar i = 0; i < 8; i++) begin : tok
         (* fsm_encoding = "none", keep = "true", dont_touch = "true" *) logic q_go_a, q_go_b, q_ok_a, q_ok_b;
@@ -724,20 +753,31 @@ module ergo_kv_path import ergo_kv_pkg::*; #(
     // its own clocked process. The second uses the independent handshake.
     wire release_ok = !a_out_error && !internal_bad && !dl_bad && !dg_fault && !dg_fault_b;
     wire valid_d, valid_n_d, abort_d, abort_n_d;
-    ergo_kv_release_next #(.INV(0)) capture_a (
-        .on, .ctx_fault, .seal_done, .dg_open_hs, .s_out_ok, .dg_open_o, .wr_owed,
-        .a_out_valid, .a_out_error, .internal_bad, .dl_bad, .dg_fault, .dg_fault_b,
+    ergo_kv_release_next #(.INV(0), .N_LANES(N_LANES), .AP(AP)) capture_a (
+        .live, .halt, .ctx_fault, .seal_done, .dg_open_hs, .s_out_ok, .dg_open_o,
+        .wr_owed, .wr_owed_n, .abort_q, .abort_n, .ao_v_a, .ao_v_n, .ao_valid, .ao_valid_n,
+        .hold_bad, .slot_bad, .ph_sched, .a_ctl_bad, .slot_full, .slot_v, .newest_present,
+        .rd_s, .a_k_ready, .a_v_ready, .rd_g, .lane0(newest_lane[0]), .lane1(newest_lane[1]), .digest_new,
+        .a_out_valid, .a_out_error, .dl_bad, .dg_fault, .dg_fault_b,
         .valid_d, .abort_d);
-    ergo_kv_release_next #(.INV(1)) capture_b (
-        .on, .ctx_fault, .seal_done, .dg_open_hs, .s_out_ok, .dg_open_o, .wr_owed,
-        .a_out_valid, .a_out_error, .internal_bad, .dl_bad, .dg_fault, .dg_fault_b,
+    ergo_kv_release_next #(.INV(1), .N_LANES(N_LANES), .AP(AP)) capture_b (
+        .live, .halt, .ctx_fault, .seal_done, .dg_open_hs, .s_out_ok, .dg_open_o,
+        .wr_owed, .wr_owed_n, .abort_q, .abort_n, .ao_v_a, .ao_v_n, .ao_valid, .ao_valid_n,
+        .hold_bad, .slot_bad, .ph_sched, .a_ctl_bad, .slot_full, .slot_v, .newest_present,
+        .rd_s, .a_k_ready, .a_v_ready, .rd_g, .lane0(newest_lane[0]), .lane1(newest_lane[1]), .digest_new,
+        .a_out_valid, .a_out_error, .dl_bad, .dg_fault, .dg_fault_b,
         .valid_d(valid_n_d), .abort_d(abort_n_d));
     (* keep = "true", dont_touch = "true" *) always_ff @(posedge clk) ao_v_a <= valid_d;
     (* keep = "true", dont_touch = "true" *) always_ff @(posedge clk) ao_v_n <= valid_n_d;
     always_ff @(posedge clk) abort_n <= abort_n_d;
-    always_ff @(posedge clk)
-        if (!on) wr_owed_n <= 2'b11;
-        else wr_owed_n <= wr_owed_n - 2'(job_done) + 2'(a_out_fire);
+
+    wire [1:0] owed_d, owed_n_d;
+    ergo_kv_owed_next #(.INV(0)) credit_a (
+        .live, .halt, .seal_done, .dg_open_hs, .s_out_ok, .a_out_valid, .owed_q(wr_owed), .owed_d);
+    ergo_kv_owed_next #(.INV(1)) credit_b (
+        .live, .halt, .seal_done, .dg_open_hs, .s_out_ok, .a_out_valid, .owed_q(wr_owed_n), .owed_d(owed_n_d));
+    always_ff @(posedge clk) wr_owed <= owed_d;
+    always_ff @(posedge clk) wr_owed_n <= owed_n_d;
 
     always_ff @(posedge clk) begin
         abort_q <= abort_d;
@@ -752,14 +792,12 @@ module ergo_kv_path import ergo_kv_pkg::*; #(
             hold_user <= '0; hold_layer <= '0; hold_pos <= '0; hold_seq <= '0; pend_seq <= '0; run_seq <= '0; ao_seq <= '0; hold_k <= '0; hold_v <= '0;
             pend_valid <= 1'b0; pend_glob <= 1'b0; pend_user <= '0; pend_layer <= '0; pend_pos <= '0;
             job_valid <= 1'b0; job_glob <= 1'b0; job_user <= '0; job_layer <= '0;
-            wst <= W_IDLE; w_user <= '0; w_layer <= '0; w_kind <= 1'b0; w_pos <= '0; w_base <= '0; w_addr <= '0; w_lane <= '0; w_beat <= '0;
-            w_cap <= '0; w_wd <= '0;
-            w_base_n <= '1; w_addr_n <= '1; w_cap_n <= '1; w_ann <= '0; w_ann_n <= '1; w_annv_a <= 1'b0; w_annv_b <= 1'b0; w_glob_b <= 1'b0;
-            w_lane_n <= '1;
+            wst <= W_IDLE; w_user <= '0; w_layer <= '0; w_kind <= 1'b0; w_pos <= '0; w_beat <= '0;
+            w_wd <= '0;
             ab_valid <= '0; ab_glob <= '0;
             for (int e = 0; e < TN; e++) ab_base[e] <= '0;
             slot_full <= 2'b00; slot_v <= 2'b00; slot_ng[0] <= '0; slot_ng[1] <= '0; fill_w <= 1'b0; rd_s <= 1'b0; rd_g <= '0;
-            c_started <= 1'b0; run_busy <= 1'b0; run_layer <= '0; run_user <= '0; wr_owed <= 2'd0; run_glob <= 1'b0; run_pos <= '0; dg_k_first <= 1'b0; dg_v_first <= 1'b0; c_rej_q <= 1'b0;
+            c_started <= 1'b0; run_busy <= 1'b0; run_layer <= '0; run_user <= '0; run_glob <= 1'b0; run_pos <= '0; dg_k_first <= 1'b0; dg_v_first <= 1'b0; c_rej_q <= 1'b0;
             for (int l = 0; l < N_LANES; l++) begin slot[0][l] <= '0; slot[1][l] <= '0; end
             kv_ctx_full <= '0;
             ao <= '0; ao_layer <= '0; ao_user <= '0; ao_pos <= '0; xq <= '0; xq_w <= '0; xq_r <= '0; ao_parity <= '0;
@@ -817,15 +855,9 @@ module ergo_kv_path import ergo_kv_pkg::*; #(
                 W_IDLE: if (s_cmd_valid && job_valid) begin
                     w_user <= s_cmd_slot; w_layer <= s_cmd_layer; w_kind <= s_cmd_kind; w_pos <= s_cmd_position; wst <= W_BASE;
                 end
-                W_BASE: begin
-                    w_base <= wq_base; w_base_n <= ~wq_base; w_cap <= wq_beats; w_cap_n <= ~wq_beats;
-                    w_ann <= ab_base[w_ix_a]; w_annv_a <= w_rng_a && ab_valid[w_ix_a];
-                    w_ann_n <= ~ab_base[w_ix_b]; w_annv_b <= w_rng_b && ab_valid[w_ix_b]; w_glob_b <= ab_glob[w_ix_b];
-                    wst <= W_CHECK;
-                end
+                W_BASE: wst <= W_CHECK;
                 W_CHECK: if (w_ann_none) wst <= W_BASE;       // not announced yet: ask and read again (the watchdog bounds the wait)
                          else if (w_pass) begin
-                    w_addr <= w_rec[31:0]; w_addr_n <= ~w_rec_b[31:0]; w_lane <= 7'(w_j[LW-1:0]); w_lane_n <= ~7'(w_j_b[LW-1:0]);
                     w_beat <= 3'd0; wst <= W_BODY;
                 end else wst <= W_STOP;
                 W_BODY: if (!w_beat_ok) wst <= W_STOP;
@@ -875,7 +907,6 @@ module ergo_kv_path import ergo_kv_pkg::*; #(
                     ao <= a_out; ao_parity <= a_parity;
                 end
             end
-            wr_owed <= wr_owed + 2'(job_done) - 2'(a_out_fire);
             if (qk_take) begin xq[36*xq_w[1:0] +: 36] <= {qk_user, qk_layer, qk_pos}; xq_w <= xq_w + 3'd1; end   // R10
             if (xq_pop) xq_r <= xq_r + 3'd1;
         end
@@ -928,18 +959,193 @@ module ergo_kv_go_next #(
     assign go_d = go_q != YES && cond ? YES : NO;
 endmodule
 
-// The two output flags have opposite polarity. Each side evaluates
-// readiness, permission to capture and the abort update from its inputs.
+// The query and the sealer address the same announcement storage. Neither
+// the address decode nor the decision to load is shared by the copies.
 (* keep_hierarchy = "yes", dont_touch = "true" *)
-module ergo_kv_release_next #(parameter bit INV = 0) (
-    input logic on, ctx_fault, seal_done, dg_open_hs, s_out_ok, dg_open_o,
-    input logic [1:0] wr_owed,
-    input logic a_out_valid, a_out_error, internal_bad, dl_bad, dg_fault, dg_fault_b,
+module ergo_kv_write_table_next #(
+    parameter bit INV=0, parameter int SLOTS=1, LAYERS=64,
+    parameter logic [2:0] BASE=1, localparam int TN=LAYERS*SLOTS*2, TW=$clog2(TN)
+) (
+    input logic live, halt, kind,
+    input logic [2:0] wst,
+    input logic [7:0] layer, user_id,
+    input logic [31:0] wq_base, wq_beats, base_q, cap_q, ann_q,
+    input logic annv_q, glob_q,
+    input logic [31:0] ab_base [TN],
+    input logic [TN-1:0] ab_valid, ab_glob,
+    output logic [31:0] base_d, cap_d, ann_d,
+    output logic annv_d, glob_d
+);
+    wire [TW-1:0] ix = TW'((32'(layer)*SLOTS + 32'(user_id))*2 + 32'(kind));
+    wire in_range = 32'(layer) < LAYERS && 32'(user_id) < SLOTS;
+    always_comb begin
+        base_d=base_q; cap_d=cap_q; ann_d=ann_q; annv_d=annv_q; glob_d=glob_q;
+        if (!live || halt) begin
+            base_d={32{INV}}; cap_d={32{INV}}; ann_d={32{INV}}; annv_d=0; glob_d=0;
+        end else if (wst == BASE) begin
+            base_d=INV ? ~wq_base : wq_base;
+            cap_d=INV ? ~wq_beats : wq_beats;
+            ann_d=INV ? ~ab_base[ix] : ab_base[ix];
+            annv_d=in_range && ab_valid[ix];
+            glob_d=ab_glob[ix];
+        end
+    end
+endmodule
+
+// One address and lane update per writer side. Both record verdicts are
+// computed here from their operands. Only this side's token update uses
+// these two results. No decision crosses from one copy to the other.
+(* keep_hierarchy = "yes", dont_touch = "true" *)
+module ergo_kv_write_pos_next #(
+    parameter bit INV=0, parameter int N_LANES=128, WIN=512, CTX_MAX=131072,
+    parameter logic [31:0] KV_LO=0, KV_HI=0,
+    parameter logic [2:0] CHECK=2,
+    localparam int LW=$clog2(N_LANES)
+) (
+    input logic live, halt, s_cmd_valid, s_cmd_kind, job_valid, job_glob, w_kind, w_glob_b,
+    input logic [2:0] wst,
+    input logic [7:0] s_cmd_slot, s_cmd_layer, w_user, w_layer, job_user, job_layer,
+    input logic [19:0] s_cmd_position, w_pos,
+    input logic [31:0] w_base, w_base_n, w_cap, w_cap_n, w_ann, w_ann_n, w_addr, w_addr_n,
+    input logic w_annv_a, w_annv_b,
+    input logic [6:0] w_lane, w_lane_n,
+    output logic check_a, check_b,
+    output logic [31:0] addr_d,
+    output logic [6:0] lane_d
+);
+    localparam logic [20:0] MASK=21'(WIN-1);
+    localparam logic [31:0] SHORT=32'd5*32'((WIN+N_LANES-1)/N_LANES);
+    localparam logic [31:0] FULL=32'd5*32'((CTX_MAX+N_LANES-1)/N_LANES);
+    wire [20:0] j_a={1'b0,w_pos} & (job_glob ? '1 : MASK);
+    wire [20:0] j_b={1'b0,s_cmd_position} & (w_glob_b ? '1 : MASK);
+    wire [32:0] off_a=33'(32'(j_a >> LW)*32'd5);
+    wire [32:0] off_b=33'(32'(j_b >> LW)*32'd5);
+    wire [32:0] rec_a=33'(w_base)+off_a;
+    wire [31:0] base_b=~w_base_n, cap_b=~w_cap_n;
+    wire [32:0] rec_b=33'(base_b)+off_b;
+    wire match_job=job_valid && s_cmd_slot == job_user && s_cmd_layer == job_layer;
+    wire match_copy=s_cmd_slot == w_user && s_cmd_layer == w_layer && s_cmd_kind == w_kind &&
+                    s_cmd_position == w_pos && w_glob_b == job_glob && rec_b == rec_a;
+    assign check_a=match_job && w_annv_a && w_base == w_ann &&
+                   rec_a >= 33'(KV_LO) && rec_a+33'd5 <= 33'(KV_HI) &&
+                   off_a+33'd5 <= 33'(w_cap) && off_a+33'd5 <= 33'(job_glob ? FULL : SHORT);
+    assign check_b=match_job && match_copy && w_annv_b && w_base_n == w_ann_n &&
+                   rec_b >= 33'(KV_LO) && rec_b+33'd5 <= 33'(KV_HI) &&
+                   off_b+33'd5 <= 33'(cap_b) && off_b+33'd5 <= 33'(w_glob_b ? FULL : SHORT);
+
+    always_comb begin
+        addr_d=INV ? w_addr_n : w_addr;
+        lane_d=INV ? w_lane_n : w_lane;
+        if (!live || halt) begin
+            addr_d={32{INV}};
+            lane_d={7{INV}};
+        end else if (wst == CHECK && s_cmd_valid && check_a && check_b) begin
+            addr_d=INV ? ~rec_b[31:0] : rec_a[31:0];
+            lane_d=INV ? ~7'(j_b[LW-1:0]) : 7'(j_a[LW-1:0]);
+        end
+    end
+endmodule
+
+// Separate register update for each writer code. Its own position
+// instance supplies both comparisons. Recompute the beat permission
+// locally from both prior tokens, addresses, lane and bus signals.
+(* keep_hierarchy = "yes", dont_touch = "true" *)
+module ergo_kv_write_ok_next #(
+    parameter bit INV=0, parameter int N_LANES=128, WIN=512, CTX_MAX=131072,
+    parameter logic [31:0] KV_LO=0, KV_HI=0,
+    parameter logic [2:0] BASE=1, CHECK=2, BODY=3,
+    parameter logic [7:0] TOKEN_A=8'ha5, TOKEN_B=8'h3c
+) (
+    input logic live, halt, s_cmd_valid, s_cmd_kind, job_valid, job_glob, w_kind, w_glob_b,
+    input logic [2:0] wst,
+    input logic [7:0] s_cmd_slot, s_cmd_layer, w_user, w_layer, job_user, job_layer,
+    input logic [19:0] s_cmd_position, w_pos,
+    input logic [31:0] w_base, w_base_n, w_cap, w_cap_n, w_ann, w_ann_n, w_addr, w_addr_n,
+    input logic w_annv_a, w_annv_b,
+    input logic [6:0] w_lane, w_lane_n,
+    input logic [7:0] w_ok_a, w_ok_b,
+    input logic [2:0] w_beat,
+    input logic s_write_valid, kv_wr_ready, s_write_last,
+    output logic [31:0] addr_d,
+    output logic [6:0] lane_d,
+    output logic [7:0] ok_d
+);
+    wire check_a, check_b;
+    ergo_kv_write_pos_next #(.INV(INV), .N_LANES(N_LANES), .WIN(WIN), .CTX_MAX(CTX_MAX),
+        .KV_LO(KV_LO), .KV_HI(KV_HI), .CHECK(CHECK)) position (.*);
+    localparam logic [7:0] YES=INV ? TOKEN_B : TOKEN_A;
+    localparam logic [31:0] SHORT=32'd5*32'((WIN+N_LANES-1)/N_LANES);
+    localparam logic [31:0] FULL=32'd5*32'((CTX_MAX+N_LANES-1)/N_LANES);
+    wire [31:0] beat_a=w_addr+32'(w_beat), beat_b=(~w_addr_n)+32'(w_beat);
+    wire [31:0] ann_b=~w_ann_n;
+    wire first_ok=w_ok_a == TOKEN_A && beat_a >= KV_LO && beat_a < KV_HI &&
+                  beat_a >= w_ann && beat_a-w_ann < (job_glob ? FULL : SHORT);
+    wire second_ok=w_ok_b == TOKEN_B && beat_b >= KV_LO && beat_b < KV_HI &&
+                   beat_b >= ann_b && beat_b-ann_b < (w_glob_b ? FULL : SHORT) &&
+                   beat_a == beat_b && w_lane == ~w_lane_n;
+    always_comb begin
+        ok_d=INV ? w_ok_b : w_ok_a;
+        if (!live || halt || wst == BASE) ok_d=~YES;
+        else if (wst == CHECK && s_cmd_valid && check_a && check_b) ok_d=YES;
+        else if (wst == BODY && first_ok && second_ok && w_beat <= 3'd4 &&
+                 s_write_valid && kv_wr_ready && s_write_last) ok_d=~YES;
+    end
+endmodule
+
+// Each counter takes the shared raw handshake inputs and its own stored
+// credit. Count consumption and completion together on the same edge.
+(* keep_hierarchy = "yes", dont_touch = "true" *)
+module ergo_kv_owed_next #(parameter bit INV=0) (
+    input logic live, halt, seal_done, dg_open_hs, s_out_ok, a_out_valid,
+    input logic [1:0] owed_q,
+    output logic [1:0] owed_d
+);
+    wire on = live && !halt;
+    wire complete = on && seal_done;
+    wire credit = INV ? owed_q != 2'b11 : owed_q != 2'b00;
+    wire consume = on && a_out_valid && (credit || complete) && dg_open_hs && s_out_ok;
+    always_comb begin
+        if (!on) owed_d = {2{INV}};
+        else if (INV) owed_d = owed_q - 2'(complete) + 2'(consume);
+        else owed_d = owed_q + 2'(complete) - 2'(consume);
+    end
+endmodule
+
+// Both captures form the stop decision from the two encodings, current
+// port levels, slot metadata and unit status. The data path and common
+// fault reporting retain their original comparators outside these copies.
+(* keep_hierarchy = "yes", dont_touch = "true" *)
+module ergo_kv_release_next #(
+    parameter bit INV = 0, parameter int N_LANES = 128, AP = 16,
+    localparam int LW = $clog2(N_LANES), NGW = $clog2(N_LANES/AP+1)
+) (
+    input logic live, halt, ctx_fault, seal_done, dg_open_hs, s_out_ok, dg_open_o,
+    input logic [1:0] wr_owed, wr_owed_n,
+    input logic abort_q, abort_n, ao_v_a, ao_v_n, ao_valid, ao_valid_n,
+    input logic hold_bad, slot_bad, ph_sched, a_ctl_bad,
+    input logic [1:0] slot_full, slot_v, newest_present,
+    input logic rd_s, a_k_ready, a_v_ready,
+    input logic [NGW-1:0] rd_g,
+    input logic [LW-1:0] lane0, lane1,
+    input logic [AP-1:0] digest_new,
+    input logic a_out_valid, a_out_error, dl_bad, dg_fault, dg_fault_b,
     output logic valid_d, abort_d
 );
-    wire ready = on && (wr_owed != 2'd0 || (on && seal_done)) && dg_open_hs && s_out_ok;
-    wire accept = a_out_valid && ready && dg_open_o && !a_out_error &&
-                  !internal_bad && !dl_bad && !dg_fault && !dg_fault_b;
+    wire on = live && !halt;
+    wire [1:0] credit = INV ? ~wr_owed_n : wr_owed;
+    wire ready = on && (credit != 2'd0 || seal_done) && dg_open_hs && s_out_ok;
+    wire fire = a_out_valid && ready;
+    wire have_group = on && slot_full[rd_s] && !slot_bad;
+    wire take = have_group && (slot_v[rd_s] ? a_v_ready : a_k_ready);
+    wire [LW-1:0] lane = rd_s ? lane1 : lane0;
+    wire [AP-1:0] tag;
+    for (genvar p=0; p<AP; p++) begin : local_tag
+        assign tag[p] = newest_present[rd_s] && 32'(lane) == 32'(rd_g)*AP + p;
+    end
+    wire mismatch = on && (abort_q == abort_n || wr_owed != ~wr_owed_n || ao_valid == ao_valid_n);
+    wire stop = hold_bad || slot_bad || (take && tag != digest_new) || ph_sched || a_ctl_bad ||
+                mismatch || ao_v_a == ao_v_n || (fire && !dg_open_o);
+    wire accept = fire && dg_open_o && !a_out_error && !stop && !dl_bad && !dg_fault && !dg_fault_b;
     assign valid_d = INV ? !accept : accept;
     assign abort_d = INV ? on && !ctx_fault : !on || ctx_fault;
 endmodule

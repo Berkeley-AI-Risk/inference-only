@@ -115,9 +115,11 @@ Neither establishes complete timing closure or a whole-image proof.
 | SimpleStories HWIC research | Fixed ROM baseline and separately identified spatial implementations | Private dynamic K/V requiring a physical memory implementation | [Runnable RTL checkpoint](../research/hwic/simplestories-2026-10-27/README.md), [integrated regression](../research/hwic/PROGRESS-2026-11-04.md), [memory and performance assessment](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md) |
 
 The [Ergo die](../research/reusable-die/ergo-die/README.md) is designed for a model with 1.1 trillion
-parameters, split over eight dies. One complete die has run in simulation with
-two of the 64 layers. The eight-die card is still being tested, and we make no
-claim about speed.
+parameters, split over eight dies. In the [card simulation](../research/reusable-die/ergo-card/README.md)
+all eight dies matched the software model for two tokens with the first two of
+the 64 layers. The later attention cache change ran on [one simulated die with
+seven stand-ins](../research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested).
+Neither test establishes hardware speed.
 
 The [protected Qwen simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
 compares protected readers. The [SimpleStories P16 experiment](../demos/simplestories-v2-5m/simulation/protected-two-tape-p16/README.md)
