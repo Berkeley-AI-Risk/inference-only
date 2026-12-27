@@ -43,10 +43,10 @@ A [simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/R
 tests what happens when that permission expires.
 
 **Multi-die inference.** Can we scale up inference without giving the host
-more control over the computation? The [Ergo die](#5-ergo-die) is designed for
-a model with **1.1 trillion parameters**. We simulated an
-[eight-die card](research/reusable-die/ergo-card/README.md) with the first two
-of Ergo's 64 layers. All eight dies produced the two expected tokens.
+more control over the computation? The [Ergo die and card](#5-ergo-die-and-card)
+are designed for a model with **1.1 trillion parameters**. We simulated the
+first two of Ergo's 64 layers on the [eight-die card](research/reusable-die/ergo-card/README.md).
+All eight dies produced the two expected tokens.
 
 **Inference-only theorems.** Can any input make the circuit depart from its
 fixed inference program? For the stories260K HWIC, we used ACL2 to prove that
@@ -72,7 +72,7 @@ the implementation, results and limits of each experiment.
 | Compare fixed commitments, signed updates and expiring permissions | [2. SimpleStories-V2-5M](#2-simplestories-v2-5m) | Tang Mega and AWS F2 benchmarks, and a simulation of expiry and model replacement |
 | Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks, and routing tests in simulation |
 | Authenticate weights for a billion-parameter model | [4. Qwen3-1.7B](#4-qwen3-17b-on-aws-f2) | AWS F2 benchmarks |
-| Check every weight page of a trillion-parameter model before use | [5. Ergo die](#5-ergo-die) | Simulation of the check |
+| Check every weight page of a trillion-parameter model before use | [5. Ergo die and card](#5-ergo-die-and-card) | Simulation of the first two layers on eight dies |
 
 [Token interface](#token-interface) · [Benchmark conventions](#reading-the-benchmarks) · [Model guides](#model-guides) · [Run a demonstration](#run-a-demonstration) · [Technical documentation](#technical-documentation-and-licenses)
 
@@ -312,13 +312,19 @@ This design accepts one fixed model with about 1.7 billion parameters. It keeps 
 
 [Back to designs and evidence](#designs-and-evidence)
 
+<a id="ergo-on-an-eight-die-encrypted-inference-card"></a>
+<a id="5-ergo-on-an-eight-die-encrypted-inference-card"></a>
 <a id="ergo-die"></a>
+<a id="5-ergo-die"></a>
 
-## 5. Ergo die
+## 5. Ergo die and card
 
-[Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details) uses 55 billion of its 1.1 trillion parameters for each token. This is a design for a die that runs it. Eight of these dies would share the work of each token.
+[Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details) uses 55 billion of its 1.1 trillion parameters for each token. The [card](research/reusable-die/ergo-card/README.md) connects eight [Ergo dies](research/reusable-die/ergo-die/README.md) in an encrypted ring. Each die holds one eighth of the output rows of every expert matrix. All eight dies work together on each token.
 
 **The die compares every weight page with a fingerprint built into the chip before it uses the page.** If the owner of the board encrypts other weights with a key they chose, the die refuses them. It also refuses attention rows that were changed in outside memory.
+
+<a href="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only"><img src="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
+<a href="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only"><img src="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
 
 We simulated all eight dies together with real weights for layers 0 and 1. Each die returned the same two tokens as the two-layer software model. We also tested a later change to the attention cache on one complete die with seven stand-ins.
 
@@ -352,8 +358,10 @@ The board tests do not establish physical security.
 - The [Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md) covers the
   private board measurement, protected source, model preparation and
   software reference.
-- **[Ergo die](research/reusable-die/ergo-die/README.md)** (design in simulation)
-  covers the page check, the board's inputs, the unfinished parts and the tests.
+- The [Ergo die guide](research/reusable-die/ergo-die/README.md) covers the page
+  check, the board's inputs and the limits of the design. The
+  [card guide](research/reusable-die/ergo-card/README.md) covers the four
+  eight-die simulations.
 
 <img src="demos/simplestories-v2-5m/fpga.jpeg" alt="The Tang Mega 138K board used for the SimpleStories inference-only demonstration, connected by USB." width="720">
 
