@@ -2,6 +2,9 @@
 
 [The card](rtl/ergo_card.sv) connects eight copies of the [Ergo die](../ergo-die/README.md) in a ring. Each holds one eighth of the weights. Each token requires all eight dies to exchange intermediate results. With the barrier enabled, the card tells the dies to commit an exchange only when all eight report that they are ready.
 
+<a href="ergo-card.svg?v=542af96556b6#gh-light-mode-only"><img src="ergo-card.svg?v=542af96556b6#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
+<a href="ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only"><img src="ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
+
 The board should wait for all eight `run_enable` pins before sending a token and drop `live` on all eight dies if any reports a fault. The wrong-neighbor tests below deliberately break that rule to see which dies can still run.
 
 ## Four card simulations

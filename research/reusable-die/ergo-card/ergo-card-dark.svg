@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="782" viewBox="0 0 840 782" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">The eight-die Ergo inference card</title>
+  <desc id="desc">Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned.</desc>
+  <rect width="840" height="782" fill="#0d1117"/>
+  <g id="heading">
+    <text x="22" y="48" font-size="40" font-weight="700" fill="#e6edf5">The eight-die Ergo inference card</text>
+    <text x="23" y="85" font-size="27" font-weight="400" fill="#b5c4d4">All eight dies ran the first two layers in simulation.</text>
+  </g>
+  <g id="ring">
+    <rect x="20" y="110" width="390" height="376" rx="14" fill="#161d27" stroke="#52647a" stroke-width="1.6"/>
+    <text x="40" y="151" font-size="29" font-weight="700" fill="#e6edf5">Eight dies</text>
+    <text x="40" y="185" font-size="24" font-weight="400" fill="#b5c4d4">128 memory lanes per die</text>
+    <path transform="translate(107 235)" fill="#60d3c6" d="M0 0 7 -5V-1.4H17V-5L24 0 17 5V1.4H7V5Z"/>
+    <path transform="translate(203 235)" fill="#60d3c6" d="M0 0 7 -5V-1.4H17V-5L24 0 17 5V1.4H7V5Z"/>
+    <path transform="translate(299 235)" fill="#60d3c6" d="M0 0 7 -5V-1.4H17V-5L24 0 17 5V1.4H7V5Z"/>
+    <path transform="translate(107 376)" fill="#60d3c6" d="M0 0 7 -5V-1.4H17V-5L24 0 17 5V1.4H7V5Z"/>
+    <path transform="translate(203 376)" fill="#60d3c6" d="M0 0 7 -5V-1.4H17V-5L24 0 17 5V1.4H7V5Z"/>
+    <path transform="translate(299 376)" fill="#60d3c6" d="M0 0 7 -5V-1.4H17V-5L24 0 17 5V1.4H7V5Z"/>
+    <path transform="translate(71 263) rotate(90)" fill="#60d3c6" d="M0 0 7 -5V-1.4H78V-5L85 0 78 5V1.4H7V5Z"/>
+    <path transform="translate(359 263) rotate(90)" fill="#60d3c6" d="M0 0 7 -5V-1.4H78V-5L85 0 78 5V1.4H7V5Z"/>
+    <rect x="38" y="213" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="71" y="242" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 0</text>
+    <rect x="134" y="213" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="167" y="242" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 1</text>
+    <rect x="230" y="213" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="263" y="242" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 2</text>
+    <rect x="326" y="213" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="359" y="242" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 3</text>
+    <rect x="326" y="354" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="359" y="383" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 4</text>
+    <rect x="230" y="354" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="263" y="383" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 5</text>
+    <rect x="134" y="354" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="167" y="383" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 6</text>
+    <rect x="38" y="354" width="66" height="44" rx="7" fill="#1c2e42" stroke="#71afe7" stroke-width="1.6"/>
+    <text x="71" y="383" font-size="20" font-weight="700" fill="#e6edf5" text-anchor="middle">Die 7</text>
+    <text x="215" y="298" font-size="27" font-weight="700" fill="#60d3c6" text-anchor="middle">Encrypted ring</text>
+    <text x="215" y="330" font-size="23" font-weight="400" fill="#b5c4d4" text-anchor="middle">Both directions</text>
+    <text x="40" y="436" font-size="23" font-weight="400" fill="#b5c4d4">Each die holds ⅛ of the output</text>
+    <text x="40" y="465" font-size="23" font-weight="400" fill="#b5c4d4">rows of every expert matrix.</text>
+  </g>
+  <g id="experts">
+    <rect x="426" y="110" width="394" height="376" rx="14" fill="#161d27" stroke="#52647a" stroke-width="1.6"/>
+    <text x="447" y="151" font-size="28" font-weight="700" fill="#e6edf5">Mixture-of-experts layer</text>
+    <circle cx="465" cy="192" r="18" fill="#1c3b3a"/>
+    <text x="465" y="200" font-size="22" font-weight="700" fill="#60d3c6" text-anchor="middle">1</text>
+    <text x="496" y="201" font-size="26" font-weight="700" fill="#e6edf5">Score experts</text>
+    <text x="448" y="232" font-size="23" font-weight="400" fill="#b5c4d4">Each die scores 32 of</text>
+    <text x="448" y="260" font-size="23" font-weight="400" fill="#b5c4d4">the 256 experts.</text>
+    <circle cx="465" cy="296" r="18" fill="#1c3b3a"/>
+    <text x="465" y="304" font-size="22" font-weight="700" fill="#60d3c6" text-anchor="middle">2</text>
+    <text x="496" y="305" font-size="26" font-weight="700" fill="#e6edf5">Share scores</text>
+    <text x="448" y="336" font-size="23" font-weight="400" fill="#b5c4d4">All dies exchange scores</text>
+    <text x="448" y="364" font-size="23" font-weight="400" fill="#b5c4d4">and pick the same top eight.</text>
+    <circle cx="465" cy="400" r="18" fill="#1c3b3a"/>
+    <text x="465" y="408" font-size="22" font-weight="700" fill="#60d3c6" text-anchor="middle">3</text>
+    <text x="496" y="409" font-size="26" font-weight="700" fill="#e6edf5">Compute outputs</text>
+    <text x="448" y="440" font-size="23" font-weight="400" fill="#b5c4d4">Each die computes its rows for</text>
+    <text x="448" y="468" font-size="23" font-weight="400" fill="#b5c4d4">all eight and the shared expert.</text>
+  </g>
+  <g id="weight-pages">
+    <rect x="20" y="502" width="800" height="115" rx="14" fill="#1c2e42" stroke="#52647a" stroke-width="1.6"/>
+    <path fill="none" stroke="#71afe7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M54 519 68 524V534Q68 545 54 552Q40 545 40 534V524ZM47 534 52 539 61 529"/>
+    <text x="82" y="545" font-size="27" font-weight="700" fill="#e6edf5">Weight check</text>
+    <text x="40" y="576" font-size="24" font-weight="400" fill="#e6edf5">Each die checks every weight page against a fingerprint</text>
+    <text x="40" y="605" font-size="24" font-weight="400" fill="#e6edf5">built into the chip before using the page.</text>
+  </g>
+  <g id="memory-plan">
+    <rect x="20" y="633" width="800" height="129" rx="14" fill="#152c2c" stroke="#4d7774" stroke-width="1.6"/>
+    <text x="40" y="672" font-size="27" font-weight="700" fill="#e6edf5">Planned HBM3E memory</text>
+    <text x="40" y="708" font-size="25" font-weight="600" fill="#e6edf5">Four 24 GB stacks per die</text>
+    <text x="482" y="708" font-size="25" font-weight="600" fill="#e6edf5">768 GB per card</text>
+    <text x="40" y="742" font-size="23" font-weight="400" fill="#b5c4d4">The RTL exposes memory ports only.</text>
+  </g>
+</svg>
