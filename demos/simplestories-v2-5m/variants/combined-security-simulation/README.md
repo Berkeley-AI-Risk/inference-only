@@ -11,6 +11,13 @@ fixed SiLU/RoPE checks. Runtime page digests and normalization coefficients come
 from that admitted package. Real AES-SIV protects external K/V with a distinct
 model identity/key domain and a session/CLEAR epoch.
 
+**A signature does not revoke an older model.** The
+[boot circuit](inputs/components/swic/swic_boot_admission.sv) checks the
+signed manifest but does not compare its version with the last one loaded.
+An older, correctly signed model can still pass admission. Home can stop it
+from running by refusing a grant for that model. If the model already has
+a grant, refusing renewal stops it when that grant expires.
+
 Home signs a context binding the admitted model, session epoch and key domain,
 along with the existing device/challenge/geometry fields. On-time renewal
 preserves inference state. Permission gates STEP admission, runtime memory

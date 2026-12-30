@@ -62,6 +62,12 @@ the numerical winner and account for the internal work on the same
 execution. These results leave the board’s 25 MHz to 100 MHz clock
 crossing open.
 
+**Component simulations.** [Four short tests](../tools/hardware_ci/guards/README.md)
+exercise the TLM26 weight page and serial opcode checks and the SimpleStories
+model root and grant deadline checks. Each test also runs on a temporary copy
+with its comparison removed. The same input must then trigger a specific
+assertion in the test.
+
 ## 3. Can it compete at scale?
 
 [TLM26](../demos/tlm26-moe/README.md) shows that a small mixture-of-experts

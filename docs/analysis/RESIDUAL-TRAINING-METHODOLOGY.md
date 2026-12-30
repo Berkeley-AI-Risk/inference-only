@@ -23,7 +23,7 @@ R = single-H100 inference tokens/s for that same workload
 phi_proxy = (T/H) / (F/R) = T*R/(H*F)
 ```
 
-Use `phi_proxy` for conditional engineering comparisons. A certificate additionally needs a justified bound on every relevant training channel and the prescribed licensed rating procedure. The paper's illustrative `1e-4` fleet value is not a certification threshold for these prototypes.
+Use `phi_proxy` for conditional engineering comparisons. It does not count the value of the chip's ordinary answers as training data for another model. A certificate additionally needs a justified bound on every relevant training channel and the prescribed licensed rating procedure. The paper's illustrative `1e-4` fleet value is not a certification threshold for these prototypes.
 
 Specify the inference task before measuring it: checkpoint, numerical operations, precision, context including the current input, batch policy, independent cache storage, output selection, timing boundary and reference hardware. A reference cluster of `N` H100 equivalents changes the denominator to `N*F/R`.
 

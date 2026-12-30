@@ -113,6 +113,17 @@ def read_sources(root, selection):
     return result
 
 
+def report_identity(row_id, recorded):
+    """Keep local paths and cloud image locators in their pinned captures only."""
+    identity = recorded.copy()
+    if row_id == 'simplestories-encrypted':
+        for key in ('collector', 'greedy_link', 'token_machine_uart', 'uart_channel'):
+            identity[key] = {k: v for k, v in recorded[key].items() if k != 'path'}
+    if row_id == 'qwen3-1.7b-protected':
+        del identity['fpga_image_global_id'], identity['fpga_image_regional_id']
+    return identity
+
+
 def selected_trials(row, sources, reference):
     need(len(row['cases']) == len(set(row['cases'])), 'A selected case cannot count twice')
     kind = row['format']
@@ -125,13 +136,14 @@ def selected_trials(row, sources, reference):
         if kind == 'canonical':
             need(source['schema'] == 'fpga-common-speed-capture-v1'
                  and source['protocol'] == 'greedy-one-token-128-host-v1'
-                 and source['identity'] == row['identity'], 'Changed canonical capture contract')
+                 and report_identity(row.get('id'), source['identity']) == row['identity'],
+                 'Changed canonical capture contract')
             case = next(c for c in source['cases'] if c['name'] == name)
             need(case['prompt_tokens'] == row['prompt_tokens'], 'Canonical prompt differs from selected workload')
             need(case['raw_capture_sha256'] is not None, 'Missing canonical raw capture identity')
             result.append(trial(case['prompt_tokens'], case['generated_tokens'], case['expected_tokens'],
                 case['reply_elapsed_seconds'], case['cached_command_seconds'], case['first_step_seconds'],
-                source['identity'], decoding=case['decoding'], temperature=case['temperature'],
+                row['identity'], decoding=case['decoding'], temperature=case['temperature'],
                 clear_before=case['clear_before'], stop_at_eos=case['stop_at_eos'],
                 boundary=source['timestamp_boundary'], feedback_dependent=case['feedback_dependent'],
                 capture_sha256=case['raw_capture_sha256']))

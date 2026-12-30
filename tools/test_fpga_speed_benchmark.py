@@ -176,9 +176,37 @@ class CommonSpeedTests(unittest.TestCase):
     def test_recorded_qwen_loaded_image_is_required(self):
         verifier,row,capture,review=self.qwen_recorded_review()
         row,capture=copy.deepcopy(row),copy.deepcopy(capture)
-        row['identity']['fpga_image_global_id']=capture['identity']['fpga_image_global_id']='agfi-'+'0'*17
+        capture['identity']['fpga_image_global_id']='agfi-'+'0'*17
         with self.assertRaisesRegex(ValueError,'Recorded Qwen image differs'):
             verifier.verify(ROOT,row,capture,review)
+
+    def test_changed_regional_image_rejected(self):
+        verifier, row, capture, review = self.qwen_recorded_review()
+        capture['identity']['fpga_image_regional_id'] = 'afi-' + '0' * 17
+        with self.assertRaisesRegex(ValueError, 'Wrong protected Qwen'):
+            verifier.verify(ROOT, row, capture, review)
+
+    def test_report_omits_only_locators_and_preserves_source(self):
+        selection = json.loads((ROOT / bench.SELECTION).read_text())
+        sources = bench.read_sources(ROOT, selection)
+        for row in selection['rows']:
+            if row['id'] not in ('simplestories-encrypted', 'qwen3-1.7b-protected'):
+                continue
+            source = sources[row['source']]
+            recorded = copy.deepcopy(source['identity'])
+            trials = bench.selected_trials(row, sources, [])
+            self.assertEqual(source['identity'], recorded)
+            expected = copy.deepcopy(recorded)
+            if row['id'] == 'simplestories-encrypted':
+                for key in ('collector', 'greedy_link', 'token_machine_uart', 'uart_channel'):
+                    del expected[key]['path']
+            else:
+                del expected['fpga_image_global_id'], expected['fpga_image_regional_id']
+            self.assertEqual(row['identity'], expected)
+            self.assertEqual([t['identity'] for t in trials], [expected, expected])
+            row['identity']['model_image_sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'canonical capture contract'):
+                bench.selected_trials(row, sources, [])
 
     def test_recorded_qwen_cpu_completion_cannot_be_omitted(self):
         model = "qwen3-1.7b-protected"

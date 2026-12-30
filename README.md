@@ -420,8 +420,10 @@ physical possession of each chip could obtain remains open.
 
 Both F-AWICs and S-AWICs can require **periodic reauthorization**. A remote authority grants
 permission to run a particular model at startup and renews that permission during operation.
-On an S-AWIC, authorities can also withdraw approval for old weights and authorize a signed
-replacement, supporting patches and fine-tunes within the fixed architecture.
+Signing a new model does not revoke the old one. The SimpleStories S-AWIC
+can still load an older signed model. To stop it from running, the
+authority must refuse new grants for that model. Any current grant lasts
+until it expires unless the session ends sooner.
 
 The [combined simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md)
 checks model replacement, expiry and renewed permission under its stated
@@ -483,16 +485,18 @@ HWIC simulation results and the FPGA measurements above have separate scopes.
 ## AI design experiment and attribution
 
 A secondary goal is an experiment in AI capabilities in chip design.
-**GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol, GPT 6.2 Astra, Claude Opus 5.5, Claude Fable 5.1,
-and Claude Fable 5.2** developed the model datapaths, controllers, integration, verification and
-host tools, and documentation under the project owner's direction.
+Under the project owner's direction, GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol,
+GPT 6.2 Astra, GPT 6.3 Astra, Claude Opus 5.5, Claude Opus 5.6,
+Claude Fable 5.1, Claude Fable 5.2 and Gemini Carbon developed
+the model datapaths, controllers, integration, verification and host tools,
+and documentation. Fable supplied the TLM26 SHA-256 compressor. These credits
+exclude the pretrained models, third-party libraries, FPGA silicon, boards,
+vendor IP and tools.
 
 Hardware is primarily SystemVerilog/Verilog; numerical references and tests
 use Python and C++; host software uses Python and C++; implementation flows
-use Tcl and constraints. This attribution excludes the FPGA silicon, boards,
-vendor IP and tools, pretrained models, and third-party libraries. It is an
-engineering experiment with human oversight, not a controlled comparison of
-AI and human engineering ability.
+use Tcl and constraints. Human oversight was part of this experiment. It did
+not measure AI performance against human engineering teams.
 The custom implementation builds on established algorithms and hardware
 techniques; [design references and prior work](docs/REFERENCES.md) distinguish
 those antecedents from directly reused components.

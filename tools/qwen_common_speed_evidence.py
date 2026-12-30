@@ -36,7 +36,10 @@ def verify(root, row, capture, review):
     def obj(name):
         return json.loads(raw(name))
     identity = capture['identity']
-    need(identity == row['identity'], 'Qwen selected identity differs')
+    # Only the immutable capture and its separately pinned binding carry locators.
+    selected = identity.copy()
+    del selected['fpga_image_global_id'], selected['fpga_image_regional_id']
+    need(selected == row['identity'], 'Qwen selected identity differs')
     reference = obj(review['reference'])
     need(reference['passed'] is True and reference['software_reference_only'] is True
          and reference['hardware_access'] is False and reference['backend'] == 'cpu'
@@ -103,12 +106,14 @@ def verify(root, row, capture, review):
         need(source.count(after) == 1, 'Qwen host instrumentation changed')
         source = source.replace(after, before)
     need(row['id'] == 'qwen3-1.7b-protected', 'Expected protected board trials')
+    need(digest(raw(review['protected_binding'])) ==
+         'cbbc86b78cd2a802a843525504fa8f9c19d13920eb3a81407cbd518eeda3c249', 'Changed Qwen image binding')
     binding = obj(review['protected_binding'])
     need(binding['kv_protected'] is True and identity['kv_protected'] is True
          and binding['public'] is False and identity['public_image'] is False
          and binding['state'] == 'available'
-         and binding['afi'] == identity['fpga_image_regional_id'] == 'afi-0396dd81d974b34df'
-         and binding['agfi'] == identity['fpga_image_global_id'] == 'agfi-0ece678a652e7a332'
+         and binding['afi'] == identity['fpga_image_regional_id']
+         and binding['agfi'] == identity['fpga_image_global_id']
          and binding['checkpoint_sha256'] == identity['checkpoint_sha256']
          == 'df94e833c06fc71c06fedbe1c39fda1a3552e6f3652e7b89fd42f0a56572661e'
          and binding['source_manifest_sha256'] == identity['source_manifest_sha256']

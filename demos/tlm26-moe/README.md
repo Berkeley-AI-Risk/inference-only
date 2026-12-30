@@ -39,6 +39,8 @@ in the 50 MHz image. These checks assume trusted on-chip SRAM.
 
 The [five-layer protected release](prebuilt/five-external-kv-zero-hold-50mhz/README.md) authenticates external K/V in all five layers at 50 MHz and measured **10.711110 cached tokens/s** over two 128-output trials. The [Comparison with a 20 ms pause](prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) records 8.904667 cached tokens/s. The [two-layer control](../../evidence/tlm26-tang-protected-kv-board/README.md) used authenticated external K/V in layers 0 and 1 and kept the remaining three layers on chip. The application clocks met reported timing. Vendor DDR timing remained open.
 
+[Check the five-layer source and run the K/V refusal test](variants/five-external-kv-zero-hold-50mhz/README.md).
+
 ## Measured on the Tang
 
 The original 12.5 MHz board run produced the following continuations with one FPGA image, SHA-256 `87af5148584729fe3ea1a0d97d247fce773ef533e8ad1408acde7f5cc6af6a42`. Both five-token prompts include BOS. Each continuation has twelve generated tokens. All 24 tokens matched both CPU references.

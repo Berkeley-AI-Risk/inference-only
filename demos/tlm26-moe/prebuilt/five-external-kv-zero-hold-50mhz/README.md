@@ -8,6 +8,8 @@ on-chip K/V release. The board measured **10.711110 cached tokens/s**
 over two 128-output trials and matched all 255 outputs through capacity.
 A [comparison image](#older-held-control) has the same model and cache design plus a 20 ms test pause. [Image and model identities](IMAGE.json) · [Board evidence with the pause](../../../../evidence/tlm26-tang-five-layer-kv-board/README.md)
 
+[Verify the source, test the K/V guard and rebuild the image](../../variants/five-external-kv-zero-hold-50mhz/README.md).
+
 ## Load the image into SRAM
 
 Use a **Tang Mega 138K Basic (non-Pro), GW5AST-LV138PG484AC1/I0,
