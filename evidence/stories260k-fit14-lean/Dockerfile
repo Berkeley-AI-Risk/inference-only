@@ -1,10 +1,18 @@
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update --snapshot 20261221T000000Z \
-    && apt-get install --snapshot 20261221T000000Z -y --no-install-recommends \
+# Bootstrap HTTPS from the same signed snapshot without installing a live package.
+ADD --checksum=sha256:6feae1120bdccd6ed2c8895b965f83868e6d9bbe02ea95a37c1546ac86608364 \
+    https://snapshot.ubuntu.com/ubuntu/20261221T000000Z/pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.24.04.1_all.deb /tmp/ca.deb
+RUN dpkg-deb -x /tmp/ca.deb /tmp/ca \
+    && cat /tmp/ca/usr/share/ca-certificates/mozilla/*.crt > /tmp/ca.pem \
+    && sources=/etc/apt/sources.list.d/ubuntu.sources \
+    && sed -i.orig 's|^URIs: .*|URIs: https://snapshot.ubuntu.com/ubuntu/20261221T000000Z/|' "$sources" \
+    && apt-get -o Acquire::https::CAInfo=/tmp/ca.pem update --error-on=any \
+    && apt-get -o Acquire::https::CAInfo=/tmp/ca.pem install -y --no-install-recommends \
         ca-certificates curl git build-essential python3 iverilog zstd \
-    && rm -rf /var/lib/apt/lists/*
+    && mv "$sources.orig" "$sources" \
+    && rm -rf /tmp/ca.deb /tmp/ca /tmp/ca.pem /var/lib/apt/lists/*
 
 # Use the release archive directly. Verify it before unpacking or running Lean.
 ENV PATH="/opt/lean/bin:${PATH}"
