@@ -42,8 +42,9 @@ the host dependencies from [host-app/README.md](host-app/README.md).
 Connect the board's USB debugging port with a data-capable cable and provide
 the board's specified power. If the board is off, hold **PWR** next to HDMI
 for about two seconds to turn it on. This button toggles power, so do not
-press it again if the board is already on; see
-[Sipeed's power-button instructions](https://wiki.sipeed.com/hardware/en/tang/tang-mega-138k/mega-138k.html#after-powering-on-the-board-only-four-indicator-lights-on-the-dockboard-are-on-the-som-indicator-light-is-not-on).
+press it again if the board is already on.
+See [Sipeed’s power-button instructions](https://wiki.sipeed.com/hardware/en/tang/tang-mega-138k/mega-138k.html)
+under “Frequently Asked Questions”.
 Stop the app and other serial/JTAG programs.
 Keep the cable/power stable throughout programming and reads.
 Set the flash capacity in both required `spi.ini` sections as specified in

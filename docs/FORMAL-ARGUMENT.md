@@ -15,6 +15,10 @@ platform. Component proofs establish parts of this claim. Proving them
 together on the same hardware execution remains open for the protected
 SimpleStories design considered here.
 
+Checking a table of permitted steps leaves a further question. Does the
+circuit follow that table on every execution, including when a request
+is cancelled? That proof remains open.
+
 The smaller hardwired stories260K designs have [end-to-end digital
 proofs](EVIDENCE.md#2-what-does-the-hardware-enforce). Their guarantees
 depend on the design, the starting state and which work the theorem observes.

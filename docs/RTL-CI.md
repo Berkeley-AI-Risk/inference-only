@@ -1,6 +1,10 @@
-# RTL checks for the Tang loader and Qwen command interface
+# RTL checks for the Tang loader, Qwen interface and refusal cases
 
-The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It compiles two production interfaces across three FPGA configurations and checks their behavior with Verilator and C++ testbenches.
+The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It checks two production interfaces and five cases in which a circuit must refuse an input.
+
+## Interface checks
+
+Verilator and C++ testbenches exercise the two interfaces across three FPGA configurations.
 
 | Selected configurations | RTL under test | Behavior exercised |
 | --- | --- | --- |
@@ -9,7 +13,20 @@ The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`
 
 Each test uses three clock schedules. Each Tang case checks at least 3,300 words. The Qwen case checks 129 results, three active-command cancellations and three pending-command replacements. Qwen accepts one ordinary command and one following CLEAR under the protocol exercised here. CLEAR travels through the command interface. Fabric reset acts on both FIFO endpoints together.
 
-Two defect tests check the testbenches themselves. One flips a Tang output bit. The other bypasses Qwen’s discard of a cancelled response. After the matching production baseline passes, CI requires both modified scratch copies to compile and fail the corresponding named behavioral check. Compiler errors, timeouts, signals or unrelated failures do not satisfy these controls. Released RTL is unchanged.
+Two controls check the interface testbenches themselves. One flips a Tang output bit. The other bypasses Qwen’s discard of a cancelled response. After the matching production baseline passes, CI requires both modified scratch copies to compile and fail the corresponding named behavioral check. Compiler errors, timeouts, signals or unrelated failures do not satisfy these controls. Released RTL is unchanged.
+
+## Five refusal tests
+
+- [Four component tests](../tools/hardware_ci/guards/README.md) check TLM26
+  weight pages and serial commands, plus SimpleStories model admission and
+  permission expiry.
+- [The TLM26 K/V test](../demos/tlm26-moe/variants/five-external-kv-zero-hold-50mhz/README.md#test-acceptance-and-refusal)
+  checks the response to an altered attention record.
+
+Each test must accept the genuine input and catch the bad one. It repeats
+both cases on a temporary copy with one check removed. The genuine input
+must still pass and the bad input must now trip the expected assertion.
+The linked guides give the commands for these five tests.
 
 ## Source selection and lint
 
@@ -18,6 +35,8 @@ The runner gets Tang compilation order from each selected native `product.gprj` 
 The Tang FIFO passes lint without warnings. Qwen has five `SYNCASYNCNET` notices on reset-release registers and one `UNUSEDPARAM` notice on the synthesis-only `MEMORY_STYLE` parameter. CI checks the expected files, signals and counts. The reset notices remain open for physical review. These digital simulations exercise the listed components under coordinated endpoint reset. Whole-chip integration, independent reset release, metastability and routed timing require other evidence. These checks are not physical CDC/reset or security signoff.
 
 ## Run the checks
+
+The following commands run the two interface checks and their controls.
 
 From the repository root, use Docker and a fresh output directory accessible to your container runtime. The toolchain file pins the official Verilator 5.050 image for Linux AMD64 and ARM64. The image pull uses the network. Compilation and simulation run offline with one CPU and 2 GiB of memory. [Toolchain pins](../tools/hardware_ci/toolchain.json)
 

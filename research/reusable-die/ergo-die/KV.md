@@ -2,7 +2,7 @@
 
 Attention needs the keys and values (K/V) of earlier tokens. They're too large for the chip, so the die keeps them in outside memory. It protects them in two ways:
 
-- **A history check**, which needs no secret. The die keeps a hash of every row it wrote and refuses rows that differ.
+- **A history check**, which needs no secret. For each user and layer the die keeps one hash for the current key rows and another for the current value rows. It checks the rows against those hashes.
 - **Encryption**, which needs a secret key.
 
 **In this release the K/V key isn't secret.** Every build of these files makes it from a seed that the board supplies. So the board can read the rows, and it can make records that pass the encryption check. Only the history check stops changed rows here. A real chip needs its own random source.

@@ -2,13 +2,13 @@
 
 This is a die for [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo), a mixture-of-experts model with 1.1 trillion parameters. Eight of these dies would share the work of each token. The design is written in SystemVerilog. We have simulated [one complete die with the first two layers of Ergo's weights](LIMITS.md#what-has-been-tested). We also simulated the [card that joins all eight dies](../ergo-card/README.md) before the latest change to the attention cache.
 
-The weights are too large for the chip, so they stay in memory outside it. **The die compares every weight page with a fingerprint built into the chip before it uses the page.**
+The weights are too large for the chip, so they stay in memory outside it. **Each die checks each weight page against a built-in fingerprint before storing it for use.**
 
 ## Two kinds of protection
 
 **What the die enforces by itself.** No data the board sends can switch these off, as long as the chip, its clock and its power work as designed. All but the last use no secret:
 
-- Every weight page must match the approved fingerprints before any of its words are used.
+- Each weight page must match the approved fingerprints before the die stores it for use.
 - The schedule is fixed. The die hashes it and won't start if it differs from the approved one.
 - Attention rows (the model's stored record of earlier tokens) that were changed or replaced in outside memory are refused, because the die keeps its own hash of the history.
 - When a session ends, the die stops and erases its keys and working memory, with [a few exceptions](LIMITS.md#what-stays-after-an-erase). The erase needs a running clock.
@@ -31,7 +31,9 @@ Suppose the owner of the board puts other weights in memory and encrypts them wi
 1. At the start, the die reads a table of page fingerprints. It hashes the table and compares the hashes with digests built into the chip. Then it locks the table.
 2. The die decrypts each page and checks its authentication tag.
 3. It hashes the decrypted page. The die has 128 memory lanes. The pages they hold at the same index form one group, and the group's fingerprint must equal the table entry.
-4. No word of a page reaches a multiplier until both checks pass. If either fails, the session ends.
+4. A page must pass both checks before a multiplier can use it. If either fails, the session ends.
+
+A lane does not recheck stored weights when it reads them. If a bit changes after the checks, a lane can use the changed value.
 
 The [page check](rtl/ergo_page_audit.sv) and the [memory lane that waits for it](rtl/ergo_stream_lane_open.sv) are on by default. A die built with the check off derives a different decryption key, so it can't open weights sealed for a die with the check on.
 
@@ -56,8 +58,8 @@ Each of the eight dies holds different weights. So each needs its own digests, a
 
 ## What is unfinished
 
-- **The weight key enters the chip unencrypted.** Someone who watches those pins can decrypt the approved weights. The page check still stops other weights from running.
-- **Protection against deliberate faults and power measurement isn't finished.** Many decisions are made twice, so that one upset closes the die. That hasn't been tested on a laid-out circuit, and the ciphers have no protection against power measurement.
+- **The released files take the weight key and salt in the clear.** Someone who watches those pins can decrypt the approved weights. The page check still stops other weights from running.
+- **Protection against deliberate faults and power measurement isn't finished.** Duplicating decisions can catch some single faults. The tests do not show that every single fault stops the die. The released ciphers have no protection against power measurement.
 - **There is no proof of the whole die.**
 - **There is no silicon.** We make no claim about speed, power or area.
 

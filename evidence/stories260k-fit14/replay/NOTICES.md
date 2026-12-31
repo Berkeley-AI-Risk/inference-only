@@ -10,7 +10,9 @@ The included fit14 netlist is the device-specific output of GowinSynthesis for t
 
 The [VL patch](acl2-8.7-vl-nonblocking.patch) modifies
 `centaur/sv/vl/svstmt-compile.lisp` from the ACL2 Community Books.
-Its original notice follows.
+The contact details below come from the original notice. Its web
+address now leads to unrelated content. For the source, see the ACL2
+Community Books file named above.
 
 ```text
 SV - Symbolic Vector Hardware Analysis Framework

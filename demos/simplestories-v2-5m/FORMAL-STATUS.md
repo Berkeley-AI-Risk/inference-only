@@ -27,6 +27,10 @@ signed-update systems have separate [board tests](VALIDATION.md) and
 
 ## Remaining work
 
+The current safety work asks which operations and replies the inference
+core permits, including during cancellation. Boot, numerical correctness,
+progress and the physical clock crossing require separate evidence.
+
 A whole-device theorem would have to connect the authenticated data to
 every arithmetic consumer, the numerical operations to the chosen model
 and the model result to the host reply on the same execution. It would

@@ -111,7 +111,7 @@ Neither establishes complete timing closure or a whole-image proof.
 
 | Configuration | Model admission | Mutable inference memory | Implementation and evidence |
 | --- | --- | --- | --- |
-| Ergo die (RTL simulation) | Every weight page compared with fingerprints fixed in the die. The weight key enters unencrypted | Attention rows checked against a hash of their history kept on the die. Their encryption uses a test key in this release | [Die guide](../research/reusable-die/ergo-die/README.md), [limits](../research/reusable-die/ergo-die/LIMITS.md) |
+| Released Ergo die (RTL simulation) | Each page checked against a built-in fingerprint before storage. The weight key enters unencrypted | Attention rows checked against a hash of their history kept on the die. Their encryption uses a test key in this release | [Die guide](../research/reusable-die/ergo-die/README.md), [limits](../research/reusable-die/ergo-die/LIMITS.md) |
 | SimpleStories HWIC research | Fixed ROM baseline and separately identified spatial implementations | Private dynamic K/V requiring a physical memory implementation | [Runnable RTL checkpoint](../research/hwic/simplestories-2026-10-27/README.md), [integrated regression](../research/hwic/PROGRESS-2026-11-04.md), [memory and performance assessment](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md) |
 
 The [Ergo die](../research/reusable-die/ergo-die/README.md) is designed for a model with 1.1 trillion

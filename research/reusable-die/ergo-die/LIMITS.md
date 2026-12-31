@@ -24,7 +24,7 @@ The [main page](README.md#two-kinds-of-protection) says which protections need a
 
 ## What the checks don't cover
 
-- A weight bit that changes inside the chip after its page was checked.
+- A lane does not recheck stored weights when it reads them. A changed bit can affect a calculation.
 - A die that reports a wrong result of its own, or two dishonest dies on both ways around the ring.
 - Someone who opens the chip and changes its circuits.
 - The weights themselves. The die runs what was approved. It doesn't judge whether the approval was sound.
@@ -67,8 +67,8 @@ All of this is simulation:
 
 ## What hasn't been shown
 
-- **All 64 layers.** We don't report a result for the die at full depth. [Replay](REPLAY.md#a-full-depth-build) says what such a build must set.
-- **Eight dies together with the later K/V change.**
+- **All 64 layers.** This release does not report all 64 layers on one die or on eight dies. [Replay](REPLAY.md#a-full-depth-build) says what such a build must set.
+- **Eight dies together with the later K/V change.** That test used one active die and seven stand-ins.
 - **Speed, area and power.**
 - **Resistance to power measurement.** The ciphers have no masking.
 - **Resistance to deliberate faults.** Some single upsets are tested in simulation. The circuit as laid out hasn't been tested.

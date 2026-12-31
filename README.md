@@ -249,8 +249,9 @@ Both trials started from CLEAR and prompt token 378, then generated 128 tokens e
 replays the outstanding tape positions in order and appends the hardware
 winner once. With 10,855 further qualified clocks, the serial reply carries
 that same token. [The proof and replay](evidence/simplestories-g50-history/README.md)
-explain the reset and clock assumptions. Whether the winner is numerically
-correct for the model remains open.
+explain the reset and clock assumptions. The proof links the hardware
+winner to the reply on a successful step. It does not show that the
+winner is numerically correct or that every request completes.
 
 **What if CLEAR arrives during a read?** In an RTL model of the guarded
 design with both clocks advancing together, ACL2 proves that a qualifying
@@ -321,15 +322,15 @@ This design accepts one fixed model with about 1.7 billion parameters. It keeps 
 
 [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo#model-details) uses 55 billion of its 1.1 trillion parameters for each token. The [card](research/reusable-die/ergo-card/README.md) connects eight [Ergo dies](research/reusable-die/ergo-die/README.md) in an encrypted ring. Each die holds one eighth of the output rows of every expert matrix. All eight dies work together on each token.
 
-**The die compares every weight page with a fingerprint built into the chip before it uses the page.** If the owner of the board encrypts other weights with a key they chose, the die refuses them. It also refuses attention rows that were changed in outside memory.
+**Each die checks each weight page against a built-in fingerprint before storing it for use.** A lane does not check the stored data again when it reads it. If the owner of the board encrypts other weights with a key they chose, the die refuses them. It also refuses attention rows that were changed in outside memory.
 
-<a href="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only"><img src="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
-<a href="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only"><img src="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
+<a href="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only"><img src="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
+<a href="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only"><img src="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
 
 We simulated all eight dies together with real weights for layers 0 and 1. Each die returned the same two tokens as the two-layer software model. We also tested a later change to the attention cache on one complete die with seven stand-ins.
 
 - Some protections need secrets that a real chip would make or store itself. The files here use published test keys instead. So they don't keep the attention cache private, prove which die is a neighbor, or limit who may grant permission.
-- The weight key enters the chip unencrypted.
+- In the released design the board supplies the weight key in the clear.
 - Protection against power measurement and deliberate faults isn't finished.
 - These simulations don't show all 64 layers running on eight dies, timing after layout or a working chip.
 
@@ -379,9 +380,9 @@ FPGA is outside that assessment; resistance to other physical tampering is
 not established by this assumption.
 
 The F-AWICs check externally stored weights against fixed digests before use.
-The Ergo die does the same for every weight page. The board still supplies its
-weight key unencrypted ([what the board supplies](research/reusable-die/ergo-die/README.md#what-the-board-supplies)).
-The S-AWICs check them against a signed commitment. The designs in the tables
+The released Ergo die checks each page before storing it. A lane does
+not recheck the data when it reads it. The [board supplies the weight key](research/reusable-die/ergo-die/README.md#what-the-board-supplies)
+in the clear. The S-AWICs check weights against a signed commitment. The designs in the tables
 above either keep their K/V on the chip or check them when they come back from
 external memory.
 
@@ -436,8 +437,8 @@ freshness and secure provisioning require separate evidence.
 The protected [greedy](evidence/simplestories-combined-sawic-f2/README.md)
 and [seeded](evidence/simplestories-guarded-seeded-sawic-f2/README.md)
 SimpleStories designs ran on F2. Both images are private.
-Until a protected signed-update image is public, there is no signed-update design that people can run themselves.
-The [combined simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) can be replayed without a board.
+You can run the [combined signed-update simulation](demos/simplestories-v2-5m/variants/combined-security-simulation/README.md)
+locally without a board.
 
 ## Run a demonstration
 
