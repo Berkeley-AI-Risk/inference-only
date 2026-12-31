@@ -39,6 +39,22 @@ jobs:
             --env "HARDWARE_CI_CONTAINER=$RTL_CI_IMAGE" \
             --entrypoint python3 "$RTL_CI_IMAGE" -I -S -B \
             /repo/tools/hardware_ci/runner.py --repository /repo --output /out/fresh-rtl
+      - name: Check genuine and altered TLM26 K/V records with a comparison control
+        run: |
+          RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
+          docker run --rm --network none --cpus 1 --memory 2g \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/repo,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP,dst=/out" \
+            --entrypoint python3 "$RTL_CI_IMAGE" -I -S -B \
+            /repo/demos/tlm26-moe/variants/five-external-kv-zero-hold-50mhz/run_kv.py --output /out/tlm26-layer-kv
+      - name: Test TLM26 pages and opcodes, SimpleStories model admission and grant expiry
+        run: |
+          RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
+          docker run --rm --network none --cpus 1 --memory 2g \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/repo,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP,dst=/out" \
+            --entrypoint python3 "$RTL_CI_IMAGE" -I -S -B \
+            /repo/tools/hardware_ci/guards/run.py --output /out/short-guards
       - name: Elaborate protected Qwen 1.7B and check K/V operands
         run: |
           RTL_CI_IMAGE=$(python3 -I -S -B -c 'import json; print(json.load(open("tools/hardware_ci/toolchain.json"))["container"])')
@@ -58,5 +74,7 @@ jobs:
             ${{ runner.temp }}/rtl-image.json
             ${{ runner.temp }}/fresh-rtl/**/*.json
             ${{ runner.temp }}/fresh-rtl/**/*.log
+            ${{ runner.temp }}/tlm26-layer-kv/*.log
+            ${{ runner.temp }}/short-guards/*.log
             ${{ runner.temp }}/qwen17-protected-kv/**/*.json
             ${{ runner.temp }}/qwen17-protected-kv/**/*.log

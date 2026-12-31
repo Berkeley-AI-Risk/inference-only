@@ -12,7 +12,7 @@ From `demos/qwen3-1.7b`:
 
 ```sh
 python3.12 -m venv .venv-model
-.venv-model/bin/python -m pip install -r model/requirements.txt
+.venv-model/bin/python -m pip install --require-hashes -r ../../tools/requirements/qwen-model.txt
 .venv-model/bin/python tools/prepare_model.py \
   --source local/upstream --download --output local/model-memory.bin --threads 8
 ```

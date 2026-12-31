@@ -1,0 +1,146 @@
+{
+  "image_sha256": "08734ca67fd9da85a011229770ec1f5a5932ac389f43d0826a5abfcd9d3df541",
+  "inputs": {
+    "authenticated_weight_page.sv": {
+      "bytes": 3546,
+      "path": "rtl/authenticated_weight_page.sv",
+      "sha256": "d1bcf48b9f8366db2b3274c61d92b929c962222041813fcaa5ceebd8ff5d0596"
+    },
+    "board1_gowin_ddr3_raw_controller_shell.sv": {
+      "bytes": 10099,
+      "path": "variants/overlap-r2-50mhz/rtl/board1_gowin_ddr3_raw_controller_shell.sv",
+      "sha256": "ceffbf483bddb0ecd325c4367581a81ad71bbbb44f06733b2464597153f0a739"
+    },
+    "build.tcl": {
+      "bytes": 426,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/build.tcl",
+      "sha256": "160558ddb45a3e2fd899c6da1fd6af5e7e589e39cba48d416cdee42e09ae03d9"
+    },
+    "cos.hex": {
+      "bytes": 9216,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/cos.hex",
+      "sha256": "1241145ece5f8fbcfbb8188a1ef70078cf9adef5ba14a93305fadd60173ae4a2"
+    },
+    "ddr3_memory_interface.v": {
+      "bytes": 2238123,
+      "sha256": "d7cae5a16467ca35ee3f95411537344ae3702e1dba86a06571530e3dd0180c57",
+      "vendor": true
+    },
+    "defines.v": {
+      "bytes": 55,
+      "path": "shared-board/defines.v",
+      "sha256": "76cbe1576dbf6c7c6151072d6c1f8125eecc360140ba29784024d3f99b0f6f58"
+    },
+    "exp.hex": {
+      "bytes": 36873,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/exp.hex",
+      "sha256": "72c6faed16b428793805e7aa11e689c22f8f5b13fe2a8623650b6e0bd67ba350"
+    },
+    "fifo.sv": {
+      "bytes": 14373,
+      "path": "shared-board/fifo.sv",
+      "sha256": "25b9578703f1c44b67867fea92f1a6749fd692c209fecf36b1de0652cd37df81"
+    },
+    "fixed_uart_rx.sv": {
+      "bytes": 3071,
+      "path": "shared-board/fixed_uart_rx.sv",
+      "sha256": "488a0393998a5403b51761ba1b48f54a106d2d775bee49fe9e006fd8fb66a69f"
+    },
+    "fixed_uart_tx.sv": {
+      "bytes": 1502,
+      "path": "shared-board/fixed_uart_tx.sv",
+      "sha256": "4a559f7cbedd78fae146fa7d3098ccdeea1c9fdcd76f86163543825142337c7e"
+    },
+    "gowin_pll.v": {
+      "bytes": 992,
+      "sha256": "982ca6387f42086e88b4c858490eb00954a80a3284e0f07d959311d0975d7536",
+      "vendor": true
+    },
+    "gowin_pll_mod.v": {
+      "bytes": 6081,
+      "sha256": "07398632b56749dbe52f6e5d739a526c7ca5e71c4060c7d062a64dada6e1a953",
+      "vendor": true
+    },
+    "moe_sha256_core.sv": {
+      "bytes": 4680,
+      "path": "rtl/moe_sha256_core.sv",
+      "sha256": "b7070c0af3958009df57e1070a0d61eb198a1864b0832b3e7a0b1022637f2ce1"
+    },
+    "page_digest.hex": {
+      "bytes": 49920,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/page_digest.hex",
+      "sha256": "8435176609fccf03eaed8d83cc56d3eaacfd386dfee2fa7b1bb9174599509cb6"
+    },
+    "pll_init.v": {
+      "bytes": 6458,
+      "sha256": "502436115e507453e2c139a073f5b56484421311ef57088ce1a16140347957f5",
+      "vendor": true
+    },
+    "product.cst": {
+      "bytes": 7549,
+      "path": "board/product.cst",
+      "sha256": "6468806f15afd0ceb230876eb2da311423c31427450e188fed4004c9897789ec"
+    },
+    "product.gprj": {
+      "bytes": 1535,
+      "path": "board/product.gprj",
+      "sha256": "3494301fa6116fa1d6883829e861082d46739266e73691f38ca415de10f6f984"
+    },
+    "product.sdc": {
+      "bytes": 21908,
+      "path": "variants/overlap-r2-50mhz/rtl/product.sdc",
+      "sha256": "3946da8b8522248fc907124d9fea00afedca3cc449b0d9189592e75eef93cfe5"
+    },
+    "reset.sv": {
+      "bytes": 930,
+      "path": "shared-board/reset.sv",
+      "sha256": "8b7d02cbcc49fad8e017a71051afb61ec923aa6aaa37031866e00a44da3bc7a6"
+    },
+    "sin.hex": {
+      "bytes": 9216,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/sin.hex",
+      "sha256": "ba230e4bad04e9de5b1be49555e6448d9695cc49cb8ef68a7173a99ebf2ade60"
+    },
+    "spi.sv": {
+      "bytes": 8909,
+      "path": "board/spi.sv",
+      "sha256": "9f97efb834fc2622a10d0a3dc1ded0e17bd8a4ca579a20ceda80f10150552686"
+    },
+    "thin_transport.sv": {
+      "bytes": 8284,
+      "path": "shared-board/thin_transport.sv",
+      "sha256": "b85e08fa0dfe0aefdc37aa0343175f8ea614025392bce0e112d11f12172eb84e"
+    },
+    "tlm_decoder.sv": {
+      "bytes": 28812,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/tlm_decoder.sv",
+      "sha256": "c11a2cd4401747d70d7d21e584244a3c9b45486d46b07bb2e250202e026bf1a9"
+    },
+    "tlm_first_return.sv": {
+      "bytes": 1354,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/tlm_first_return.sv",
+      "sha256": "6937a44ca88927aea773e5e97ccfa15a17d2862fecdb3e791ef1d4770dda0dc9"
+    },
+    "tlm_product.sv": {
+      "bytes": 12086,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/tlm_product.sv",
+      "sha256": "7c6069fd900b8dc3428ebcae59ae99df65637af1c6793c0f9eeaecee42b1eee0"
+    },
+    "tlm_token_uart.sv": {
+      "bytes": 2525,
+      "path": "rtl/tlm_token_uart.sv",
+      "sha256": "cc1f64ac61afeff426addb389b616251a49b77631911bdc6e764032a649866c3"
+    },
+    "top.sv": {
+      "bytes": 6601,
+      "path": "variants/five-external-kv-zero-hold-50mhz/rtl/top.sv",
+      "sha256": "0b44b101ed15211fe68206ac6ddad3b029f3eb32ccf430b3ff6c3e619b698dab"
+    },
+    "volatile_model_loader.sv": {
+      "bytes": 1953,
+      "path": "rtl/volatile_model_loader.sv",
+      "sha256": "f08642de69093569c59a813104e38b875fe28c5c323200ceab588c45495dccef"
+    }
+  },
+  "schema": "tlm26-five-external-kv-zero-hold-route-v1"
+}

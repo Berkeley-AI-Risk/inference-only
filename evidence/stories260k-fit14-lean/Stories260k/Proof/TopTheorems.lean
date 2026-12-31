@@ -4,8 +4,15 @@
     - `stories260k-inference-only` (`fit14-inference-only.lisp`)
     - `stories260k-inference-only-from-configured-powerup` (`fit14-inference-from-powerup.lisp`)
 
-  Composes ALL unconditionally proved layers on the pinned `stories260k.vg` netlist
-  with ZERO `sorry`, ZERO custom axioms, and ZERO unproved hypotheses:
+  These theorems compose the following layers on the pinned stories260k.vg
+  netlist. See the #print axioms audit in PROOF-REFERENCE.md. The proofs use
+  propext, Classical.choice and Quot.sound. They also trust Lean's compiler
+  for native evaluation, including the checks of bit-vector certificates.
+  The audit lists 432 to 438 native_decide dependencies and 88 bv_decide
+  dependencies for the top theorems here. The checked SVEX machine theorem
+  in SvexTransfer has 438 and 88 respectively. The audit found no sorryAx
+  or user-declared axioms.
+
     1. `Stories260k.Proof.PowerupBoundary` — exhaustive 2,048-case boundary netlist
        equivalence, both clock phases, first & second reset edges, pre-clock idle TX
        for arbitrary 4-state TX flip-flops (pure kernel `decide +kernel`).

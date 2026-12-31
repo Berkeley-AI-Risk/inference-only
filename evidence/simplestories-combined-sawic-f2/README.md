@@ -23,6 +23,17 @@ model A. This physical trial exercised signed admission, ordinary inference
 with protected K/V, CLEAR, and renewal. Signed model replacement, denial and
 stale K/V handling have separate [simulation evidence](../../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md).
 
+The board and the simulation use different Home signing keys. The board's
+[recorded build](two-pass-wire-summary.json) used an LMS tree of height 10
+for Home. Its signer reserved 51 distinct leaves, numbered 0 through 50,
+under a trial limit of 96 signatures. The
+[simulation verifier](../../demos/simplestories-v2-5m/variants/combined-security-simulation/inputs/components/swic/su_lms_verify.sv)
+uses height 5. Each signature needs a fresh leaf, including a renewal.
+A height-10 key can sign at most 1,024 messages over its lifetime. A
+height-5 key can sign at most 32. Rebooting the board does not replenish a key.
+The signer's record establishes which leaves it reserved. The board's
+counter records how many grants it verified.
+
 The private FPGA image met its routed 75 MHz inference and 250 MHz host clock
 constraints. Worst setup slack was +0.071 ns and worst hold slack was +0.010 ns.
 All 201,385 routable nets routed. Four critical clock crossings matched the

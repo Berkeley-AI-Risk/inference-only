@@ -20,11 +20,10 @@ From the SimpleStories demo directory (`demos/simplestories-v2-5m/`), with a fre
 
 ```sh
 mkdir ../h100-work
-cp benchmarks/h100/*.py benchmarks/h100/requirements.txt ../h100-work/
+cp benchmarks/h100/*.py ../../tools/requirements/h100-cu126.txt ../h100-work/
 cd ../h100-work
 python3.10 -m venv .venv
-.venv/bin/python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu126
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --require-hashes -r h100-cu126.txt
 .venv/bin/python -m pip check
 .venv/bin/python -B model_snapshot.py .model
 .venv/bin/python -B test_benchmark.py --model-dir .model -v

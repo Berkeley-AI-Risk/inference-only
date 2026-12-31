@@ -1,0 +1,46 @@
+name: Lean image
+
+on:
+  pull_request:
+    paths:
+      - evidence/stories260k-fit14-lean/Dockerfile
+      - evidence/stories260k-fit14-lean/.dockerignore
+      - evidence/stories260k-fit14-lean/lean-toolchain
+  push:
+    branches: [main]
+    paths:
+      - evidence/stories260k-fit14-lean/Dockerfile
+      - evidence/stories260k-fit14-lean/.dockerignore
+      - evidence/stories260k-fit14-lean/lean-toolchain
+
+permissions:
+  contents: read
+
+jobs:
+  lean-image:
+    name: Build the fit14 image and check the Lean version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the three build inputs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /evidence/stories260k-fit14-lean/Dockerfile
+            /evidence/stories260k-fit14-lean/.dockerignore
+            /evidence/stories260k-fit14-lean/lean-toolchain
+      - name: Build the image and compare lean --version with lean-toolchain
+        working-directory: evidence/stories260k-fit14-lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s .dockerignore
+          toolchain=$(cat lean-toolchain)
+          [[ "$toolchain" =~ ^leanprover/lean4:v([0-9]+\.[0-9]+\.[0-9]+)$ ]]
+          expected=${BASH_REMATCH[1]}
+          docker build --tag fit14-lean:check .
+          version=$(docker run --rm --network none --entrypoint lean fit14-lean:check --version)
+          printf '%s\n' "$version"
+          [[ "$version" == "Lean (version $expected,"* ]]

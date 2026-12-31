@@ -16,7 +16,7 @@ The connection to the released circuit relies on the ACL2 VL/SV elaboration, the
 
 ## Full replay
 
-Use a fresh checkout, Linux containers in Docker, Bash, Python 3.10 or later, and Icarus Verilog (`iverilog` and `vvp` on PATH). Obtain the GW5A simulation library from Gowin EDA 1.9.12.04. Prepare ACL2 8.7 with the fit14 nonblocking-assignment patch and certified Community Books as described in the public ACL2 replay. Docker builds the pinned Lean 4.36.0 toolchain image. The replay uses the active Docker context, two CPUs and a 21 GiB container limit by default. Allow the Docker VM enough memory for that limit. [ACL2 system setup](../stories260k-fit14/replay/README.md) · [Docker image](Dockerfile)
+Use a fresh checkout, Linux containers in Docker, Bash, Python 3.10 or later, and Icarus Verilog (`iverilog` and `vvp` on PATH). Obtain the GW5A simulation library from Gowin EDA 1.9.12.04. Prepare ACL2 8.7 with the fit14 nonblocking-assignment patch and certified Community Books as described in the public ACL2 replay. Docker uses a fixed Ubuntu 24.04 image and package snapshot. It checks the SHA-256 of the [Lean 4.36.0 archive](https://github.com/leanprover/lean4/releases/tag/v4.36.0) for Linux x86-64 or Arm64 before unpacking it. The replay uses the active Docker context, two CPUs and a 21 GiB container limit by default. Allow the Docker VM enough memory for that limit. [ACL2 system setup](../stories260k-fit14/replay/README.md) · [Docker image](Dockerfile)
 
 From the repository root, replace the three installation paths below. Choose a fresh work directory **outside** the checkout. Docker must be able to bind-mount the checkout, work directory and Gowin file. All Lean and Lake commands run in the container.
 

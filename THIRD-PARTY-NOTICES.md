@@ -128,16 +128,20 @@ The [Ergo die](research/reusable-die/ergo-die/README.md) includes Berkeley HardF
 The [TLM26 dependency notices](demos/tlm26-moe/NOTICES.md) preserve the upstream
 MIT source license and identify the model card's MIT declaration, pinned
 checkpoint and tokenizer. The model inputs are fetched during reproduction.
-Fable supplied the SHA-256 compressor; the fixed decoder, page integration,
-UART/boot controller and board port are project-owned implementation work.
+The project owns the fixed decoder, page integration, UART/boot controller
+and board port.
 The adjacent `demos/tlm26-moe/board/product.cst.NOTICE` retains the Sipeed and
 GOWIN board-constraint notices without modifying the tested constraint bytes.
 Vendor DDR/clock IP and tools are obtained separately under their terms.
 
 ## AI and media attribution
 
-The README credits GPT 5.6 Sol, GPT 6 Astra and GPT 6.1 Sol for the custom
-implementation, Fable for the TLM26 SHA-256 compressor, and Fable 5.1 and
-Opus 5.5 for incorporated review feedback. Those credits do not cover
-the pretrained model, FPGA silicon, Sipeed board, vendor IP or tools.
+Under the project owner's direction, GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol,
+GPT 6.2 Astra, GPT 6.3 Astra, Claude Opus 5.5, Claude Opus 5.6,
+Claude Fable 5.1, Claude Fable 5.2 and Gemini Carbon developed
+the model datapaths, controllers, integration, verification and host tools,
+and documentation. Fable supplied the TLM26 SHA-256 compressor. These credits
+exclude the pretrained models, third-party libraries, FPGA silicon, boards,
+vendor IP and tools.
+
 The owner-supplied board photograph is included in the project's Apache-2.0 grant. Removal of personal metadata is not an ownership claim about its subjects.
