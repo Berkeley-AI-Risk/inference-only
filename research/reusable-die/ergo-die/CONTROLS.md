@@ -11,13 +11,13 @@ This page says what each control does and where it stops. Most are in [`ergo_con
 5. **Link** with both neighbors in the ring.
 6. **Get a lease** from the authority.
 
-All of this must be done by a fixed clock, `PIN_RUN_AT`. If it isn't, the die reports a failed session on its fault output, and the output that signals running never rises. The board then ends the session and tries again.
+The board must wait for the running signal. The die checks readiness at `PIN_RUN_AT`. If startup fails, the die signals a fault and the board must end the session before retrying.
 
 ## 2. How the controls connect
 
 The datapath runs only while the die has a checked table, keys, links, a lease and no fault. The main decisions are carried on two wires with opposite values, made by separate logic. A unit acts only when both agree. If they contradict each other, the die closes and records a fault.
 
-When a session ends, the die stops releasing tokens and requesting memory. Then it erases its lanes, link state and attention state. The other dies aren't told. They stop when its frames stop arriving.
+When a session ends, the die stops releasing tokens and issuing memory requests. With the clock running it erases selected state. [Some activation words and token numbers](LIMITS.md#what-stays-after-an-erase) can remain in storage after the die marks them empty. The other dies aren't told. They stop when its frames stop arriving.
 
 ## 3. Weight pages
 

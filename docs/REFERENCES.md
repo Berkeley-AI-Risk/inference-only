@@ -126,3 +126,6 @@ and [physical study](../research/hwic/PROGRESS-2026-11-04-PHYSICAL.md) use gener
 RTL and standard cells. HNLPU's custom physical weight-routing implementation
 has not been reproduced, and its reported silicon-performance estimates are
 not results of this repository.
+
+For the IHP memory cells in the [feasibility study](../research/hwic/PROGRESS-2026-11-05-FEASIBILITY.md),
+see the [IHP release status](https://github.com/IHP-GmbH/IHP-Open-PDK).

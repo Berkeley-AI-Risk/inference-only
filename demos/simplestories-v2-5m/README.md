@@ -67,9 +67,11 @@ state the conditional arithmetic scenarios and their limits.
 The [greedy](../../evidence/simplestories-combined-sawic-f2/README.md) and
 [reset-guarded seeded](../../evidence/simplestories-guarded-seeded-sawic-f2/README.md)
 Signed-Update AWICs (S-AWICs) ran on AWS F2. Both check the model package,
-require periodic reauthorization and protect K/V. Both images are private. The board runs admitted one signed model and renewed its permission. Model replacement, refusal and expired permission were tested in the combined simulation.
-Until a protected signed-update image is public, there is no signed-update design that people can run themselves.
-The [combined simulation](variants/combined-security-simulation/README.md) can be replayed without a board.
+require periodic reauthorization and protect K/V. Both F2 images remain private.
+The board runs admitted one signed model and renewed its permission.
+The simulation also tested model replacement, refusal and expired permission.
+You can run the [combined signed-update simulation](variants/combined-security-simulation/README.md)
+locally without a board.
 
 ## Combined security simulation
 

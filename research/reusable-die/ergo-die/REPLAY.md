@@ -108,7 +108,7 @@ The [card bench](../ergo-card/README.md) uses all eight images and the same two 
 
 ## A full-depth build
 
-We don't report a result with all 64 layers. Two settings depend on the depth:
+This release reports no 64-layer run. Check these two settings when you change the depth.
 
 - **`ROOT_PAGES`, the size of the fingerprint table.** The 64-layer layout has 140,864 entries. Padded to whole blocks of 1,024, that's 141,312. The default, 134,705, is too small. `ROOT_SPLIT`, `ROOT_HI_BASE` and the digest file must match the table. `sim/seal_image.py` writes all of them, and `build_top3.sh` passes them on.
-- **`PIN_RUN_AT`, the start deadline.** The die's default, 4,194,304 clocks, covers a table of that size. `build_top3.sh` uses a shorter one for small tests, so set `PIN_RUN_AT=4194304`.
+- **`PIN_RUN_AT`, the start deadline.** The default deadline of 4,194,304 clocks covers the fingerprint table bound. Check all startup work for the chosen build. `build_top3.sh` uses a shorter one for small tests, so set `PIN_RUN_AT=4194304`.

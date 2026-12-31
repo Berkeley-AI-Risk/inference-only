@@ -13,7 +13,7 @@ The top module is [`ergo_die_top`](rtl/ergo_die_top.sv). It joins four parts:
 
 Ergo has 64 layers and a hidden width of 8,192. It has 64 query heads and eight K/V heads, each 128 wide. Layer 0 has a dense feed-forward block. In each of the other 63 layers a router picks eight of 256 experts, and one shared expert always runs. The vocabulary has 262,144 entries.
 
-Every weight matrix is split by output row over eight dies, so each die holds one eighth of every expert. A die has 128 memory lanes. Each lane decrypts its own pages and multiplies them.
+Each die computes one eighth of the output rows of each matrix multiplication. In the token embedding table each die stores 1,024 of the 8,192 values for every token. A die has 128 memory lanes. Each lane decrypts its own pages and multiplies them.
 
 Every fourth layer attends to the whole context. The others attend to the last 512 positions.
 
@@ -60,7 +60,7 @@ Expert weights use 4 bits (FP4). Other matrices use BF16. Activations become 16-
 
 [`ergo_kv_path`](rtl/ergo_kv_path.sv) reads the K/V rows for a layer, opens and checks each record, and passes the rows to [`ergo_attention`](rtl/ergo_attention.sv). It also seals the new rows. The newest row goes to attention directly, so the die doesn't wait to read back what it just wrote.
 
-A layer with a 512-position window reuses the oldest slot. Other layers keep every position up to the context limit, which is 131,072 by default. When a session reaches the limit, the die takes no more tokens and keeps its keys.
+A layer with a 512-position window reuses the oldest slot. Other layers keep every position up to the context limit. The default is 131,072 positions. The short whole-die test uses 4,096. When a session reaches the limit, the die takes no more tokens and keeps its keys.
 
 [Attention cache](KV.md) describes the checks.
 

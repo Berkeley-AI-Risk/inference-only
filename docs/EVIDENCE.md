@@ -42,6 +42,11 @@ checking internal work matters when a request is cancelled before a reply.
 | Greedy synthesis netlist from configured power-up | [ACL2](../evidence/stories260k-fit14/README.md) checks serial output and monitored work, including the specified sharing of reads. [Lean 4](../evidence/stories260k-fit14-lean/README.md) checks the exported equations. |
 | Seeded synthesis netlist from configured power-up | The [fit03 netlist theorem](../evidence/stories260k-fit03/README.md#what-acl2-proved) establishes serial output agreement on every clock. Use the source theorem above for the ordered work claim. |
 
+The [proof replay records](PROOF-REPLAYS.md) list the checks for these
+results and the SimpleStories components below. When a build input
+changes, the [Lean image job](../.github/workflows/lean-image.yml) builds
+the image and checks the Lean version. It does not rerun the proof.
+
 These are digital models. They do not certify the programmed device, physical
 timing or resistance to modification by its owner.
 
@@ -57,16 +62,20 @@ the service under explicit reset, signal and timing conditions.
   drains the request and rejects the stale payload. A serial-input proof
   derives the handshakes for one execution.
 
-The [whole-device argument](FORMAL-ARGUMENT.md) still needs to establish
-the numerical winner and account for the internal work on the same
-execution. These results leave the board’s 25 MHz to 100 MHz clock
-crossing open.
+These checks cover particular conditions. The [whole-device argument](FORMAL-ARGUMENT.md)
+still needs to show that the core performs only permitted work on every
+execution and returns the correct numerical winner. The [first value vector](../evidence/simplestories-first-v-profile/README.md)
+result covers the numerical reference for all 4,019 token IDs. Connecting
+that reference to the value written by the circuit remains open. The
+board’s 25 MHz to 100 MHz clock crossing also needs separate evidence.
 
-**Component simulations.** [Four short tests](../tools/hardware_ci/guards/README.md)
-exercise the TLM26 weight page and serial opcode checks and the SimpleStories
-model root and grant deadline checks. Each test also runs on a temporary copy
-with its comparison removed. The same input must then trigger a specific
-assertion in the test.
+**Component simulations.** Five short tests check how the circuits
+refuse invalid inputs. [Four tests](../tools/hardware_ci/guards/README.md)
+cover a changed TLM26 weight page, an unknown serial command, altered
+SimpleStories model metadata and expired permission. The [fifth test](../demos/tlm26-moe/variants/five-external-kv-zero-hold-50mhz/README.md#test-acceptance-and-refusal)
+changes a TLM26 K/V record. Each test also runs on a temporary copy
+with the corresponding check disabled. The same input must then trigger
+a specific assertion in the test.
 
 ## 3. Can it compete at scale?
 
