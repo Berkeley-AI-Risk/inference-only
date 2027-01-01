@@ -640,8 +640,9 @@ module ergo_controls import qwen_card_shape::*; #(
     //                (a board that raised live again while the record was written,
     //                or dropped it only during a back-off, could reopen the pair on the faulted unit); end_q still
     //                holds the session's verdict until the CLEAR. Two registers with the same next state must agree
-    //                (ent_restart_q, ent_restart_b_q), so one upset cannot restart a healthy unit (both lockstep lanes
-    //                share this reset); one that drops one of them delays the restart by a clock.
+    //                (ent_restart_q, ent_restart_b_q), so one upset in one of them cannot restart a healthy unit (both
+    //                lockstep lanes share this reset); one that drops one of them delays the restart by a clock. A
+    //                fault in a signal that both follow isn't covered.
     //   ent_ep_q     (emulation only) the restarts since rst_n, saturating: at all-ones no further restart, and the
     //                die then keeps the fault until rst_n. It is mixed into the seed labels.
     // Each register is cleared only by rst_n or the restart it leads to (none is sticky); the restart clears every
@@ -831,7 +832,8 @@ endmodule
 // (side A, side B). A consumer acts only on (true rail = 1, false rail = 0). Any other reading keeps the consumer
 // closed in the same clock, and the two equal rails are a fault from the next clock (pbad_q / pbad_b_q: four flops
 // each, one per fault cone, sticky until that side's `live` falls), which flushes and zeroizes the die and is a
-// class L event for ergo_fault_counter. One upset or one glitch can therefore close the die but cannot open it.
+// class L event for ergo_fault_counter. One upset or one glitch on one rail can therefore close the die but cannot
+// open it. A fault in something that both rails depend on isn't covered.
 //
 //   condition   side A (true rails)                         side B (false rails)
 //   live        revocation.permit, the pin, allow_a,        revocation_b.permit, the pin, allow_b, expired_b
@@ -1027,8 +1029,8 @@ endmodule
 //   V4 a fault zeroes every secret (e, S, Kp, the expected tag) and both tokens.
 // The X25519 and HMAC units are the hardened copies, unchanged. The entropy unit is the hardened copy too, but
 // it is the die's one link_entropy_die, shared with the link through ergo_entropy_share in
-// ergo_controls; this module drives it through its ent_* ports. An upset inside them or in e, S, Kp or the
-// expected tag gives a tag that does not match: closed, class D.
+// ergo_controls; this module drives it through its ent_* ports. These rules don't catch every single fault in the
+// lease check. See LIMITS.md, Resistance to deliberate faults.
 module ergo_live_permit #(
     parameter bit EMULATION = 1,
     parameter logic [255:0] MODEL = '0, LAYOUT = '0, MODEL_TAG = '0,

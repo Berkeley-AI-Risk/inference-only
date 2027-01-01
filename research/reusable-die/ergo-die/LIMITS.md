@@ -71,6 +71,6 @@ All of this is simulation:
 - **Eight dies together with the later K/V change.** That test used one active die and seven stand-ins.
 - **Speed, area and power.**
 - **Resistance to power measurement.** The ciphers have no masking.
-- **Resistance to deliberate faults.** Some single upsets are tested in simulation. The circuit as laid out hasn't been tested.
+- **Resistance to deliberate faults.** Some single upsets are tested in simulation. Protections that use two copies hold only if the design tools keep both. In our test maps some copies merged, and this release has no complete list of the settings that prevent it. The circuit as laid out hasn't been tested.
 - **Proof.** No theorem covers the whole die.
 - **How much training an owner could do.** The die has no certified residual training factor. The [methodology](../../../docs/analysis/RESIDUAL-TRAINING-METHODOLOGY.md) for assigning one is itself research in progress.
