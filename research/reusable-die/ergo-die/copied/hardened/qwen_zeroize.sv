@@ -81,7 +81,8 @@ endmodule
 //                 A skipped, repeated or out-of-order address restarts the run at 1.
 //   erase_done[1] (count): at least DEPTH sweep writes since the latest episode start (saturating).
 // An episode starts on every clock rst_n is low and on the first clock of each wipe; each line has its
-// own episode detector (wiping_a, wiping_b), so one upset cannot hide an episode start from both.
+// own episode detector (wiping_a, wiping_b), so one upset cannot hide an episode start from both if
+// synthesis keeps both.
 // Both lines stay set after the episode until the next one starts. Single-fault argument: if one upset
 // or glitch sets one line early, the other line is honest; the count line can only be honest when the
 // address is (an address fault breaks the run on the coverage line), and then DEPTH honest writes run in

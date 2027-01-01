@@ -15,7 +15,7 @@ The board must wait for the running signal. The die checks readiness at `PIN_RUN
 
 ## 2. How the controls connect
 
-The datapath runs only while the die has a checked table, keys, links, a lease and no fault. The main decisions are carried on two wires with opposite values, made by separate logic. A unit acts only when both agree. If they contradict each other, the die closes and records a fault.
+The datapath runs only while the die has a checked table, keys, links, a lease and no fault. The main decisions are carried on two wires with opposite values. The source computes them separately, from partly shared inputs. A unit acts only when both agree. If they contradict each other, the die closes and records a fault.
 
 When a session ends, the die stops releasing tokens and issuing memory requests. With the clock running it erases selected state. [Some activation words and token numbers](LIMITS.md#what-stays-after-an-erase) can remain in storage after the die marks them empty. The other dies aren't told. They stop when its frames stop arriving.
 
@@ -65,4 +65,4 @@ The die has one path that writes to memory. It carries encrypted attention rows,
 
 ## 7. Faults inside the chip
 
-Most state codes, counters and decisions above have a second copy, or a code that makes a single changed bit visible. The tests include single-bit upsets. This doesn't show that the die resists a deliberate attack with a laser or a voltage or clock glitch.
+In the source, most state codes, counters and decisions above have a second copy, or a code that makes a single changed bit visible. This holds on a chip only if the design tools keep both copies. The tests include single-bit upsets. This doesn't show that the die resists a deliberate attack with a laser or a voltage or clock glitch.

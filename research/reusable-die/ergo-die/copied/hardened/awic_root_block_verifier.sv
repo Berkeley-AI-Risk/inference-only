@@ -24,8 +24,8 @@
 //     written with the pair and read with it. Each published root is checked against the index that was
 //     actually requested (pub_index, latched on the read take, apart from read_half and the SRAM read enable) in the clock it is shown; a
 //     mismatch is a fault in that clock, so the root is not shown (root_valid needs !fault).
-//  W6 Reply flag kept twice (`reply_valid`, `reply_valid_b`), written identically. They must agree; a
-//     disagreement is a fault in that clock, and root_valid needs both. Without it, one upset of
+//  W6 Reply flag kept twice (`reply_valid`, `reply_valid_b`), written identically. Synthesis must keep
+//     both. They must agree; a disagreement is a fault in that clock, and root_valid needs both. Without it, one upset of
 //     reply_valid in VERIFIED shows a root that no read had asked for.
 //  W7 A reply is set only for a read taken in state VERIFIED (`reply_take`). Without it, a glitch on
 //     `verified` (= read_ready) in the last hashing clock takes a read with no range check, and its root
