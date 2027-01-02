@@ -2,21 +2,23 @@
 
 [Project overview](../../README.md) · [SimpleStories-V2-5M on Tang Mega](../simplestories-v2-5m/README.md)
 
-[Validation](VALIDATION.md) · [Reproduction](REPRODUCE.md) · [Formal scope](FORMAL-STATUS.md)
+[Install and run](INSTALL.md) · [Validation](VALIDATION.md) · [Reproduction](REPRODUCE.md) · [Formal scope](FORMAL-STATUS.md)
 
-A K/V-protected Qwen3-1.7B design generated **7.19 cached tokens/s** on one
-AWS F2 FPGA. The [two trials](evidence/protected-common-speed-2026-11-25/capture.json)
-each began with token 9707. All 256 replies matched the numerical reference.
-The rate counts 254 cached replies after the first STEP of each trial.
-The design checks the weights and the stored keys and values (K/V) before use.
-The trials cover one prompt and used unaltered memory. A [short simulation](variants/protected-kv-simulation/README.md#run-the-short-offline-regression) tests changed K/V, using a different protected reader. The trials do not show that the machine is correct for
-every input.
+This Qwen3-1.7B design runs on one AWS F2 FPGA at **7.19 cached tokens/s**.
+[Install it](INSTALL.md) with the prebuilt FPGA image.
+It checks the weights and the stored keys and values (K/V) before use.
 
-**Readers cannot run this private image themselves.** The release includes
-[hardware sources](HARDWARE.md), [offline checks](REPRODUCE.md),
-[model preparation](INSTALL.md) and a [software reference](reference/README.md).
-The [simulation](variants/protected-kv-simulation/README.md) uses a different
-protected reader and has its own results.
+In the [board tests](evidence/protected-board-tests-2027-01-02/README.md), 73 runs of 59 prompts gave 8,355
+output tokens. All of them matched the numerical reference. The FPGA also
+refused three model files with one changed bit. The board tests used unaltered
+K/V. A [short simulation](variants/protected-kv-simulation/README.md#run-the-short-offline-regression) tests changed K/V, using a different protected reader. These tests do not
+show that the machine is correct for every input.
+
+The speed comes from [two trials](evidence/protected-common-speed-2026-11-25/capture.json)
+of 128 outputs each. It counts the 254 replies after the first STEP of each trial.
+
+The release also includes [hardware sources](HARDWARE.md),
+[offline checks](REPRODUCE.md) and a [software reference](reference/README.md).
 
 ## The fixed model and circuit
 
@@ -84,7 +86,7 @@ The [packaged top-level RTL](hardware/design/cl_qwen.sv) drives
 The display exposes lifecycle, clock, HBM and error status alongside
 the token interface. The expression has no attention-control or
 arithmetic result fields. This is a source-level check. Correspondence
-to the private routed image remains unverified.
+to the routed image remains unverified.
 This check does not cover all test, debug or physical access paths.
 <!-- END GENERATED QWEN MANAGEMENT DISPLAY -->
 

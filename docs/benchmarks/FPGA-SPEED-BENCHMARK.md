@@ -5,8 +5,9 @@ The common speed comparison uses one input token, 128 generated outputs and two 
 ## Workload and execution
 
 Each trial uses a single sequence on the FPGA’s local control host, with
-no competing workload on that FPGA. The three F2 images are private.
-Their records support offline checks only.
+no competing workload on that FPGA. You can [run the
+Qwen image](../../demos/qwen3-1.7b/INSTALL.md) yourself. The two SimpleStories F2
+images are private. Their records support offline checks only.
 
 Use input token `[378]` for SimpleStories, BOS `[1]` for stories260K and TLM26, and `[9707]` for Qwen. These are model-native token IDs. Before each measured trial, issue CLEAR, verify success and append the single input token. Produce exactly 128 outputs with true feedback. Continue through end markers. Use the decoding mode declared by the selected row. The seeded-sampling rows use temperature 1 and public seed `0x99aabbccddeeff001122334455667788`. Validate the outputs against the corresponding seeded numerical reference.
 
@@ -48,21 +49,20 @@ This excludes inter-command gaps and must be labeled separately. Browser streami
 
 [Selection](../../benchmarks/fpga-speed/selection.json) pins the input records and selected image identities. [Computed results](../../benchmarks/fpga-speed/results.json) record trial counts, wall durations, primary rates and command-only diagnostics.
 
-The overview includes the [protected seeded SimpleStories image](../../evidence/simplestories-tang-protected-seeded-board/README.md),
-the 50 MHz TLM26
-overlapped on-chip image at 9.077744452657 tokens/s, the
-[five-layer protected external K/V release](../../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md)
-at 10.711110 tokens/s, and the [protected Qwen3-1.7B trials](../../demos/qwen3-1.7b/VALIDATION.md).
+The overview includes the [seeded SimpleStories image](../../evidence/simplestories-tang-protected-seeded-board/README.md),
+the [TLM26 release](../../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md)
+at 10.711110 tokens/s, and the [Qwen3-1.7B trials](../../demos/qwen3-1.7b/VALIDATION.md).
+All three keep K/V in external memory and check them before use.
 The common-protocol rates use
 validated generation-loop replies. The TLM26 release separately records complete
 UART frame receipt and the [Comparison with a 20 ms pause](../../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control).
-The full results retain separate TLM26 records for the
+The full results also hold three TLM26 records with K/V on the chip: the
 [original image](../../benchmarks/fpga-speed/tlm26-common-v1/CAPTURE.json)
-at 1.612038176875 tokens/s and the
+at 1.612038176875 tokens/s, the
 [overlapped schedule](../../benchmarks/fpga-speed/tlm26-overlap-r2-12p5-v1/CAPTURE.json)
-at 3.097428714761 tokens/s. Each uses two one-BOS, 128-output trials at
-12.5 MHz. The [50 MHz capture](../../benchmarks/fpga-speed/tlm26-overlap-r2-50mhz-v1/CAPTURE.json)
-also has two one-BOS, 128-output trials. All three use the same model,
+at 3.097428714761 tokens/s, both at 12.5 MHz, and the same schedule at
+[50 MHz](../../benchmarks/fpga-speed/tlm26-overlap-r2-50mhz-v1/CAPTURE.json)
+at 9.077744452657 tokens/s. Each uses two one-BOS, 128-output trials. All three use the same model,
 authentication and included 20 ms hold.
 Do not pool trials across these different image identities. Their first-STEP
 latencies and [whole-image timing limits](../../demos/tlm26-moe/variants/overlap-r2/README.md#timing-qualification)

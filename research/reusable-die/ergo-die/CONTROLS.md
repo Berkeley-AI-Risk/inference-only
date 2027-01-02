@@ -65,4 +65,4 @@ The die has one path that writes to memory. It carries encrypted attention rows,
 
 ## 7. Faults inside the chip
 
-In the source, most state codes, counters and decisions above have a second copy, or a code that makes a single changed bit visible. This holds on a chip only if the design tools keep both copies. The tests include single-bit upsets. This doesn't show that the die resists a deliberate attack with a laser or a voltage or clock glitch.
+In the source, most state codes, counters and decisions above have a second copy, or a code that makes a single changed bit visible. This holds on a chip only if the design tools keep both copies, which needs [these settings and a count](copies/README.md). The tests include single-bit upsets. This doesn't show that the die resists a deliberate attack with a laser or a voltage or clock glitch.

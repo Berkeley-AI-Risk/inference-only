@@ -35,7 +35,7 @@ def project(variant=''):
 # hashes, package status and (where available) K/V descriptions from the records.
 GUIDES = {
     'simplestories-kv-protected': Guide(
-        'F-AWIC protected K/V, reset-guarded greedy', 'Reset simulation and board tests, DDR violations',
+        'F-AWIC, reset-guarded greedy', 'Reset simulation and board tests, DDR violations',
         '[93 inputs, two changes](prebuilt/kv-protected-reset-guarded/RELEASE.json)',
         '[Stage guarded sources](../../evidence/simplestories-tang-reset-guard/README.md#image-and-timing)',
         'kv-protected-reset-guarded/RELEASE.json'),
@@ -44,7 +44,7 @@ GUIDES = {
         '[100 inputs](host-app/hardware-inputs-encrypted-memory.json)', project('encrypted-memory'),
         'encrypted-memory/BUILD.json'),
     'simplestories-protected-seeded-sampling': Guide(
-        'F-AWIC protected K/V and seeded, temperature 1', 'Board tests, DDR violations',
+        'F-AWIC seeded, temperature 1', 'Board tests, DDR violations',
         '[94 input hashes](../../evidence/simplestories-tang-protected-seeded-board/IMAGE-SOURCE.json)',
         '[Prebuilt image](prebuilt/protected-seeded-sampling/README.md), no packaged build recipe',
         'protected-seeded-sampling/RELEASE.json'),
@@ -56,8 +56,8 @@ GUIDES = {
     'tlm26-moe-overlap-r2': Guide('F-AWIC overlapped schedule', 'Board tests, DDR signoff open'),
     'tlm26-moe-overlap-r2-50mhz': Guide('F-AWIC overlapped schedule', 'Board tests, DDR signoff open'),
     'tlm26-moe-five-layer-external-kv': Guide(
-        'F-AWIC protected K/V, zero hold', 'Board tests, DDR signoff open'),
-    'qwen3-1.7b-protected': Guide('F-AWIC protected K/V', 'Board tests, private image'),
+        'F-AWIC, zero hold', 'Board tests, DDR signoff open'),
+    'qwen3-1.7b-protected': Guide('F-AWIC', 'Board tests'),
 }
 
 
@@ -132,7 +132,7 @@ def tables(rows):
         if cache is None:
             if key != 'simplestories-encrypted':
                 raise ValueError('Missing K/V description: ' + key)
-            cache = 'Authenticated and encrypted in external DDR'
+            cache = 'External memory, checked and encrypted'
         if platform == 'Tang':
             digest = identity['fpga_image_sha256']
             status = f'`{digest[:12]}` · {status}'

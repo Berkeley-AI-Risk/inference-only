@@ -7,8 +7,10 @@
 For matrices sent as tokens and their products read back as tokens,
 the protected design can deliver at most **2,532 useful operations/s**
 under the [explicit matrix rule](../../TRAINING-CAPACITY.md#how-the-token-limit-works).
-That gives **2.24 × 10⁻⁸** with the selected H100 reference. Both values
-round up. We grant correct answers and charge only for feeding layer
+That gives **2.24 × 10⁻⁸** with the selected H100 reference. The throughput
+ceiling rounds up to the next whole operation per second, and the proxy ceiling
+rounds up to three significant digits; hypothetical figures below round to the
+nearest value. We grant correct answers and charge only for feeding layer
 weights. Other computations expressed through prompts need their own
 analysis.
 
@@ -55,7 +57,10 @@ We are not assuming that these cases are true. We know of no method that achieve
 
 The [model work counter](../../tools/estimate_qwen_training_capacity.py)
 counts 32,080,640 dynamic operations per decode at 128 positions.
-Crediting them all as useful training gives **0.002000**.
+Crediting them all as useful training gives **0.002000** at 128 positions.
+That value is for 128 positions, not a maximum across contexts: attention
+grows with tape length, and [longer contexts](../../TRAINING-CAPACITY.md#longer-contexts)
+give larger ratios against the 128-position rating.
 
 The [routed count](evidence/protected-dsp-counts.json) for the protected
 image in both trials is **1,000 DSP blocks**. This single total comes from
@@ -90,6 +95,8 @@ that a user can choose arbitrary operands and recover the results.
 From the repository root run `python3.12 -I -S -B tools/qwen_h100_results.py --check`
 to check the trials, source selection, declared count and comparison tables.
 Omit `--check` to print the calculations. Run
-`python3.12 -I -S -B tools/test_qwen_h100_results.py` to check both limits
-and `python3.12 -I -S -B tools/check_reference_sensitivity.py`
-to compare the two GPU references.
+`python3.12 -I -S -B tools/test_qwen_h100_results.py` to check both limits,
+`python3.12 -I -S -B tools/check_reference_sensitivity.py`
+to compare the two GPU references, and
+`python3.12 -I -S -B tools/context_length_capacity.py --check`
+to verify the longer-context table.

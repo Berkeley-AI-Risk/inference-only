@@ -272,7 +272,7 @@ def combined_f2_utc_row(sources, reference):
     elapsed = math.fsum(durations)
     return {'id': COMBINED_F2, 'identity': {'core_clock_mhz': board['routed_clock_MHz']['core'],
             'routed_checkpoint_sha256': board['routed_checkpoint_sha256']},
-            'attention_cache': 'Protected K/V', 'complete': True,
+            'attention_cache': 'External memory, checked and encrypted', 'complete': True,
             'package_status': '[Board measured](' + F2_EVIDENCE + '/README.md#cached-generation-on-aws-f2) · private FPGA image',
             'timestamp_boundary': timing['timestamp_boundary'], 'clock': timing['clock'],
             'trial_cached_seconds': durations,
@@ -309,7 +309,7 @@ def seeded_f2_row(sources, pins):
     elapsed = sum(intervals_ns[:2]) / 1e9
     return {'id': SEEDED_F2, 'identity': {'core_clock_mhz': capture['routed_core_MHz'],
             'capture_sha256': pins[SEEDED_F2_CAPTURE]['sha256']},
-            'attention_cache': 'Protected K/V', 'complete': True,
+            'attention_cache': 'External memory, checked and encrypted', 'complete': True,
             'package_status': f'[Board measured](evidence/{SEEDED_F2}/README.md) · private FPGA image',
             'timestamp_boundary': 'checked_token_reply', 'clock': 'host_monotonic_ns',
             'trial_cached_seconds': [v / 1e9 for v in intervals_ns[:2]],
@@ -389,29 +389,27 @@ def inference_clock_mhz(row):
 def model_tables(result):
     groups = {
         'SimpleStories-V2-5M': [
-            ('simplestories-kv-protected', 'F-AWIC, protected K/V (reset-guarded greedy)', None),
-            ('simplestories-encrypted', 'F-AWIC, encrypted weights and protected K/V', 'Authenticated and encrypted in external DDR'),
-            ('simplestories-protected-seeded-sampling', 'F-AWIC, protected K/V and seeded sampling (temperature 1)', None),
+            ('simplestories-kv-protected', 'F-AWIC, greedy (reset-guarded)', None),
+            ('simplestories-encrypted', 'F-AWIC, greedy, encrypted weights', 'External memory, checked and encrypted'),
+            ('simplestories-protected-seeded-sampling', 'F-AWIC, seeded sampling (temperature 1)', None),
             (COMBINED_F2, 'S-AWIC, signed updates and periodic reauthorization (greedy)', None),
             (SEEDED_F2, 'S-AWIC, signed updates and periodic reauthorization (reset-guarded, seeded sampling at temperature 1)', None),
         ],
         'TLM26 (top-2-of-8 MoE) on Tang Mega 138K': [
-            ('tlm26-moe-overlap-r2-50mhz', 'F-AWIC, overlapped schedule', None),
-            (TLM26_FIVE_LAYER, 'F-AWIC, protected K/V', None),
+            (TLM26_FIVE_LAYER, 'F-AWIC, greedy', None),
         ],
         'Qwen3-1.7B on AWS F2': [
-            ('qwen3-1.7b-protected', 'F-AWIC, protected K/V', None),
+            ('qwen3-1.7b-protected', 'F-AWIC, greedy', None),
         ],
     }
     rows = {row['id']: row for row in result['rows'] + result['supplemental_rows']}
     tables = []
     for number, (heading, group) in enumerate(groups.items(), start=2):
         multiple_platforms = heading == 'SimpleStories-V2-5M'
-        links = 'Evidence' if heading.startswith('Qwen') else 'Release or evidence'
         board_header = ' Platform |' if multiple_platforms else ''
         board_rule = ' --- |' if multiple_platforms else ''
         lines = [f'## {number}. {heading}', '',
-                 f'|{board_header} Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | {links} |',
+                 f'|{board_header} Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |',
                  f'|{board_rule} --- | --- | ---: | ---: | ---: | --- |']
         for row_id, label, older_cache in group:
             row = rows[row_id]

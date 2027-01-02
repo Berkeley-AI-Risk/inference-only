@@ -37,6 +37,16 @@ def strict_rates(result, evidence):
                          and found[0]['model'] == h100.MODELS[role]
                          and found[0]['workload'] == case['workload']
                          and found[0]['rate'] == rate, 'Missing or inconsistent strict case for ' + role)
+            if role == 'qwen_fixed':
+                h100.require(entry['member'].endswith('-repeat/result.json')
+                             and case['workload']['seed'] == 20261026,
+                             'Expected Qwen strict-greedy repeat')
+            else:
+                repeats = [row for row in result['all_cases']
+                           if row['member'] == 'results/small-ctx128-b32768-graph-fp16-repeat/result.json']
+                h100.require(not entry['member'].endswith('-repeat/result.json')
+                             and case['workload']['seed'] == 20261022 and not repeats,
+                             'Expected single initial SimpleStories strict-greedy run')
             rates.append(rate)
     return rates
 
@@ -46,14 +56,17 @@ def table(result, comparison, strict):
     gaps = []
     lines = ['| H100 pair | Qwen eval/s | SimpleStories eval/s | Scheduled dynamic work | SimpleStories explicit tokens | Qwen explicit tokens |',
              '| --- | ---: | ---: | ---: | ---: | ---: |']
-    for label, rates in [('Selected compiled graph', selected), ('Strict-greedy graph', strict)]:
+    for label, rates, note in [
+        ('Selected compiled graph', selected, ''),
+        ('Strict-greedy graph', strict, '; Qwen repeat, SimpleStories initial run'),
+    ]:
         columns = [label, *(f'{v:,.3f}' for v in rates)]
         row = comparison['dynamic']
         q = row['qwen'] * rates[0] / selected[0]
         s = row['small'] * rates[1] / selected[1]
         matched = comparison['matched']['qwen'] * rates[0] / selected[0]
         gaps.append(100 * (1 - matched / s))
-        columns.append(f'{q:.6f} vs {s:.6f} ({100 * (1 - q / s):.2f}%)')
+        columns.append(f'{q:.6f} vs {s:.6f} ({100 * (1 - q / s):.2f}%{note})')
         for key, i in (('small', 1), ('qwen', 0)):
             tokens = comparison['tokens'][key] * rates[i] / selected[i]
             columns.append(h100.ceiling_text(tokens))

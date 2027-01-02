@@ -1,0 +1,13 @@
+# The coarse steps of Yosys 0.68 `synth`, from after `flatten`, without `peepopt` and `alumacc`. See README.md.
+opt_expr
+opt_clean
+check
+opt -nodffe -nosdff
+fsm
+opt
+wreduce
+opt_clean
+share
+opt
+memory -nomap
+opt_clean

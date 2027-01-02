@@ -20,7 +20,9 @@ The board acknowledged CLEAR before each prompt. The host read 2,370 successful
 command replies across the trial, including the initial APPEND and STEP. By
 the end of the second pass, the board had verified 51 authorization grants for
 model A. This physical trial exercised signed admission, ordinary inference
-with protected K/V, CLEAR, and renewal. Signed model replacement, denial and
+with protected K/V, CLEAR, and renewal. The chip encrypts K/V with AES-SIV before
+they leave it for the card's memory, and checks them when they return. The keys are
+public demonstration keys, and the board trial used unaltered memory. Signed model replacement, denial and
 stale K/V handling have separate [simulation evidence](../../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md).
 
 The board and the simulation use different Home signing keys. The board's

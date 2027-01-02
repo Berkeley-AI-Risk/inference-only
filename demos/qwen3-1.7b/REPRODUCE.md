@@ -14,8 +14,16 @@ python3.12 -I -S -B tools/fpga_speed_benchmark.py --check
 ```
 
 These checks read local records and raw replies without executing the saved
-host binary, running a model or contacting AWS. The protected FPGA image is
-private. Readers cannot repeat the board trial themselves.
+host binary, running a model or contacting AWS.
+
+To compare the recorded replies of the [board tests](evidence/protected-board-tests-2027-01-02/README.md) with the
+reference, run
+
+```sh
+python3.12 -I -S -B demos/qwen3-1.7b/evidence/protected-board-tests-2027-01-02/check.py
+```
+
+To repeat them on an FPGA, follow the [install guide](INSTALL.md).
 
 ## Source selection check
 

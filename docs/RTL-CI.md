@@ -1,6 +1,6 @@
-# RTL checks for the Tang loader, Qwen interface and refusal cases
+# RTL checks for the Tang loader, Qwen interface, refusal cases and Qwen K/V
 
-The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It checks two production interfaces and five cases in which a circuit must refuse an input.
+The [RTL workflow](../.github/workflows/rtl-checks.yml) runs on pushes to `main`, on pull requests and on manual request. It checks two production interfaces, five refusal cases and the [protected Qwen 1.7B K/V path](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md#run-the-short-offline-regression).
 
 ## Interface checks
 
@@ -27,6 +27,10 @@ Each test must accept the genuine input and catch the bad one. It repeats
 both cases on a temporary copy with one check removed. The genuine input
 must still pass and the bad input must now trip the expected assertion.
 The linked guides give the commands for these five tests.
+
+## Protected Qwen 1.7B K/V check
+
+The workflow also runs the [short Qwen 1.7B regression](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md#run-the-short-offline-regression). It elaborates `qwen_protected_machine` without model weights and checks five K/V store-to-attention cases: an honest read, three altered-data cases and `CLEAR` with a delayed return.
 
 ## Source selection and lint
 

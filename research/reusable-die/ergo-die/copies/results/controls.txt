@@ -1,0 +1,13 @@
+ok   kv_entropy_source, valid_token left out of the settings: valid_token[2] MERGED with valid_token[0]; valid_token[5] MERGED with valid_token[0]; valid_token[7] MERGED with valid_token[0]
+ok   qwen_zeroize_sweep_checked, wiping_b left out of the settings: wiping_b[0] MERGED with wiping_a[0]
+ok   kv_entropy_source, take_b left out of the settings: net take_b[0] SHARES its last gate with take_a[0]; valid_token_n SHARES 798 of its 798 gates with valid_token, in the list 797 of 799; take_b SHARES 1 of its 1 gates with take_a, in the list 0 of 1; chk SHARES 798 of its 1118 gates with entropy, in the list 797 of 1119; take_b doesn't come out of a module of its own
+ok   ergo_lka2_eph, conf_match2 left out of the settings: linked_token_n SHARES 52 of its 240 gates with linked_token, in the list 44 of 232; conf_match2 SHARES 478 of its 479 gates with conf_match1, in the list 0 of 411; lcn0 SHARES 9 of its 17 gates with lc0, in the list 8 of 17; lcn2 SHARES 7 of its 89 gates with lc2, in the list 6 of 88; conf_match2 doesn't come out of a module of its own
+ok   link_share_bind_ov, cc_ne_b left out of the settings: rr_cb SHARES 39 of its 3485 gates with rr_ca, in the list 37 of 3516; rr_ccne SHARES 5233 of its 5238 gates with rr_cceq, in the list 33 of 5682; cc_ne_b SHARES 5222 of its 5223 gates with rr_cceq, in the list 22 of 5667; rr_on SHARES 40 of its 48 gates with rr_o, in the list 39 of 45; cc_ne_b doesn't come out of a module of its own
+ok   ergo_page_open, tag_match left out of the settings: tag_match SHARES 14046 of its 14046 gates with failed_q, in the list 13793 of 13965; tag_match doesn't come out of a module of its own
+ok   ergo_kv_open, row_open left out of the settings: row_open SHARES 45 of its 46 gates with row_valid, in the list 0 of 126; row_open doesn't come out of a module of its own
+ok   link_share_bind_ov, root_okb left out of the settings: pass_bn SHARES 6 of its 816 gates with pass_a, in the list 5 of 707; rr_cb SHARES 39 of its 3514 gates with rr_ca, in the list 37 of 3516; rr_ccne SHARES 34 of its 5683 gates with rr_cceq, in the list 33 of 5682; rr_on SHARES 40 of its 46 gates with rr_o, in the list 39 of 45; root_okb doesn't come out of a module of its own
+ok   ergo_die_dp, die.go_n left out of the settings: die.go_n doesn't come out of a module of its own
+ok   qwen_zeroize_sweep_checked, wiping_b merged by hand: wiping_b[0] MERGED with wiping_a[0]
+ok   qwen_zeroize_sweep_checked, wiping_b without its name: register wiping_b: 0 of 1 bits found in the final cells
+ok   qwen_zeroize_sweep_checked, a gate that the library doesn't have: no area of the gates, no longest path
+ok   qwen_zeroize_sweep_checked, no flip-flop area in Yosys's report: no area of the flip-flops

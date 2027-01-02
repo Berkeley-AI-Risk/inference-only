@@ -1,6 +1,6 @@
 # Reset-guarded SimpleStories S-AWIC with seeded sampling on AWS F2
 
-On one AWS F2 card, the reset-guarded S-AWIC admitted signed SimpleStories-V2-5M model A and renewed its authorization during inference. Two trials at temperature 1 with the same 128-bit seed produced all 128 expected tokens, including the repeat after CLEAR. Greedy decoding on the same image also matched all 128 expected tokens. All three trials used prompt token 378. [Token IDs and checked reply times](checked-token-replies.json)
+On one AWS F2 card, the reset-guarded S-AWIC admitted signed SimpleStories-V2-5M model A and renewed its authorization during inference. Two trials at temperature 1 with the same 128-bit seed produced all 128 expected tokens, including the repeat after CLEAR. Greedy decoding on the same image also matched all 128 expected tokens. All three trials used prompt token 378. The chip encrypts K/V with AES-SIV before they leave it for the card's memory, and checks them when they return. The keys are public demonstration keys. All trials used unaltered memory. [Token IDs and checked reply times](checked-token-replies.json)
 
 | Decoding | Reference matches | Time to first checked token after STEP starts | Cached tokens/s |
 | --- | ---: | ---: | ---: |

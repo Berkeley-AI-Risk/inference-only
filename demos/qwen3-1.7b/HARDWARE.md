@@ -30,8 +30,7 @@ The [capture](evidence/protected-common-speed-2026-11-25/capture.json) records
 the configured 100 MHz core, 125 MHz memory interface and 250 MHz shell
 clocks. The SDK clock probe was unsupported. An independent check of routing,
 clock crossings, reset release and the HBM adapter would be needed to qualify
-an implementation. The image is private. There is no independently verified
-install procedure here.
+an implementation. The [install guide](INSTALL.md) uses the prebuilt image.
 
 ## Local build tools
 

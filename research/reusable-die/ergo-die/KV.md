@@ -9,7 +9,7 @@ Attention needs the keys and values (K/V) of earlier tokens. They're too large f
 
 ## Separate checks in the circuit
 
-The die keeps two copies of several decisions. For example, the two checks on the writer in [the K/V path](rtl/ergo_kv_path.sv) each check which record and beat can be written. In [attention](rtl/ergo_attention.sv), two blocks independently check when the erase, sum and reciprocal operations finish. They share inputs, so this split alone doesn't show resistance to physical faults. The [whole-die test](LIMITS.md#what-has-been-tested) includes this change.
+The die keeps two copies of several decisions. For example, the two checks on the writer in [the K/V path](rtl/ergo_kv_path.sv) each check which record and beat can be written. In [attention](rtl/ergo_attention.sv), two blocks independently check when the erase, sum and reciprocal operations finish. They share inputs, so this split alone doesn't show resistance to physical faults. The [two-layer test of one die](LIMITS.md#what-has-been-tested) includes this change. The 64-layer and eight-die tests don't.
 
 ## The history check
 

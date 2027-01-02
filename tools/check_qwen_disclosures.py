@@ -1,4 +1,4 @@
-"""Check the protected source wiring and the private image disclosure.
+"""Check the protected source wiring and that the guide installs the measured image.
 """
 import hashlib
 import json
@@ -73,7 +73,7 @@ def display_block(rows):
         'The display exposes lifecycle, clock, HBM and error status alongside',
         'the token interface. The expression has no attention-control or',
         'arithmetic result fields. This is a source-level check. Correspondence',
-        'to the private routed image remains unverified.',
+        'to the routed image remains unverified.',
         'This check does not cover all test, debug or physical access paths.',
         END.format('MANAGEMENT DISPLAY'),
     ]
@@ -98,15 +98,16 @@ def check(package=ROOT):
         verify_identity(source, manifest['source_files'][relative], model + '/' + relative)
         bits = management_bits(source.decode('utf-8'))
         capture = json.loads((demo / 'evidence/protected-common-speed-2026-11-25/capture.json').read_bytes())
-        need(capture['identity']['public_image'] is False, 'Changed image status')
-        need('Readers cannot run this private image themselves.' in (demo / 'README.md').read_text(),
-             'Missing private image disclosure')
+        guide = (demo / 'INSTALL.md').read_text()
+        need(set(re.findall(r'a[gf][gf]?i-[0-9a-f]+', guide)) ==
+             {capture['identity']['fpga_image_global_id'], capture['identity']['fpga_image_regional_id']},
+             'The guide does not install the measured image')
         check_block((demo / 'README.md').read_text(), 'MANAGEMENT DISPLAY', display_block(bits))
         results[model] = dict(
             top_sha256=hashlib.sha256(source).hexdigest(), management_bits=bits,
-            public_image=False,
+            guide_installs_measured_image=True,
         )
-    return dict(passed=True, scope='Protected source and image status only',
+    return dict(passed=True, scope='Protected source and installed image only',
                 models=results, routed_display_correspondence_verified=False,
                 authenticated_operand_use_proved=False,
                 full_cdc_signoff=False, hardware_access=False, cloud_actions=False)

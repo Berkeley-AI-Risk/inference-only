@@ -342,7 +342,7 @@ def protected_comparison(package, references):
     return {'small_seconds': s_times, 'qwen_seconds': q_times,
             'small_rate': s_rate, 'qwen_rate': q_rate,
             'tokens': {'ops_per_second': s_feed, 'small_wire_ops_per_second': wire,
-                       'small_clocks_per_position': position,
+                       'small_clock_hz': clock, 'small_clocks_per_position': position,
                        'small': small.proxy_residual_training_factor(s_feed, s_rate, s_ref),
                        'qwen': small.proxy_residual_training_factor(q_feed, q_rate, q_ref),
                        'qwen_ops_per_second': q_feed, 'qwen_limits': limits},
@@ -369,7 +369,8 @@ def comparison_summary(result):
         f"and {dynamic['qwen_ops']:,} for Qwen.\n"
         f"Both counts include attention, feed-forward gate products and normalization squares.\n"
         f"Qwen’s count also includes normalization and projection output rescaling and softmax scaling.\n"
-        f"Using the SimpleStories rule, Qwen has {result['matched']['qwen_ops']:,} operations per decode."
+        f"Using the SimpleStories rule (attention, gate products and normalization squares, "
+        f"including the squares in Qwen’s query and key normalization), Qwen has {result['matched']['qwen_ops']:,} operations per decode."
     )
 
 
@@ -378,20 +379,31 @@ def comparison_table(result, level=3):
     tokens = ceiling_text(result['tokens']['small'])
     q_tokens = ceiling_text(result['tokens']['qwen'])
     signals, all_blocks = result['signals'], result['all']
+    q_limits = result['tokens']['qwen_limits']
+    s_clock = result['tokens']['small_clock_hz']
+    q_generous = (1 / result['qwen_rate']) / (q_limits['clocks_per_position'] / q_limits['clock_hz'])
+    s_generous = (1 / result['small_rate']) / (result['tokens']['small_clocks_per_position'] / s_clock)
+    require(2.5 < q_generous < 2.7 and 3.8 < s_generous < 4.0, 'Unexpected weight-feed generosity ratio')
+    s_millionths = round(all_blocks['instances'] * 2 * s_clock / H * 1_000_000)
+    q_ten_thousandths = round(all_blocks['qwen_instances'] * 2 * q_limits['clock_hz'] / H * 10_000)
+    require(s_millionths == 5 and q_ten_thousandths == 2, 'Unexpected per-clock H100 arithmetic share')
     heading = '#' * level
     header = '| {} | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |\n| --- | ---: | ---: |'
-    lines = [heading + ' What ordinary tokens allow', '', header.format('Access'),
+    lines = [heading + ' What sending explicit matrices as tokens allows', '', header.format('Access'),
              f'| Send matrices as tokens and read their products back as tokens | {tokens} | {q_tokens} |',
              '', 'These limits grant correct products and count only the time needed to feed',
-             'the weights. They cover products of the matrices sent on one tape at one',
-             '16-bit entry per token, with each product read back separately. Squares and',
-             'shared inputs are included. Sums of several products and convolutions can',
-             'reuse entries further and are not covered. Nor are products of earlier',
-             'outputs. These limits do not bound every computation a prompt could express.', '',
+             'the weights. Leaving out the vocabulary head and other step time makes them',
+             f'{q_generous:.1f} times higher for Qwen and {s_generous:.1f} times higher for SimpleStories than at the',
+             'measured 128-position step rates. They cover products of the matrices sent',
+             'on one tape at one 16-bit entry per token, with each product read back',
+             'separately. Squares and shared inputs are included. Sums of several',
+             'products and convolutions can reuse entries further and are not covered.',
+             'Nor are products of earlier outputs. These limits do not bound every',
+             'computation a prompt could express.', '',
              heading + ' Hypothetical rates with no known method', '',
              'We are not assuming that these cases are true. We know of no method that achieves these rates. They show what would be at stake if the protections failed. They are not estimates of what an owner can do, and not knowing a method does not prove that none exists.',
              '', header.format('Hypothetical case')]
-    for key, label in [('dynamic', 'Use every counted dynamic product in a normal decode for training (each model’s own count)'),
+    for key, label in [('dynamic', 'Use every counted dynamic product in a normal 128-position decode for training (each model’s own count; not a maximum across contexts)'),
                        ('matrix', 'Get the chip to accept other weights and use all its scheduled matrix arithmetic for training')]:
         row = result[key]
         precision = 5 if key == 'dynamic' else 3
@@ -401,6 +413,10 @@ def comparison_table(result, level=3):
         f"| One useful multiply–accumulate per clock on every counted block | {all_blocks['small']:.3g} | {all_blocks['qwen']:.3g} |",
         '', 'At a fixed arithmetic rate, a slower board gives a larger value.',
         f"The {all_blocks['qwen']:.3g} and {all_blocks['small']:.3g} figures therefore do not rank the designs.",
+        'The all-block per-clock rates are about',
+        f"{s_millionths} millionths (SimpleStories) and {q_ten_thousandths} ten-thousandths (Qwen) of one",
+        'H100’s arithmetic. The factors above are larger because they compare',
+        'against each board’s own inference rate, and these boards are slow.',
         '',
         f"SimpleStories has {all_blocks['instances']} blocks at 25 MHz. Of these, {signals['instances']} have signals on both inputs",
         f"and {all_blocks['instances'] - signals['instances']} have at least one input tied to a constant. Some share operands.",
@@ -418,7 +434,7 @@ def comparison_table(result, level=3):
         'The first two rows of the table follow the same distinction. The first',
         'counts only products of two values computed at run time. The second',
         'includes products with model weights and requires the check on weights to',
-        'fail.',
+        'fail. Both rows evaluate one cached decode at 128 positions.',
         '',
         'For both designs we grant two useful operations per counted block per clock,',
         'even for blocks used as adders or as part of a wider product. We give no',

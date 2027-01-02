@@ -52,9 +52,9 @@ them and compares exact bytes without writing.
 <!-- MEASURED-IMAGES:START -->
 | Tang configuration | Input inventory | Native entry or release | Image SHA-256 prefix | Cached tokens/s | Proof and timing scope |
 | --- | --- | --- | --- | --- | --- |
-| F-AWIC protected K/V, reset-guarded greedy | [93 inputs, two changes](prebuilt/kv-protected-reset-guarded/RELEASE.json) | [Stage guarded sources](../../evidence/simplestories-tang-reset-guard/README.md#image-and-timing) | `0e9a17722a3e` | 7.05 | Reset simulation and board tests, DDR violations |
+| F-AWIC, reset-guarded greedy | [93 inputs, two changes](prebuilt/kv-protected-reset-guarded/RELEASE.json) | [Stage guarded sources](../../evidence/simplestories-tang-reset-guard/README.md#image-and-timing) | `0e9a17722a3e` | 7.05 | Reset simulation and board tests, DDR violations |
 | F-AWIC encrypted memory | [100 inputs](host-app/hardware-inputs-encrypted-memory.json) | [Project](variants/encrypted-memory/hardware/project/product.gprj), [Tcl](variants/encrypted-memory/hardware/run.tcl) | `cfc8a3d8832b` | 6.04 | Attention bridge only, DDR signoff open |
-| F-AWIC protected K/V and seeded, temperature 1 | [94 input hashes](../../evidence/simplestories-tang-protected-seeded-board/IMAGE-SOURCE.json) | [Prebuilt image](prebuilt/protected-seeded-sampling/README.md), no packaged build recipe | `490a58526e6a` | 7.03 | Board tests, DDR violations |
+| F-AWIC seeded, temperature 1 | [94 input hashes](../../evidence/simplestories-tang-protected-seeded-board/IMAGE-SOURCE.json) | [Prebuilt image](prebuilt/protected-seeded-sampling/README.md), no packaged build recipe | `490a58526e6a` | 7.03 | Board tests, DDR violations |
 <!-- MEASURED-IMAGES:END -->
 
 The [guarded staging script](../../evidence/simplestories-tang-reset-guard/stage-source.py)

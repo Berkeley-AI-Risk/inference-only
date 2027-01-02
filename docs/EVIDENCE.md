@@ -23,7 +23,7 @@ comparison. The seeded run used monotonic time at checked replies.
 | Hardwire a small model | Tang Mega at 26.923 MHz ran stories260K at 6.77 tokens/s for each of two designs | [Greedy capture](../evidence/stories260k-fit14/board-common-speed.json) and [temperature-one capture](../evidence/stories260k-fit03/board/COMMON-SPEED.json) |
 | Protect attention history in external memory | Tang Mega at 25 MHz ran reset-guarded SimpleStories at 7.05 tokens/s. Both 128-token trials matched the reference | [Board record](../evidence/simplestories-tang-reset-guard/README.md#cached-generation) and [runnable image](../demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) |
 | Admit a signed model and renew permission | AWS F2 at 75 MHz ran the combined greedy SimpleStories design at 10.83 tokens/s | [Admission, renewal and generation trials](../evidence/simplestories-combined-sawic-f2/README.md). The image is private. [Model replacement](../demos/simplestories-v2-5m/variants/combined-security-simulation/README.md) was simulated |
-| Run a billion-parameter model | The K/V-protected Qwen3-1.7B design on AWS F2 at 100 MHz ran at 7.19 tokens/s | [Protected capture](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json). The image is private |
+| Run a billion-parameter model | The K/V-protected Qwen3-1.7B design on AWS F2 at 100 MHz ran at 7.19 tokens/s | [Speed trials](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json), [board tests with 59 prompts](../demos/qwen3-1.7b/evidence/protected-board-tests-2027-01-02/README.md) and the [install guide](../demos/qwen3-1.7b/INSTALL.md) |
 
 [TLM26](../demos/tlm26-moe/README.md) also demonstrates expert selection on
 a physical FPGA. These experiments establish execution on specific inputs.
@@ -50,8 +50,10 @@ the image and checks the Lean version. It does not rerun the proof.
 These are digital models. They do not certify the programmed device, physical
 timing or resistance to modification by its owner.
 
-For the larger **guarded SimpleStories** design, ACL2 checks two parts of
-the service under explicit reset, signal and timing conditions.
+For the larger **guarded SimpleStories** design, this release presents
+[flash sampling and loader order](../evidence/simplestories-four-bank-boot/README.md)
+and two [service checks](PROOF-REPLAYS.md#simplestories) in ACL2 under
+explicit reset, signal and timing conditions.
 
 - [Successful STEP](../evidence/simplestories-g50-history/README.md).
   The hardware reads the unretired tape suffix in order and appends the
@@ -75,7 +77,9 @@ cover a changed TLM26 weight page, an unknown serial command, altered
 SimpleStories model metadata and expired permission. The [fifth test](../demos/tlm26-moe/variants/five-external-kv-zero-hold-50mhz/README.md#test-acceptance-and-refusal)
 changes a TLM26 K/V record. Each test also runs on a temporary copy
 with the corresponding check disabled. The same input must then trigger
-a specific assertion in the test.
+a specific assertion in the test. A [short Qwen3-1.7B simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md#run-the-short-offline-regression)
+elaborates the protected machine and checks five K/V store-to-attention
+cases.
 
 ## 3. Can it compete at scale?
 
@@ -86,9 +90,8 @@ not establish the speed or cost of serving a frontier-size model.
 The [Ergo die](../research/reusable-die/ergo-die/README.md) is designed for a model with 1.1 trillion
 parameters, split over eight dies. In the [card simulation](../research/reusable-die/ergo-card/README.md)
 all eight dies matched the software model for two tokens with the first two of
-the 64 layers. The later attention cache change ran on [one simulated die with
-seven stand-ins](../research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested).
-Neither test establishes hardware speed.
+the 64 layers. In two more tests, [one complete die with seven stand-ins](../research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested)
+ran these two layers and all 64 layers. None of these tests establishes hardware speed.
 
 A competitive comparison needs sustained service on a complete implementation
 and a conventional accelerator under matched workload, quality, latency,
