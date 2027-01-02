@@ -257,6 +257,12 @@ class EvidenceChecks(unittest.TestCase):
                          text.replace('We are not assuming that these cases are true. ', ''),
                          text.replace('| Hypothetical case |', '| Assumption |'),
                          text.replace('no method', 'a method'),
+                         text.replace('What sending explicit matrices as tokens allows', 'What ordinary tokens allow'),
+                         text.replace('normal 128-position decode', 'normal decode'),
+                         text.replace('not a maximum across contexts', 'a maximum across contexts'),
+                         text.replace('query and key normalization', 'layer normalization'),
+                         text.replace('5 millionths (SimpleStories) and 2 ten-thousandths (Qwen)',
+                                      '5 ten-thousandths (SimpleStories) and 2 millionths (Qwen)'),
                          text.replace(results.SUMMARY_START, ''), text + results.TABLE_END)
             for altered in mutations:
                 self.assertNotEqual(altered, text)

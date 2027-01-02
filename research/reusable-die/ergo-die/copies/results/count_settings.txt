@@ -1,0 +1,99 @@
+ok   u00_qwen_zeroize_hold x2: 30 register bits, 1 net bits, 0 instances; 23.01 um2, 30 flip-flops, 429.95 ps
+      note: armed_n and its first copy get their input from one gate
+ok   u01_awic_root_block_verifier x1: 127 register bits, 3 net bits, 0 instances; 626.86 um2, 672 flip-flops, 641.19 ps
+      note: reply_valid_b and its first copy get their input from one gate
+ok   u02_ergo_wkey_kdf_gate x1: 19 register bits, 0 net bits, 0 instances; 499.28 um2, 788 flip-flops, 441.74 ps
+ok   u03_les_lane x2: 7 register bits, 0 net bits, 0 instances; 592.93 um2, 1157 flip-flops, 412.99 ps
+ok   u04_link_entropy_source x1: 4 register bits, 2328 net bits, 2 instances; 1565.21 um2, 2383 flip-flops, 608.4 ps
+ok   u05_ergo_entropy_share x1: 3 register bits, 0 net bits, 0 instances; 52.17 um2, 3 flip-flops, 202.48 ps
+ok   u06_ergo_lka2_eph x2: 21 register bits, 18 net bits, 0 instances; 3441.40 um2, 5717 flip-flops, 593.58 ps
+ok   u07_ergo_link_pqc x1: 12 register bits, 16 net bits, 0 instances; 2820.88 um2, 3679 flip-flops, 480.77 ps
+ok   u08_kv_entropy_source x2: 653 register bits, 9 net bits, 0 instances; 444.45 um2, 718 flip-flops, 466.42 ps
+      note: inc_b and inc_a[0] are one signal in the source
+ok   u09_kv_record_kdf x2: 36 register bits, 10 net bits, 0 instances; 3238.50 um2, 676 flip-flops, 4028.37 ps
+      note: armed_n and its first copy get their input from one gate
+ok   u10_ergo_live_permit x1: 756 register bits, 13 net bits, 0 instances; 1090.18 um2, 1788 flip-flops, 719.58 ps
+ok   u11_ergo_fault_counter x1: 394 register bits, 5 net bits, 0 instances; 359.76 um2, 394 flip-flops, 950.68 ps
+ok   u12_ergo_ctl_gates x1: 171 register bits, 21 net bits, 0 instances; 138.41 um2, 171 flip-flops, 471.09 ps
+ok   u13_qwen_peer_gcm_frame x34: 257 register bits, 0 net bits, 0 instances; 3932.20 um2, 1916 flip-flops, 977.65 ps
+ok   u14_qwen_peer_gcm_frame x34: 257 register bits, 1 net bits, 0 instances; 4029.51 um2, 1916 flip-flops, 994.36 ps
+ok   u15_gather_lane x16: 41 register bits, 4 net bits, 0 instances; 485.12 um2, 590 flip-flops, 750.83 ps
+ok   u16_gather_lane x16: 41 register bits, 4 net bits, 0 instances; 483.94 um2, 590 flip-flops, 759.67 ps
+ok   u17_gather_lane x1: 41 register bits, 4 net bits, 0 instances; 480.05 um2, 590 flip-flops, 801.66 ps
+ok   u18_gather_lane x1: 41 register bits, 4 net bits, 0 instances; 480.41 um2, 590 flip-flops, 721.01 ps
+ok   u19_ergo_controls x1: 77 register bits, 64 net bits, 4 instances; 1280.23 um2, 447 flip-flops, 764.36 ps
+      note: live_sb_q and its first copy get their input from one gate
+      note: ent_restart_b_q and its first copy get their input from one gate
+ok   u20_link_share_bind_ov x1: 5157 register bits, 5 net bits, 0 instances; 37647.50 um2, 79773 flip-flops, 801.87 ps
+ok   u21_ergo_gather_seq x1: 98 register bits, 2 net bits, 1 instances; 4786.33 um2, 2908 flip-flops, 962.8 ps
+      note: state_n and its first copy get their input from one gate (8 bits)
+      note: phase_n and its first copy get their input from one gate (3 bits)
+ok   u22_qwen_zeroize_sweep_checked x2: 20 register bits, 20 net bits, 0 instances; 19.82 um2, 30 flip-flops, 242.91 ps
+      note: wiping_b and its first copy get their input from one gate
+ok   u23_qwen_zeroize_sweep_checked x1: 24 register bits, 24 net bits, 0 instances; 25.20 um2, 36 flip-flops, 300.01 ps
+      note: wiping_b and its first copy get their input from one gate
+ok   u24_qwen_zeroize_sweep_checked x128: 24 register bits, 24 net bits, 0 instances; 26.25 um2, 37 flip-flops, 381.81 ps
+      note: wiping_b and its first copy get their input from one gate
+ok   u25_ergo_page_open x128: 23 register bits, 1 net bits, 0 instances; 51612.71 um2, 18985 flip-flops, 938.89 ps
+ok   u26_qwen_zeroize_sweep_checked x128: 26 register bits, 26 net bits, 0 instances; 26.69 um2, 39 flip-flops, 331.46 ps
+      note: wiping_b and its first copy get their input from one gate
+ok   u27_ergo_stream_lane_open x128: 0 register bits, 128 net bits, 0 instances; 735.35 um2, 608 flip-flops, 979.73 ps
+ok   u28_ergo_die x1: 0 register bits, 64 net bits, 1 instances; 195.02 um2, 224 flip-flops, 506.54 ps
+ok   u29_kv_aes256_pipe x2: 17 register bits, 0 net bits, 0 instances; 1564.93 um2, 274 flip-flops, 632.43 ps
+      note: ph_n and its first copy get their input from one gate (4 bits)
+ok   u30_ergo_kv_count_next x1: 0 register bits, 0 net bits, 0 instances; 17.50 um2, 0 flip-flops, 272.28 ps
+ok   u31_ergo_kv_count_next x1: 0 register bits, 0 net bits, 0 instances; 20.28 um2, 0 flip-flops, 254.26 ps
+ok   u32_ergo_kv_ctx x1: 211 register bits, 33 net bits, 2 instances; 4321.27 um2, 1672 flip-flops, 972.63 ps
+ok   u33_kv_aes256_pipe x2: 65 register bits, 0 net bits, 0 instances; 9468.63 um2, 1948 flip-flops, 641.8 ps
+      note: ph_n and its first copy get their input from one gate
+ok   u34_ergo_kv_ks x1: 341 register bits, 28 net bits, 0 instances; 18427.27 um2, 4249 flip-flops, 729.13 ps
+ok   u35_ergo_kv_seal x1: 141 register bits, 0 net bits, 0 instances; 12931.60 um2, 756 flip-flops, 997.48 ps
+ok   u36_ergo_kv_write_table_next x1: 0 register bits, 0 net bits, 0 instances; 570.57 um2, 0 flip-flops, 510.75 ps
+ok   u37_ergo_kv_write_table_next x1: 0 register bits, 0 net bits, 0 instances; 569.06 um2, 0 flip-flops, 556.99 ps
+ok   u38_ergo_kv_drop_flags x1: 0 register bits, 0 net bits, 0 instances; 78.02 um2, 0 flip-flops, 345.22 ps
+ok   u39_ergo_kv_go_next x1: 0 register bits, 0 net bits, 0 instances; 31.72 um2, 0 flip-flops, 197.82 ps
+ok   u40_ergo_kv_go_next x1: 0 register bits, 0 net bits, 0 instances; 31.72 um2, 0 flip-flops, 197.82 ps
+ok   u41_ergo_kv_rel_and_hs x1: 0 register bits, 0 net bits, 0 instances; 0.10 um2, 0 flip-flops, 15.35 ps
+ok   u42_ergo_kv_rel_and_ao x1: 0 register bits, 0 net bits, 0 instances; 0.10 um2, 0 flip-flops, 14.7 ps
+ok   u43_ergo_kv_wiping x1: 0 register bits, 0 net bits, 0 instances; 0.67 um2, 1 flip-flops, 46.3 ps
+ok   u44_ergo_kv_wiping x1: 0 register bits, 0 net bits, 0 instances; 0.66 um2, 1 flip-flops, 33.78 ps
+ok   u45_ergo_kv_sweep_checked x1: 28 register bits, 34 net bits, 2 instances; 31.13 um2, 45 flip-flops, 336.83 ps
+ok   u46_ergo_kv_best_next x1: 0 register bits, 0 net bits, 0 instances; 0.22 um2, 0 flip-flops, 50.08 ps
+ok   u47_ergo_kv_best_next x1: 0 register bits, 0 net bits, 0 instances; 0.20 um2, 0 flip-flops, 28.31 ps
+ok   u48_ergo_kv_mx_any_next x1: 0 register bits, 0 net bits, 0 instances; 0.33 um2, 0 flip-flops, 41.91 ps
+ok   u49_ergo_kv_mx_any_next x1: 0 register bits, 0 net bits, 0 instances; 0.34 um2, 0 flip-flops, 39.32 ps
+ok   u50_ergo_kv_masks_next x1: 0 register bits, 0 net bits, 0 instances; 13.48 um2, 0 flip-flops, 212.8 ps
+ok   u51_ergo_kv_masks_next x1: 0 register bits, 0 net bits, 0 instances; 16.63 um2, 0 flip-flops, 259.46 ps
+ok   u52_ergo_kv_phase_done x1: 0 register bits, 0 net bits, 0 instances; 0.41 um2, 0 flip-flops, 65.97 ps
+ok   u53_ergo_kv_phase_done x1: 0 register bits, 0 net bits, 0 instances; 0.43 um2, 0 flip-flops, 24.74 ps
+ok   u54_ergo_kv_attn_guard_state x1: 70 register bits, 50 net bits, 0 instances; 74.95 um2, 70 flip-flops, 368.98 ps
+ok   u55_ergo_attention x1: 68 register bits, 6 net bits, 9 instances; 121654.59 um2, 265823 flip-flops, 1097.97 ps
+ok   u56_ergo_kvd_tree x2: 0 register bits, 0 net bits, 0 instances; 3133.04 um2, 5390 flip-flops, 217.24 ps
+ok   u57_ergo_kvd_side x1: 0 register bits, 0 net bits, 0 instances; 89.43 um2, 0 flip-flops, 284.79 ps
+ok   u58_ergo_kvd_side x1: 0 register bits, 0 net bits, 0 instances; 89.31 um2, 0 flip-flops, 254.3 ps
+ok   u59_ergo_kv_digest x1: 1574 register bits, 42 net bits, 4 instances; 20188.72 um2, 45342 flip-flops, 748.72 ps
+ok   u60_ergo_kv_sched x1: 104 register bits, 0 net bits, 0 instances; 102.97 um2, 104 flip-flops, 481.85 ps
+ok   u61_ergo_kv_port_rail_a x1: 0 register bits, 0 net bits, 0 instances; 5.82 um2, 0 flip-flops, 99.33 ps
+ok   u62_ergo_kv_port_rail_n x1: 0 register bits, 0 net bits, 0 instances; 5.85 um2, 0 flip-flops, 113.04 ps
+ok   u63_ergo_kv_write_pos_next x1: 0 register bits, 137 net bits, 0 instances; 131.86 um2, 0 flip-flops, 969.18 ps
+ok   u64_ergo_kv_write_ok_next x1: 0 register bits, 66 net bits, 1 instances; 164.61 um2, 0 flip-flops, 902.26 ps
+ok   u65_ergo_kv_write_pos_next x1: 0 register bits, 137 net bits, 0 instances; 137.72 um2, 0 flip-flops, 965.79 ps
+ok   u66_ergo_kv_write_ok_next x1: 0 register bits, 66 net bits, 1 instances; 166.12 um2, 0 flip-flops, 863.65 ps
+ok   u67_ergo_kv_release_next x1: 0 register bits, 0 net bits, 0 instances; 8.53 um2, 0 flip-flops, 277.88 ps
+ok   u68_ergo_kv_release_next x1: 0 register bits, 0 net bits, 0 instances; 8.97 um2, 0 flip-flops, 261.93 ps
+ok   u69_ergo_kv_owed_next x1: 0 register bits, 0 net bits, 0 instances; 1.05 um2, 0 flip-flops, 119.68 ps
+ok   u70_ergo_kv_owed_next x1: 0 register bits, 0 net bits, 0 instances; 1.10 um2, 0 flip-flops, 138.63 ps
+ok   u71_kv_aes256_pipe x256: 126 register bits, 0 net bits, 0 instances; 17635.79 um2, 3892 flip-flops, 630.71 ps
+ok   u72_ergo_kv_ks x128: 953 register bits, 28 net bits, 0 instances; 35818.44 um2, 8821 flip-flops, 625.15 ps
+      note: aes_b.v and its first copy get their input from one gate
+      note: aes_b.tg[0] and its first copy get their input from one gate (13 bits)
+ok   u73_ergo_kv_row_fold_b x128: 0 register bits, 0 net bits, 0 instances; 1327.60 um2, 0 flip-flops, 841.55 ps
+ok   u74_kv_aes256_pipe x128: 24 register bits, 0 net bits, 0 instances; 2829.66 um2, 552 flip-flops, 647.16 ps
+      note: ph_n and its first copy get their input from one gate (3 bits)
+ok   u75_ergo_kv_open x128: 1967 register bits, 1040 net bits, 1 instances; 25143.14 um2, 14857 flip-flops, 1104.45 ps
+ok   u76_ergo_kv_path x1: 314 register bits, 900 net bits, 16 instances; 16396.63 um2, 27081 flip-flops, 999.76 ps
+ok   u77_ergo_die_dp x1: 0 register bits, 2 net bits, 1 instances; 7.97 um2, 11 flip-flops, 117.97 ps
+ok   u78_ergo_die_top x1: 0 register bits, 6 net bits, 0 instances; 368.64 um2, 0 flip-flops, 15.22 ps
+In one of each unit: 24 array bits that are always 0, 45 instances, 138 modules made for one net, 5374 net bits, 88 net bits that are always 0, 9 net bits that are always 1, 1 net bits that are one signal in the source, 57 net bits that share a gate with another bit of the same net, 539 net bits that share a gate with another net of the same side, 42 pairs of register bits behind one gate, 314 pairs with gates compared back to the registers, 7 ports, 14363 register bits, 256 register bits in the output register of a memory, 133 register bits that are always 0, 38 register bits that are always 1
+Area of the mapped units, each as often as the die has it: 15.423 mm2
+79 of 79 units keep every copy

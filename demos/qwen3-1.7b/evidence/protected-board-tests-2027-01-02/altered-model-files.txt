@@ -1,0 +1,48 @@
+1
+=== one bit at byte 1000003
+byte 0x5e -> 0x4e
+published host:
+Error: Wrong fixed model-image SHA-256; no FPGA upload was attempted
+exit 1
+host without the check:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+exit 1
+status:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+generate:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+exit 1
+=== one bit at byte 1177190407
+byte 0x7 -> 0x17
+published host:
+Error: Wrong fixed model-image SHA-256; no FPGA upload was attempted
+exit 1
+host without the check:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+exit 1
+status:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+generate:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+exit 1
+=== one bit at byte 2354380799
+byte 0x3d -> 0x2d
+published host:
+Error: Wrong fixed model-image SHA-256; no FPGA upload was attempted
+exit 1
+host without the check:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+exit 1
+status:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+generate:
+Error: FPGA reports model/ingress failure; incomplete loads cannot be resumed
+exit 1
+=== control: same test host, unaltered file
+same file
+{"model_ready":true,"image_bytes":2354380800,"elapsed_ns":131362166663}
+{"index":0,"token":25,"step_ns":134879973,"generation_elapsed_ns":134910034,"prompt_elapsed_ns":134923694}
+{"index":1,"token":358,"step_ns":136640895,"generation_elapsed_ns":271573059,"prompt_elapsed_ns":271586549}
+{"index":2,"token":1184,"step_ns":137836414,"generation_elapsed_ns":409418384,"prompt_elapsed_ns":409432004}
+exit 0
+ALTERED DONE

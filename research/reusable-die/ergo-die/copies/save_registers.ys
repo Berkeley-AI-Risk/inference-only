@@ -1,0 +1,9 @@
+# Directly before `dfflibmap`. Keeps a flat picture of the registers and takes the marks off again, so that the last
+# clean-up may drop registers that nothing reads.
+setattr -unset keep t:$_*DFF*
+design -save merged_copies
+setattr -mod -unset keep_hierarchy *
+setattr -unset keep_hierarchy t:*
+flatten
+write_json copies_registers.json
+design -load merged_copies

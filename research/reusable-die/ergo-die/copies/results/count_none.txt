@@ -1,0 +1,297 @@
+STOP u00_qwen_zeroize_hold x2: 30 register bits, 0 net bits, 0 instances; 23.28 um2, 30 flip-flops, 369.21 ps
+      net agree: 0 of 1 bits found in the final cells
+      elapsed SHARES 62 of its 103 gates with remaining, in the list 61 of 101
+      note: armed_n and its first copy get their input from one gate
+STOP u01_awic_root_block_verifier x1: 118 register bits, 3 net bits, 0 instances; 594.33 um2, 665 flip-flops, 646.2 ps
+      register root_count_n: 11 of 32 bits found in the final cells
+      reply_valid_b[0] MERGED with reply_valid[0]
+      ok[2] MERGED with ok[0]
+      ok[5] MERGED with ok[0]
+      ok[7] MERGED with ok[0]
+      hashed[3] MERGED with hashed[1]
+      and 8 more
+STOP u02_ergo_wkey_kdf_gate x1: 5 register bits, 0 net bits, 0 instances; 547.23 um2, 780 flip-flops, 398.71 ps
+      register state: 6 of 8 bits found in the final cells
+      saw_idle[1] MERGED with saw_idle[0]
+      keyed_q[1] MERGED with keyed_q[0]
+      keyed_q[2] MERGED with keyed_q[0]
+      keyed_q[3] MERGED with keyed_q[0]
+      dtok[2] MERGED with dtok[0]
+      and 2 more
+ok   u03_les_lane x2: 7 register bits, 0 net bits, 0 instances; 579.93 um2, 1125 flip-flops, 414.88 ps
+STOP u04_link_entropy_source x1: 0 register bits, 2264 net bits, 0 instances; 1442.65 um2, 2316 flip-flops, 600.63 ps
+      register fq: 2 of 8 bits found in the final cells
+      instance a is gone
+      instance b is gone
+      pub_ok_2 SHARES 1964 of its 1965 gates with pub_ok_1, in the list 1579 of 2265
+ok   u05_ergo_entropy_share x1: 3 register bits, 0 net bits, 0 instances; 52.17 um2, 3 flip-flops, 202.48 ps
+STOP u06_ergo_lka2_eph x2: 12 register bits, 10 net bits, 0 instances; 3339.76 um2, 5708 flip-flops, 539.19 ps
+      tok_kem[2] MERGED with tok_kem[0]
+      tok_kem[5] MERGED with tok_kem[0]
+      tok_kem[7] MERGED with tok_kem[0]
+      tok_kdf[3] MERGED with tok_kdf[1]
+      tok_kdf[4] MERGED with tok_kdf[1]
+      tok_kdf[6] MERGED with tok_kdf[1]
+      and 16 more
+STOP u07_ergo_link_pqc x1: 2 register bits, 16 net bits, 0 instances; 2785.86 um2, 3680 flip-flops, 449.24 ps
+      register cs: 11 of 4 bits found in the final cells
+      cast_tok[2] MERGED with cast_tok[0]
+      cast_tok[3] MERGED with cast_tok[1]
+      cast_tok[4] MERGED with cast_tok[1]
+      cast_tok[5] MERGED with cast_tok[0]
+      cast_tok[6] MERGED with cast_tok[1]
+      and 1 more
+STOP u08_kv_entropy_source x2: 451 register bits, 8 net bits, 0 instances; 346.29 um2, 517 flip-flops, 421.97 ps
+      valid_token[2] MERGED with valid_token[0]
+      valid_token[5] MERGED with valid_token[0]
+      valid_token[7] MERGED with valid_token[0]
+      valid_token_n[2] MERGED with valid_token_n[0]
+      valid_token_n[5] MERGED with valid_token_n[0]
+      valid_token_n[7] MERGED with valid_token_n[0]
+      and 196 more
+      note: inc_b and inc_a[0] are one signal in the source
+      note: valid_token_n and its first copy get their input from one gate
+STOP u09_kv_record_kdf x2: 22 register bits, 10 net bits, 0 instances; 3239.13 um2, 670 flip-flops, 4002.17 ps
+      register state: 6 of 8 bits found in the final cells
+      hi_ok[3] MERGED with hi_ok[2]
+      hi_ok[4] MERGED with hi_ok[2]
+      hi_ok[5] MERGED with hi_ok[2]
+      register key_ok: 2 of 8 bits found in the final cells
+      tokens_legal_b SHARES 10 of its 11 gates with tokens_legal, in the list 0 of 24
+      and 1 more
+      note: armed_n and its first copy get their input from one gate
+STOP u10_ergo_live_permit x1: 741 register bits, 13 net bits, 0 instances; 1072.86 um2, 1784 flip-flops, 624.83 ps
+      register state_q: 10 of 8 bits found in the final cells
+      ltok_q[2] MERGED with ltok_q[0]
+      ltok_q[5] MERGED with ltok_q[0]
+      ltok_q[7] MERGED with ltok_q[0]
+      register ltok_b_q: 7 of 8 bits found in the final cells
+      ln_qn SHARES 1475 of its 1547 gates with ln_q, in the list 1075 of 1170
+      and 1 more
+STOP u11_ergo_fault_counter x1: 388 register bits, 5 net bits, 0 instances; 343.61 um2, 388 flip-flops, 966.71 ps
+      tok_q[2] MERGED with tok_q[0]
+      tok_q[3] MERGED with tok_q[1]
+      tok_q[4] MERGED with tok_q[1]
+      tok_q[5] MERGED with tok_q[0]
+      tok_q[6] MERGED with tok_q[1]
+      tok_q[7] MERGED with tok_q[0]
+      and 1 more
+STOP u12_ergo_ctl_gates x1: 158 register bits, 20 net bits, 0 instances; 130.29 um2, 159 flip-flops, 435.78 ps
+      wtok_q[2] MERGED with wtok_q[0]
+      wtok_q[5] MERGED with wtok_q[0]
+      wtok_q[7] MERGED with wtok_q[0]
+      register ktok_q: 7 of 8 bits found in the final cells
+      pbad_q[1] MERGED with pbad_q[0]
+      pbad_q[2] MERGED with pbad_q[0]
+      and 6 more
+      note: tel_q and its first copy get their input from one gate
+      note: cbad_qn and its first copy get their input from one gate
+STOP u13_qwen_peer_gcm_frame x34: 129 register bits, 0 net bits, 0 instances; 3743.43 um2, 1793 flip-flops, 862.53 ps
+      register wanted_tag: 0 of 128 bits found in the final cells
+ok   u14_qwen_peer_gcm_frame x34: 257 register bits, 1 net bits, 0 instances; 3857.67 um2, 1921 flip-flops, 963.58 ps
+STOP u15_gather_lane x16: 16 register bits, 4 net bits, 0 instances; 469.65 um2, 585 flip-flops, 645.23 ps
+      copy_tok[2] MERGED with copy_tok[0]
+      copy_tok[5] MERGED with copy_tok[0]
+      copy_tok[7] MERGED with copy_tok[0]
+      register tx: 7 of 8 bits found in the final cells
+      register rx: 6 of 8 bits found in the final cells
+      register kdf: 7 of 8 bits found in the final cells
+      and 1 more
+STOP u16_gather_lane x16: 16 register bits, 4 net bits, 0 instances; 467.57 um2, 585 flip-flops, 606.11 ps
+      copy_tok[2] MERGED with copy_tok[0]
+      copy_tok[5] MERGED with copy_tok[0]
+      copy_tok[7] MERGED with copy_tok[0]
+      register tx: 7 of 8 bits found in the final cells
+      register rx: 6 of 8 bits found in the final cells
+      register kdf: 7 of 8 bits found in the final cells
+      and 1 more
+STOP u17_gather_lane x1: 16 register bits, 4 net bits, 0 instances; 478.20 um2, 585 flip-flops, 530.19 ps
+      copy_tok[2] MERGED with copy_tok[0]
+      copy_tok[5] MERGED with copy_tok[0]
+      copy_tok[7] MERGED with copy_tok[0]
+      register tx: 7 of 8 bits found in the final cells
+      register rx: 6 of 8 bits found in the final cells
+      register kdf: 7 of 8 bits found in the final cells
+      and 1 more
+STOP u18_gather_lane x1: 16 register bits, 4 net bits, 0 instances; 467.95 um2, 585 flip-flops, 554.22 ps
+      copy_tok[2] MERGED with copy_tok[0]
+      copy_tok[5] MERGED with copy_tok[0]
+      copy_tok[7] MERGED with copy_tok[0]
+      register tx: 7 of 8 bits found in the final cells
+      register rx: 6 of 8 bits found in the final cells
+      register kdf: 7 of 8 bits found in the final cells
+      and 1 more
+STOP u19_ergo_controls x1: 68 register bits, 60 net bits, 0 instances; 1280.05 um2, 441 flip-flops, 785.33 ps
+      live_sb_q[0] MERGED with live_sa_q[0]
+      live_sb_q[1] MERGED with live_sa_q[1]
+      failed_sticky[1] MERGED with failed_sticky[0]
+      failed_sticky[2] MERGED with failed_sticky[0]
+      failed_sticky[3] MERGED with failed_sticky[0]
+      failed_sticky_b[1] MERGED with failed_sticky_b[0]
+      and 24 more
+STOP u20_link_share_bind_ov x1: 5153 register bits, 5 net bits, 0 instances; 36982.91 um2, 79804 flip-flops, 560.52 ps
+      v_tok[0] MERGED with v_done[0]
+      v_tok[2] MERGED with v_done[0]
+      v_tok[5] MERGED with v_done[0]
+      v_tok[7] MERGED with v_done[0]
+      rr_cb SHARES 39 of its 3098 gates with rr_ca, in the list 37 of 3516
+      rr_ccne SHARES 4445 of its 4454 gates with rr_cceq, in the list 33 of 5682
+      and 1 more
+STOP u21_ergo_gather_seq x1: 98 register bits, 2 net bits, 0 instances; 4757.34 um2, 2908 flip-flops, 758.56 ps
+      instance run_pair is gone
+      state_n SHARES 531 of its 531 gates with state, in the list 490 of 490
+      half_n SHARES 371 of its 381 gates with half_q, in the list 344 of 363
+      hw_n SHARES 379 of its 389 gates with hw_q, in the list 356 of 365
+      use_n SHARES 410 of its 441 gates with use_q, in the list 367 of 396
+      note: state_n and its first copy get their input from one gate (8 bits)
+      note: phase_n and its first copy get their input from one gate (3 bits)
+STOP u22_qwen_zeroize_sweep_checked x2: 19 register bits, 19 net bits, 0 instances; 19.22 um2, 29 flip-flops, 298.46 ps
+      wiping_b[0] MERGED with wiping_a[0]
+      net start_a[0] SHARES its last gate with start_b[0]
+      count_b SHARES 3 of its 28 gates with run_a, in the list 0 of 28
+      count_b_next SHARES 3 of its 28 gates with run_a_next, in the list 0 of 28
+      start_b SHARES 2 of its 2 gates with start_a, in the list 0 of 1
+STOP u23_qwen_zeroize_sweep_checked x1: 23 register bits, 23 net bits, 0 instances; 23.64 um2, 35 flip-flops, 296.94 ps
+      wiping_b[0] MERGED with wiping_a[0]
+      net start_a[0] SHARES its last gate with start_b[0]
+      count_b SHARES 1 of its 35 gates with run_a, in the list 0 of 40
+      count_b_next SHARES 1 of its 35 gates with run_a_next, in the list 0 of 40
+      start_b SHARES 1 of its 1 gates with start_a, in the list 0 of 1
+STOP u24_qwen_zeroize_sweep_checked x128: 23 register bits, 23 net bits, 0 instances; 25.40 um2, 36 flip-flops, 384.6 ps
+      wiping_b[0] MERGED with wiping_a[0]
+      net start_a[0] SHARES its last gate with start_b[0]
+      count_b SHARES 2 of its 36 gates with run_a, in the list 0 of 34
+      count_b_next SHARES 2 of its 36 gates with run_a_next, in the list 0 of 34
+      start_b SHARES 1 of its 1 gates with start_a, in the list 0 of 1
+STOP u25_ergo_page_open x128: 12 register bits, 1 net bits, 0 instances; 48777.03 um2, 18355 flip-flops, 954.51 ps
+      register state: 11 of 8 bits found in the final cells
+      tag_ok[2] MERGED with tag_ok[0]
+      tag_ok[5] MERGED with tag_ok[0]
+      tag_ok[7] MERGED with tag_ok[0]
+      tag_match SHARES 14180 of its 14180 gates with failed_q, in the list 13793 of 13965
+STOP u26_qwen_zeroize_sweep_checked x128: 25 register bits, 25 net bits, 0 instances; 25.24 um2, 38 flip-flops, 342.71 ps
+      wiping_b[0] MERGED with wiping_a[0]
+      net start_a[0] SHARES its last gate with start_b[0]
+      count_b SHARES 2 of its 38 gates with run_a, in the list 0 of 38
+      count_b_next SHARES 2 of its 38 gates with run_a_next, in the list 0 of 38
+      start_b SHARES 1 of its 1 gates with start_a, in the list 0 of 1
+ok   u27_ergo_stream_lane_open x128: 0 register bits, 128 net bits, 0 instances; 726.72 um2, 586 flip-flops, 999.75 ps
+STOP u28_ergo_die x1: 0 register bits, 64 net bits, 0 instances; 186.12 um2, 224 flip-flops, 485.72 ps
+      instance go_pair is gone
+ok   u29_kv_aes256_pipe x2: 17 register bits, 0 net bits, 0 instances; 1567.21 um2, 274 flip-flops, 636.29 ps
+      note: ph_n and its first copy get their input from one gate (4 bits)
+ok   u30_ergo_kv_count_next x1: 0 register bits, 0 net bits, 0 instances; 17.50 um2, 0 flip-flops, 272.28 ps
+ok   u31_ergo_kv_count_next x1: 0 register bits, 0 net bits, 0 instances; 20.28 um2, 0 flip-flops, 254.26 ps
+STOP u32_ergo_kv_ctx x1: 191 register bits, 33 net bits, 0 instances; 4308.71 um2, 1663 flip-flops, 968.54 ps
+      register state: 11 of 8 bits found in the final cells
+      register kphase: 2 of 8 bits found in the final cells
+      register aon_kcv_tok: 2 of 8 bits found in the final cells
+      instance count_a is gone
+      instance count_b is gone
+      aon_epoch_n SHARES 2861 of its 2908 gates with aon_epoch, in the list 2722 of 2841
+      and 1 more
+ok   u33_kv_aes256_pipe x2: 65 register bits, 0 net bits, 0 instances; 9267.12 um2, 1948 flip-flops, 644.86 ps
+      note: ph_n and its first copy get their input from one gate
+STOP u34_ergo_kv_ks x1: 339 register bits, 28 net bits, 0 instances; 18557.86 um2, 4244 flip-flops, 702.85 ps
+      aes_b.tg[0][11] MERGED with aes_b.v[0]
+      aes_a.tg[0][11] MERGED with aes_a.v[0]
+STOP u35_ergo_kv_seal x1: 133 register bits, 0 net bits, 0 instances; 12878.14 um2, 757 flip-flops, 944.52 ps
+      register state: 9 of 8 bits found in the final cells
+ok   u36_ergo_kv_write_table_next x1: 0 register bits, 0 net bits, 0 instances; 570.57 um2, 0 flip-flops, 510.75 ps
+ok   u37_ergo_kv_write_table_next x1: 0 register bits, 0 net bits, 0 instances; 569.06 um2, 0 flip-flops, 556.99 ps
+ok   u38_ergo_kv_drop_flags x1: 0 register bits, 0 net bits, 0 instances; 78.02 um2, 0 flip-flops, 345.22 ps
+ok   u39_ergo_kv_go_next x1: 0 register bits, 0 net bits, 0 instances; 31.72 um2, 0 flip-flops, 197.82 ps
+ok   u40_ergo_kv_go_next x1: 0 register bits, 0 net bits, 0 instances; 31.72 um2, 0 flip-flops, 197.82 ps
+ok   u41_ergo_kv_rel_and_hs x1: 0 register bits, 0 net bits, 0 instances; 0.10 um2, 0 flip-flops, 15.35 ps
+ok   u42_ergo_kv_rel_and_ao x1: 0 register bits, 0 net bits, 0 instances; 0.10 um2, 0 flip-flops, 14.7 ps
+ok   u43_ergo_kv_wiping x1: 0 register bits, 0 net bits, 0 instances; 0.67 um2, 1 flip-flops, 46.3 ps
+ok   u44_ergo_kv_wiping x1: 0 register bits, 0 net bits, 0 instances; 0.66 um2, 1 flip-flops, 33.78 ps
+STOP u45_ergo_kv_sweep_checked x1: 28 register bits, 34 net bits, 0 instances; 31.06 um2, 45 flip-flops, 328.3 ps
+      instance coverage_history is gone
+      instance count_history is gone
+ok   u46_ergo_kv_best_next x1: 0 register bits, 0 net bits, 0 instances; 0.22 um2, 0 flip-flops, 50.08 ps
+ok   u47_ergo_kv_best_next x1: 0 register bits, 0 net bits, 0 instances; 0.20 um2, 0 flip-flops, 28.31 ps
+ok   u48_ergo_kv_mx_any_next x1: 0 register bits, 0 net bits, 0 instances; 0.33 um2, 0 flip-flops, 41.91 ps
+ok   u49_ergo_kv_mx_any_next x1: 0 register bits, 0 net bits, 0 instances; 0.34 um2, 0 flip-flops, 39.32 ps
+ok   u50_ergo_kv_masks_next x1: 0 register bits, 0 net bits, 0 instances; 13.48 um2, 0 flip-flops, 212.8 ps
+ok   u51_ergo_kv_masks_next x1: 0 register bits, 0 net bits, 0 instances; 16.63 um2, 0 flip-flops, 259.46 ps
+ok   u52_ergo_kv_phase_done x1: 0 register bits, 0 net bits, 0 instances; 0.41 um2, 0 flip-flops, 65.97 ps
+ok   u53_ergo_kv_phase_done x1: 0 register bits, 0 net bits, 0 instances; 0.43 um2, 0 flip-flops, 24.74 ps
+ok   u54_ergo_kv_attn_guard_state x1: 70 register bits, 50 net bits, 0 instances; 74.27 um2, 70 flip-flops, 350.62 ps
+STOP u55_ergo_attention x1: 68 register bits, 3 net bits, 0 instances; 121519.38 um2, 265557 flip-flops, 1058.7 ps
+      net erased_b: 0 of 1 bits found in the final cells
+      net sum_done_b: 0 of 1 bits found in the final cells
+      net recip_done_b: 0 of 1 bits found in the final cells
+      instance best_a is gone
+      instance best_b is gone
+      instance any_a is gone
+      and 8 more
+      note: best_v_n and its first copy get their input from one gate
+ok   u56_ergo_kvd_tree x2: 0 register bits, 0 net bits, 0 instances; 3133.04 um2, 5390 flip-flops, 217.24 ps
+ok   u57_ergo_kvd_side x1: 0 register bits, 0 net bits, 0 instances; 89.43 um2, 0 flip-flops, 284.79 ps
+ok   u58_ergo_kvd_side x1: 0 register bits, 0 net bits, 0 instances; 89.31 um2, 0 flip-flops, 254.3 ps
+STOP u59_ergo_kv_digest x1: 1562 register bits, 20 net bits, 0 instances; 20053.00 um2, 45206 flip-flops, 779.94 ps
+      net s1b[0] SHARES its last gate with s1a[0]
+      net s2b[0] SHARES its last gate with s2a[0]
+      token[2].a_q[0] MERGED with token[0].a_q[0]
+      token[2].b_q[0] MERGED with token[0].b_q[0]
+      token[3].a_q[0] MERGED with token[1].a_q[0]
+      token[3].b_q[0] MERGED with token[1].b_q[0]
+      and 41 more
+      note: bv_b_n and its first copy get their input from one gate
+      note: token[0].b_q and its first copy get their input from one gate
+ok   u60_ergo_kv_sched x1: 104 register bits, 0 net bits, 0 instances; 103.31 um2, 104 flip-flops, 499.6 ps
+ok   u61_ergo_kv_port_rail_a x1: 0 register bits, 0 net bits, 0 instances; 5.82 um2, 0 flip-flops, 99.33 ps
+ok   u62_ergo_kv_port_rail_n x1: 0 register bits, 0 net bits, 0 instances; 5.85 um2, 0 flip-flops, 113.04 ps
+STOP u63_ergo_kv_write_pos_next x1: 0 register bits, 108 net bits, 0 instances; 123.16 um2, 0 flip-flops, 875.3 ps
+      net off_b: 17 of 33 bits found in the final cells
+      net off_a: 17 of 33 bits found in the final cells
+      check_b SHARES 268 of its 811 gates with check_a, in the list 262 of 1016
+STOP u64_ergo_kv_write_ok_next x1: 0 register bits, 66 net bits, 0 instances; 167.51 um2, 0 flip-flops, 953.69 ps
+      instance position is gone
+      check_b SHARES 232 of its 807 gates with check_a, in the list 213 of 749
+STOP u65_ergo_kv_write_pos_next x1: 0 register bits, 108 net bits, 0 instances; 121.49 um2, 0 flip-flops, 907.29 ps
+      net off_b: 17 of 33 bits found in the final cells
+      net off_a: 17 of 33 bits found in the final cells
+STOP u66_ergo_kv_write_ok_next x1: 0 register bits, 66 net bits, 0 instances; 173.52 um2, 0 flip-flops, 937.54 ps
+      instance position is gone
+      check_b SHARES 252 of its 773 gates with check_a, in the list 242 of 751
+ok   u67_ergo_kv_release_next x1: 0 register bits, 0 net bits, 0 instances; 8.53 um2, 0 flip-flops, 277.88 ps
+ok   u68_ergo_kv_release_next x1: 0 register bits, 0 net bits, 0 instances; 8.97 um2, 0 flip-flops, 261.93 ps
+ok   u69_ergo_kv_owed_next x1: 0 register bits, 0 net bits, 0 instances; 1.05 um2, 0 flip-flops, 119.68 ps
+ok   u70_ergo_kv_owed_next x1: 0 register bits, 0 net bits, 0 instances; 1.10 um2, 0 flip-flops, 138.63 ps
+ok   u71_kv_aes256_pipe x256: 126 register bits, 0 net bits, 0 instances; 17639.17 um2, 3892 flip-flops, 631.78 ps
+STOP u72_ergo_kv_ks x128: 756 register bits, 14 net bits, 0 instances; 32710.17 um2, 7939 flip-flops, 709.36 ps
+      aes_b.v[0] MERGED with aes_a.v[0]
+      aes_b.v[1] MERGED with aes_a.v[1]
+      aes_b.v[2] MERGED with aes_a.v[2]
+      aes_b.v[3] MERGED with aes_a.v[3]
+      aes_b.v[4] MERGED with aes_a.v[4]
+      aes_b.v[5] MERGED with aes_a.v[5]
+      and 221 more
+ok   u73_ergo_kv_row_fold_b x128: 0 register bits, 0 net bits, 0 instances; 1327.60 um2, 0 flip-flops, 841.55 ps
+ok   u74_kv_aes256_pipe x128: 24 register bits, 0 net bits, 0 instances; 2869.48 um2, 552 flip-flops, 625.14 ps
+      note: ph_n and its first copy get their input from one gate (3 bits)
+STOP u75_ergo_kv_open x128: 1907 register bits, 528 net bits, 0 instances; 24896.12 um2, 14758 flip-flops, 1001.94 ps
+      ostate[2] MERGED with ostate[0]
+      ostate[3] MERGED with ostate[0]
+      ostate[4] MERGED with ostate[1]
+      ostate[5] MERGED with ostate[0]
+      ostate[6] MERGED with ostate[1]
+      ostate[7] MERGED with ostate[1]
+      and 572 more
+STOP u76_ergo_kv_path x1: 288 register bits, 652 net bits, 0 instances; 15830.55 um2, 27057 flip-flops, 965.19 ps
+      net w_ok_b[0] SHARES its last gate with w_ok_a[1]
+      net w_ok_b[1] SHARES its last gate with w_ok_a[1]
+      net w_ok_b[2] SHARES its last gate with w_ok_a[0]
+      net w_ok_b[3] SHARES its last gate with w_ok_a[0]
+      net w_ok_b[4] SHARES its last gate with w_ok_a[0]
+      net w_ok_b[5] SHARES its last gate with w_ok_a[0]
+      and 211 more
+      note: abort_n and its first copy get their input from one gate
+STOP u77_ergo_die_dp x1: 0 register bits, 2 net bits, 0 instances; 8.06 um2, 11 flip-flops, 120.57 ps
+      instance permit_pair is gone
+ok   u78_ergo_die_top x1: 0 register bits, 6 net bits, 0 instances; 368.64 um2, 0 flip-flops, 15.22 ps
+In one of each unit: 24 array bits that are always 0, 0 modules made for one net, 4434 net bits, 21 net bits that are always 0, 9 net bits that are always 1, 1 net bits that are one signal in the source, 152 net bits that share a gate with another bit of the same net, 533 net bits that share a gate with another net of the same side, 28 pairs of register bits behind one gate, 299 pairs with gates compared back to the registers, 7 ports, 13486 register bits, 256 register bits in the output register of a memory, 68 register bits that are always 0, 7 register bits that are always 1
+Area of the mapped units, each as often as the die has it: 14.619 mm2
+40 of 79 units keep every copy

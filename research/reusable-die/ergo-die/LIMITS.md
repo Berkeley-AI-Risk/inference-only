@@ -56,6 +56,7 @@ The die marks both as empty and doesn't use them again.
 All of this is simulation:
 
 - **One complete die after the start and K/V changes.** Die 3 ran with real weights for layers 0 and 1 and seven stand-ins. It used four attention positions per clock (`AP=4`), a 4,096-token context limit, emulated link identities and a start deadline of 655,360 clocks set by the bench. The two outputs, 229311 and 134352, matched the [software model](golden/die_model.py). Across 76 exchanges, 14,826 received words and 378,496 pages, the bench reported no differences and no fault. In the control, one changed page stopped the die before a token left. These are results for the two-layer model only.
+- **One complete die with all 64 layers.** Die 3 ran with Ergo's real weights in every layer. Seven stand-ins sent the values that our software model gives for the other dies. For the input tokens 2 and 251413 the die returned 251336 and 251316, the same as the software model. In 3,300 exchanges it sent 69,202 words to each stand-in, and all 484,414 received words matched. The die read 3,563,520 weight pages and reported no fault. In a short control, we changed one bit in the software model's values. The test reported exactly that word and stopped after two exchanges. [What this run doesn't show](#the-64-layer-run) is listed below.
 - **[Eight complete dies together](../ergo-card/README.md).** Four earlier simulations cover the clean case, a changed weight page, a wrong slot and a wrong key. The later K/V change was tested on one die only.
 - **Weight pages.** The real decryption and page check run on a few lanes, with honest, altered and moved pages.
 - **Layout.** Every change we tried to a schedule word or a setting is refused.
@@ -65,12 +66,20 @@ All of this is simulation:
 
 [Replay](REPLAY.md) gives the die commands, except for the one-die changed-page control. The [card bench](../ergo-card/README.md#run-the-full-card-bench) includes its own changed-page test.
 
+## The 64-layer run
+
+- **It wasn't eight complete dies.** Seven of the eight were stand-ins. All identities in the links were emulated.
+- **Its circuit differs slightly from this one.** In the attention cache, the two copies of some checks share more logic there. The arithmetic is the same. This exact circuit has run two layers.
+- **It used a smaller setting:** a context limit of 4,096 tokens instead of 131,072, and four attention positions per clock instead of 16.
+- **No page was changed.** Our whole-die tests with a changed page use two layers.
+- **The chip's arithmetic isn't exactly Ergo's.** The software model rounds like the chip. We compared its scores with two ordinary calculations. One uses 16-bit arithmetic, like Ergo's released code. For the first token, the correlation with it was 0.9771, just below the 0.98 that we had set as the minimum. With 64-bit arithmetic it was 0.9801. For the second token, the 16-bit arithmetic picked another token, 251346, whose score was close. The 64-bit arithmetic picked the same token as the chip. **So when two scores are close, the chip can answer differently than Ergo's usual arithmetic would.**
+
 ## What hasn't been shown
 
-- **All 64 layers.** This release does not report all 64 layers on one die or on eight dies. [Replay](REPLAY.md#a-full-depth-build) says what such a build must set.
+- **All 64 layers on eight dies together**, or on one die with exactly this circuit. [Replay](REPLAY.md#a-full-depth-build) says what a full-depth build must set.
 - **Eight dies together with the later K/V change.** That test used one active die and seven stand-ins.
 - **Speed, area and power.**
 - **Resistance to power measurement.** The ciphers have no masking.
-- **Resistance to deliberate faults.** Some single upsets are tested in simulation. Protections that use two copies hold only if the design tools keep both. In our test maps some copies merged, and this release has no complete list of the settings that prevent it. The circuit as laid out hasn't been tested.
+- **Resistance to deliberate faults.** Some single upsets are tested in simulation. Protections that use two copies hold only if the design tools keep both. [This folder](copies/README.md) lists the copies that we know of and the Yosys settings that keep them. A script checks them in the mapped cells of 79 separate units. The list may miss a copy, the whole die wasn't mapped at once, other tools weren't run, and the circuit as laid out hasn't been tested.
 - **Proof.** No theorem covers the whole die.
 - **How much training an owner could do.** The die has no certified residual training factor. The [methodology](../../../docs/analysis/RESIDUAL-TRAINING-METHODOLOGY.md) for assigning one is itself research in progress.

@@ -6,7 +6,7 @@
   "rows": [
     {
       "artifact": "demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/project/impl/pnr/shared_product.fs",
-      "attention_cache": "Authenticated in external DDR",
+      "attention_cache": "External memory, checked",
       "cases": [
         "around1",
         "around2"
@@ -26,7 +26,7 @@
       "status": "[Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md)"
     },
     {
-      "attention_cache": "On-chip scratch RAM",
+      "attention_cache": "On-chip",
       "cases": [
         "one-token-128-trial1",
         "one-token-128-trial2"
@@ -74,7 +74,7 @@
       "status": "Buildable source and board records"
     },
     {
-      "attention_cache": "On-chip scratch RAM",
+      "attention_cache": "On-chip",
       "cases": [
         "one-token-128-trial1",
         "one-token-128-trial2"
@@ -163,7 +163,7 @@
     },
     {
       "artifact": "demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/project/impl/pnr/shared_product.fs",
-      "attention_cache": "Authenticated in external DDR",
+      "attention_cache": "External memory, checked",
       "cases": [
         "trial_1",
         "trial_2"
@@ -189,8 +189,8 @@
     {
       "id": "qwen3-1.7b-protected",
       "label": "**Qwen3-1.7B \u2014 AWS F2**, **F-AWIC, protected K/V**",
-      "status": "[Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) \u00b7 private AWS FPGA image",
-      "attention_cache": "Authenticated external K/V",
+      "status": "[Runnable release](demos/qwen3-1.7b/INSTALL.md) \u00b7 [Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json)",
+      "attention_cache": "External memory, checked",
       "format": "canonical",
       "cases": [
         "trial-1",
@@ -229,7 +229,7 @@
       }
     },
     {
-      "attention_cache": "On-chip scratch RAM",
+      "attention_cache": "On-chip",
       "cases": [
         "one-token-128-trial1",
         "one-token-128-trial2"
@@ -279,7 +279,7 @@
     },
     {
       "artifact": "demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/tlm26.fs",
-      "attention_cache": "Authenticated in external DDR (all five layers)",
+      "attention_cache": "External memory, checked",
       "cases": [
         "trial_1",
         "trial_2"
@@ -300,7 +300,7 @@
         1
       ],
       "source": "demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/READER-CAPTURE.json",
-      "status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) \u00b7 [Comparison with a 20 ms pause](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control)"
+      "status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md)"
     }
   ],
   "schema": "fpga-common-speed-selection-v1",

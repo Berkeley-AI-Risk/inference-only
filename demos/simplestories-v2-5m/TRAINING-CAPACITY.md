@@ -55,7 +55,7 @@ has been established. A physical-owner bound must cover all access paths.
 
 | Access | Consequence for the reset-guarded image |
 | --- | --- |
-| **Only ordinary tokens, with the input matrices and their products explicitly represented on one tape.** | Counting just the time needed to feed weights gives at most **795 useful operations/s**, or **4.03 × 10⁻⁷** as a rounded-up proxy ceiling. This grants correct products. Other computations expressed through prompts need their own analysis. |
+| **Only ordinary tokens, with the input matrices and their products explicitly represented on one tape.** | Counting just the time needed to feed weights gives at most **795 useful operations/s** (rounded up to the next whole operation per second), or **4.03 × 10⁻⁷** (rounded up to three significant digits). Hypothetical figures below round to the nearest value. This grants correct products. Other computations expressed through prompts need their own analysis. |
 | **The operator can read or alter external K/V memory while the circuit remains fixed.** | An altered or stale record must pass the guard's integrity and freshness checks before use. The contents of authentic plaintext records can still be observed. The evidence gives no aggregate training rate for this access. |
 
 #### Hypothetical cases with no known method
@@ -64,7 +64,7 @@ We are not assuming that these cases are true. We know of no method that achieve
 
 | Hypothetical case | Consequence for the reset-guarded image |
 | --- | --- |
-| **Suppose every counted dynamic operation in a normal context-128 decode were useful for training.** | Crediting 801,272 operations per decode at the protected board rate would give **4.71 million ops/s**, or **0.00239**. This would need useful operands and results throughout and a restriction to this schedule. The observed decode rate does not show that either is possible. |
+| **Suppose every counted dynamic operation in a normal context-128 decode were useful for training.** | Crediting 801,272 operations per decode at the protected board rate would give **4.71 million ops/s**, or **0.00239** at 128 positions. That value is for 128 positions, not a maximum over the 2,048-position tape; see [longer contexts](../../TRAINING-CAPACITY.md#longer-contexts). This would need useful operands and results throughout and a restriction to this schedule. The observed decode rate does not show that either is possible. |
 | **Suppose the operator could obtain one useful multiply–accumulate internally every 25 core clocks.** | Crediting two operations per MAC would give **2.00 million ops/s**, or **0.001014**. This illustrates how much sustained access would matter. The chip measurements have not demonstrated such access. |
 
 The [token shell](variants/kv-protected/hardware/project/fpga/token_only_model0_ddr_board1/context2048_token_machine2/rtl/board1_context2048_token_shell.sv#L445-L458)
@@ -112,6 +112,7 @@ interfaces and physical access.
 ## Reproduce the comparison
 
 Run `python3 -I -S -B tools/check_protected_capacity.py` here for the measured
-intervals and budget. From the repository root, run
-`python3 -I -S -B tools/qwen_h100_results.py --check` to check both protected
+intervals and budget. From the repository root, with Python 3.11 or later, run
+`python3 -I -S -B tools/qwen_h100_results.py --check` and
+`python3 -I -S -B tools/context_length_capacity.py --check` to check both protected
 designs against the [parent references](../../benchmarks/h100/references.json).

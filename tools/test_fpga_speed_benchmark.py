@@ -283,7 +283,7 @@ class CommonSpeedTests(unittest.TestCase):
             '## 3. TLM26 (top-2-of-8 MoE) on Tang Mega 138K',
             '## 4. Qwen3-1.7B on AWS F2',
         ])
-        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [5, 2, 1])
+        self.assertEqual([len(t.splitlines()[4:]) for t in tables], [5, 1, 1])
         self.assertEqual(text.count(bench.START), len(tables))
         self.assertEqual(text.count(bench.END), len(tables))
         actual = [part.split(bench.END, 1)[0].strip() for part in text.split(bench.START)[1:]]
@@ -296,14 +296,13 @@ class CommonSpeedTests(unittest.TestCase):
                 destination = release_cell.split('](', 1)[1].split(')', 1)[0]
                 self.assertTrue((ROOT / destination.split('#', 1)[0]).is_file(), destination)
         self.assertIn('Release or evidence', tables[1])
-        self.assertIn('| On-chip scratch RAM | 50 | 9.08 | 0.182 | [Runnable release]', tables[1])
-        self.assertIn('| Authenticated in external DDR (all five layers) | 50 | 10.71 | 0.214 | [Runnable release]', tables[1])
-        self.assertIn('[Comparison with a 20 ms pause]', tables[1])
-        self.assertIn('| F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.05 | 0.282 |', tables[0])
-        self.assertIn('| F-AWIC, protected K/V and seeded sampling (temperature 1) | '
-                      'Authenticated in external DDR | 25 | 7.03 | 0.281 |', tables[0])
+        self.assertIn('| External memory, checked | 50 | 10.71 | 0.214 | [Runnable release]', tables[1])
+        self.assertNotIn('On-chip', tables[1])
+        self.assertIn('| F-AWIC, greedy (reset-guarded) | External memory, checked | 25 | 7.05 | 0.282 |', tables[0])
+        self.assertIn('| F-AWIC, seeded sampling (temperature 1) | '
+                      'External memory, checked | 25 | 7.03 | 0.281 |', tables[0])
         self.assertIn('| AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | '
-                      'Protected K/V | 75 | 10.83 | 0.144 | [Board measured]', tables[0])
+                      'External memory, checked and encrypted | 75 | 10.83 | 0.144 | [Board measured]', tables[0])
         rates = {r['id']: round(r['rate']['cached_tokens_per_second'], 2)
                  for r in result['rows'] if r['id'].startswith('qwen')}
         self.assertEqual(rates, {'qwen3-1.7b-protected': 7.19})

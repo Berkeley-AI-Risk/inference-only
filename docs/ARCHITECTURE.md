@@ -72,16 +72,16 @@ SDK did not provide a physical clock readback.
 <!-- MEASURED-IMAGES:START -->
 | Model · board | Configuration | K/V | MHz | Cached tokens/s | Image or evidence | Proof and timing scope |
 | --- | --- | --- | --- | --- | --- | --- |
-| SimpleStories · Tang | F-AWIC protected K/V, reset-guarded greedy | Authenticated in external DDR | 25 | 7.05 | `0e9a17722a3e` · [Runnable release](../demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) | Reset simulation and board tests, DDR violations |
-| SimpleStories · Tang | F-AWIC encrypted memory | Authenticated and encrypted in external DDR | 25 | 6.04 | `cfc8a3d8832b` · [Runnable release](../demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys | Attention bridge only, DDR signoff open |
-| SimpleStories · Tang | F-AWIC protected K/V and seeded, temperature 1 | Authenticated in external DDR | 25 | 7.03 | `490a58526e6a` · [Runnable release](../demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) | Board tests, DDR violations |
-| SimpleStories · F2 | S-AWIC periodic reauthorization, greedy (UTC) | Protected K/V | 75 | 10.83 | [Board measured](../evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image | Board tests, private image |
-| SimpleStories · F2 | S-AWIC periodic reauthorization, guarded seeded, temperature 1 | Protected K/V | 75 | 10.79 | [Board measured](../evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image | Board tests, private image |
-| TLM26 · Tang | F-AWIC original schedule | On-chip scratch RAM | 12.5 | 1.61 | `87af51485847` · Buildable source and board records | Board tests, DDR signoff open |
-| TLM26 · Tang | F-AWIC overlapped schedule | On-chip scratch RAM | 12.5 | 3.10 | `aeccf667a14c` · Source delta and board records | Board tests, DDR signoff open |
-| TLM26 · Tang | F-AWIC overlapped schedule | On-chip scratch RAM | 50 | 9.08 | `4da8188c7c27` · [Runnable release](../demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | Board tests, DDR signoff open |
-| TLM26 · Tang | F-AWIC protected K/V, zero hold | Authenticated in external DDR (all five layers) | 50 | 10.71 | `08734ca67fd9` · [Runnable release](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Comparison with a 20 ms pause](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) | Board tests, DDR signoff open |
-| Qwen3-1.7B · F2 | F-AWIC protected K/V | Authenticated external K/V | 100 | 7.19 | [Board measured](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image | Board tests, private image |
+| SimpleStories · Tang | F-AWIC, reset-guarded greedy | External memory, checked | 25 | 7.05 | `0e9a17722a3e` · [Runnable release](../demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) | Reset simulation and board tests, DDR violations |
+| SimpleStories · Tang | F-AWIC encrypted memory | External memory, checked and encrypted | 25 | 6.04 | `cfc8a3d8832b` · [Runnable release](../demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys | Attention bridge only, DDR signoff open |
+| SimpleStories · Tang | F-AWIC seeded, temperature 1 | External memory, checked | 25 | 7.03 | `490a58526e6a` · [Runnable release](../demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) | Board tests, DDR violations |
+| SimpleStories · F2 | S-AWIC periodic reauthorization, greedy (UTC) | External memory, checked and encrypted | 75 | 10.83 | [Board measured](../evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image | Board tests, private image |
+| SimpleStories · F2 | S-AWIC periodic reauthorization, guarded seeded, temperature 1 | External memory, checked and encrypted | 75 | 10.79 | [Board measured](../evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image | Board tests, private image |
+| TLM26 · Tang | F-AWIC original schedule | On-chip | 12.5 | 1.61 | `87af51485847` · Buildable source and board records | Board tests, DDR signoff open |
+| TLM26 · Tang | F-AWIC overlapped schedule | On-chip | 12.5 | 3.10 | `aeccf667a14c` · Source delta and board records | Board tests, DDR signoff open |
+| TLM26 · Tang | F-AWIC overlapped schedule | On-chip | 50 | 9.08 | `4da8188c7c27` · [Runnable release](../demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | Board tests, DDR signoff open |
+| TLM26 · Tang | F-AWIC, zero hold | External memory, checked | 50 | 10.71 | `08734ca67fd9` · [Runnable release](../demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) | Board tests, DDR signoff open |
+| Qwen3-1.7B · F2 | F-AWIC | External memory, checked | 100 | 7.19 | [Runnable release](../demos/qwen3-1.7b/INSTALL.md) · [Board measured](../demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) | Board tests |
 <!-- MEASURED-IMAGES:END -->
 
 Tang hashes identify individual bitstreams. A component proof covers the
@@ -102,7 +102,7 @@ Neither establishes complete timing closure or a whole-image proof.
   in K/V storage. [Validation](../demos/tlm26-moe/VALIDATION.md) and
   [formal scope](../demos/tlm26-moe/FORMAL-STATUS.md) describe the limits.
 - **Qwen3-1.7B.** The [protected board design](../demos/qwen3-1.7b/HARDWARE.md)
-  checks weights and external K/V in HBM. The FPGA image is private.
+  checks weights and external K/V in HBM. The [prebuilt image](../demos/qwen3-1.7b/INSTALL.md) runs on AWS F2.
 - **stories260K.** The [greedy](../evidence/stories260k-fit14/README.md) and
   [temperature-one](../evidence/stories260k-fit03/README.md) HWICs use
   on-chip weights and memory. Their board trials and proofs have separate scopes.
@@ -117,9 +117,8 @@ Neither establishes complete timing closure or a whole-image proof.
 The [Ergo die](../research/reusable-die/ergo-die/README.md) is designed for a model with 1.1 trillion
 parameters, split over eight dies. In the [card simulation](../research/reusable-die/ergo-card/README.md)
 all eight dies matched the software model for two tokens with the first two of
-the 64 layers. The later attention cache change ran on [one simulated die with
-seven stand-ins](../research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested).
-Neither test establishes hardware speed.
+the 64 layers. In two more tests, [one complete die with seven stand-ins](../research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested)
+ran these two layers and all 64 layers. None of these tests establishes hardware speed.
 
 The [protected Qwen simulation](../demos/qwen3-1.7b/variants/protected-kv-simulation/README.md)
 compares protected readers. The [SimpleStories P16 experiment](../demos/simplestories-v2-5m/simulation/protected-two-tape-p16/README.md)
@@ -130,12 +129,18 @@ are independent of the F2 images.
 
 ## Evidence and open joins
 
-The [whole-device argument](FORMAL-ARGUMENT.md) distinguishes the
-[guarded STEP result](../evidence/simplestories-g50-history/README.md)
-from a proof of the numerical winner. The [CLEAR theorem](../evidence/simplestories-g50-clear/README.md)
-covers a pending read under explicit service assumptions. A complete proof
-must show that the right model weights and authenticated state reach every
-arithmetic consumer for the request that receives the reply.
+The [whole-device argument](FORMAL-ARGUMENT.md) and
+[SimpleStories replay records](PROOF-REPLAYS.md#simplestories) cover
+[flash sampling and loader order](../evidence/simplestories-four-bank-boot/README.md),
+the [first-token value range in the numerical reference](../evidence/simplestories-first-v-profile/README.md),
+a [successful STEP](../evidence/simplestories-g50-history/README.md) and
+[cancellation of one isolated, timely read](../evidence/simplestories-g50-clear/README.md),
+alongside the [CLEAR epoch](../demos/simplestories-v2-5m/formal/kv-clear-epoch/README.md)
+and [encrypted guard](../demos/simplestories-v2-5m/formal/kv-return/README.md)
+checks. It remains to connect the first value to the circuit write and prove
+the numerical winner. Connecting approved weights, authenticated K/V and model
+arithmetic across every execution, including cancelled requests without a
+reply, also remains open.
 
 ## Source and build authority
 

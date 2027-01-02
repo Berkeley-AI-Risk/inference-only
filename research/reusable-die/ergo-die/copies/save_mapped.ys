@@ -1,0 +1,7 @@
+# After mapping and the final cleanup. A flat picture of the mapped cells for check_copies.py. The design itself is not changed.
+design -save merged_copies
+setattr -mod -unset keep_hierarchy *
+setattr -unset keep_hierarchy t:*
+flatten
+write_json copies_mapped.json
+design -load merged_copies

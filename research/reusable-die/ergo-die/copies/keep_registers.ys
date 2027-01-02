@@ -1,0 +1,9 @@
+# After `proc`, before `flatten` and any `opt`. Yosys merges registers with equal inputs. It heeds `keep` on the register
+# CELL, not on the Verilog `reg`, so mark the cells. Three things come first:
+# what nothing reads goes, or it would be kept for good;
+opt_clean
+# a register with few values must not be recoded as a state machine, and a protective code with it;
+setattr -set fsm_encoding "none" w:*
+# and registers become single bits, since `opt_dff` cuts wider ones where a bit is constant, and the pieces lose the mark.
+simplemap t:$dff t:$dffe t:$sdff t:$sdffe t:$sdffce t:$adff t:$adffe t:$aldff t:$aldffe t:$dffsr t:$dffsre
+setattr -set keep 1 t:$_*DFF*

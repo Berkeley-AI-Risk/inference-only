@@ -1,0 +1,860 @@
+unit	place of the first one in the die	how often	kind	name	bits	mark in the source	what it is	gates shared with the first copy	without the settings
+u00_qwen_zeroize_hold	ergo_die_top/ctl/zeroize_hold	2	register	remaining	14	marked	first copy of elapsed		stays apart
+u00_qwen_zeroize_hold	ergo_die_top/ctl/zeroize_hold	2	register	elapsed	14	marked	second copy of remaining	61 of 101	stays apart
+u00_qwen_zeroize_hold	ergo_die_top/ctl/zeroize_hold	2	register	armed	1	marked	first copy of armed_n		stays apart
+u00_qwen_zeroize_hold	ergo_die_top/ctl/zeroize_hold	2	register	armed_n	1	marked	second copy of armed	1 of 1	stays apart
+u00_qwen_zeroize_hold	ergo_die_top/ctl/zeroize_hold	2	net	agree	1	marked	no second copy in this module		
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	state	8	marked	code		stays apart
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	selected_block_n	32	marked	second copy of selected_block	1108 of 1141	stays apart
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	root_count_n	32	marked	second copy of root_count	1099 of 1100	merges
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	fill_index_n	16	marked	second copy of fill_index	1110 of 1151	its gates merge
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	reply_valid	1	marked	first copy of reply_valid_b		stays apart
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	reply_valid_b	1	marked	second copy of reply_valid	1106 of 1106	merges
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	ok	8	marked	no second copy in this module		merges
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	hashed	8	marked	no second copy in this module		merges
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	net	digest_ok	1	marked	second copy of bad_digest	0 of 339	shares 368 of 368
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	net	hash_complete	1	marked	no second copy in this module		
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	read_half	1	NOT MARKED	second copy of pub_index	1100 of 1101	stays apart
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	selected_block	32	NOT MARKED	first copy of selected_block_n		stays apart
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	root_count	32	NOT MARKED	first copy of root_count_n		merges
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	fill_index	16	NOT MARKED	first copy of fill_index_n		stays apart
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	net	bad_digest	1	NOT MARKED	first copy of digest_ok		
+u01_awic_root_block_verifier	ergo_die_top/ctl/roots	1	register	pub_index	10	NOT MARKED	first copy of read_half		stays apart
+u02_ergo_wkey_kdf_gate	ergo_die_top/ctl/key_gate	1	register	state	8	marked	code		merges
+u02_ergo_wkey_kdf_gate	ergo_die_top/ctl/key_gate	1	register	saw_idle	2	marked	no second copy in this module		merges
+u02_ergo_wkey_kdf_gate	ergo_die_top/ctl/key_gate	1	register	keyed_q	4	marked	no second copy in this module		merges
+u02_ergo_wkey_kdf_gate	ergo_die_top/ctl/key_gate	1	register	dtok	8	marked	no second copy in this module		merges
+u02_ergo_wkey_kdf_gate	ergo_die_top/ctl/key_gate	1	register	erased_q	1	marked	first copy of erased_b_q		stays apart
+u02_ergo_wkey_kdf_gate	ergo_die_top/ctl/key_gate	1	register	erased_b_q	1	marked	second copy of erased_q	21 of 23	stays apart
+u03_les_lane	ergo_die_top/ctl/link_entropy/unit/source/a	2	register	state	8	marked	code		stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	register	fq	8	marked	no second copy in this module		merges
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	kill	1	marked	no second copy in this module		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	lanes_differ	1	marked	no second copy in this module		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	zero_hit	1	marked	no second copy in this module		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	rep_hit	1	marked	no second copy in this module		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	alarm_now	1	marked	no second copy in this module		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	pub_ok_1	1	marked	first copy of pub_ok_2		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	pub_ok_2	1	marked	second copy of pub_ok_1	1579 of 2265	shares 1581 of 2265
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	word_nz	1	marked	no second copy in this module		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	done_token_n	8	NOT MARKED	second copy of done_token	2597 of 2955	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	rdy_b	1	NOT MARKED	second copy of rdy_a	0 of 5	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	trdy_b	1	NOT MARKED	second copy of trdy_a	0 of 0	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	done_b	1	NOT MARKED	second copy of done_a	0 of 0	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	gen_b	1	NOT MARKED	second copy of gen_a	0 of 0	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	seeded_b	1	NOT MARKED	second copy of seeded_a	0 of 0	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	fault_b	1	NOT MARKED	second copy of fault_a	0 of 0	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	ill_b	1	NOT MARKED	second copy of ill_a	0 of 18	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	out_b	256	NOT MARKED	second copy of out_a	0 of 0	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	cmp_b	1160	NOT MARKED	second copy of cmp_a	0 of 0	stays apart
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	done_token	8	NOT MARKED	first copy of done_token_n		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	rdy_a	1	NOT MARKED	first copy of rdy_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	trdy_a	1	NOT MARKED	first copy of trdy_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	done_a	1	NOT MARKED	first copy of done_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	gen_a	1	NOT MARKED	first copy of gen_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	seeded_a	1	NOT MARKED	first copy of seeded_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	fault_a	1	NOT MARKED	first copy of fault_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	ill_a	1	NOT MARKED	first copy of ill_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	out_a	256	NOT MARKED	first copy of out_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	net	cmp_a	1160	NOT MARKED	first copy of cmp_b		
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	instance	a	1	marked	les_lane		dissolved
+u04_link_entropy_source	ergo_die_top/ctl/link_entropy/unit/source	1	instance	b	1	marked	les_lane		dissolved
+u05_ergo_entropy_share	ergo_die_top/ctl/link_entropy	1	register	busy_q	1	marked	no second copy in this module		stays apart
+u05_ergo_entropy_share	ergo_die_top/ctl/link_entropy	1	register	own_q	1	marked	no second copy in this module		stays apart
+u05_ergo_entropy_share	ergo_die_top/ctl/link_entropy	1	register	drop_q	1	marked	no second copy in this module		stays apart
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	register	state	8	marked	code		stays apart
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	register	tok_kem	8	marked	no second copy in this module		merges
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	register	tok_kdf	8	marked	no second copy in this module		merges
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	register	tok_conf	8	marked	no second copy in this module		merges
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	register	fault_q	1	marked	no second copy in this module		stays apart
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	conf_match2	1	marked	second copy of conf_match1	0 of 411	shares 478 of 479
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lc0	1	marked	first copy of lcn0		
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lc1	1	marked	first copy of lcn1		
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lc2	1	marked	first copy of lcn2		
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lc3	1	marked	first copy of lcn3		
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lcn0	1	marked	second copy of lc0	8 of 17	merges
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lcn1	1	marked	second copy of lc1	1 of 84	merges
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lcn2	1	marked	second copy of lc2	6 of 88	merges
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	lcn3	1	marked	second copy of lc3	2 of 14	merges
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	linked_token_n	8	NOT MARKED	second copy of linked_token	44 of 232	shares 45 of 233
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	linked_token	8	NOT MARKED	first copy of linked_token_n		
+u06_ergo_lka2_eph	ergo_die_top/ctl/link_keys/port[0].hs	2	net	conf_match1	1	NOT MARKED	first copy of conf_match2		
+u07_ergo_link_pqc	ergo_die_top/ctl/link_keys	1	register	cs	4	marked	code		merges
+u07_ergo_link_pqc	ergo_die_top/ctl/link_keys	1	register	cast_tok	8	marked	no second copy in this module		merges
+u07_ergo_link_pqc	ergo_die_top/ctl/link_keys	1	net	linked_token_n	8	NOT MARKED	second copy of linked_token	2 of 18	stays apart
+u07_ergo_link_pqc	ergo_die_top/ctl/link_keys	1	net	linked_token	8	NOT MARKED	first copy of linked_token_n		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	valid	1	marked	code		stays apart
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	valid_token	8	marked	first copy of valid_token_n		merges
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	valid_token_n	8	marked	second copy of valid_token	797 of 799	merges
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	count	64	marked	first copy of count_n		stays apart
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	count_n	64	marked	second copy of count	0 of 227	stays apart
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	chk	256	marked	second copy of entropy	797 of 1119	its gates merge
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	hf	8	marked	no second copy in this module		merges
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	take_a	1	marked	first copy of take_b		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	take_b	1	marked	second copy of take_a	0 of 1	merges
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	inc_a	1	marked	first copy of inc_b		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	inc_b	1	marked	second copy of inc_a	0 of 0	stays apart
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	cnt_bad	1	marked	no second copy in this module		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	tok_bad	1	marked	no second copy in this module		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	word_bad	1	marked	no second copy in this module		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	zero_hit	1	marked	no second copy in this module		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	rep_hit	1	marked	no second copy in this module		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	net	alarm_now	1	marked	no second copy in this module		
+u08_kv_entropy_source	ergo_die_top/dp/kv/ctx/record_key_source/source	2	register	entropy	256	NOT MARKED	first copy of chk		merges
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	state	8	marked	code		merges
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	armed	1	marked	first copy of armed_n		stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	armed_n	1	marked	second copy of armed	1 of 1	stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	round	4	marked	first copy of round_dn		stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	round_dn	4	marked	second copy of round	73 of 84	stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	block	1	marked	code		stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	e_ok	8	marked	code		stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	hi_ok	8	marked	code		merges
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	key_ok	8	marked	code		merges
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	alarm	1	marked	code		stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	entry	1	marked	first copy of entry_b		
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	entry_b	1	marked	second copy of entry	0 of 1	stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	tokens_legal_b	1	marked	second copy of tokens_legal	0 of 24	shares 21 of 22
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	final_a	1	marked	first copy of final_b		
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	final_b	1	marked	second copy of final_a	0 of 1	stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	sel_hi	1	marked	first copy of sel_hi_b		
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	sel_hi_b	1	marked	second copy of sel_hi	0 of 2	stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	alarm_terms	1	marked	first copy of alarm_terms_b		
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	alarm_terms_b	1	marked	second copy of alarm_terms	2 of 65	shares 40 of 69
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	register	alarm_echo	1	marked	code		stays apart
+u09_kv_record_kdf	ergo_die_top/dp/kv/ctx/record_key_source	2	net	tokens_legal	1	NOT MARKED	first copy of tokens_legal_b		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	state_q	8	marked	code		merges
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	ltok_q	8	marked	first copy of ltok_b_q		merges
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	ltok_b_q	8	marked	second copy of ltok_q	227 of 645	merges
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	btok_q	33	marked	first copy of btok_qn		stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	btok_qn	33	marked	second copy of btok_q	231 of 801	stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	bclk_q	49	marked	first copy of bclk_qn		stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	bclk_qn	49	marked	second copy of bclk_q	226 of 864	stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	ln_q	32	marked	first copy of ln_qn		stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	ln_qn	32	marked	second copy of ln_q	1075 of 1170	its gates merge
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	exp_qn	256	marked	second copy of exp_q	1407 of 1730	stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	tok_bad	1	marked	no second copy in this module		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	bud_bad	1	marked	no second copy in this module		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	ok_1	1	marked	first copy of ok_2		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	ok_2	1	marked	second copy of ok_1	0 of 413	stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	ent_zero	1	marked	no second copy in this module		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	x_zero	1	marked	no second copy in this module		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	mac_zero	1	marked	no second copy in this module		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	lease_b	1	NOT MARKED	second copy of lease_a	0 of 29	stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	expired_b	1	NOT MARKED	second copy of expired_a	0 of 28	stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	leased_b	1	NOT MARKED	second copy of leased_a	0 of 3	stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	lease_a	1	NOT MARKED	first copy of lease_b		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	expired_a	1	NOT MARKED	first copy of expired_b		
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	register	exp_q	256	NOT MARKED	first copy of exp_qn		stays apart
+u10_ergo_live_permit	ergo_die_top/ctl/permit_chk	1	net	leased_a	1	NOT MARKED	first copy of leased_b		
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	state_q	8	marked	code		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	l_q	8	marked	first copy of l_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	l_qn	8	marked	second copy of l_q	314 of 384	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	d_q	8	marked	first copy of d_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	d_qn	8	marked	second copy of d_q	409 of 513	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	tok_q	8	marked	no second copy in this module		merges
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	armed_q	1	marked	first copy of armed_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	armed_qn	1	marked	second copy of armed_q	290 of 291	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	rem_q	37	marked	first copy of el_q		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	el_q	37	marked	second copy of rem_q	870 of 1009	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	goal_q	37	marked	no second copy in this module		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	due_q	1	marked	no second copy in this module		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	fg_q	64	marked	first copy of fg_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	fg_qn	64	marked	second copy of fg_q	363 of 583	its gates merge
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	wr_busy_q	1	marked	first copy of wr_busy_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	wr_busy_qn	1	marked	second copy of wr_busy_q	263 of 265	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	wto_q	32	marked	first copy of wto_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	wto_qn	32	marked	second copy of wto_q	269 of 365	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	snap_q	16	marked	first copy of snap_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	snap_qn	16	marked	second copy of snap_q	280 of 296	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	cm_q	1	marked	first copy of cm_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	cm_qn	1	marked	second copy of cm_q	279 of 285	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	fpl_q	1	marked	first copy of fpl_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	fpl_qn	1	marked	second copy of fpl_q	255 of 256	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	fpd_q	1	marked	first copy of fpd_qn		stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	register	fpd_qn	1	marked	second copy of fpd_q	255 of 256	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	net	cnt_bad	1	marked	no second copy in this module		
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	net	tok_bad	1	marked	no second copy in this module		
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	net	back_bad	1	marked	no second copy in this module		
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	net	allow_b	1	NOT MARKED	second copy of allow_a	0 of 2	stays apart
+u11_ergo_fault_counter	ergo_die_top/ctl/fault_ctr	1	net	allow_a	1	NOT MARKED	first copy of allow_b		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	wcnt_q	32	marked	first copy of wcnt_qn		stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	wcnt_qn	32	marked	second copy of wcnt_q	4 of 103	its gates merge
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	wtok_q	8	marked	no second copy in this module		merges
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	wbusy_q	1	marked	no second copy in this module		stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	wit_bad	1	marked	no second copy in this module		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	ktok_q	8	marked	no second copy in this module		merges
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	ktok_bad	1	marked	no second copy in this module		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	rrem_q	21	marked	first copy of rel_q		stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	rel_q	21	marked	second copy of rrem_q	171 of 226	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	rl_bad	1	marked	no second copy in this module		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	trem_q	15	marked	first copy of tel_q		stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	tel_q	15	marked	second copy of trem_q	134 of 173	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	tl_bad	1	marked	no second copy in this module		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	cmon_q	7	marked	first copy of cmon_qn		stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	cmon_qn	7	marked	second copy of cmon_q	2 of 21	its gates merge
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	cseen_q	1	marked	first copy of cseen_qn		stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	cseen_qn	1	marked	second copy of cseen_q	0 of 1	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	cbad_q	1	marked	first copy of cbad_qn		stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	cbad_qn	1	marked	second copy of cbad_q	18 of 19	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	cm_code_bad	1	marked	no second copy in this module		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	cm_short	1	marked	no second copy in this module		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	cm_long	1	marked	no second copy in this module		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	run_true	1	marked	first copy of run_false		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	run_false	1	marked	second copy of run_true	0 of 28	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	dp_true	1	marked	first copy of dp_false		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	dp_false	1	marked	second copy of dp_true	0 of 27	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	eg_t	1	marked	first copy of eg_f		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	eg_f	1	marked	second copy of eg_t	0 of 41	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	pbad_q	4	marked	first copy of pbad_b_q		merges
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	register	pbad_b_q	4	marked	second copy of pbad_q	342 of 347	merges
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	run_f	1	NOT MARKED	second copy of run_t	0 of 28	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	dp_f	1	NOT MARKED	second copy of dp_t	0 of 27	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	adm_f	1	NOT MARKED	second copy of adm_t	0 of 22	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	pair_fault_b	1	NOT MARKED	second copy of pair_fault_a	0 of 1	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	adm_b	1	NOT MARKED	second copy of adm_a	0 of 22	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	keyed_b	1	NOT MARKED	second copy of keyed_a	0 of 3	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	rl_b	1	NOT MARKED	second copy of rl_a	0 of 12	stays apart
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	run_t	1	NOT MARKED	first copy of run_f		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	dp_t	1	NOT MARKED	first copy of dp_f		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	adm_t	1	NOT MARKED	first copy of adm_f		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	pair_fault_a	1	NOT MARKED	first copy of pair_fault_b		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	adm_a	1	NOT MARKED	first copy of adm_b		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	keyed_a	1	NOT MARKED	first copy of keyed_b		
+u12_ergo_ctl_gates	ergo_die_top/ctl/gates	1	net	rl_a	1	NOT MARKED	first copy of rl_b		
+u13_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/sealer	34	register	wanted_tag	128	marked	no second copy in this module		merges
+u13_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/sealer	34	register	tag_q	128	marked	no second copy in this module		stays apart
+u13_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/sealer	34	register	good	1	marked	first copy of tag_agree		stays apart
+u13_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/sealer	34	net	tag_agree	1	marked	second copy of good	0 of 0	stays apart
+u14_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/opener	34	register	wanted_tag	128	marked	no second copy in this module		stays apart
+u14_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/opener	34	register	tag_q	128	marked	no second copy in this module		stays apart
+u14_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/opener	34	register	good	1	marked	first copy of tag_agree		stays apart
+u14_qwen_peer_gcm_frame	ergo_die_top/ctl/units[16].frames/links[1].lane/opener	34	net	tag_agree	1	marked	second copy of good	0 of 170	stays apart
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	register	copy_tok	8	marked	no second copy in this module		merges
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	register	copied	7	marked	no second copy in this module		stays apart
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	register	tx	8	marked	code		merges
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	register	rx	8	marked	code		merges
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	register	kdf	8	marked	code		merges
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	register	key_tok	8	marked	no second copy in this module		stays apart
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	net	keyed	1	marked	second copy of key_tok_bad	149 of 155	shares 170 of 171
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	net	rx_write	1	marked	second copy of copy_tok_bad	7 of 869	stays apart
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	net	key_tok_bad	1	NOT MARKED	first copy of keyed		
+u15_gather_lane	ergo_die_top/ctl/units[0].frames/links[0].lane	16	net	copy_tok_bad	1	NOT MARKED	first copy of rx_write		
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	register	copy_tok	8	marked	no second copy in this module		merges
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	register	copied	7	marked	no second copy in this module		stays apart
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	register	tx	8	marked	code		merges
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	register	rx	8	marked	code		merges
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	register	kdf	8	marked	code		merges
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	register	key_tok	8	marked	no second copy in this module		stays apart
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	net	keyed	1	marked	second copy of key_tok_bad	150 of 156	shares 167 of 168
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	net	rx_write	1	marked	second copy of copy_tok_bad	7 of 866	shares 8 of 870
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	net	key_tok_bad	1	NOT MARKED	first copy of keyed		
+u16_gather_lane	ergo_die_top/ctl/units[0].frames/links[1].lane	16	net	copy_tok_bad	1	NOT MARKED	first copy of rx_write		
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	register	copy_tok	8	marked	no second copy in this module		merges
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	register	copied	7	marked	no second copy in this module		stays apart
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	register	tx	8	marked	code		merges
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	register	rx	8	marked	code		merges
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	register	kdf	8	marked	code		merges
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	register	key_tok	8	marked	no second copy in this module		stays apart
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	net	keyed	1	marked	second copy of key_tok_bad	149 of 155	shares 170 of 172
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	net	rx_write	1	marked	second copy of copy_tok_bad	7 of 866	stays apart
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	net	key_tok_bad	1	NOT MARKED	first copy of keyed		
+u17_gather_lane	ergo_die_top/ctl/units[16].frames/links[0].lane	1	net	copy_tok_bad	1	NOT MARKED	first copy of rx_write		
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	register	copy_tok	8	marked	no second copy in this module		merges
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	register	copied	7	marked	no second copy in this module		stays apart
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	register	tx	8	marked	code		merges
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	register	rx	8	marked	code		merges
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	register	kdf	8	marked	code		merges
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	register	key_tok	8	marked	no second copy in this module		stays apart
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	net	keyed	1	marked	second copy of key_tok_bad	151 of 157	shares 166 of 167
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	net	rx_write	1	marked	second copy of copy_tok_bad	7 of 871	shares 8 of 869
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	net	key_tok_bad	1	NOT MARKED	first copy of keyed		
+u18_gather_lane	ergo_die_top/ctl/units[16].frames/links[1].lane	1	net	copy_tok_bad	1	NOT MARKED	first copy of rx_write		
+u19_ergo_controls	ergo_die_top/ctl	1	register	live_sa_q	2	marked	first copy of live_sb_q		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	live_sb_q	2	marked	second copy of live_sa_q	1 of 2	merges
+u19_ergo_controls	ergo_die_top/ctl	1	register	xh_a_q	1	marked	first copy of xh_b_q		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	xh_b_q	1	marked	second copy of xh_a_q	1 of 2	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	live_ea	1	marked	first copy of live_eb		
+u19_ergo_controls	ergo_die_top/ctl	1	net	live_eb	1	marked	second copy of live_ea	0 of 2	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	live_q_b	1	marked	second copy of live_q	0 of 41	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	failed_sticky	4	marked	first copy of failed_sticky_b		merges
+u19_ergo_controls	ergo_die_top/ctl	1	register	failed_sticky_b	4	marked	second copy of failed_sticky	30 of 82	merges
+u19_ergo_controls	ergo_die_top/ctl	1	net	flush_b	1	marked	second copy of flush	0 of 54	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	wipe_any	1	marked	no second copy in this module		
+u19_ergo_controls	ergo_die_top/ctl	1	net	adm_a	1	marked	first copy of adm_b in ergo_ctl_gates		
+u19_ergo_controls	ergo_die_top/ctl	1	net	sess_n	1	marked	no second copy in this module		
+u19_ergo_controls	ergo_die_top/ctl	1	register	ent_restart_q	1	marked	first copy of ent_restart_b_q		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	ent_restart_b_q	1	marked	second copy of ent_restart_q	12 of 12	merges
+u19_ergo_controls	ergo_die_top/ctl	1	register	ent_ep_q	32	marked	no second copy in this module		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	lka_token_linked	1	marked	first copy of gates.linked_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	lka_token_idle	1	marked	no second copy in this module		
+u19_ergo_controls	ergo_die_top/ctl	1	net	twin_bad	1	marked	no second copy in this module		
+u19_ergo_controls	ergo_die_top/ctl	1	register	l_seen_q	1	marked	no second copy in this module		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	sc_q	23	marked	no second copy in this module		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	ers_set_q	1	marked	no second copy in this module		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	end_q	1	marked	no second copy in this module		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	rep_q	1	marked	first copy of zp_q		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	zp_q	1	marked	second copy of rep_q	5 of 10	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	register	ent_seen_q	1	marked	no second copy in this module		stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	fault_b_cone	1	marked	second copy of fault	30 of 78	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	erased_b	1	NOT MARKED	second copy of erased	0 of 54	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	run_enable_n	1	NOT MARKED	second copy of run_enable_q	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	dp_permit_n	1	NOT MARKED	second copy of dp_permit	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	fc_allow_b	1	NOT MARKED	second copy of fc_allow_a	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	lp_expired_b	1	NOT MARKED	second copy of lp_expired_a	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	fault_b	1	NOT MARKED	second copy of fault	30 of 78	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	admp_f	1	NOT MARKED	second copy of admp_t	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	live_rb	1	NOT MARKED	second copy of live_ra	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	halted_b	1	NOT MARKED	second copy of halted	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	group_fence_b	1	NOT MARKED	second copy of group_fence	0 of 38	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	permit_b	1	NOT MARKED	second copy of permit	0 of 40	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	revoked_b	1	NOT MARKED	second copy of revoked	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	die_error_b	1	NOT MARKED	second copy of die_error	30 of 79	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	port_session_end_b	1	NOT MARKED	second copy of port_session_end	0 of 3	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	zeroizing_b	1	NOT MARKED	second copy of zeroizing	0 of 53	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	flush_request_b	1	NOT MARKED	second copy of flush_request	0 of 42	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	lka_linked_token_n	8	NOT MARKED	second copy of lka_linked_token	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	lp_lease_b	1	NOT MARKED	second copy of lp_lease_a	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	pair_fault_b	1	NOT MARKED	second copy of pair_fault_a	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	dp_f	1	NOT MARKED	second copy of dp_t	0 of 0	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	port	gates.linked_b	1	NOT MARKED	second copy of lka_token_linked	0 of 4	shares 3 of 3
+u19_ergo_controls	ergo_die_top/ctl	1	port	key_gate.erased_b	1	NOT MARKED	second copy of key_gate.erased	0 of 55	stays apart
+u19_ergo_controls	ergo_die_top/ctl	1	net	erased	1	NOT MARKED	first copy of erased_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	run_enable_q	1	NOT MARKED	first copy of run_enable_n		
+u19_ergo_controls	ergo_die_top/ctl	1	net	dp_permit	1	NOT MARKED	first copy of dp_permit_n		
+u19_ergo_controls	ergo_die_top/ctl	1	net	fc_allow_a	1	NOT MARKED	first copy of fc_allow_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	lp_expired_a	1	NOT MARKED	first copy of lp_expired_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	fault	1	NOT MARKED	first copy of fault_b and fault_b_cone		
+u19_ergo_controls	ergo_die_top/ctl	1	net	admp_t	1	NOT MARKED	first copy of admp_f		
+u19_ergo_controls	ergo_die_top/ctl	1	net	live_ra	1	NOT MARKED	first copy of live_rb		
+u19_ergo_controls	ergo_die_top/ctl	1	net	halted	1	NOT MARKED	first copy of halted_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	group_fence	1	NOT MARKED	first copy of group_fence_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	permit	1	NOT MARKED	first copy of permit_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	revoked	1	NOT MARKED	first copy of revoked_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	die_error	1	NOT MARKED	first copy of die_error_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	port_session_end	1	NOT MARKED	first copy of port_session_end_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	live_q	1	NOT MARKED	first copy of live_q_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	zeroizing	1	NOT MARKED	first copy of zeroizing_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	flush_request	1	NOT MARKED	first copy of flush_request_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	flush	1	NOT MARKED	first copy of flush_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	lka_linked_token	8	NOT MARKED	first copy of lka_linked_token_n		
+u19_ergo_controls	ergo_die_top/ctl	1	net	lp_lease_a	1	NOT MARKED	first copy of lp_lease_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	pair_fault_a	1	NOT MARKED	first copy of pair_fault_b		
+u19_ergo_controls	ergo_die_top/ctl	1	net	dp_t	1	NOT MARKED	first copy of dp_f		
+u19_ergo_controls	ergo_die_top/ctl	1	port	key_gate.erased	1	NOT MARKED	first copy of key_gate.erased_b		
+u19_ergo_controls	ergo_die_top/ctl	1	instance	revocation_b	1	marked	qwen_rank_revocation		dissolved
+u19_ergo_controls	ergo_die_top/ctl	1	instance	zeroize_hold_b	1	marked	qwen_zeroize_hold		dissolved
+u19_ergo_controls	ergo_die_top/ctl	1	instance	revocation	1	NOT MARKED	qwen_rank_revocation		dissolved
+u19_ergo_controls	ergo_die_top/ctl	1	instance	zeroize_hold	1	NOT MARKED	qwen_zeroize_hold		dissolved
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	pass_a	8	marked	first copy of pass_bn		stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	pass_bn	8	marked	second copy of pass_a	5 of 707	stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	rr_ca	512	marked	first copy of rr_cb		stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	rr_cceq	2	marked	first copy of rr_ccne and cc_ne_b		stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	rr_cb	512	marked	second copy of rr_ca	37 of 3516	its gates merge
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	rr_ccne	2	marked	second copy of rr_cceq	33 of 5682	its gates merge
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	rr_on	6	marked	second copy of rr_o	39 of 45	stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	net	root_ok	2	marked	first copy of root_okb		
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	net	root_okb	2	marked	second copy of root_ok	0 of 667	stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	net	cc_ne_b	1	marked	second copy of rr_cceq	22 of 5667	shares 5222 of 5223
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	rr_o	6	NOT MARKED	first copy of rr_on		stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	cc	4096	NOT MARKED	both copies of each commitment		stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	v_done	1	NOT MARKED	flag that is checked together with v_tok		stays apart
+u20_link_share_bind_ov	ergo_die_top/gseq/binding_ov.b	1	register	v_tok	8	NOT MARKED	code		merges
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	state	8	marked	first copy of state_n		stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	state_n	8	marked	second copy of state	490 of 490	stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	phase_q	3	marked	first copy of phase_n		stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	phase_n	3	marked	second copy of phase_q	365 of 365	stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	words_n	8	marked	second copy of words_q	335 of 346	stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	half_n	7	marked	second copy of half_q	344 of 363	its gates merge
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	hw_n	7	marked	second copy of hw_q	356 of 365	stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	use_n	16	marked	second copy of use_q	367 of 396	stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	net	par_bad	1	marked	no second copy in this module		
+u21_ergo_gather_seq	ergo_die_top/gseq	1	net	code_bad	1	marked	no second copy in this module		
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	words_q	8	NOT MARKED	first copy of words_n		stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	half_q	7	NOT MARKED	first copy of half_n		stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	hw_q	7	NOT MARKED	first copy of hw_n		stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	register	use_q	16	NOT MARKED	first copy of use_n		stays apart
+u21_ergo_gather_seq	ergo_die_top/gseq	1	instance	run_pair	1	marked	ergo_gather_rail		dissolved
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	register	wiping_a	1	marked	first copy of wiping_b		stays apart
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	register	run_a	9	marked	first copy of count_b		stays apart
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	net	run_a_next	9	marked	first copy of count_b_next		
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	register	wiping_b	1	marked	second copy of wiping_a	1 of 1	merges
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	register	count_b	9	marked	second copy of run_a	0 of 28	its gates merge
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	net	count_b_next	9	marked	second copy of run_a_next	0 of 28	stays apart
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	net	start_b	1	NOT MARKED	second copy of start_a	0 of 1	stays apart
+u22_qwen_zeroize_sweep_checked	ergo_die_top/dp/vec/store_sweep	2	net	start_a	1	NOT MARKED	first copy of start_b		
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	register	wiping_a	1	marked	first copy of wiping_b		stays apart
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	register	run_a	11	marked	first copy of count_b		stays apart
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	net	run_a_next	11	marked	first copy of count_b_next		
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	register	wiping_b	1	marked	second copy of wiping_a	1 of 1	merges
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	register	count_b	11	marked	second copy of run_a	0 of 40	its gates merge
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	net	count_b_next	11	marked	second copy of run_a_next	0 of 40	stays apart
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	net	start_b	1	NOT MARKED	second copy of start_a	0 of 1	stays apart
+u23_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/stree/sweep	1	net	start_a	1	NOT MARKED	first copy of start_b		
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	register	wiping_a	1	marked	first copy of wiping_b		stays apart
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	register	run_a	11	marked	first copy of count_b		stays apart
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	net	run_a_next	11	marked	first copy of count_b_next		
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	register	wiping_b	1	marked	second copy of wiping_a	1 of 1	merges
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	register	count_b	11	marked	second copy of run_a	0 of 34	stays apart
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	net	count_b_next	11	marked	second copy of run_a_next	0 of 34	stays apart
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	net	start_b	1	NOT MARKED	second copy of start_a	0 of 1	stays apart
+u24_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/rootchk.check/grp[0].ln[0].tree/sweep	128	net	start_a	1	NOT MARKED	first copy of start_b		
+u25_ergo_page_open	ergo_die_top/dp/die/lanes[0].open.lane/open	128	register	state	8	marked	code		merges
+u25_ergo_page_open	ergo_die_top/dp/die/lanes[0].open.lane/open	128	register	failed_q	4	marked	first copy of tag_match		stays apart
+u25_ergo_page_open	ergo_die_top/dp/die/lanes[0].open.lane/open	128	register	tag_ok	8	marked	no second copy in this module		merges
+u25_ergo_page_open	ergo_die_top/dp/die/lanes[0].open.lane/open	128	net	tag_match	1	marked	second copy of failed_q	13793 of 13965	shares 14046 of 14046
+u25_ergo_page_open	ergo_die_top/dp/die/lanes[0].open.lane/open	128	register	release_count	7	NOT MARKED	second count of the released words, checked against out_index		stays apart
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	register	wiping_a	1	marked	first copy of wiping_b		stays apart
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	register	run_a	12	marked	first copy of count_b		stays apart
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	net	run_a_next	12	marked	first copy of count_b_next		
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	register	wiping_b	1	marked	second copy of wiping_a	1 of 1	merges
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	register	count_b	12	marked	second copy of run_a	0 of 38	its gates merge
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	net	count_b_next	12	marked	second copy of run_a_next	0 of 38	stays apart
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	net	start_b	1	NOT MARKED	second copy of start_a	0 of 1	stays apart
+u26_qwen_zeroize_sweep_checked	ergo_die_top/dp/die/lanes[0].open.lane/ring_sweep	128	net	start_a	1	NOT MARKED	first copy of start_b		
+u27_ergo_stream_lane_open	ergo_die_top/dp/die/lanes[0].open.lane	128	net	off_p2	32	marked	kept for timing, not a copy		
+u27_ergo_stream_lane_open	ergo_die_top/dp/die/lanes[0].open.lane	128	net	wi_p1	32	marked	kept for timing, not a copy		
+u27_ergo_stream_lane_open	ergo_die_top/dp/die/lanes[0].open.lane	128	net	issued_p1	32	marked	kept for timing, not a copy		
+u27_ergo_stream_lane_open	ergo_die_top/dp/die/lanes[0].open.lane	128	net	reqs_p1	32	marked	kept for timing, not a copy		
+u28_ergo_die	ergo_die_top/dp/die	1	net	nb_p2	32	marked	kept for timing, not a copy		
+u28_ergo_die	ergo_die_top/dp/die	1	net	c_p2	32	marked	kept for timing, not a copy		
+u28_ergo_die	ergo_die_top/dp/die	1	instance	go_pair	1	marked	ergo_rail_pair		dissolved
+u29_kv_aes256_pipe	ergo_die_top/dp/kv/seal/mac_aes	2	register	v	1	marked	code		stays apart
+u29_kv_aes256_pipe	ergo_die_top/dp/kv/seal/mac_aes	2	register	ph	4	marked	first copy of ph_n		stays apart
+u29_kv_aes256_pipe	ergo_die_top/dp/kv/seal/mac_aes	2	register	ph_n	4	marked	second copy of ph	13 of 13	stays apart
+u29_kv_aes256_pipe	ergo_die_top/dp/kv/seal/mac_aes	2	register	sp[0]	8	marked	code		stays apart
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	state	8	marked	code		merges
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	kphase	8	marked	code		merges
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	aon_epoch	32	marked	first copy of aon_epoch_n		stays apart
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	aon_epoch_n	32	marked	second copy of aon_epoch	2722 of 2841	its gates merge
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	aon_kcv_tok	8	marked	code		merges
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	sealed	33	marked	first copy of sealed_n and sealed_b		stays apart
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	sealed_n	33	marked	second copy of sealed	2711 of 2836	its gates merge
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	register	ctx_par	1	marked	code		stays apart
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	net	sealed_b	33	NOT MARKED	second copy of sealed	0 of 0	stays apart
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	array	rk_par	60	marked	code		stays apart
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	instance	count_a	1	marked	ergo_kv_count_next		dissolved
+u32_ergo_kv_ctx	ergo_die_top/dp/kv/ctx	1	instance	count_b	1	marked	ergo_kv_count_next		dissolved
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	v	7	marked	code		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	ph	1	marked	first copy of ph_n		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	ph_n	1	marked	second copy of ph	1 of 1	stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	sp[0]	8	marked	code		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	sp[1]	8	marked	code		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	sp[2]	8	marked	code		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	sp[3]	8	marked	code		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	sp[4]	8	marked	code		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	sp[5]	8	marked	code		stays apart
+u33_kv_aes256_pipe	ergo_die_top/dp/kv/seal/ks/aes_a	2	register	sp[6]	8	marked	code		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	pair_bad_q	1	marked	code		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.v	7	marked	first copy of aes_b.v		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.ph	1	marked	first copy of aes_b.ph		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.ph_n	1	marked	first copy of aes_b.ph_n		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.v	7	marked	second copy of aes_a.v	15 of 37	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.ph	1	marked	second copy of aes_a.ph	0 of 1	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.ph_n	1	marked	second copy of aes_a.ph_n	0 of 1	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	net	valid_b	1	NOT MARKED	second copy of valid_a	0 of 2	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	net	tag_b	13	NOT MARKED	second copy of tag_a	0 of 15	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.tg[0]	13	NOT MARKED	second copy of aes_a.tg[0]	18 of 32	merges
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.tg[1]	13	NOT MARKED	second copy of aes_a.tg[1]	0 of 16	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.tg[2]	13	NOT MARKED	second copy of aes_a.tg[2]	0 of 16	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.tg[3]	13	NOT MARKED	second copy of aes_a.tg[3]	0 of 16	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.tg[4]	13	NOT MARKED	second copy of aes_a.tg[4]	0 of 16	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.tg[5]	13	NOT MARKED	second copy of aes_a.tg[5]	0 of 16	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_b.tg[6]	13	NOT MARKED	second copy of aes_a.tg[6]	0 of 16	stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	net	valid_a	1	NOT MARKED	first copy of valid_b		
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	net	tag_a	13	NOT MARKED	first copy of tag_b		
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.tg[0]	13	NOT MARKED	first copy of aes_b.tg[0]		merges
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.tg[1]	13	NOT MARKED	first copy of aes_b.tg[1]		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.tg[2]	13	NOT MARKED	first copy of aes_b.tg[2]		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.tg[3]	13	NOT MARKED	first copy of aes_b.tg[3]		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.tg[4]	13	NOT MARKED	first copy of aes_b.tg[4]		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.tg[5]	13	NOT MARKED	first copy of aes_b.tg[5]		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	register	aes_a.tg[6]	13	NOT MARKED	first copy of aes_b.tg[6]		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	array	ks_par	80	marked	code		stays apart
+u34_ergo_kv_ks	ergo_die_top/dp/kv/seal/ks	1	array	ks_id	60	marked	code		stays apart
+u35_ergo_kv_seal	ergo_die_top/dp/kv/seal	1	register	state	8	marked	code		merges
+u35_ergo_kv_seal	ergo_die_top/dp/kv/seal	1	register	kind_q	1	marked	first copy of kind_n		stays apart
+u35_ergo_kv_seal	ergo_die_top/dp/kv/seal	1	register	kind_n	1	marked	second copy of kind_q	1310 of 1311	stays apart
+u35_ergo_kv_seal	ergo_die_top/dp/kv/seal	1	register	job_par	1	marked	code		stays apart
+u35_ergo_kv_seal	ergo_die_top/dp/kv/seal	1	register	mac_sent	1	marked	code		stays apart
+u35_ergo_kv_seal	ergo_die_top/dp/kv/seal	1	register	mac_bad_q	1	marked	code		stays apart
+u35_ergo_kv_seal	ergo_die_top/dp/kv/seal	1	array	rbuf_par	128	marked	code		stays apart
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	wiping_a	1	marked	first copy of wiping_b		
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	register	run_a	14	marked	first copy of count_b		stays apart
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	run_a_next	14	marked	first copy of count_b_next		
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	wiping_b	1	marked	second copy of wiping_a	0 of 0	stays apart
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	register	count_b	14	marked	second copy of run_a	0 of 50	stays apart
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	count_b_next	14	marked	second copy of run_a_next	0 of 50	stays apart
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	wipe_b	1	NOT MARKED	second copy of wipe_a	0 of 3	stays apart
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	start_b	1	NOT MARKED	second copy of start_a	0 of 4	stays apart
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	wipe_a	1	NOT MARKED	first copy of wipe_b		
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	net	start_a	1	NOT MARKED	first copy of start_b		
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	instance	coverage_history	1	marked	ergo_kv_wiping		dissolved
+u45_ergo_kv_sweep_checked	ergo_die_top/dp/kv/attn/store_sweep	1	instance	count_history	1	marked	ergo_kv_wiping		dissolved
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	register	st_n	4	marked	second copy of st in the module around it		stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	register	n_n	21	marked	second copy of n in the module around it		stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	register	g_n	14	marked	second copy of G in the module around it		stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	register	issued_n	14	marked	second copy of issued in the module around it		stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	register	landed_n	14	marked	second copy of landed in the module around it		stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	register	fin_cnt_n	3	marked	second copy of fin_cnt in the module around it		stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	net	length_n	21	NOT MARKED	second copy of length	0 of 0	stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	net	phase_n	4	NOT MARKED	second copy of phase	0 of 0	stays apart
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	net	length	21	NOT MARKED	first copy of length_n		
+u54_ergo_kv_attn_guard_state	ergo_die_top/dp/kv/attn/ctl_guard	1	net	phase	4	NOT MARKED	first copy of phase_n		
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	mx_any	1	marked	first copy of mx_any_n		stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	mx_any_n	1	marked	second copy of mx_any	0 of 4	its gates merge
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	qk_mask	16	marked	first copy of qk_mask_n		stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	qk_mask_n	16	marked	second copy of qk_mask	0 of 88	stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	best_v	1	marked	first copy of best_v_n		stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	best_v_n	1	marked	second copy of best_v	1 of 3	its gates merge
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	ex_mask	16	marked	first copy of ex_mask_n		stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	register	ex_mask_n	16	marked	second copy of ex_mask	0 of 88	stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	net	erased_b	1	NOT MARKED	second copy of erased_a	0 of 1	stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	net	sum_done_b	1	NOT MARKED	second copy of sum_done_a	0 of 1	stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	net	recip_done_b	1	NOT MARKED	second copy of recip_done_a	0 of 3	stays apart
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	net	erased_a	1	NOT MARKED	first copy of erased_b		
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	net	sum_done_a	1	NOT MARKED	first copy of sum_done_b		
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	net	recip_done_a	1	NOT MARKED	first copy of recip_done_b		
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	best_a	1	marked	ergo_kv_best_next		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	best_b	1	marked	ergo_kv_best_next		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	any_a	1	marked	ergo_kv_mx_any_next		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	any_b	1	marked	ergo_kv_mx_any_next		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	masks_a	1	marked	ergo_kv_masks_next		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	masks_b	1	marked	ergo_kv_masks_next		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	done_a	1	marked	ergo_kv_phase_done		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	done_b	1	marked	ergo_kv_phase_done		dissolved
+u55_ergo_attention	ergo_die_top/dp/kv/attn	1	instance	ctl_guard	1	marked	ergo_kv_attn_guard_state		dissolved
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	fault_a_q	1	marked	first copy of fault_b_q		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	fault_b_q	1	marked	second copy of fault_a_q	723 of 768	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	nb_a_q	3	marked	first copy of nb_c_q		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	nb_c_q	3	marked	second copy of nb_a_q	0 of 378	its gates merge
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	start_a	1	marked	first copy of start_b		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	start_b	1	marked	second copy of start_a	0 of 19	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	a_calc	256	marked	first copy of b_calc_n		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	a_stored	256	marked	first copy of b_stored_n		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	a_next	256	marked	first copy of b_next		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	b_calc_n	256	marked	second copy of a_calc	1 of 257	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	b_stored_n	256	marked	second copy of a_stored	0 of 257	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	b_next	256	marked	second copy of a_next	1 of 257	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	tok_a_q	8	marked	first copy of tok_b_q		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	tok_b_q	8	marked	second copy of tok_a_q	0 of 0	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	bv_a_q	1	marked	first copy of bv_b_n		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	bv_b_n	1	marked	second copy of bv_a_q	0 of 2	its gates merge
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	s1a	1	marked	first copy of s1b		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	s1b	1	marked	second copy of s1a	0 of 336	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	s2a	1	marked	first copy of s2b		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	s2b	1	marked	second copy of s2a	0 of 338	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	commit_a	1	marked	first copy of commit_b		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	commit_b	1	marked	second copy of commit_a	0 of 341	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	kc_a_q	1	marked	first copy of kc_b_n		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	vc_a_q	1	marked	first copy of vc_b_n		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	kc_b_n	1	marked	second copy of kc_a_q	0 of 343	its gates merge
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	vc_b_n	1	marked	second copy of vc_a_q	0 of 343	its gates merge
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	rel_true	1	marked	first copy of rel_false		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	rel_false	1	marked	second copy of rel_true	0 of 2	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	wd_q	8	marked	no second copy in this module		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	pair_bad	1	marked	no second copy in this module		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[0].a_q	1	marked	first copy of token[0].b_q		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[0].b_q	1	marked	second copy of token[0].a_q	0 of 338	its gates merge
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[1].a_q	1	marked	first copy of token[1].b_q		stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[1].b_q	1	marked	second copy of token[1].a_q	0 of 338	its gates merge
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[2].a_q	1	marked	first copy of token[2].b_q		merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[2].b_q	1	marked	second copy of token[2].a_q	0 of 338	merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[3].a_q	1	marked	first copy of token[3].b_q		merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[3].b_q	1	marked	second copy of token[3].a_q	0 of 338	merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[4].a_q	1	marked	first copy of token[4].b_q		merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[4].b_q	1	marked	second copy of token[4].a_q	0 of 338	merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[5].a_q	1	marked	first copy of token[5].b_q		merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[5].b_q	1	marked	second copy of token[5].a_q	0 of 338	merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[6].a_q	1	marked	first copy of token[6].b_q		merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[6].b_q	1	marked	second copy of token[6].a_q	0 of 338	merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[7].a_q	1	marked	first copy of token[7].b_q		merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	register	token[7].b_q	1	marked	second copy of token[7].a_q	0 of 338	merges
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	rel_f	1	NOT MARKED	second copy of rel_t	0 of 2	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	fault_b	1	NOT MARKED	second copy of fault	0 of 0	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	tok_b_d	8	NOT MARKED	second copy of tok_a_d	0 of 338	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	fault_b_d	1	NOT MARKED	second copy of fault_a_d	723 of 768	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	bv_b_d	1	NOT MARKED	second copy of bv_a_d	0 of 2	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	kc_b_d	1	NOT MARKED	second copy of kc_a_d	0 of 343	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	vc_b_d	1	NOT MARKED	second copy of vc_a_d	0 of 343	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	pair_bad_b	1	NOT MARKED	second copy of pair_bad_a	711 of 745	stays apart
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	rel_t	1	NOT MARKED	first copy of rel_f		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	fault	1	NOT MARKED	first copy of fault_b		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	tok_a_d	8	NOT MARKED	first copy of tok_b_d		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	fault_a_d	1	NOT MARKED	first copy of fault_b_d		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	bv_a_d	1	NOT MARKED	first copy of bv_b_d		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	kc_a_d	1	NOT MARKED	first copy of kc_b_d		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	vc_a_d	1	NOT MARKED	first copy of vc_b_d		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	net	pair_bad_a	1	NOT MARKED	first copy of pair_bad_b		
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	instance	cmp_tree	1	marked	ergo_kvd_tree		dissolved
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	instance	next_tree	1	marked	ergo_kvd_tree		dissolved
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	instance	side_a	1	marked	ergo_kvd_side		dissolved
+u59_ergo_kv_digest	ergo_die_top/dp/kv/digest	1	instance	side_b	1	marked	ergo_kvd_side		dissolved
+u60_ergo_kv_sched	ergo_die_top/dp/kv/sched	1	register	sp	7	marked	code		stays apart
+u60_ergo_kv_sched	ergo_die_top/dp/kv/sched	1	register	s_g	14	marked	no second copy in this module		stays apart
+u60_ergo_kv_sched	ergo_die_top/dp/kv/sched	1	register	s_kc	14	marked	no second copy in this module		stays apart
+u60_ergo_kv_sched	ergo_die_top/dp/kv/sched	1	register	s_vc	14	marked	no second copy in this module		stays apart
+u60_ergo_kv_sched	ergo_die_top/dp/kv/sched	1	register	s_tm	22	marked	no second copy in this module		stays apart
+u60_ergo_kv_sched	ergo_die_top/dp/kv/sched	1	register	dl_on	1	marked	no second copy in this module		stays apart
+u60_ergo_kv_sched	ergo_die_top/dp/kv/sched	1	register	dl	32	marked	no second copy in this module		stays apart
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	check_b	1	NOT MARKED	second copy of check_a	262 of 1016	stays apart
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	j_b	21	NOT MARKED	second copy of j_a	0 of 11	stays apart
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	off_b	33	NOT MARKED	second copy of off_a	0 of 96	stays apart
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	rec_b	33	NOT MARKED	second copy of rec_a	0 of 270	stays apart
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	check_a	1	NOT MARKED	first copy of check_b		
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	j_a	21	NOT MARKED	first copy of j_b		
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	off_a	33	NOT MARKED	first copy of off_b		
+u63_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_a/position	1	net	rec_a	33	NOT MARKED	first copy of rec_b		
+u64_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_a	1	net	check_b	1	NOT MARKED	second copy of check_a	213 of 749	stays apart
+u64_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_a	1	net	beat_b	32	NOT MARKED	second copy of beat_a	0 of 75	stays apart
+u64_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_a	1	net	check_a	1	NOT MARKED	first copy of check_b		
+u64_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_a	1	net	beat_a	32	NOT MARKED	first copy of beat_b		
+u64_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_a	1	instance	position	1	marked	ergo_kv_write_pos_next		dissolved
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	check_b	1	NOT MARKED	second copy of check_a	266 of 1025	stays apart
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	j_b	21	NOT MARKED	second copy of j_a	0 of 11	stays apart
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	off_b	33	NOT MARKED	second copy of off_a	0 of 96	stays apart
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	rec_b	33	NOT MARKED	second copy of rec_a	0 of 270	stays apart
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	check_a	1	NOT MARKED	first copy of check_b		
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	j_a	21	NOT MARKED	first copy of j_b		
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	off_a	33	NOT MARKED	first copy of off_b		
+u65_ergo_kv_write_pos_next	ergo_die_top/dp/kv/writer_b/position	1	net	rec_a	33	NOT MARKED	first copy of rec_b		
+u66_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_b	1	net	check_b	1	NOT MARKED	second copy of check_a	242 of 751	stays apart
+u66_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_b	1	net	beat_b	32	NOT MARKED	second copy of beat_a	0 of 75	stays apart
+u66_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_b	1	net	check_a	1	NOT MARKED	first copy of check_b		
+u66_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_b	1	net	beat_a	32	NOT MARKED	first copy of beat_b		
+u66_ergo_kv_write_ok_next	ergo_die_top/dp/kv/writer_b	1	instance	position	1	marked	ergo_kv_write_pos_next		dissolved
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	v	14	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	ph	1	marked	first copy of ph_n		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	ph_n	1	marked	second copy of ph	0 of 0	stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[0]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[1]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[2]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[3]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[4]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[5]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[6]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[7]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[8]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[9]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[10]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[11]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[12]	8	marked	code		stays apart
+u71_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/ks/aes_a	256	register	sp[13]	8	marked	code		stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	pair_bad_q	1	marked	code		stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.v	14	marked	first copy of aes_b.v		stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.ph	1	marked	first copy of aes_b.ph		stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.ph_n	1	marked	first copy of aes_b.ph_n		stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.v	14	marked	second copy of aes_a.v	18 of 31	merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.ph	1	marked	second copy of aes_a.ph	0 of 0	stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.ph_n	1	marked	second copy of aes_a.ph_n	0 of 0	stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	net	valid_b	1	NOT MARKED	second copy of valid_a	0 of 1	stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	net	tag_b	13	NOT MARKED	second copy of tag_a	0 of 14	stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[0]	13	NOT MARKED	second copy of aes_a.tg[0]	32 of 32	merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[1]	13	NOT MARKED	second copy of aes_a.tg[1]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[2]	13	NOT MARKED	second copy of aes_a.tg[2]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[3]	13	NOT MARKED	second copy of aes_a.tg[3]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[4]	13	NOT MARKED	second copy of aes_a.tg[4]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[5]	13	NOT MARKED	second copy of aes_a.tg[5]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[6]	13	NOT MARKED	second copy of aes_a.tg[6]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[7]	13	NOT MARKED	second copy of aes_a.tg[7]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[8]	13	NOT MARKED	second copy of aes_a.tg[8]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[9]	13	NOT MARKED	second copy of aes_a.tg[9]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[10]	13	NOT MARKED	second copy of aes_a.tg[10]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[11]	13	NOT MARKED	second copy of aes_a.tg[11]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[12]	13	NOT MARKED	second copy of aes_a.tg[12]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_b.tg[13]	13	NOT MARKED	second copy of aes_a.tg[13]	0 of 14	its gates merge
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	net	valid_a	1	NOT MARKED	first copy of valid_b		
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	net	tag_a	13	NOT MARKED	first copy of tag_b		
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[0]	13	NOT MARKED	first copy of aes_b.tg[0]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[1]	13	NOT MARKED	first copy of aes_b.tg[1]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[2]	13	NOT MARKED	first copy of aes_b.tg[2]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[3]	13	NOT MARKED	first copy of aes_b.tg[3]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[4]	13	NOT MARKED	first copy of aes_b.tg[4]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[5]	13	NOT MARKED	first copy of aes_b.tg[5]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[6]	13	NOT MARKED	first copy of aes_b.tg[6]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[7]	13	NOT MARKED	first copy of aes_b.tg[7]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[8]	13	NOT MARKED	first copy of aes_b.tg[8]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[9]	13	NOT MARKED	first copy of aes_b.tg[9]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[10]	13	NOT MARKED	first copy of aes_b.tg[10]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[11]	13	NOT MARKED	first copy of aes_b.tg[11]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[12]	13	NOT MARKED	first copy of aes_b.tg[12]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	register	aes_a.tg[13]	13	NOT MARKED	first copy of aes_b.tg[13]		merges
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	array	ks_par	320	marked	code		stays apart
+u72_ergo_kv_ks	ergo_die_top/dp/kv/lanes[0].open/ks	128	array	ks_id	240	marked	code		stays apart
+u74_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/mac_aes	128	register	v	2	marked	code		stays apart
+u74_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/mac_aes	128	register	ph	3	marked	first copy of ph_n		stays apart
+u74_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/mac_aes	128	register	ph_n	3	marked	second copy of ph	10 of 10	stays apart
+u74_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/mac_aes	128	register	sp[0]	8	marked	code		stays apart
+u74_kv_aes256_pipe	ergo_die_top/dp/kv/lanes[0].open/mac_aes	128	register	sp[1]	8	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	ostate	8	marked	code		merges
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	d_par	8	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	bmeta_par	6	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	bad_release_q	1	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	bchk	768	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	bmac	384	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	bmtok	42	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	check_calc	128	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	check_recv	128	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	check_pending	1	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	tag_stage2	1	marked	second copy of tag_stage1, first copy of bad_tag	0 of 170	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_open	1	marked	second copy of row_valid	0 of 126	shares 45 of 46
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_mac_ok	1	marked	first copy of row_mac_bad_b		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_fold_ok	1	marked	first copy of row_fold_bad_b		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_check_ok	1	marked	first copy of row_check_n		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_mac_bad_b	1	marked	second copy of row_mac_ok	0 of 843	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_fold_bad_b	1	marked	second copy of row_fold_ok	0 of 10845	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_check_n	1	marked	second copy of row_check_ok	0 of 11679	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_live2	1	marked	second copy of row_live	0 of 74	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_label2	1	marked	second copy of row_label_ok	0 of 378	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	plain	512	marked	first copy of mac_plain		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	mac_plain	512	marked	second copy of plain	0 of 512	merges
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	mac_bad_q	1	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	tag_stage1	1	marked	first copy of tag_stage2		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_rel_n	1	NOT MARKED	second copy of row_valid	34361 of 34814	shares 34895 of 35348
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	bad_tag	1	NOT MARKED	second copy of tag_stage2	0 of 170	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	rp_c	33	NOT MARKED	second copy of rel_ptr	34466 of 34499	stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_live	1	NOT MARKED	first copy of row_live2		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_label_ok	1	NOT MARKED	first copy of row_label2		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	net	row_valid	1	NOT MARKED	first copy of row_rel_n and row_open		
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	register	rel_ptr	3	NOT MARKED	first copy of rp_c		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	array	bstate	48	marked	code		merges
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	array	btok	48	marked	code		merges
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	array	rbuf_par	384	marked	code		stays apart
+u75_ergo_kv_open	ergo_die_top/dp/kv/lanes[0].open	128	instance	fold_b	1	marked	ergo_kv_row_fold_b		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_ok_a	8	marked	first copy of w_ok_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_ok_b	8	marked	second copy of w_ok_a	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rec_in_fence	1	marked	first copy of rec_in_fence_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rec_in_region	1	marked	first copy of rec_in_region_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rec_in_cap	1	marked	first copy of rec_in_cap_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	base_ok	1	marked	first copy of base_ok_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	beat_in_fence	1	marked	first copy of beat_in_fence_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	beat_in_reg	1	marked	first copy of beat_in_reg_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_j_b	21	marked	second copy of w_j	0 of 11	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_rec_b	33	marked	second copy of w_rec	0 of 259	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rec_in_fence_b	1	marked	second copy of rec_in_fence	0 of 331	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rec_in_region_b	1	marked	second copy of rec_in_region	0 of 259	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rec_in_cap_b	1	marked	second copy of rec_in_cap	0 of 259	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	base_ok_b	1	marked	second copy of base_ok	0 of 41	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_same_b	1	marked	second copy of w_cmd_match	0 of 559	shares 19 of 525
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_beat_addr_b	32	marked	second copy of w_beat_addr	0 of 77	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	beat_in_fence_b	1	marked	second copy of beat_in_fence	0 of 91	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	beat_in_reg_b	1	marked	second copy of beat_in_reg	0 of 239	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	beat_same_b	1	marked	no second copy in this module		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rdy_a	128	marked	first copy of rdy_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rdy_b	128	marked	second copy of rdy_a	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	go_a	8	marked	first copy of go_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	go_b	8	marked	second copy of go_a	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	c_cond	1	marked	first copy of c_cond_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	c_cond_b	1	marked	second copy of c_cond	19 of 1118	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rel_all_a	1	marked	first copy of rel_all_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	rel_all_b	1	marked	second copy of rel_all_a	573 of 1476	shares 579 of 1457
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	a_out_fire	1	marked	no second copy in this module		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	ph_bad	1	marked	no second copy in this module		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	dl_bad	1	marked	no second copy in this module		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	ao_v_a	1	marked	first copy of ao_v_n		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	ao_v_n	1	marked	second copy of ao_v_a	563 of 660	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	abort_n	1	marked	second copy of abort_q	0 of 2	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	wr_owed_n	2	marked	second copy of wr_owed	3 of 13	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[0].q_go_a	1	marked	first copy of tok[0].q_go_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[0].q_go_b	1	marked	second copy of tok[0].q_go_a	19 of 1122	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[0].q_ok_a	1	marked	first copy of tok[0].q_ok_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[0].q_ok_b	1	marked	second copy of tok[0].q_ok_a	0 of 1623	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[1].q_go_a	1	marked	first copy of tok[1].q_go_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[1].q_go_b	1	marked	second copy of tok[1].q_go_a	19 of 1122	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[1].q_ok_a	1	marked	first copy of tok[1].q_ok_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[1].q_ok_b	1	marked	second copy of tok[1].q_ok_a	0 of 1623	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[2].q_go_a	1	marked	first copy of tok[2].q_go_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[2].q_go_b	1	marked	second copy of tok[2].q_go_a	19 of 1122	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[2].q_ok_a	1	marked	first copy of tok[2].q_ok_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[2].q_ok_b	1	marked	second copy of tok[2].q_ok_a	0 of 1623	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[3].q_go_a	1	marked	first copy of tok[3].q_go_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[3].q_go_b	1	marked	second copy of tok[3].q_go_a	19 of 1122	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[3].q_ok_a	1	marked	first copy of tok[3].q_ok_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[3].q_ok_b	1	marked	second copy of tok[3].q_ok_a	0 of 1623	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[4].q_go_a	1	marked	first copy of tok[4].q_go_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[4].q_go_b	1	marked	second copy of tok[4].q_go_a	19 of 1122	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[4].q_ok_a	1	marked	first copy of tok[4].q_ok_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[4].q_ok_b	1	marked	second copy of tok[4].q_ok_a	0 of 1623	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[5].q_go_a	1	marked	first copy of tok[5].q_go_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[5].q_go_b	1	marked	second copy of tok[5].q_go_a	19 of 1122	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[5].q_ok_a	1	marked	first copy of tok[5].q_ok_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[5].q_ok_b	1	marked	second copy of tok[5].q_ok_a	0 of 1623	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[6].q_go_a	1	marked	first copy of tok[6].q_go_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[6].q_go_b	1	marked	second copy of tok[6].q_go_a	19 of 1122	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[6].q_ok_a	1	marked	first copy of tok[6].q_ok_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[6].q_ok_b	1	marked	second copy of tok[6].q_ok_a	0 of 1623	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[7].q_go_a	1	marked	first copy of tok[7].q_go_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[7].q_go_b	1	marked	second copy of tok[7].q_go_a	19 of 1122	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[7].q_ok_a	1	marked	first copy of tok[7].q_ok_b		merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	tok[7].q_ok_b	1	marked	second copy of tok[7].q_ok_a	0 of 1623	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	ao_valid_n	1	NOT MARKED	second copy of ao_valid	255 of 300	shares 273 of 318
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	dg_fault_b	1	NOT MARKED	second copy of dg_fault	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_base_n	32	NOT MARKED	second copy of w_base	0 of 67	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_addr_n	32	NOT MARKED	second copy of w_addr	0 of 1014	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_cap_n	32	NOT MARKED	second copy of w_cap	0 of 67	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_ann_n	32	NOT MARKED	second copy of w_ann	0 of 5824	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_annv_b	1	NOT MARKED	second copy of w_annv_a	0 of 219	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_lane_n	7	NOT MARKED	second copy of w_lane	0 of 965	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	annv_b_d	1	NOT MARKED	second copy of annv_a_d	0 of 219	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_base_b	32	NOT MARKED	second copy of w_base	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_cap_b	32	NOT MARKED	second copy of w_cap	0 of 0	merges
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_ann_b	32	NOT MARKED	second copy of w_ann	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_addr_b	32	NOT MARKED	second copy of w_addr	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	chk_b	8	NOT MARKED	second copy of chk_a	185 of 1022	shares 206 of 719
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	bt_b	8	NOT MARKED	second copy of bt_a	84 of 397	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	c_byp_b	128	NOT MARKED	second copy of c_byp	9 of 599	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	go_y_b	1	NOT MARKED	second copy of go_y_a	0 of 5	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	go_b_d	8	NOT MARKED	second copy of go_a_d	19 of 1123	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	dg_rel_f	1	NOT MARKED	second copy of dg_rel_t	0 of 0	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_ok_b_d	8	NOT MARKED	second copy of w_ok_a_d	0 of 1633	stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_glob_b	1	NOT MARKED	second copy of job_glob	0 of 215	its gates merge
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	ao_valid	1	NOT MARKED	first copy of ao_valid_n		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	dg_fault	1	NOT MARKED	first copy of dg_fault_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_base	32	NOT MARKED	first copy of w_base_n and w_base_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_addr	32	NOT MARKED	first copy of w_addr_n and w_addr_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_cap	32	NOT MARKED	first copy of w_cap_n and w_cap_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_ann	32	NOT MARKED	first copy of w_ann_n and w_ann_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_annv_a	1	NOT MARKED	first copy of w_annv_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	w_lane	7	NOT MARKED	first copy of w_lane_n		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	annv_a_d	1	NOT MARKED	first copy of annv_b_d		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_j	21	NOT MARKED	first copy of w_j_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_rec	33	NOT MARKED	first copy of w_rec_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_beat_addr	32	NOT MARKED	first copy of w_beat_addr_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	chk_a	8	NOT MARKED	first copy of chk_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	bt_a	8	NOT MARKED	first copy of bt_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	c_byp	128	NOT MARKED	first copy of c_byp_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	go_y_a	1	NOT MARKED	first copy of go_y_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	go_a_d	8	NOT MARKED	first copy of go_b_d		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	dg_rel_t	1	NOT MARKED	first copy of dg_rel_f		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	abort_q	1	NOT MARKED	first copy of abort_n		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	wr_owed	2	NOT MARKED	first copy of wr_owed_n		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_ok_a_d	8	NOT MARKED	first copy of w_ok_b_d		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	net	w_cmd_match	1	NOT MARKED	first copy of w_same_b		
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	register	job_glob	1	NOT MARKED	first copy of w_glob_b		stays apart
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	table_a	1	marked	ergo_kv_write_table_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	table_b	1	marked	ergo_kv_write_table_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	flags_b	1	marked	ergo_kv_drop_flags		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	join_a	1	marked	ergo_kv_go_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	join_b	1	marked	ergo_kv_go_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	dg_and_hs	1	marked	ergo_kv_rel_and_hs		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	dg_and_ao	1	marked	ergo_kv_rel_and_ao		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	sched	1	marked	ergo_kv_sched		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	port_a	1	marked	ergo_kv_port_rail_a		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	port_n	1	marked	ergo_kv_port_rail_n		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	writer_a	1	marked	ergo_kv_write_ok_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	writer_b	1	marked	ergo_kv_write_ok_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	capture_a	1	marked	ergo_kv_release_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	capture_b	1	marked	ergo_kv_release_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	credit_a	1	marked	ergo_kv_owed_next		dissolved
+u76_ergo_kv_path	ergo_die_top/dp/kv	1	instance	credit_b	1	marked	ergo_kv_owed_next		dissolved
+u77_ergo_die_dp	ergo_die_top/dp	1	net	ao_valid_n	1	NOT MARKED	second copy of ao_valid	0 of 0	stays apart
+u77_ergo_die_dp	ergo_die_top/dp	1	port	die.go_n	1	NOT MARKED	second copy of die.go	0 of 2	stays apart
+u77_ergo_die_dp	ergo_die_top/dp	1	net	ao_valid	1	NOT MARKED	first copy of ao_valid_n		
+u77_ergo_die_dp	ergo_die_top/dp	1	port	die.go	1	NOT MARKED	first copy of die.go_n		
+u77_ergo_die_dp	ergo_die_top/dp	1	instance	permit_pair	1	marked	ergo_rail_pair		dissolved
+u78_ergo_die_top	ergo_die_top	1	net	erased_b	1	NOT MARKED	second copy of erased	0 of 0	stays apart
+u78_ergo_die_top	ergo_die_top	1	net	run_enable_n	1	NOT MARKED	second copy of run_enable	0 of 0	stays apart
+u78_ergo_die_top	ergo_die_top	1	net	dp_permit_n	1	NOT MARKED	second copy of dp_permit	0 of 0	stays apart
+u78_ergo_die_top	ergo_die_top	1	port	dp.go_n	1	NOT MARKED	second copy of dp.go	0 of 1	stays apart
+u78_ergo_die_top	ergo_die_top	1	net	erased	1	NOT MARKED	first copy of erased_b		
+u78_ergo_die_top	ergo_die_top	1	net	run_enable	1	NOT MARKED	first copy of run_enable_n		
+u78_ergo_die_top	ergo_die_top	1	net	dp_permit	1	NOT MARKED	first copy of dp_permit_n		
+u78_ergo_die_top	ergo_die_top	1	port	dp.go	1	NOT MARKED	first copy of dp.go_n		

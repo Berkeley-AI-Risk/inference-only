@@ -2,8 +2,8 @@
 
 [The card](rtl/ergo_card.sv) connects eight copies of the [Ergo die](../ergo-die/README.md) in a ring. Each holds one eighth of the weights. Each token requires all eight dies to exchange intermediate results. With the barrier enabled, the card tells the dies to commit an exchange only when all eight report that they are ready.
 
-<a href="ergo-card.svg?v=542af96556b6#gh-light-mode-only"><img src="ergo-card.svg?v=542af96556b6#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
-<a href="ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only"><img src="ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
+<a href="ergo-card.svg?v=46ffb8766a43#gh-light-mode-only"><img src="ergo-card.svg?v=46ffb8766a43#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. In simulation, one die ran all 64 layers and eight dies together ran the first two. The 768 GB of memory is planned." width="840"></a>
+<a href="ergo-card-dark.svg?v=220af10fb651#gh-dark-mode-only"><img src="ergo-card-dark.svg?v=220af10fb651#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. In simulation, one die ran all 64 layers and eight dies together ran the first two. The 768 GB of memory is planned." width="840"></a>
 
 The board should wait for all eight `run_enable` pins before sending a token and drop `live` on all eight dies if any reports a fault. The wrong-neighbor tests below deliberately break that rule to see which dies can still run.
 
@@ -28,13 +28,13 @@ The three controls used the same executable as the clean run and offered one inp
 
 The four full-card runs used an earlier commit of the die. For their two-layer test setting, the card and the die with the start-deadline repair compile to the same simulation program except for one source line number in assertion messages.
 
-The [later K/V change](../ergo-die/KV.md) was tested in the [whole-die run](../ergo-die/LIMITS.md#what-has-been-tested), not on the card. The commands below build the sources here, which include that change.
+The [later K/V change](../ergo-die/KV.md) was tested in the [two-layer run of one die](../ergo-die/LIMITS.md#what-has-been-tested), not on the card or in the 64-layer run. The commands below build the sources here, which include that change.
 
-The [start check](../ergo-die/rtl/ergo_controls.sv) rejects a deadline too short for the fingerprint table and the other start-up work. The default deadline is 4,194,304 clocks. The card and whole-die tests reported here used shorter deadlines. See the [table and deadline settings](../ergo-die/REPLAY.md#a-full-depth-build) before changing the depth.
+The [start check](../ergo-die/rtl/ergo_controls.sv) rejects a deadline too short for the fingerprint table and the other start-up work. The default deadline is 4,194,304 clocks. The card tests and the two-layer test of one die used shorter deadlines. The 64-layer test used the default. See the [table and deadline settings](../ergo-die/REPLAY.md#a-full-depth-build) before changing the depth.
 
 ## Limits
 
-These tokens are for two layers. They do not predict the output of the full model. We have no demonstration here of 64 layers on eight real dies, timing after layout or a fabricated chip. The simulated memory and links omit the physical interfaces. The counts above measure the behavior of the test, not hardware speed.
+These tokens are for two layers. They do not predict the output of the full model. [One die has run all 64 layers](../ergo-die/LIMITS.md#what-has-been-tested), with stand-ins for the other seven. We have no demonstration of 64 layers on eight complete dies, timing after layout or a fabricated chip. The simulated memory and links omit the physical interfaces. The counts above measure the behavior of the test, not hardware speed.
 
 The simulation uses public test keys and seeds. It can't establish a neighbor's physical identity, protect the cache from the board or show secure provisioning. The weight key enters unencrypted. The [die's other limits](../ergo-die/LIMITS.md) apply to each copy.
 

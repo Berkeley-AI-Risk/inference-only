@@ -16,7 +16,7 @@ Qwen3-1.7B on AWS F2 took 0.141284626 and 0.141336305 s (7.07662 evaluations/s).
 One decode counts 801,272 dynamic operations for SimpleStories and 32,080,640 for Qwen.
 Both counts include attention, feed-forward gate products and normalization squares.
 Qwen’s count also includes normalization and projection output rescaling and softmax scaling.
-Using the SimpleStories rule, Qwen has 30,109,696 operations per decode.
+Using the SimpleStories rule (attention, gate products and normalization squares, including the squares in Qwen’s query and key normalization), Qwen has 30,109,696 operations per decode.
 <!-- capacity-comparison-summary:end -->
 
 The H100 runs took place on October 25, 2026 Pacific (October 25–26 UTC). Their evidence archive contains **897 files**, verified against its SHA-256 inventory, with **32 passing and five failed benchmark cases** and the associated numerical diagnostics.
@@ -87,18 +87,21 @@ training arithmetic per H100’s worth of inference in that case.
 The rows overlap. Do not add them.
 
 <!-- capacity-comparison-table:start -->
-#### What ordinary tokens allow
+#### What sending explicit matrices as tokens allows
 
 | Access | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
 | --- | ---: | ---: |
 | Send matrices as tokens and read their products back as tokens | 4.03 × 10⁻⁷ | 2.24 × 10⁻⁸ |
 
 These limits grant correct products and count only the time needed to feed
-the weights. They cover products of the matrices sent on one tape at one
-16-bit entry per token, with each product read back separately. Squares and
-shared inputs are included. Sums of several products and convolutions can
-reuse entries further and are not covered. Nor are products of earlier
-outputs. These limits do not bound every computation a prompt could express.
+the weights. Leaving out the vocabulary head and other step time makes them
+2.6 times higher for Qwen and 3.9 times higher for SimpleStories than at the
+measured 128-position step rates. They cover products of the matrices sent
+on one tape at one 16-bit entry per token, with each product read back
+separately. Squares and shared inputs are included. Sums of several
+products and convolutions can reuse entries further and are not covered.
+Nor are products of earlier outputs. These limits do not bound every
+computation a prompt could express.
 
 #### Hypothetical rates with no known method
 
@@ -106,13 +109,17 @@ We are not assuming that these cases are true. We know of no method that achieve
 
 | Hypothetical case | SimpleStories `φ_proxy` | Qwen3-1.7B `φ_proxy` |
 | --- | ---: | ---: |
-| Use every counted dynamic product in a normal decode for training (each model’s own count) | 0.00239 | 0.00200 |
+| Use every counted dynamic product in a normal 128-position decode for training (each model’s own count; not a maximum across contexts) | 0.00239 | 0.00200 |
 | Get the chip to accept other weights and use all its scheduled matrix arithmetic for training | 0.0343 | 0.216 |
 | One useful multiply–accumulate per clock on each block with signals on both inputs | 0.685 | — |
 | One useful multiply–accumulate per clock on every counted block | 2.59 | 1.76 |
 
 At a fixed arithmetic rate, a slower board gives a larger value.
 The 1.76 and 2.59 figures therefore do not rank the designs.
+The all-block per-clock rates are about
+5 millionths (SimpleStories) and 2 ten-thousandths (Qwen) of one
+H100’s arithmetic. The factors above are larger because they compare
+against each board’s own inference rate, and these boards are slow.
 
 SimpleStories has 102 blocks at 25 MHz. Of these, 27 have signals on both inputs
 and 75 have at least one input tied to a constant. Some share operands.
@@ -130,7 +137,7 @@ count cannot be split this way.
 The first two rows of the table follow the same distinction. The first
 counts only products of two values computed at run time. The second
 includes products with model weights and requires the check on weights to
-fail.
+fail. Both rows evaluate one cached decode at 128 positions.
 
 For both designs we grant two useful operations per counted block per clock,
 even for blocks used as adders or as part of a wider product. We give no

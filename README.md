@@ -44,9 +44,12 @@ tests what happens when that permission expires.
 
 **Multi-die inference.** Can we scale up inference without giving the host
 more control over the computation? The [Ergo die and card](#5-ergo-die-and-card)
-are designed for a model with **1.1 trillion parameters**. We simulated the
-first two of Ergo's 64 layers on the [eight-die card](research/reusable-die/ergo-card/README.md).
-All eight dies produced the two expected tokens.
+are designed for a model with **1.1 trillion parameters**. In simulation, one die
+ran [all 64 layers](research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested)
+with Ergo's real weights and stand-ins for the other seven dies. Eight dies
+together ran the first two layers on the [card](research/reusable-die/ergo-card/README.md).
+In both tests, every simulated die returned the same two tokens as our software
+model.
 
 **Inference-only theorems.** Can any input make the circuit depart from its
 fixed inference program? For the stories260K HWIC, we used ACL2 to prove that
@@ -72,7 +75,7 @@ the implementation, results and limits of each experiment.
 | Compare fixed commitments, signed updates and expiring permissions | [2. SimpleStories-V2-5M](#2-simplestories-v2-5m) | Tang Mega and AWS F2 benchmarks, and a simulation of expiry and model replacement |
 | Let the circuit choose which experts to run | [3. TLM26](#3-tlm26-top-2-of-8-moe-on-tang-mega-138k) | Tang Mega benchmarks, and routing tests in simulation |
 | Authenticate weights for a billion-parameter model | [4. Qwen3-1.7B](#4-qwen3-17b-on-aws-f2) | AWS F2 benchmarks |
-| Check every weight page of a trillion-parameter model before use | [5. Ergo die and card](#5-ergo-die-and-card) | Simulation of the first two layers on eight dies |
+| Check every weight page of a trillion-parameter model before use | [5. Ergo die and card](#5-ergo-die-and-card) | Simulation of all 64 layers on one die, and of the first two on eight dies |
 
 [Token interface](#token-interface) · [Benchmark conventions](#reading-the-benchmarks) · [Model guides](#model-guides) · [Run a demonstration](#run-a-demonstration) · [Technical documentation](#technical-documentation-and-licenses)
 
@@ -119,7 +122,7 @@ the same prompt with the same temperature and seed reproduces the same tokens.
 
 ## Reading the benchmarks
 
-While it generates text, a model reuses numbers computed from the earlier tokens. They are called keys and values (K/V) and act as its memory of the conversation. Some designs here keep K/V on the chip. The others store K/V in external memory and check them before use. The tables call this “protected” or “authenticated” K/V. Here “protected” means that changes are detected. It does not mean the conversation is kept secret. The board trials reported here used unaltered K/V, so they do not show a board rejecting changed K/V. For some of the designs, simulations tested that.
+While it generates text, a model reuses numbers computed from the earlier tokens. They are called keys and values (K/V) and act as its memory of the conversation. In the tables, “on-chip” means that a design keeps K/V on the chip. The other designs store K/V in external memory. “Checked” means that the chip detects a change before it uses them. “Encrypted” means that the contents are hidden as well. The three images marked this way use public demonstration keys, so they show the mechanism but keep nothing secret. The board trials reported here used unaltered K/V, so they do not show a board rejecting changed K/V. For some of the designs, simulations tested that.
 
 In the [FPGA benchmarks](docs/benchmarks/FPGA-SPEED-BENCHMARK.md), cached tokens/s measures single-stream generation
 between token replies on the local control host. “Inference core” is the
@@ -139,8 +142,8 @@ The temperature-one variant also accepts a public 128-bit seed on an empty tape.
 
 | Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| Tang Mega 138K | HWIC, greedy | On-chip block RAM | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit14/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit14/board-common-speed.json) |
-| Tang Mega 138K | HWIC, seeded sampling (temperature 1) | On-chip block RAM | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit03/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit03/board/COMMON-SPEED.json) |
+| Tang Mega 138K | HWIC, greedy | On-chip | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit14/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit14/board-common-speed.json) |
+| Tang Mega 138K | HWIC, seeded sampling (temperature 1) | On-chip | 26.923 | 6.77 | 0.251 | [Board measurement](evidence/stories260k-fit03/README.md#common-fpga-speed-benchmark) · [Benchmark capture](evidence/stories260k-fit03/board/COMMON-SPEED.json) |
 
 Both greedy one-token trials returned all 128 expected outputs. The host timed the
 validated token replies and pooled the 254 cached outputs across both trials.
@@ -231,11 +234,11 @@ matched all 128 expected tokens. [Exact fit03 netlist](evidence/stories260k-fit0
 
 | Platform | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| Tang Mega 138K | F-AWIC, protected K/V (reset-guarded greedy) | Authenticated in external DDR | 25 | 7.05 | 0.282 | [Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) |
-| Tang Mega 138K | F-AWIC, encrypted weights and protected K/V | Authenticated and encrypted in external DDR | 25 | 6.04 | 0.241 | [Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys |
-| Tang Mega 138K | F-AWIC, protected K/V and seeded sampling (temperature 1) | Authenticated in external DDR | 25 | 7.03 | 0.281 | [Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) |
-| AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | Protected K/V | 75 | 10.83 | 0.144 | [Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image |
-| AWS F2 | S-AWIC, signed updates and periodic reauthorization (reset-guarded, seeded sampling at temperature 1) | Protected K/V | 75 | 10.79 | 0.144 | [Board measured](evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image |
+| Tang Mega 138K | F-AWIC, greedy (reset-guarded) | External memory, checked | 25 | 7.05 | 0.282 | [Runnable release](demos/simplestories-v2-5m/prebuilt/kv-protected-reset-guarded/README.md) |
+| Tang Mega 138K | F-AWIC, greedy, encrypted weights | External memory, checked and encrypted | 25 | 6.04 | 0.241 | [Runnable release](demos/simplestories-v2-5m/ENCRYPTED-MEMORY.md#install-or-restore) · public demonstration keys |
+| Tang Mega 138K | F-AWIC, seeded sampling (temperature 1) | External memory, checked | 25 | 7.03 | 0.281 | [Runnable release](demos/simplestories-v2-5m/prebuilt/protected-seeded-sampling/README.md) |
+| AWS F2 | S-AWIC, signed updates and periodic reauthorization (greedy) | External memory, checked and encrypted | 75 | 10.83 | 0.144 | [Board measured](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · private FPGA image |
+| AWS F2 | S-AWIC, signed updates and periodic reauthorization (reset-guarded, seeded sampling at temperature 1) | External memory, checked and encrypted | 75 | 10.79 | 0.144 | [Board measured](evidence/simplestories-guarded-seeded-sawic-f2/README.md) · private FPGA image |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -268,7 +271,7 @@ wired to at least one multiplicand port and 27 have signals on both.
 Some share operands. The counts alone give no bound on training throughput
 or resistance to physical changes.
 
-The [protected seeded benchmark](evidence/simplestories-tang-protected-seeded-board/README.md#128-output-benchmark) uses image `490a5852`. Both 128-output trials matched the scalar reference.
+The [seeded benchmark](evidence/simplestories-tang-protected-seeded-board/README.md#128-output-benchmark) uses image `490a5852`. Both 128-output trials matched the scalar reference.
 
 The greedy F2 image matched 1,026 reference tokens across two passes of six prompts. Its cached rate uses UTC reply timestamps from the two 128-output trials. The reset-guarded seeded image matched all 128 reference tokens on both repetitions. Its rate uses monotonic timestamps at each checked reply. [Greedy board capture](evidence/simplestories-combined-sawic-f2/README.md#cached-generation-on-aws-f2) · [Seeded board capture](evidence/simplestories-guarded-seeded-sawic-f2/README.md)
 
@@ -282,8 +285,7 @@ The greedy F2 image matched 1,026 reference tokens across two passes of six prom
 
 | Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | ---: | ---: | ---: | --- |
-| F-AWIC, overlapped schedule | On-chip scratch RAM | 50 | 9.08 | 0.182 | [Runnable release](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) |
-| F-AWIC, protected K/V | Authenticated in external DDR (all five layers) | 50 | 10.71 | 0.214 | [Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) · [Comparison with a 20 ms pause](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) |
+| F-AWIC, greedy | External memory, checked | 50 | 10.71 | 0.214 | [Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
@@ -293,7 +295,7 @@ of eight experts in each layer.
 This shows that a fixed circuit can route tokens among experts. It does
 not establish how a frontier-size model would perform.
 
-These two rates do not show what K/V protection costs. The on-chip image includes a deliberate 20 ms pause for each token, used in testing. The protected release has no pause. With the same pause, the [protected design](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control) ran at 8.90 tokens/s. The [TLM26 guide](demos/tlm26-moe/README.md) covers reproduction and timing limits.
+The [TLM26 guide](demos/tlm26-moe/README.md) covers reproduction and timing limits.
 
 [Back to designs and evidence](#designs-and-evidence)
 
@@ -303,13 +305,13 @@ These two rates do not show what K/V protection costs. The on-chip image include
 
 ## 4. Qwen3-1.7B on AWS F2
 
-| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Evidence |
+| Configuration | K/V cache | Inference core (MHz) | Cached tokens/s | Cached tokens/s/MHz | Release or evidence |
 | --- | --- | ---: | ---: | ---: | --- |
-| F-AWIC, protected K/V | Authenticated external K/V | 100 | 7.19 | 0.0719 | [Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) · private AWS FPGA image |
+| F-AWIC, greedy | External memory, checked | 100 | 7.19 | 0.0719 | [Runnable release](demos/qwen3-1.7b/INSTALL.md) · [Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) |
 
 <!-- COMMON-FPGA-SPEED:END -->
 
-This design accepts one fixed model with about 1.7 billion parameters. It keeps the weights and K/V in the FPGA card's memory and checks both before use. The [two board trials](demos/qwen3-1.7b/VALIDATION.md) used one prompt and matched all 256 expected outputs. The image is private. Readers cannot run it themselves. A separate [full-model simulation](demos/qwen3-1.7b/variants/protected-kv-simulation/README.md) tests a different version of the circuit that reads K/V back.
+This design accepts one fixed model with about 1.7 billion parameters. It keeps the weights and K/V in the FPGA card's memory and checks both before use. You can [run it yourself](demos/qwen3-1.7b/INSTALL.md) on AWS. In the [board tests](demos/qwen3-1.7b/evidence/protected-board-tests-2027-01-02/README.md), all 8,355 output tokens for 59 prompts matched the software reference, and the FPGA refused three model files with one changed bit. A separate [full-model simulation](demos/qwen3-1.7b/variants/protected-kv-simulation/README.md) tests a different version of the circuit that reads K/V back.
 
 [Back to designs and evidence](#designs-and-evidence)
 
@@ -324,15 +326,17 @@ This design accepts one fixed model with about 1.7 billion parameters. It keeps 
 
 **Each die checks each weight page against a built-in fingerprint before storing it for use.** A lane does not check the stored data again when it reads it. If the owner of the board encrypts other weights with a key they chose, the die refuses them. It also refuses attention rows that were changed in outside memory.
 
-<a href="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only"><img src="research/reusable-die/ergo-card/ergo-card.svg?v=542af96556b6#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
-<a href="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only"><img src="research/reusable-die/ergo-card/ergo-card-dark.svg?v=d2b6f0fca00e#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. The simulation covered the first two layers. The 768 GB of memory is planned." width="840"></a>
+<a href="research/reusable-die/ergo-card/ergo-card.svg?v=46ffb8766a43#gh-light-mode-only"><img src="research/reusable-die/ergo-card/ergo-card.svg?v=46ffb8766a43#gh-light-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. In simulation, one die ran all 64 layers and eight dies together ran the first two. The 768 GB of memory is planned." width="840"></a>
+<a href="research/reusable-die/ergo-card/ergo-card-dark.svg?v=220af10fb651#gh-dark-mode-only"><img src="research/reusable-die/ergo-card/ergo-card-dark.svg?v=220af10fb651#gh-dark-mode-only" alt="Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks each weight page against a built-in fingerprint before storing it for use. In simulation, one die ran all 64 layers and eight dies together ran the first two. The 768 GB of memory is planned." width="840"></a>
 
-We simulated all eight dies together with real weights for layers 0 and 1. Each die returned the same two tokens as the two-layer software model. We also tested a later change to the attention cache on one complete die with seven stand-ins.
+We simulated all eight dies together with real weights for layers 0 and 1. Each die returned the same two tokens as the two-layer software model.
+
+In two more simulations, one complete die worked with seven stand-ins. It ran these two layers and, in the other test, **all 64 layers with Ergo's real weights**. Both times it returned the tokens of our software model. All three tests used a shorter context and emulated link identities. The eight-die and 64-layer tests ran a circuit with slightly different duplicate checks. The software model rounds like the chip, so it can pick a different token than Ergo's usual 16-bit arithmetic when two scores are close. That happened with the second token of the 64-layer test. [Results and limits](research/reusable-die/ergo-die/LIMITS.md#what-has-been-tested)
 
 - Some protections need secrets that a real chip would make or store itself. The files here use published test keys instead. So they don't keep the attention cache private, prove which die is a neighbor, or limit who may grant permission.
 - In the released design the board supplies the weight key in the clear.
 - Protection against power measurement and deliberate faults isn't finished.
-- These simulations don't show all 64 layers running on eight dies, timing after layout or a working chip.
+- No simulation shows all 64 layers running on eight dies together. We also haven't shown timing after layout or a working chip.
 
 The [card guide](research/reusable-die/ergo-card/README.md) gives the results for correct inputs, a changed weight page and two ways of presenting a wrong neighbor. The [die guide](research/reusable-die/ergo-die/README.md) explains what the die enforces, what the board supplies and which tests you can run.
 
@@ -357,8 +361,7 @@ The board tests do not establish physical security.
   top-2-of-8 model, Tang build and provisioning, board validation, expert-routing
   simulation and outstanding whole-image timing checks.
 - The [Qwen3-1.7B / AWS F2 guide](demos/qwen3-1.7b/README.md) covers the
-  private board measurement, protected source, model preparation and
-  software reference.
+  installation, board tests, hardware sources and software reference.
 - The [Ergo die guide](research/reusable-die/ergo-die/README.md) covers the page
   check, the board's inputs and the limits of the design. The
   [card guide](research/reusable-die/ergo-card/README.md) covers the four
@@ -448,10 +451,9 @@ running them requires neither hardware compilation nor a paid FPGA design
 license. Installing the model erases flash, so preserve the factory backup
 first. The tested host workflow uses Apple Silicon macOS.
 
-The [Qwen3-1.7B preparation guide](demos/qwen3-1.7b/INSTALL.md)
-covers the fixed model for local reference and simulation. The protected
-F2 image is private. Its [measurements](demos/qwen3-1.7b/VALIDATION.md)
-can be checked offline.
+The [Qwen3-1.7B guide](demos/qwen3-1.7b/INSTALL.md) runs the prebuilt
+image on an AWS F2 instance. Its [measurements](demos/qwen3-1.7b/VALIDATION.md)
+can also be checked offline.
 
 ## Experimental HWIC research
 
@@ -526,7 +528,7 @@ In an FPGA test, the mapped circuit runs on a physical board.
 | stories260K / Tang Mega | [Board-tested pilot guide](evidence/stories260k-fit14/README.md) | [Fit and timing report](evidence/stories260k-fit14/board-timing.json) | [Board validation](evidence/stories260k-fit14/README.md#what-the-physical-board-did), [formal scope](evidence/stories260k-fit14/README.md#what-was-proved), [public checks](evidence/stories260k-fit14/README.md#checks-you-can-run) |
 | stories260K temperature 1 / Tang Mega | [Source RTL proof](evidence/stories260k-fit03-rtl/README.md), [netlist proof](evidence/stories260k-fit03/README.md) | [Fit and timing report](evidence/stories260k-fit03/board/qualified.json) | [UART capture](evidence/stories260k-fit03/board/wire.json), [formal scope](evidence/stories260k-fit03/README.md#what-acl2-proved), [public replay](evidence/stories260k-fit03/README.md#check-the-acl2-proof) |
 | SimpleStories-V2-5M / Tang Mega | [Guide](demos/simplestories-v2-5m/README.md), [installation](demos/simplestories-v2-5m/PROGRAMMING.md) | [Hardware](demos/simplestories-v2-5m/HARDWARE.md) | [Validation](demos/simplestories-v2-5m/VALIDATION.md), [formal scope](demos/simplestories-v2-5m/FORMAL-STATUS.md), [reproduction](demos/simplestories-v2-5m/REPRODUCE.md) |
-| Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [model preparation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
+| Qwen3-1.7B / AWS F2 | [Guide](demos/qwen3-1.7b/README.md), [installation](demos/qwen3-1.7b/INSTALL.md) | [Hardware](demos/qwen3-1.7b/HARDWARE.md) | [Validation](demos/qwen3-1.7b/VALIDATION.md), [formal scope](demos/qwen3-1.7b/FORMAL-STATUS.md), [reproduction](demos/qwen3-1.7b/REPRODUCE.md) |
 | TLM26 MoE / Tang Mega | [Guide](demos/tlm26-moe/README.md), [installation](demos/tlm26-moe/prebuilt/overlap-r2-50mhz/README.md) | [Hardware and timing](demos/tlm26-moe/README.md#tang-build-and-provisioning) | [Validation](demos/tlm26-moe/VALIDATION.md), [formal scope](demos/tlm26-moe/FORMAL-STATUS.md), [reproduction](demos/tlm26-moe/REPRODUCE.md) |
 | Ergo die and card (RTL simulation) | [Die tests](research/reusable-die/ergo-die/REPLAY.md), [card tests](research/reusable-die/ergo-card/README.md) | [Top module](research/reusable-die/ergo-die/rtl/ergo_die_top.sv), [how it works](research/reusable-die/ergo-die/DESIGN.md) | [Controls](research/reusable-die/ergo-die/CONTROLS.md), [limits](research/reusable-die/ergo-die/LIMITS.md) |
 

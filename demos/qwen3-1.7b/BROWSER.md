@@ -1,9 +1,9 @@
 # Qwen browser interface
 
-[Guide](README.md) · [Model preparation](INSTALL.md)
+[Guide](README.md) · [Install and run](INSTALL.md)
 
 The host code translates between text and token IDs and displays replies.
-It needs a configured FPGA for inference. The measured image is private.
+It needs an FPGA with [the image and the model loaded](INSTALL.md).
 The browser fixtures below exercise the interface without connecting to it.
 
 From the repository root, use a fresh environment with Python 3.12.

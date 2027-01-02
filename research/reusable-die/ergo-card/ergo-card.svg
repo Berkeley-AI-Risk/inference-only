@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="782" viewBox="0 0 840 782" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="815" viewBox="0 0 840 815" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
   <title id="title">The eight-die Ergo inference card</title>
-  <desc id="desc">Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. The simulation covered the first two layers. The 768 GB of memory is planned.</desc>
-  <rect width="840" height="782" fill="#ffffff"/>
+  <desc id="desc">Eight Ergo dies form a two-way encrypted ring. In a mixture-of-experts layer, each die scores 32 of 256 experts. The dies exchange scores and compute their rows for the same top eight and the shared expert. Each die checks every weight page against a built-in fingerprint before use. In simulation, one die ran all 64 layers and eight dies together ran the first two. The 768 GB of memory is planned.</desc>
+  <rect width="840" height="815" fill="#ffffff"/>
   <g id="heading">
     <text x="22" y="48" font-size="40" font-weight="700" fill="#172c48">The eight-die Ergo inference card</text>
-    <text x="23" y="85" font-size="27" font-weight="400" fill="#465d72">All eight dies ran the first two layers in simulation.</text>
+    <text x="23" y="85" font-size="27" font-weight="400" fill="#465d72">One die ran all 64 layers in simulation.</text>
+    <text x="23" y="118" font-size="27" font-weight="400" fill="#465d72">Eight dies together ran the first two.</text>
   </g>
+  <g id="body" transform="translate(0 33)">
   <g id="ring">
     <rect x="20" y="110" width="390" height="376" rx="14" fill="#f6f9fc" stroke="#cfdae6" stroke-width="1.6"/>
     <text x="40" y="151" font-size="29" font-weight="700" fill="#172c48">Eight dies</text>
@@ -72,5 +74,6 @@
     <text x="40" y="708" font-size="25" font-weight="600" fill="#172c48">Four 24 GB stacks per die</text>
     <text x="482" y="708" font-size="25" font-weight="600" fill="#172c48">768 GB per card</text>
     <text x="40" y="742" font-size="23" font-weight="400" fill="#465d72">The RTL exposes memory ports only.</text>
+  </g>
   </g>
 </svg>

@@ -1,0 +1,255 @@
+awic_root_block_verifier: 1271 flip-flops, 0 boxes, settled
+  NOT LISTED x1: chain expected fill_index hash_word_valid header pair_index responses ~chain ~fill_index_n ~root_count_n ~selected_block_n
+  NOT LISTED x1: pub_index read_check read_half read_word
+  listed x1: reply_valid reply_valid_b
+awic_root_digest_rom: 256 flip-flops, 0 boxes, settled
+ergo_admit_digest: 549 flip-flops, 0 boxes, settled
+ergo_attention: 272109 flip-flops, 683 boxes, settled
+  NOT LISTED x1: G n
+  NOT LISTED x1: den[0] den[1] den[2] den[3] den[4] den[5] den[6] den[7]
+  NOT LISTED x14: e_wa qk_g[13]
+  NOT LISTED x14: e_za qk_g[0] s_za
+  NOT LISTED x14: ex_g[10] qk_g[10]
+  NOT LISTED x14: ex_g[11] qk_g[11]
+  NOT LISTED x14: ex_g[12] qk_g[12]
+  NOT LISTED x1: ex_g[1] pr_g[1] qk_g[1]
+  NOT LISTED x13: ex_g[1] qk_g[1]
+  NOT LISTED x1: ex_g[2] pr_g[2] qk_g[2]
+  NOT LISTED x13: ex_g[2] qk_g[2]
+  NOT LISTED x1: ex_g[3] pr_g[3] qk_g[3]
+  NOT LISTED x13: ex_g[3] qk_g[3]
+  NOT LISTED x1: ex_g[4] pr_g[4] qk_g[4]
+  NOT LISTED x13: ex_g[4] qk_g[4]
+  NOT LISTED x14: ex_g[5] qk_g[5]
+  NOT LISTED x14: ex_g[6] qk_g[6]
+  NOT LISTED x14: ex_g[7] qk_g[7]
+  NOT LISTED x14: ex_g[8] qk_g[8]
+  NOT LISTED x14: ex_g[9] qk_g[9]
+ergo_attn_av_coord: 84 flip-flops, 66 boxes, settled
+ergo_attn_dot128: 34 flip-flops, 518 boxes, settled
+ergo_attn_exp1: 33 flip-flops, 4 boxes, settled
+ergo_controls: 383 flip-flops, 34 boxes, settled
+  NOT LISTED x1: bound peer_key
+  listed x1: ent_restart_b_q ent_restart_q
+  listed x1: live_ra live_rb
+  listed x1: live_sa_q live_sb_q
+ergo_ctl_gates: 179 flip-flops, 0 boxes, settled
+  listed x1: cbad_q ~cbad_qn
+  listed x7: cmon_q ~cmon_qn
+  listed x1: cseen_q ~cseen_qn
+  listed x1: rel_q rrem_q
+  listed x1: rel_q rrem_q tel_q trem_q ~rrem_q ~trem_q
+  listed x1: rrem_q ~rrem_q
+  listed x1: tel_q trem_q
+  listed x1: tel_q ~trem_q
+  listed x29: wcnt_q ~wcnt_qn
+ergo_die: 223 flip-flops, 260 boxes, settled
+  NOT LISTED x1: b in_pad nb_p1 p r ~nb_p1
+  NOT LISTED x1: c c_p1 done_idx done_role tq_w ~c_p1
+ergo_die_dp: 10 flip-flops, 5 boxes, settled
+ergo_div_ct: 44 flip-flops, 1 boxes, settled
+ergo_entropy_share: 3 flip-flops, 1 boxes, settled
+ergo_fault_counter: 653 flip-flops, 1 boxes, settled
+  listed x1: armed_q ~armed_qn
+  listed x1: cm_q ~cm_qn
+  listed x1: d_q l_q snap_q ~d_qn ~l_qn ~snap_qn
+  listed x3: d_q ~d_qn
+  listed x1: el_q rem_q
+  listed x1: fg_q ~fg_qn
+  listed x1: fpd_q ~fpd_qn
+  listed x1: fpl_q ~fpl_qn
+  listed x4: l_q ~l_qn
+  listed x7: snap_q ~snap_qn
+  listed x1: wr_busy_q ~wr_busy_qn
+  listed x32: wto_q ~wto_qn
+ergo_fault_nv_emu: 102 flip-flops, 0 boxes, settled
+ergo_gather_rail: 1 flip-flops, 0 boxes, settled
+ergo_gather_seq: 2907 flip-flops, 2 boxes, settled
+  NOT LISTED x1: done_q rd_data rd_data_b v_go
+  listed x7: half_q ~half_n
+  NOT LISTED x1: hw_q rfold.ftab ~hw_n
+  listed x3: hw_q ~hw_n
+  listed x2: phase_q ~phase_n
+  NOT LISTED x1: pos_q stage_q
+  listed x8: state ~state_n
+  listed x16: use_q ~use_n
+  listed x8: words_q ~words_n
+ergo_hash_tree: 1903 flip-flops, 1 boxes, settled
+ergo_hash_tree: 1903 flip-flops, 1 boxes, settled
+ergo_kv_attn_guard_state: 70 flip-flops, 0 boxes, settled
+ergo_kv_ctx: 1348 flip-flops, 4 boxes, settled
+  NOT LISTED x1: aon_kcv kv_generation
+  NOT LISTED x1: bound h1 h2 h3 h4 kdf_fold m1 m2 m3 m4 power_step round_number
+ergo_kv_digest: 34338 flip-flops, 20 boxes, settled
+  NOT LISTED x1: cur_glob cur_pos r_glob
+  NOT LISTED x1: cur_kind r_kind
+  NOT LISTED x1: cur_layer cur_pos cur_user f_w r_layer r_user
+  NOT LISTED x2: cur_layer cur_pos r_layer
+  NOT LISTED x3: cur_layer r_layer
+  NOT LISTED x1: cur_pos f_w
+  NOT LISTED x5: r_new r_vic
+  NOT LISTED x5: r_p[0] r_p[10] r_p[11] r_p[12] r_p[13] r_p[14] r_p[15] r_p[1] r_p[2] r_p[3] r_p[4] r_p[5] r_p[6] r_p[7] r_p[8] r_p[9]
+  NOT LISTED x1: r_p[0] r_p[10] r_p[11] r_p[12] r_p[13] r_p[14] r_p[1] r_p[2] r_p[3] r_p[4] r_p[5] r_p[6] r_p[7] r_p[8] r_p[9]
+  NOT LISTED x1: r_p[10] r_p[11] r_p[12] r_p[13] r_p[14] r_p[15] r_p[1] r_p[2] r_p[3] r_p[4] r_p[5] r_p[6] r_p[7] r_p[8] r_p[9]
+  NOT LISTED x11: r_p[10] r_p[9]
+  NOT LISTED x6: r_p[11] r_p[12]
+  NOT LISTED x11: r_p[13] r_p[14]
+  NOT LISTED x6: r_p[1] r_p[2]
+  NOT LISTED x10: r_p[3] r_p[4]
+  NOT LISTED x6: r_p[5] r_p[6]
+  NOT LISTED x11: r_p[7] r_p[8]
+ergo_kv_ks: 117 flip-flops, 2 boxes, settled
+ergo_kv_ks: 121 flip-flops, 2 boxes, settled
+ergo_kv_open: 14091 flip-flops, 3 boxes, settled
+  NOT LISTED x1: armed bkind bpos check_buf d_cnt d_gcnt d_gp d_kind d_rp d_wr digest fill_ptr mi_ptr rbuf rel_ptr rp_b rp_c rx_beat
+ergo_kv_path: 26977 flip-flops, 149 boxes, settled
+  NOT LISTED x1: ab_base ab_glob ab_valid ao ao_layer ao_parity ao_pos ao_seq ao_user b_beat b_p b_row bi c_p c_row c_started ci d_p d_row d_sent dg_k_first di fill_w hold_layer hold_pos hold_seq hold_user job_layer job_user kv_seen last_glob last_layer last_pos last_user pend_glob pend_layer pend_pos pend_seq pend_user rq_w run_glob run_layer run_pos run_seq run_user slot_v w_beat xq xq_w
+  NOT LISTED x1: hold_glob hold_layer hold_pos hold_seq
+  NOT LISTED x1: hold_kused hold_started hold_vused
+  NOT LISTED x1: job_glob job_layer
+  NOT LISTED x1: newest_lane[0] newest_present
+  NOT LISTED x1: newest_lane[1] newest_present
+  NOT LISTED x1: rq_glob rq_kind
+  NOT LISTED x1: xq xq_w
+ergo_kv_row_check: 1026 flip-flops, 0 boxes, settled
+ergo_kv_sched: 104 flip-flops, 0 boxes, settled
+ergo_kv_seal: 628 flip-flops, 2 boxes, settled
+  NOT LISTED x1: cchk_q tag_q
+  NOT LISTED x1: digest kind_q mac_acc macn_q ~kind_n
+  NOT LISTED x1: digest wbeat
+  NOT LISTED x1: header idlow nonce qslot
+ergo_kv_sweep_checked: 43 flip-flops, 3 boxes, settled
+ergo_kv_wiping: 1 flip-flops, 0 boxes, settled
+ergo_kv_wiping: 1 flip-flops, 0 boxes, settled
+ergo_kvd_perm: 12832 flip-flops, 0 boxes, settled
+ergo_kvd_perm: 20976 flip-flops, 0 boxes, settled
+ergo_kvd_perm: 12848 flip-flops, 0 boxes, settled
+ergo_kvd_tree: 5390 flip-flops, 12 boxes, settled
+ergo_lane_front: 840 flip-flops, 1 boxes, settled
+ergo_lane_group: 57 flip-flops, 6 boxes, settled
+ergo_lane_mac: 11 flip-flops, 2 boxes, settled
+ergo_lane_s1: 1652 flip-flops, 48 boxes, settled
+  NOT LISTED x1: ec exd
+ergo_lane_s2: 1024 flip-flops, 4 boxes, settled
+ergo_lane_s3: 192 flip-flops, 1 boxes, settled
+ergo_lane_s4: 49 flip-flops, 1 boxes, settled
+ergo_lane_s4a: 48 flip-flops, 1 boxes, settled
+ergo_lane_scale: 90 flip-flops, 0 boxes, settled
+ergo_layout_bind: 782 flip-flops, 1 boxes, settled
+ergo_link_pqc: 3679 flip-flops, 2 boxes, settled
+ergo_live_permit: 1796 flip-flops, 3 boxes, settled
+  listed x1: bclk_q btok_q ltok_b_q ltok_q ~bclk_qn ~btok_qn
+  listed x256: exp_q ~exp_qn
+  listed x1: ln_q ~ln_qn
+ergo_lka2_eph: 5729 flip-flops, 3 boxes, settled
+  NOT LISTED x1: dstep x_job
+ergo_mlkem1024_seq: 3448 flip-flops, 2 boxes, not settled
+  NOT LISTED x1: ct_sha3_out ek_sha3_out h_ek_q
+  NOT LISTED x228: ek_sha3_out h_ek_q
+  NOT LISTED x1: pk_comp pk_d
+  NOT LISTED x1: sp_mlen sp_pad sp_rate
+  NOT LISTED x1: sp_mlen sp_rate
+  NOT LISTED x1: sp_mlen sp_src
+  NOT LISTED x1: sp_pad sp_rate
+  NOT LISTED x1: sp_xof0 sp_xof1
+ergo_page_check: 663 flip-flops, 258 boxes, settled
+  NOT LISTED x1: bib blocks_ok order_q slices_granted table_ok
+  NOT LISTED x1: c_st g_busy g_m grant
+ergo_page_open: 18992 flip-flops, 0 boxes, settled
+  NOT LISTED x9: aes[0] aes[1]
+  NOT LISTED x118: aes[0] aes[1] aes[2] aes[3]
+  NOT LISTED x1: aes[0] aes[2]
+  NOT LISTED x1: aes[1] aes[3]
+  NOT LISTED x9: aes[2] aes[3]
+  NOT LISTED x32: aes[4] aes[5]
+  NOT LISTED x64: aes[4] aes[5] aes[6] aes[7]
+  NOT LISTED x32: aes[6] aes[7]
+  NOT LISTED x1: sealed_slot write_slot
+ergo_rail_pair: 1 flip-flops, 0 boxes, settled
+ergo_ring_osc_emu: 32 flip-flops, 0 boxes, settled
+ergo_stream_lane_open: 578 flip-flops, 3 boxes, settled
+  NOT LISTED x8: ek_w reqs
+  NOT LISTED x3: goff issued
+  NOT LISTED x1: goff issued off ~off_p1
+  NOT LISTED x1: gpage gq_w rq_r walk_idx
+  NOT LISTED x1: gq_w tag_sent
+  NOT LISTED x6: pages_started tq_r
+  NOT LISTED x8: pops qh
+ergo_token_seq: 1919 flip-flops, 0 boxes, settled
+  NOT LISTED x1: L dv_b e_q eb ec hide_bad hpo hsl hx hx_n i idx kv_cur kvl lb lc seq_done st tok u
+  NOT LISTED x1: clear_list d_we tk_clear
+  NOT LISTED x1: d_base d_beats d_cmw d_expert d_idx d_kind d_layer d_len d_pos d_rep d_role d_row_beats d_rows d_scale_beats d_sel d_slot d_user reg_glob
+ergo_walk_read: 134 flip-flops, 0 boxes, settled
+ergo_wkey_kdf_gate: 793 flip-flops, 1 boxes, settled
+  NOT LISTED x1: master_q salt_q
+gather_lane: 596 flip-flops, 2 boxes, settled
+  NOT LISTED x1: loaded rx_base rx_word tx_base tx_word
+  NOT LISTED x1: rx_key tx_key
+gather_lane: 596 flip-flops, 2 boxes, settled
+  NOT LISTED x1: loaded rx_base rx_word tx_base tx_word
+  NOT LISTED x1: rx_key tx_key
+gather_lane: 596 flip-flops, 2 boxes, settled
+  NOT LISTED x1: loaded rx_base rx_word tx_base tx_word
+  NOT LISTED x1: rx_key tx_key
+gather_lane: 596 flip-flops, 2 boxes, settled
+  NOT LISTED x1: loaded rx_base rx_word tx_base tx_word
+  NOT LISTED x1: rx_key tx_key
+kv_aes256_pipe: 3894 flip-flops, 0 boxes, settled
+  listed x1: ph ~ph_n
+kv_aes256_pipe: 1948 flip-flops, 0 boxes, settled
+  listed x1: ph ~ph_n
+kv_aes256_pipe: 274 flip-flops, 0 boxes, settled
+  listed x4: ph ~ph_n
+kv_aes256_pipe: 552 flip-flops, 0 boxes, settled
+  listed x3: ph ~ph_n
+kv_entropy_source: 730 flip-flops, 0 boxes, settled
+  listed x256: chk entropy
+  listed x30: count ~count_n
+  listed x2: valid_token ~valid_token_n
+kv_record_kdf: 685 flip-flops, 1 boxes, settled
+  listed x1: armed_n ~armed
+  NOT LISTED x1: key_q rk round round_dn state_q ~round_dn
+les_lane: 1160 flip-flops, 1 boxes, settled
+  NOT LISTED x10: cmp raw
+link_bind_pack: 2839 flip-flops, 0 boxes, settled
+link_bind_pack: 1805 flip-flops, 0 boxes, settled
+link_bind_sponge: 1612 flip-flops, 0 boxes, settled
+  NOT LISTED x2: rnd step
+link_entropy_source: 73 flip-flops, 2 boxes, settled
+  NOT LISTED x1: fp fp_v
+link_session_gen: 56 flip-flops, 0 boxes, settled
+link_share_bind_ov: 80168 flip-flops, 8 boxes, settled
+  NOT LISTED x1: ch_wait co root_v
+  NOT LISTED x1: commit_valid mode
+  listed x1: pass_a ~pass_bn
+  NOT LISTED x1: rr_bd rr_cceq
+  NOT LISTED x1: rr_bd rr_ccne
+  NOT LISTED x3: rr_bd rr_o
+lka_hmac: 2061 flip-flops, 1 boxes, settled
+qwen_exp_negative: 284 flip-flops, 10 boxes, settled
+  NOT LISTED x1: residual3 result
+qwen_peer_gcm_frame: 1788 flip-flops, 0 boxes, settled
+qwen_peer_gcm_frame: 1916 flip-flops, 0 boxes, settled
+  NOT LISTED x1: aad_q nonce_q rcon
+  NOT LISTED x1: aes0 aes1 ciphertext_q current_key digest hash_key input_q older_key round_number tag_mask
+  NOT LISTED x1: good state
+qwen_rank_revocation: 2 flip-flops, 0 boxes, settled
+qwen_zeroize_hold: 30 flip-flops, 0 boxes, settled
+  listed x1: armed_n ~armed
+  listed x1: elapsed remaining
+  listed x1: remaining ~remaining
+qwen_zeroize_sweep: 11 flip-flops, 0 boxes, settled
+qwen_zeroize_sweep: 13 flip-flops, 0 boxes, settled
+qwen_zeroize_sweep: 11 flip-flops, 0 boxes, settled
+qwen_zeroize_sweep: 10 flip-flops, 0 boxes, settled
+qwen_zeroize_sweep: 8 flip-flops, 0 boxes, settled
+qwen_zeroize_sweep: 3 flip-flops, 0 boxes, settled
+qwen_zeroize_sweep: 5 flip-flops, 0 boxes, settled
+qwen_zeroize_sweep_checked: 39 flip-flops, 1 boxes, settled
+  listed x1: wiping_a wiping_b
+qwen_zeroize_sweep_checked: 37 flip-flops, 1 boxes, settled
+  listed x1: wiping_a wiping_b
+qwen_zeroize_sweep_checked: 36 flip-flops, 1 boxes, settled
+  listed x1: wiping_a wiping_b
+qwen_zeroize_sweep_checked: 30 flip-flops, 1 boxes, settled
+  listed x1: wiping_a wiping_b

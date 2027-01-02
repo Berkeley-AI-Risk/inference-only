@@ -1,0 +1,12 @@
+# yosys shiftx.ys   the rule in shiftx.v gives the same bits as Yosys's own, at every place inside the vector
+read_verilog -sv table.v
+hierarchy -top table_test
+proc
+rename table_test own
+copy own halves
+techmap -map shiftx.v halves
+select -assert-none halves/t:$shiftx
+select -assert-any own/t:$shiftx
+techmap halves own
+miter -equiv -make_assert -flatten own halves both
+sat -verify -prove-asserts -set-assumes -tempinduct-def -seq 0 both

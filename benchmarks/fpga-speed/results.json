@@ -3,7 +3,7 @@
   "protocol": "one-token-128-host-v2",
   "rows": [
     {
-      "attention_cache": "Authenticated in external DDR",
+      "attention_cache": "External memory, checked",
       "complete": true,
       "eligible_trials": 2,
       "id": "simplestories-kv-protected",
@@ -69,7 +69,7 @@
       ]
     },
     {
-      "attention_cache": "On-chip scratch RAM",
+      "attention_cache": "On-chip",
       "complete": true,
       "eligible_trials": 2,
       "id": "tlm26-moe",
@@ -213,7 +213,7 @@
       ]
     },
     {
-      "attention_cache": "On-chip scratch RAM",
+      "attention_cache": "On-chip",
       "complete": true,
       "eligible_trials": 2,
       "id": "tlm26-moe-overlap-r2",
@@ -482,7 +482,7 @@
       ]
     },
     {
-      "attention_cache": "Authenticated in external DDR",
+      "attention_cache": "External memory, checked",
       "complete": true,
       "eligible_trials": 2,
       "id": "simplestories-protected-seeded-sampling",
@@ -557,7 +557,7 @@
       ]
     },
     {
-      "attention_cache": "Authenticated external K/V",
+      "attention_cache": "External memory, checked",
       "complete": true,
       "eligible_trials": 2,
       "id": "qwen3-1.7b-protected",
@@ -589,7 +589,7 @@
       },
       "label": "**Qwen3-1.7B \u2014 AWS F2**, **F-AWIC, protected K/V**",
       "missing": null,
-      "package_status": "[Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json) \u00b7 private AWS FPGA image",
+      "package_status": "[Runnable release](demos/qwen3-1.7b/INSTALL.md) \u00b7 [Board measured](demos/qwen3-1.7b/evidence/protected-common-speed-2026-11-25/capture.json)",
       "rate": {
         "cached_host_seconds": 35.325165032,
         "cached_tokens_per_second": 7.190341496491498,
@@ -686,7 +686,7 @@
       ]
     },
     {
-      "attention_cache": "On-chip scratch RAM",
+      "attention_cache": "On-chip",
       "complete": true,
       "eligible_trials": 2,
       "id": "tlm26-moe-overlap-r2-50mhz",
@@ -833,7 +833,7 @@
       ]
     },
     {
-      "attention_cache": "Authenticated in external DDR (all five layers)",
+      "attention_cache": "External memory, checked",
       "complete": true,
       "eligible_trials": 2,
       "id": "tlm26-moe-five-layer-external-kv",
@@ -848,7 +848,7 @@
       },
       "label": "TLM26 with protected K/V in external DDR for all five layers",
       "missing": null,
-      "package_status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md) \u00b7 [Comparison with a 20 ms pause](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md#older-held-control)",
+      "package_status": "[Runnable release](demos/tlm26-moe/prebuilt/five-external-kv-zero-hold-50mhz/README.md)",
       "rate": {
         "cached_host_seconds": 23.713694541,
         "cached_tokens_per_second": 10.711110390700382,
@@ -1125,7 +1125,7 @@
   },
   "supplemental_rows": [
     {
-      "attention_cache": "Protected K/V",
+      "attention_cache": "External memory, checked and encrypted",
       "clock": "host_utc",
       "complete": true,
       "id": "simplestories-combined-sawic-f2",
@@ -1146,7 +1146,7 @@
       ]
     },
     {
-      "attention_cache": "Protected K/V",
+      "attention_cache": "External memory, checked and encrypted",
       "clock": "host_monotonic_ns",
       "complete": true,
       "greedy_control_cached_seconds": 11.729267695,
